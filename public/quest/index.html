@@ -1,0 +1,95 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HOURFALL · ภารกิจ</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;color:#142748;background:#f7e5c2 url(art/archive.webp) left center/cover no-repeat;font:clamp(14px,1.18vw,26px)/1.45 "Noto Sans Thai",Tahoma,sans-serif;height:100dvh;overflow:hidden;--ink:#102646;--gold:#f7d688;--navy:linear-gradient(#294675,#101f40)}
+button{font:inherit;font-weight:bold;color:inherit;background:none;border:none;cursor:pointer;padding:0;transition:.18s}button:disabled{cursor:default}button:enabled:hover{filter:brightness(1.12);transform:translateY(-2px)}button:focus-visible{outline:3px solid #2cbcee;outline-offset:1px}
+header,header div,header span,.title,nav,article,.gift,.progress,footer,.status,.taskbar,.line{display:flex;align-items:center}
+header{justify-content:space-between;padding:0 3.1vw;height:11vh;background:linear-gradient(90deg,#05132cf5,#1a3458ed,#081831f5);border-bottom:3px double #e2b364;box-shadow:0 4px 15px #45251140;color:#ffedbf;position:relative;z-index:2}
+header h1{font:bold 1.82em 'Noto Serif Thai',serif;margin:0 .6em 0 .45em}header img{width:3.3em}header button{border:1px solid #cfb075;width:1.5em;aspect-ratio:1;border-radius:50%;font:1.22em Georgia}header div{gap:1.7em}header span{font:bold 1.08em Georgia;background:#08162cd1;border:1px solid #907448;border-radius:2em;gap:.5em;min-width:6.4em;color:#fff6de;padding:.19em .8em .19em 0}header span img{width:1.8em;height:1.8em;margin-left:-.46em;object-fit:contain}
+.actor{position:absolute;bottom:0;left:0;width:38vw;height:85vh;background:url(art/oren.webp) center bottom/contain no-repeat;mask-image:linear-gradient(black 77%,transparent 100%);filter:drop-shadow(0 0 12px #fff6d6)}
+.sig{position:absolute;bottom:4vh;left:6vw;width:26vw;text-align:center;color:#ffedc1;padding:.52em;background:linear-gradient(90deg,transparent,#112648fa 18% 82%,transparent);font:1.1em 'Noto Serif Thai',serif}.sig:before,.sig:after{content:'';position:absolute;left:6%;width:88%;height:1px;background:linear-gradient(90deg,transparent,#dcab59,#fffad6,#dcab59,transparent);top:3px}.sig:after{top:auto;bottom:3px}
+main{margin:2.8vh 3vw 0 36.5vw;height:83.6vh;display:flex;flex-direction:column;gap:1.6vh;position:relative}
+nav{gap:.4em;border-bottom:2px solid #ab8146}nav button{position:relative;flex:1;padding:.55em 0;border-radius:.5em .5em 0 0;background:#ead5ad96;color:#58412e;border:1px solid #c7995a80;border-bottom:0}
+nav button[aria-selected=true],.blue{background:var(--navy);color:#fff2c7;border:1px solid #b58b47;box-shadow:inset 0 0 0 3px #162643,inset 0 0 0 4px #e9c07e85}
+.dot{background:#d73829;box-shadow:0 0 0 1px #a75423;border:2px solid #ffe799;position:absolute;width:.58em;height:.58em;right:.6em;top:.5em;transform:rotate(45deg)}
+.progress{height:14vh;padding:0 1.25vw;gap:1em}
+.dial{background:url(art/dial.webp) center/contain no-repeat;display:grid;place-items:center;width:min(12.7vh,7.5vw);aspect-ratio:1}
+.dial b{background:#102244;border-radius:100%;width:65%;aspect-ratio:1;display:grid;place-items:center;font:bold min(2.85vh,1.66vw) Georgia;color:#ffdf8e}
+.status{flex-direction:column;align-items:flex-start;gap:.1em;font-size:.86em;color:#725839}.status b{font-size:1.24em;color:#182945}
+.track{flex:1;position:relative;height:.67em;background:#1d2b42;border:2px solid #cb9e53;box-shadow:0 1px 2px #fff8d2;border-radius:2em;margin-right:2.1vw;margin-bottom:.8em}
+.fill{height:100%;background:linear-gradient(#fff8b6,#fba628);border-radius:1em}
+.chest{width:min(10vh,5.4vw);position:absolute;top:50%;translate:-50% -48%}.chest img{width:100%;display:block;filter:drop-shadow(0 3px 2px #5a341837)}.chest.ready img{filter:drop-shadow(0 0 .36em #ffb51c) brightness(1.12)}.chest.taken img{filter:grayscale(1);opacity:.6}.chest small{position:absolute;top:94%;width:100%;left:0;font:bold .83em Georgia}
+.list{min-height:0;flex:1;overflow:auto;padding:2px .58em 4px 2px;scrollbar-width:thin;scrollbar-color:#a67a40 #b88d5133;mask-image:linear-gradient(black 97%,transparent)}
+article{background:linear-gradient(107deg,#fffcf0fa,#fff6e6ed 65%,#f1dfbddb);border:1px solid #b4935f99;box-shadow:0 3px 6px #6b3e151a,inset 0 0 0 3px #fffbeb9e;border-radius:.65em;min-height:9.5vh;margin-bottom:1.12vh;gap:1.02em;padding:.52em 1em}
+article.ready{background:linear-gradient(100deg,#fffbeb,#ffefbc);border:1px solid #c28c2b;box-shadow:inset .22em 0 #e5a333,inset 0 0 0 3px #fff5cf}
+article.done{opacity:.68}
+.medal{display:grid;place-items:center;width:2.68em;aspect-ratio:1;border-radius:50%;background:var(--navy);border:2px solid #ebca83;box-shadow:0 0 0 1px #866032;color:#ffe1a2}
+svg{width:60%;height:60%}
+.desc{flex:1;min-width:0}.desc strong{font-size:1em}.taskbar{gap:.65em;font:bold .81em Georgia;margin-top:.43em;color:#5e6273}
+.rail{width:60%;height:.33em;background:#ded5c4;border-radius:9px;overflow:hidden}.rail div{height:100%;background:#517ab2}.ready .rail div,.done .rail div{background:#d89a2b}
+.gift{gap:.65em;justify-content:end}.gift span{display:grid;justify-items:center;min-width:2.58em;font:bold .82em Georgia;gap:.15em}.gift img{height:2.22em}
+.btn{padding:.45em 1.1em;border-radius:.36em;font-weight:bold;min-width:6.3em;font-size:.94em}
+.gold{background:linear-gradient(#fff0bd,#f3c667 52%,#e3a341);border:1px solid #ac7028;color:#43260e;box-shadow:0 2px 4px #6746152e,inset 0 0 0 2px #fff1be}
+footer{justify-content:space-between;gap:.65em}footer small{color:#654c37;font-size:.84em}footer .btn{min-width:9em;font-size:1.05em}
+button:disabled{filter:grayscale(.8);opacity:.65}
+dialog{padding:1.7em;text-align:center;width:min(90vw,24em);background:#fffae9;color:var(--ink);border:4px double #b88947;border-radius:.7em}dialog::backdrop{background:#071831aa}dialog h2{margin:0;font-size:1.35em}dialog p{white-space:pre-line}dialog button{margin:.25em}
+.week{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;align-content:center}.week button{padding:.7em .2em;display:grid;justify-items:center;gap:.3em;border-radius:.5em}.week img{height:3.6em}
+@media(max-height:620px) and (orientation:landscape){body{font-size:clamp(11px,1.5vw,15px)}header{height:13vh}main{margin:2vh 2vw 0 30vw;height:83vh}.actor{width:30vw}.sig{left:1vw;width:28vw}.progress{height:17vh}.dial{width:14vh}.chest{width:10vh}article{padding:.4em .65em;gap:.65em}.week{grid-template-columns:repeat(7,1fr)}.week img{height:2.5em}.week button{font-size:.87em}}
+@media(orientation:portrait),(max-width:595px){body{font-size:clamp(12px,3.35vw,19px);background-size:auto 100%;overflow:auto}header{height:8vh;min-height:51px;padding:0 2.2vw}header h1{font-size:1.32em}header img{width:2.25em}header div{gap:.85em}header span{font-size:.82em;min-width:0;padding-right:.5em}header span:nth-child(2){display:none}.actor{left:0;top:9vh;height:18vh;width:35vw}.sig{top:14vh;bottom:auto;left:33vw;width:64vw;font-size:1.06em}main{margin:18vh 2vw 0;height:72vh;min-height:450px;gap:1vh}.progress{height:10vh;gap:.55em}.dial{width:14vw}.dial b{font-size:3.1vw}.chest{width:10vw}.track{margin-right:5vw}.list{padding-right:.1em}article{gap:.5em;padding:.6em .52em;min-height:8vh}.medal{width:2.1em}.btn{padding:.55em .45em;min-width:5.1em}.gift{gap:.1em}.gift span{min-width:2.25em}.gift img{height:2em}.week{grid-template-columns:repeat(3,1fr)}footer small{font-size:.76em}}
+@media(orientation:portrait),(max-width:595px){body{background-position:25% center}.progress,footer{background:#fff5daac;border-radius:8px;padding-inline:5px}nav button{background:#f6e4c4f5}nav .dot{right:4px;top:4px;font-size:.75em}header span:nth-child(2){display:flex}header div{font-size:.93em}.chest{width:9vw}.track{margin-right:4vw}.week{align-content:start}}
+body{background-color:#081431;color:#eff6ff;background-position:26% center}
+header{background:linear-gradient(180deg,#030b21e8,#080f29aa);border-bottom:1px solid #dab77a7a;box-shadow:none}
+.actor{height:71vh;width:29vw;left:9vw;bottom:0;filter:drop-shadow(-5px 0 12px #9feaff69);mask-image:linear-gradient(black 78%,transparent 100%)}
+.sig{left:10vw;background:linear-gradient(90deg,transparent,#091429ef 16% 84%,transparent)}
+main{margin-left:39vw}
+nav{border-color:#e9ba6fa8;gap:0;background:#07142cdc;border-radius:.5em .5em 0 0}
+nav button{background:none;color:#c7d7f3;border:0;border-radius:.38em .38em 0 0}
+nav button[aria-selected=true]{background:linear-gradient(#21465d99,#16636eab);box-shadow:inset 0 -3px #8be8e5;color:#c4fff9;border:0}
+.progress{background:linear-gradient(90deg,#09142bc9,#1225488f,transparent);border-radius:1em}
+.status,footer small{color:#d6e5fd;text-shadow:0 2px 3px #000}.status b,.chest small{color:#ffe2a2;text-shadow:0 1px 3px black}
+.track{border-color:#8c784d;background:#080e20}.fill{background:linear-gradient(#c6fff7,#4bded1);box-shadow:0 0 .7em #48d9e9}
+.list{scrollbar-color:#c89a58 #10244288}
+article{border:1px solid #8fb4ed52;border-radius:.32em;background:linear-gradient(102deg,#20365bef,#0c1a36e8);box-shadow:inset 3px 0 #779ad3,0 3px 9px #0003}
+article.ready{background:linear-gradient(108deg,#134351f5,#11223eee);border:1px solid #85e8d59e;box-shadow:inset 3px 0 #91ffef,0 0 9px #59e8d91c}
+.ready strong{color:#cafff7}
+.taskbar{color:#c1d5f2}.rail{background:#030e22}.rail div,.ready .rail div,.done .rail div{background:linear-gradient(90deg,#399cb4,#8cfce0)}
+.medal{background:#08172e;border:1px solid #eed7a3;box-shadow:0 0 0 3px #102440,0 0 0 4px #d5ac6166}
+.gift{color:#fff0c5}.blue{box-shadow:inset 0 0 0 2px #142544;background:linear-gradient(#2b4573,#162745);border-color:#c8ae78}
+footer{padding:.18em .4em;background:linear-gradient(90deg,#08152ea6,transparent)}
+@media(max-height:620px) and (orientation:landscape){main{margin-left:34vw}.actor{left:4vw;width:29vw;height:72vh}.sig{left:4vw}}
+@media(orientation:portrait),(max-width:595px){main{margin:18vh 2vw 0}.actor{top:8vh;left:0;width:37vw;height:19vh}.sig{left:33vw}.progress,footer{background:#08152ee0}body{background-position:21% center}nav button{background:#101c3dc9}}
+
+
+header .back{width:auto;aspect-ratio:auto;border-radius:.5em;padding:.15em .7em;font:bold 1em 'Noto Sans Thai',sans-serif;margin-right:.6em;background:#08162cd1}
+article.lock{opacity:.55}article.lock .btn{font-size:.82em}
+.gift .tk{display:block;height:2.22em;aspect-ratio:1;background:url(../assets/summon/tickets.webp) 0 0/300% 100% no-repeat}.gift .st{display:block;height:2.22em;aspect-ratio:1;background:url(../assets/gear/icons.webp) 100% 0/600% 100% no-repeat}
+.week .tk,.week .st{display:block;height:3.6em;aspect-ratio:1;background:url(../assets/summon/tickets.webp) 0 0/300% 100% no-repeat}.week .st{background:url(../assets/gear/icons.webp) 100% 0/600% 100% no-repeat}
+.week button.done{opacity:.55}.week button small{font-size:.75em;font-weight:normal}
+@media(max-height:620px) and (orientation:landscape){.week .tk,.week .st{height:2.5em}}
+#toast{position:fixed;left:50%;bottom:12vh;translate:-50% 0;padding:.6em 1.4em;border-radius:2em;background:#08162cf0;border:1px solid #e9c57c;color:#ffe9b0;font-weight:bold;opacity:0;transition:.25s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+
+#sky{position:absolute;clip-path:circle(49%);pointer-events:none;mix-blend-mode:screen}
+.chest .glow{position:absolute;left:50%;top:46%;width:190%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(#fff6c4 0,#ffd04ccc 18%,#ffb21c55 40%,transparent 66%);animation:glow 1.6s ease-in-out infinite}
+.chest .glow:before{content:'';position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(#fff3b866 0 7deg,transparent 7deg 30deg);mask-image:radial-gradient(black 20%,transparent 68%);animation:spin 9s linear infinite}
+.chest.ready img{position:relative;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 .3em #fff2a8) drop-shadow(0 0 .7em #ffb51c) brightness(1.15)}
+.chest.ready small{color:#fff3b0;text-shadow:0 0 6px #ffb51c,0 1px 2px #000}
+.chest .dot{z-index:1}
+@keyframes glow{50%{opacity:.55;scale:.86}}@keyframes spin{to{rotate:360deg}}@keyframes bob{50%{translate:0 -10%}}
+dialog{overflow:hidden}dialog>*{position:relative}
+.items{display:flex;justify-content:center;flex-wrap:wrap;gap:.7em;margin:1em 0 .3em}
+.item{display:grid;justify-items:center;gap:.15em;min-width:5.2em;padding:.6em .4em .45em;border-radius:.6em;background:linear-gradient(#1d3866,#0b1a36);border:1px solid #d9b46d;box-shadow:inset 0 0 0 2px #0d1d3a,inset 0 0 0 3px #e8c47f55,0 3px 8px #0003;color:#ffe7a8}
+.item span{display:grid;place-items:center;width:3.6em;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffe9a855,transparent 68%)}.item img{width:100%;filter:drop-shadow(0 2px 3px #0007)}
+.item b{font:bold 1.05em Georgia}.item small{font-size:.75em;color:#c9d8f2;font-weight:normal}
+dialog.win{background:radial-gradient(circle at 50% 30%,#22406f,#0a1730 75%);color:#ffe9b0;border-color:#e2bb6d}dialog.win h2{font:bold 1.5em 'Noto Serif Thai',serif;text-shadow:0 0 10px #ffc74d}
+dialog.win .rays{position:absolute;left:50%;top:38%;width:32em;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffd56a24 0 8deg,transparent 8deg 24deg);mask-image:radial-gradient(black 10%,transparent 62%);animation:spin 14s linear infinite;pointer-events:none}
+dialog.win[open] .item{animation:popin .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
+@keyframes popin{from{opacity:0;scale:.3;translate:0 .8em}}
+dialog:not(.win) .item{background:#f3e6c8;color:#3b2a14;box-shadow:none;border-color:#c9a463}dialog:not(.win) .item small{color:#7a6040}
+@media(prefers-reduced-motion:reduce){.chest .glow,.chest .glow:before,.chest.ready img,dialog.win .rays,dialog.win[open] .item{animation:none}}
+</style>
+<header><section class="title"><button class=back onclick="parent.Quest.close()" aria-label="กลับเมือง">‹ เมือง</button><img src="art/dial.webp" alt=""><h1>ภารกิจ</h1><button onclick="help()" aria-label="วิธีใช้">?</button></section><div id="money"></div></header>
+<canvas id="sky" aria-hidden="true"></canvas><div class="actor"></div><div class="sig">โอเรน　✦　ผู้บันทึกกาลเวลา</div>
+<main><nav></nav><section class="progress"></section><section class="list"></section><footer></footer></main>
+<dialog><i class=rays></i><h2></h2><div class=items></div><p></p><form method="dialog"><button class="btn blue">ปิด</button><button class="btn gold" value="yes" type="button"></button></form></dialog>
+<div id=toast role=status></div>
+<script src="app.js?v=3"></script></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="th"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOURFALL ในใจ • MiracleB</title>
+<meta name="claude:search" content="HOURFALL is a browser idle RPG set in a floating clockwork city. Players pick heroes, build their skills and gear, and fight turn-based battles in a campaign, a star tower, an auto mine and a raid bridge. A side-scrolling sky garden map adds a platform adventure with Kiran and a playable 5v5 hero battle with three skills per hero, against AI or with friends in a live room. Bright anime pixel-art style with a Thai and Chinese theme song.">
+<link rel=icon href="assets/heroes/icon-01-kiran.png">
+<link rel=stylesheet href="css/style.css?v=20261217q">
+<link rel=stylesheet href="css/features.css?v=20261217x">
+<link rel=stylesheet href="css/ux.css?v=20261220a"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
+<link rel=stylesheet href="css/garden.css?v=20261217q">
+<link rel=stylesheet href="css/lobby.css?v=20261217zn">
+<link rel=stylesheet href="css/chapter1.css?v=20261220p">
+<link rel=stylesheet href="css/team.css?v=20261217w">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap">
+<div id=gallery hidden></div>
+<div id=dock><b>HOURFALL</b><button id=items onclick="H.atelier()">✦ ไอเทม</button><button id=back onclick="home()">⌂ กลับเมือง</button><button id=arrange onclick="H.arrange(0)">จัดทีม</button><select id=tracks aria-label="เพลง"></select><button id=play onclick="toggleMusic()">▶</button><input id=vol type=range min=0 max=100 value=60 aria-label="ระดับเพลง"><button onclick="lyrics()">♫ เนื้อเพลง</button><button onclick="config()">⚙ เสียง</button></div>
+<main><div id=city><div id=balance></div></div><iframe id=world title="Build Studio" hidden></iframe>
+<button id=caption onclick="lyrics()"></button><div id=mini class=row></div></main>
+<div id=launch><div class=loginArt>
+<img src="assets/bg/login.webp" alt="HOURFALL หน้าเข้าสู่ระบบ: Kiran ยืนมองนครนาฬิกาลอยฟ้า">
+<button class=hot aria-label="เข้าสู่ระบบด้วย Google" style="left:4.19%;top:40.17%;width:31.46%;height:8.50%" onclick="loginSoon('Google')"></button>
+<button class=hot aria-label="เข้าสู่ระบบด้วย Apple" style="left:4.19%;top:51.12%;width:15.31%;height:7.33%" onclick="loginSoon('Apple')"></button>
+<button class=hot aria-label="เข้าสู่ระบบด้วย Discord" style="left:20.39%;top:51.12%;width:15.25%;height:7.33%" onclick="loginSoon('Discord')"></button>
+<button class=hot aria-label="เข้าสู่ระบบด้วยอีเมล" style="left:4.19%;top:60.36%;width:31.46%;height:7.23%" onclick="loginSoon('อีเมล')"></button>
+<button class="hot guest" id=guestPlay aria-label="เล่นแบบผู้เยี่ยมชม" style="left:4.19%;top:74.71%;width:31.46%;height:9.35%" onclick="enter(loginSound)" disabled><span>กำลังโหลด…</span></button>
+<button class="hot link" aria-label="ข้อกำหนดการใช้งาน" style="left:5.50%;top:87.78%;width:11.48%;height:3.61%" onclick="loginNote('ข้อกำหนดการใช้งาน')"></button>
+<button class="hot link" aria-label="นโยบายความเป็นส่วนตัว" style="left:21.17%;top:87.78%;width:13.64%;height:3.61%" onclick="loginNote('นโยบายความเป็นส่วนตัว')"></button>
+<button class="hot pill" aria-label="เลือกภาษา" style="left:75.54%;top:2.23%;width:12.80%;height:5.95%" onclick="loginToast('ตอนนี้มีภาษาไทย · ภาษาอื่นเร็ว ๆ นี้')"></button>
+<button class="hot round" id=loginMute aria-label="ปิดเสียง" aria-pressed=false style="left:89.59%;top:1.81%;width:3.71%;height:6.59%" onclick="loginMuteToggle()"><i></i></button>
+<button class="hot round" aria-label="ตั้งค่า · เลือกเพลงเปิด" style="left:94.38%;top:1.81%;width:3.83%;height:6.80%" onclick="loginSettings.hidden=!loginSettings.hidden"></button>
+<div id=loginSettings class=loginPop hidden><b>ตั้งค่า</b><label>เพลงเปิด <select id=startSong></select></label><button onclick="loginSettings.hidden=true">ปิด</button></div>
+<div id=loginToastBox role=status></div>
+</div></div>
+<dialog id=panel><div class="row spread"><h2 id=ttl></h2><button onclick="panel.close()">✕ ปิด</button></div><div id=bodyPanel></div></dialog>
+<script src="js/save.js?v=20261218j"></script>
+<script src="js/backgrounds.js?v=20261215a"></script>
+<script src="js/music.js?v=20261216a"></script>
+<script src="js/item-art.js?v=20261218h"></script>
+<script src="js/core.js?v=20261220x"></script>
+<script src="js/sfx.js?v=20261217z"></script>
+<script src="js/monster-motion.js?v=20261216e"></script>
+<script src="js/monsters.js?v=20261218h"></script>
+<script src="js/ch2mon.js?v=20261220z"></script>
+<script src="js/boss.js?v=20261218h"></script>
+<script src="js/skillset.js?v=20261220g"></script>
+<script src="js/skill-fx.js?v=20261218h"></script>
+<script src="js/rare-retro.js?v=20261216a"></script>
+<script src="js/lobby.js?v=20261218f"></script>
+<script src="js/normals.js?v=20261218h"></script>
+<script src="js/story-models.js?v=20261220a"></script>
+<script src="js/shotfx.js?v=20261220a"></script>
+<script src="js/shieldfx.js?v=20261220f"></script>
+<script src="js/slashfx.js?v=20261220b"></script>
+<script src="js/herofx.js?v=20261220c"></script><script src="js/ultfx.js?v=20261220c"></script>
+<script src="js/adventure.js?v=20261221b"></script>
+<script src="js/gallery.js?v=20261217x"></script>
+<script src="js/ssr.js?v=20261218h"></script>
+<script src="js/sr.js?v=20261218h"></script>
+<script src="js/normal36.js?v=20261217x"></script>
+<script src="js/codex.js?v=20261217y"></script>
+<script src="js/bag.js?v=20261218b"></script>
+<script src="js/bridge.js?v=20261218j"></script>
+<script src="js/gear.js?v=20261220z"></script>
+<script src="js/raid.js?v=20261219a"></script>
+<script src="js/ux.js?v=20261218i"></script>
+<script src="js/story-data.js?v=20261220x"></script>
+<script src="js/story.js?v=20261220x"></script>
+<script src="js/tutor.js?v=20261220b"></script>
+<script src="js/daily.js?v=20261218h"></script>
+<script src="js/loading.js?v=20261220a"></script>
+<script src="js/quest.js?v=20261218z"></script>
+<script src="js/garden.js?v=20261217z"></script>
+<script src="js/login.js?v=20261215f"></script>
+<script src="js/boot.js?v=20261215b"></script>
+</html>

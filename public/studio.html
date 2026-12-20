@@ -1,0 +1,16 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>HOURFALL • Build Studio</title>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;600;700&display=swap">
+<link rel=stylesheet href="css/studio.css?v=20261217x">
+<link rel=stylesheet href="css/build.css?v=20261220a">
+<main><header><h1>HOURFALL</h1><div class=row><small>BUILD STUDIO　 /　 02</small><button id=save>ส่งออก Build</button><button onclick="fileIn.click()">นำเข้า</button><input hidden type=file id=fileIn accept=".json"></div></header>
+<div class=team id=team></div>
+<section><aside><canvas id=art width=160 height=122></canvas><div id=card></div></aside><article><div id=controls></div><div id=content></div></article></section>
+<footer><div id=msg></div><details><summary>กติกาและวิธีคำนวณ</summary><p>เลือก Active และ Passive ได้อย่างละ 3 สกิล สกิลที่เลือกเริ่มที่ Lv.1 ฟรี ใช้ 1 SP ต่อขั้นจนถึง Lv.5 มี 12 SP ร่วมกัน ถอดสกิลแล้วคืนแต้มทันที แต่ละตัวมี Build A และ B แยกกัน สกิลที่เลือกใน Build ที่ใช้อยู่ คือสกิลที่ใช้สู้จริง Story กับหอคอยใช้ Active 2 อัน สะพานใช้ครบ 3 อัน สลับอันที่ใช้เฉพาะสะพานได้ที่แถบล่างของหน้า Active · Passive ชื่อเดียวกันให้ผลเดียวกันทุกตัว</p>
+<p>อุปกรณ์ 6 ช่อง ทุก 2 ชิ้นในเซ็ตเดียวกันให้โบนัส 1 ครั้ง ใส่ 4 หรือ 6 ชิ้นจะได้ 2 หรือ 3 ครั้ง สเตตัสเป็นเปอร์เซ็นต์นำมาบวกกันก่อนคูณค่าพื้นฐาน ยกเว้นอัตราคริ ความเสียหายคริ ต้านสถานะ และเอฟเฟกต์อื่น ๆ ที่บวกเป็นจุดเปอร์เซ็นต์ อัตราคริและต้านสถานะสูงสุด 100% ลดคูลดาวน์สูงสุด 40%</p>
+<p>ATK เพิ่มพลังโจมตีกายภาพ ส่วน MATK เพิ่มพลังโจมตีเวทและการฮีลที่ระบุ MATK สกิลที่ระบุ DEF หรือ HP ใช้ค่านั้นโดยตรง อัตราคริและ CRI DMG ใช้ร่วมกันทั้งสองสาย</p><p>ตัวเลขดาเมจเฉลี่ย = ค่าสเตตัสตามสกิล × % ของสกิล × โอกาสคริและ CRI DMG × ดาเมจหมู่ × ผลเจาะเกราะ ยังไม่รวมธาตุ ดาว โรงตีบวก และแผนทีม · ในการต่อสู้คิดคริแยกทุกครั้งที่โดน ดาเมจต่อเนื่องไม่ติดคริ</p><p>บัฟชนิดเดียวกันไม่ทับกัน ใช้ค่าที่แรงกว่า ต่างชนิดกันใช้พร้อมกันได้ · โล่รวมสูงสุด 60% ของ HP · SPD เกิน 100 มีโอกาสเล่นซ้ำในรอบนั้น 0.6% ต่อ 1 SPD สูงสุด 45% · บอสต้านสถานะได้ดีกว่ามอนสเตอร์ทั่วไป</p>
+<p>อุปกรณ์ใหม่มาจากบอสในดันพิเศษเท่านั้น · คลังเดิมเก็บของเก่าไว้</p></details></footer></main>
+<script src="js/save.js?v=20261218j"></script>
+<script src="js/skillset.js?v=20261218i"></script>
+<script src="js/build-page.js?v=20261218x"></script>
+<script src="js/studio.js?v=20261219a"></script>
+</html>

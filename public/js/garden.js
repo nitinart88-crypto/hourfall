@@ -1,0 +1,29 @@
+// สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 2 โหมด (garden/adventure.html, garden/pvp.html)
+// เปิดเป็นชั้นเต็มจอทับเมือง ไม่แตะเซฟเดิมของเกม ตั้งชื่อแมพและโหมดได้ที่ GARDEN
+const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
+  { key: 'adventure', file: 'garden/adventure.html?v=20261217z', icon: 'adventure', title: 'ผจญภัย', sub: 'ตามรอยเวลา', text: 'บังคับ Kiran วิ่ง กระโดด ตีมอนสเตอร์ 8 ด่าน แล้วท้าบอส' },
+  { key: 'pvp', file: 'garden/pvp.html?v=20261217z', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'จัดทีม Rare 15 ตัว บังคับเองพร้อม 3 สกิล สู้กับ AI หรือเปิดห้องเล่นกับเพื่อน' }] }
+{
+  let resume = false, opener = null, cityWas = false, direct = false
+  const box = document.createElement('div')
+  box.id = 'garden'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', GARDEN.name)
+  box.innerHTML = `<header><button class=gdBack>‹ กลับเมือง</button><h1><img src="garden/img/kit/map.png" alt="">${GARDEN.name}</h1></header>
+    <div class=gdModes>${GARDEN.modes.map(m => `<button class="gdCard ${m.key}" data-mode=${m.key}><img src="garden/img/kit/${m.icon}.png" alt=""><span><b>${m.title}</b><i>${m.sub}</i><small>${m.text}</small></span><em>เข้าเล่น</em></button>`).join('')}</div>`
+  document.body.append(box)
+  let play = null
+  const back = () => { try { play?.contentWindow?.gdClose?.() } catch {} play?.remove(); play = null; box.classList.remove('playing'); if (direct) { direct = false; return close() } box.querySelector('.gdCard')?.focus() }
+  const close = () => { direct = false; back(); box.hidden = true; document.body.classList.remove('gardenOn'); city.hidden = cityWas; if (resume) startAudio(); resume = false; opener?.focus?.() }
+  const run = m => {
+    audio.pause(); play = document.createElement('iframe'); play.title = GARDEN.name + ' · ' + m.title; play.allow = 'autoplay; fullscreen'; play.src = m.file
+    play.onload = () => play?.contentWindow?.focus(); box.append(play); box.classList.add('playing')
+  }
+  // openGarden('pvp') เข้าโหมดนั้นทันที และออกแล้วกลับล็อบบี้เลย
+  window.openGarden = key => { opener = document.activeElement; resume = !audio.paused; if (panel.open) panel.close(); cityWas = city.hidden; city.hidden = true; document.body.classList.add('gardenOn'); box.hidden = false; box.querySelector('.gdCard').focus(); const m = GARDEN.modes.find(q => q.key === key); if (m) { direct = true; run(m) } }
+  box.querySelector('.gdBack').onclick = close
+  box.querySelectorAll('.gdCard').forEach((b, i) => b.onclick = () => run(GARDEN.modes[i]))
+  addEventListener('message', e => { if (play && e.source === play.contentWindow && e.data === 'garden:exit') back() })
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && !play) close() })
+  // ทางเข้า: ไอคอน Garden ในล็อบบี้ (js/lobby.js) และปุ่มในหน้า Adventure
+  const hub = H.hub
+  H.hub = (...a) => { const out = hub(...a), f = document.querySelector('#hfp footer, .p-hub footer, #bodyPanel footer'); if (f && !f.querySelector('.gdHub')) { const b = document.createElement('button'); b.className = 'gdHub'; b.textContent = GARDEN.name; b.onclick = openGarden; f.prepend(b) } return out }
+}
