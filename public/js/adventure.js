@@ -219,15 +219,21 @@ ${stats?`<div class=subhead>ค่าสถานะพื้นฐาน</div>$
 <div class="row center abtn">${play&&own?`<button class=go onclick="H.openHero(${i},'H.archive(${i})')">ข้อมูลฮีโร่</button>`:''}<button onclick="H.arcMotion(${i})">ท่าทาง · สกิลเคลื่อนไหว</button></div></div>`,'home()','hero')}
 function arcMotion(i){selected=i;gallery(i)}
 // Adventure hub
-function hub(){teamCtx(false);prey=-1;b=frame().activeSlot();let sn=Math.min(30,s.clear[d]+1)
+function hub(){teamCtx(false);prey=-1;b=frame().activeSlot();let SN=storyStages.length,sd=d||0;if(s.clear[sd]>=SN&&sd<2&&!newbie())sd++
+let cl=Math.min(SN,s.clear[sd]||0),sn=Math.min(SN,cl+1),nx=storyStages[sn-1]||storyStages[0]
+// การ์ดไปต่อ: ด่านถัดไปของระดับความยากที่เล่นอยู่ · สถิติใต้แต่ละโหมด (ชั้นสูงสุด ดาว ระลอกสูงสุด ชนะ Raid)
+let bestWave=Math.max(0,...Object.values(s.road||{}).map(Number).filter(x=>x>=0)),rdOn=window.Raid?.isOpen(),rdWin=rdOn?(Raid.rd().win||[]).reduce((x,y)=>x+y,0):0
+let rec={tower:s.clear[3]?`สูงสุด ชั้น ${s.clear[3]}/20`:'ยังไม่เริ่ม',story:`★ ${cl*3} / ${SN*3}`,bridge:bestWave?`สถิติ ระลอก ${bestWave}`:'ยังไม่เริ่ม'}
+let cont=cl>=SN?`<b>ผ่านครบ ${SN} ด่าน</b><small>${diff[sd]} · ★ ${cl*3}</small>`:`<b>${nx.id} ${nx.name}</b><small>${sd?['','ยาก · ','นรก · '][sd]:''}${cl}/${SN} ด่าน · ★ ${cl*3}</small>`
 // ภาพของผู้เล่น assets/ui/hub.webp (ป้ายเปล่า) · ข้อความวาดสดทับ พิกัดอิงภาพ 1672x941 · จอแนวตั้งตัดภาพเป็นชิ้นจากไฟล์เดียวกัน
-let place=[['tower','H.map(1)','หอคอยกาลเวลา','ชั้น '+Math.min(20,s.clear[3]+1)],['story','H.map(0)','เนื้อเรื่อง',storyStages[sn-1]?.id||'1-'+sn],['bridge','H.bridge()','สะพานนิรันดร์','ระลอก '+wave()]]
+let place=[['tower','H.map(1)','หอคอยกาลเวลา','ชั้น '+Math.min(20,s.clear[3]+1)],['story',`H.map(0,${sd},${sn})`,'เนื้อเรื่อง',nx.id],['bridge','H.bridge()','สะพานนิรันดร์','ระลอก '+wave()]]
 let menu=[["openGarden()",'สวนเวลาลอยฟ้า',185],['H.openHero(-1)','ฮีโร่',386],['H.party()','จัดทีม',558],['H.smelt()','โรงตีเหล็ก',732],['H.book()','สมุดมอนสเตอร์',946],['Gear.open()','อุปกรณ์',1178]]
 show('ผจญภัย',`<div id=hfp class="p-hub hb"><header class="stTop hbTop"><button class=stBack onclick="home()" aria-label="กลับเมือง">❮</button><strong>ผจญภัย</strong>${resBar()}</header>
 <div class=hbRes><button class=hbMenu onclick="home()" aria-label="กลับเมือง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button><b class=lzE>80/100</b><b class=lzG>${coins.toLocaleString('en-US')}</b><b class=lzD>${s.gem.toLocaleString('en-US')}</b></div>
-${place.map(([k,f,t,sub])=>`<button class="hbPlace ${k}" onclick="${f}"><span><b>${t}</b><small>${sub}</small></span></button>`).join('')}
-<button class="hbRaid${window.Raid?.isOpen()?'':' lock'}" onclick="Raid.open()"><i></i><span><b>Raid Boss</b><small>${window.Raid?.isOpen()?'สิทธิ์ '+Raid.rd().tries+'/3':'เปิดหลังจบบทที่ 1'}</small></span></button>
-<nav class=hbNav>${menu.map(([f,t,x])=>`<button onclick="${f}" style="--x:${x}"><i></i><span>${t}</span></button>`).join('')}</nav><button class="hbGo go" onclick="H.map(0)">ไปต่อ ›</button><div class=toast role=status hidden></div></div>`)}
+${place.map(([k,f,t,sub])=>`<button class="hbPlace ${k}" onclick="${f}"><span><b>${t}</b><small>${sub}</small><em class=hbRec>${rec[k]}</em></span></button>`).join('')}
+<button class="hbRaid${rdOn?'':' lock'}" onclick="Raid.open()"><i></i><span><b>Raid Boss</b><small>${rdOn?'สิทธิ์ '+Raid.rd().tries+'/3 · ชนะ '+rdWin:'เปิดหลังจบบทที่ 1'}</small></span></button>
+<button class=hbCont onclick="H.map(0,${sd},${sn})" aria-label="ไปต่อ ${nx.id} ${nx.name}"><img src="${stArt(nx.art)}" alt=""><span>${cont}</span></button>
+<nav class=hbNav>${menu.map(([f,t,x])=>`<button onclick="${f}" style="--x:${x}"><i></i><span>${t}</span></button>`).join('')}</nav><button class="hbGo go" onclick="H.map(0,${sd},${sn})">ไปต่อ ›</button><div class=toast role=status hidden></div></div>`)}
 // Team: pads by formation (front row lower, closer to the enemy), roster of owned heroes
 function fightInfo(){if(prey>=0)return {id:'ล่า',name:monsters[prey],ids:lineup(0,n,d)}
 if(m===1)return {id:'ชั้น '+n,name:'หอคอยกาลเวลา',ids:lineup(1,n,d)}

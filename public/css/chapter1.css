@@ -255,3 +255,16 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 
 /* ฉากต่อสู้ Story Mode ใช้ภาพฉากตามเนื้อเรื่องของด่าน (assets/vn/sNN.webp) หรี่ลงให้ตัวละครเด่น */
 #war.s0.sv{background:linear-gradient(#0a103a40,#0a103a14 40%,#05081e40),var(--sv) center/100% 100% no-repeat}
+
+/* หน้าผจญภัย: การ์ดไปต่อเหนือปุ่มไปต่อ และสถิติใต้ป้ายแต่ละโหมด (js/adventure.js hub) */
+#hfp .hbRec{position:absolute;top:calc(100% + 1.75cqw);left:50%;transform:translateX(-50%);padding:.15cqw 1cqw;border-radius:99px;border:.1cqw solid #e3c27a99;background:#0b1638d9;color:#ffe7a3;font-size:1.05cqw;font-style:normal;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 .2cqw .5cqw #0006;pointer-events:none}
+#hfp .hbPlace.story .hbRec{top:calc(100% + 1.4cqw);font-size:1.2cqw}
+#hfp .hbPlace.bridge .hbRec{left:auto;right:calc(50% + .6cqw);transform:none}
+#hfp .hbCont{position:absolute;left:80.6%;top:72.4%;width:17.4%;height:7.6%;display:flex;align-items:center;gap:.7cqw;padding:.35cqw .8cqw .35cqw .35cqw;border-radius:.9cqw;border:.12cqw solid #e3c27a;background:linear-gradient(#1d2f63f2,#0b1638f2);box-shadow:0 .3cqw .8cqw #0008;color:#fff;cursor:pointer;text-align:left;z-index:2}
+#hfp .hbCont:hover{border-color:#fff1bf;box-shadow:0 0 1cqw #ffd76a88,0 .3cqw .8cqw #0008}
+#hfp .hbCont img{height:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.6cqw;border:.1cqw solid #e3c27a88;flex:none}
+#hfp .hbCont span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+#hfp .hbCont b{font-size:1.15cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hfp .hbCont small{font-size:.95cqw;color:#ffe7a3;white-space:nowrap}
+@media(max-aspect-ratio:1/1){#hfp .hbPlace.bridge .hbRec{left:50%;right:auto;transform:translateX(-50%)}#hfp .hbRec{top:-45.2cqw;font-size:2.6cqw;padding:.4cqw 2.2cqw}#hfp .hbPlace.story .hbRec{top:-60.6cqw;font-size:2.9cqw}
+#hfp .hbCont{position:static;grid-column:1/-1;width:auto;height:auto;margin:0 2cqw;padding:1.2cqw;gap:2.4cqw;border-radius:2cqw}#hfp .hbCont img{height:13cqw;border-radius:1.4cqw}#hfp .hbCont b{font-size:3.8cqw}#hfp .hbCont small{font-size:3cqw}}
