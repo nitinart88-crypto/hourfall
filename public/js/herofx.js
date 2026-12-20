@@ -1,8 +1,9 @@
 // เอฟเฟกต์สกิลฮีโร่จากชุด HOURFALL Motion-21 (ภาพจากผู้เล่น) · assets/fx/hero-fx.webp = 14 เอฟเฟกต์ รวม 244 เฟรม ช่องละ 176px 23 คอลัมน์ 25 fps
 // เลือกเอฟเฟกต์จากชนิดสกิล (SK_TYPE) และธาตุของฮีโร่ · พื้น = วางจุดฐานที่เท้าเป้า · ตัว = วางกลางลำตัว
 const HeroFX=(()=>{
-  const img=new Image();img.decoding='async';img.src='assets/fx/hero-fx.webp?v=2';img.decode?.().catch(()=>{}) // ถอดรหัสไว้ก่อน ไม่ค้างตอนใช้สกิลครั้งแรก
-  const C=176,COLS=23,FPS=25
+  const C=176,COLS=23,FPS=25,cells=[]
+  // ตัดทุกเฟรมเป็นภาพย่อยแยกตอนโหลด (นอกเธรดหลัก) · วาดจากแผ่นใหญ่ตรง ๆ ทำให้เกมกระตุกตอนใช้สกิล
+  loadBitmap('assets/fx/hero-fx.webp?v=2').then(im=>Promise.all(Array.from({length:244},(_,n)=>createImageBitmap(im,n%COLS*C,Math.floor(n/COLS)*C,C,C).then(b=>{cells[n]=b},()=>{cells[n]=cropCell(im,n%COLS*C,Math.floor(n/COLS)*C,C,C)}))).then(()=>im.close?.())).catch(()=>{})
   // [เฟรมแรก, จำนวนเฟรม, จุดฐานในช่อง (0-1) ถ้าเป็นเอฟเฟกต์บนพื้น, ขนาด]
   const E={Lightning:[0,12,.86,1.2],PinkBeacon:[12,24,.74,1.15],Explosion:[36,16,0,1.15],Portal:[52,24,0,1],GoldenBeacon:[76,24,.72,1.15],MagicCircle:[100,24,.56,1.2],
     Splash:[124,16,.8,1.1],IceSpikes:[140,16,.8,1.15],EarthSpikes:[156,16,.84,1.2],Smoke:[172,16,0,1.1],DustRing:[188,16,.78,1.2],ImpactRing:[204,12,0,1],StarHit:[216,12,0,1],DustPuffs:[228,16,0,1.1]}
@@ -31,8 +32,8 @@ const HeroFX=(()=>{
   function play(a,key,list,big){const e=E[key];if(!e)return;const now=performance.now()
     list.forEach((u,q)=>{const B=big(u)?1.35:1,sz=128*e[3]*B;(a.hfx||=[]).push({e,x:u.x+(u.foe?-4:4),y:e[2]?u.y+4:u.y-(big(u)?78:50),sz,at:now+q*45})})}
   function draw(g,a,now,sp=1){if(!a.hfx?.length)return
-    a.hfx=a.hfx.filter(o=>{const f=Math.floor((now-o.at)/1000*FPS*sp);if(f>=o.e[1])return false;if(f<0||!img.naturalWidth)return true
-      const n=o.e[0]+f,sx=n%COLS*C,sy=Math.floor(n/COLS)*C,ay=o.e[2]||.5
-      g.save();g.imageSmoothingEnabled=true;g.drawImage(img,sx,sy,C,C,o.x-o.sz/2,o.y-o.sz*ay,o.sz,o.sz);g.restore();return true})}
+    a.hfx=a.hfx.filter(o=>{const f=Math.floor((now-o.at)/1000*FPS*sp);if(f>=o.e[1])return false;const b=cells[o.e[0]+f];if(f<0||!b)return true
+      const ay=o.e[2]||.5
+      g.save();g.imageSmoothingEnabled=true;g.drawImage(b,o.x-o.sz/2,o.y-o.sz*ay,o.sz,o.sz);g.restore();return true})}
   return {pick,play,draw,E}
 })()

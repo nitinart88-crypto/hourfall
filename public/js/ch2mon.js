@@ -19,15 +19,18 @@ const C2=(()=>{
   const reach=()=>REACH
   // ถอดรหัสภาพให้เสร็จก่อนใช้ (decode) ไม่ให้ค้างตอนวาดครั้งแรก
   function pic(src){const im=new Image();im.decoding='async';im.src=src;return im.decode().then(()=>im)}
-  const load=i=>{const m=of[i],P='assets/monsters/ch2/'+m.file;return m.job||=(m.comb?pic(P+'.webp?v=5').then(b=>[b,b]):Promise.all([pic(P+'.webp?v=4'),pic(P+'-fx.webp?v=4')])).then(([b,f])=>{m.img=b;m.fx=f;tile(i);return true},()=>{m.job=null;return false})}
+  // ตัดทุกเฟรมเป็นภาพย่อยแยกตอนโหลด: วาดจากแผ่นใหญ่ 4096 ตรง ๆ ทุกเฟรมทำให้เบราว์เซอร์ค้าง (เกมกระตุก)
+  const cut=(im,l)=>Promise.all(l.map(c=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3]))))
+  const fxCells=m=>{let n=0;for(const c of Object.values(m.clips))for(const j of c.fx)n=Math.max(n,j+1);const [W,H]=m.fcell;return Array.from({length:n},(_,j)=>[j%m.fcols*W,(m.fy||0)+Math.floor(j/m.fcols)*H,W,H])}
+  const load=i=>{const m=of[i],P='assets/monsters/ch2/'+m.file;return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[b,b]):Promise.all([loadBitmap(P+'.webp?v=4'),loadBitmap(P+'-fx.webp?v=4')])).then(([b,f])=>Promise.all([cut(b,m.cells),cut(f,fxCells(m))]).then(([bc,fc])=>{m.img=b;tile(i);m.bc=bc;m.fc=fc;m.img=1;m.fx=1;if(b!==f)f.close?.();b.close?.();return true}),()=>{m.job=null;return false})}
   let used=[]
-  const need=l=>{const now=[...new Set(l.filter(has))];used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];m.img=m.fx=null;m.job=null}return Promise.all(now.map(load))}
+  const need=l=>{const now=[...new Set(l.filter(has))];used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];for(const b of [...(m.bc||[]),...(m.fc||[])])b?.close?.();m.img=m.fx=m.bc=m.fc=null;m.job=null}return Promise.all(now.map(load))}
   function body(g,i,A,t,x,y,z,flip,mv=0){const m=of[i];if(!m?.img)return;const p=at(i,A,t),c=m.cells[p[0]];if(!c)return
     g.save();g.imageSmoothingEnabled=true;g.translate(x+p[1]*z*mv,y+p[2]*z*mv);if(flip)g.scale(-1,1)
-    const u=(m.unit||1)*z;g.drawImage(m.img,c[0],c[1],c[2],c[3],(c[4]-m.anchor[0])*u,(c[5]-m.anchor[1])*u,c[2]*u,c[3]*u);g.restore()}
+    const u=(m.unit||1)*z,b=m.bc?.[p[0]];if(b)g.drawImage(b,(c[4]-m.anchor[0])*u,(c[5]-m.anchor[1])*u,c[2]*u,c[3]*u);g.restore()}
   function fx(g,i,t,ox,oy,z,A='Attack'){const m=of[i];if(!m?.fx)return;const c=clip(i,A),j=c.fx[frame(i,A,t)];if(j==null||j<0)return
-    const [W,H]=m.fcell,col=j%m.fcols,row=Math.floor(j/m.fcols),s=m.fxS*z,FW=m.fxW||304,FH=m.fxH||192
-    g.save();g.imageSmoothingEnabled=true;g.drawImage(m.fx,col*W,(m.fy||0)+row*H,W,H,ox-m.fxA[0]*s,oy-m.fxA[1]*s,FW*s,FH*s);g.restore()}
+    const b=m.fc?.[j],s=m.fxS*z,FW=m.fxW||304,FH=m.fxH||192;if(!b)return
+    g.save();g.imageSmoothingEnabled=true;g.drawImage(b,ox-m.fxA[0]*s,oy-m.fxA[1]*s,FW*s,FH*s);g.restore()}
   function tile(i){const m=of[i];if(!m.img)return;const c=document.createElement('canvas');c.width=c.height=256;const k=m.cells[m.clips.idle.s];const u=m.unit||1;c.getContext('2d').drawImage(m.img,k[0],k[1],k[2],k[3],k[4]*u,k[5]*u,k[2]*u,k[3]*u);c.retro=c.hd=1;if(window.H?.tiles)H.tiles[i]=c;tile[i]=c}
   const info=i=>of[i]
   return {BASE,has,ok,need,act,at,span,sz,top,body,fx,tile,reach,info,ids:Object.keys(of).map(Number)}
