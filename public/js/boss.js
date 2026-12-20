@@ -13,6 +13,8 @@ bossV3.forEach((b, k) => {
   const load = src => lateImg(src + '?v=20261215')
   b.body = load('assets/monsters/boss/' + b.key + '-body.png'); b.fx = load('assets/monsters/boss/' + b.key + '-fx.png')
   b.body.addEventListener('load', () => { if (window.H?.tiles) H.tiles[20 + k] = bossTile(k) })
+  // ตัดเอฟเฟกต์ทุกเฟรมเป็นภาพย่อยตอนโหลด · วาดจากแผ่น 3040×3840 ตรง ๆ ทุกเฟรมทำให้เกมกระตุก
+  b.fx.addEventListener('load', () => { const n = Math.max(...Object.values(b.clips).map(([s, c]) => s + c)); b.fc = []; for (let f = 0; f < n; f++) createImageBitmap(b.fx, f % 10 * 304, Math.floor(f / 10) * 192, 304, 192).then(c => { b.fc[f] = c }, () => { b.fc[f] = cropCell(b.fx, f % 10 * 304, Math.floor(f / 10) * 192, 304, 192) }) })
 })
 // Draw one boss frame. clip: idle / walk / run / attack / skill / ultimate, p: 0..1 through the clip; height = on-screen body height.
 function drawBossV3(g, i, clip, p, x, y, height) {
@@ -28,7 +30,7 @@ function drawBossV3(g, i, clip, p, x, y, height) {
     g.drawImage(bossHD, q * 256, 0, 256, 256, -cx, -bot, 256, 256); g.restore()
   } else { g.imageSmoothingEnabled = false; g.drawImage(b.body, f % 10 * 128, Math.floor(f / 10) * 128, 128, 128, Math.round(x + (dx - ax) * k), Math.round(y + (dy - ay) * k), 128 * k, 128 * k) }
   g.imageSmoothingEnabled = false
-  if (b.fx.naturalWidth) g.drawImage(b.fx, f % 10 * 304, Math.floor(f / 10) * 192, 304, 192, Math.round(x - fx * k), Math.round(y - fy * k), 304 * k, 192 * k)
+  const fc = b.fc?.[f]; if (fc) g.drawImage(fc, Math.round(x - fx * k), Math.round(y - fy * k), 304 * k, 192 * k)
   g.restore(); return true
 }
 // Still portrait (Retro HD art, or idle frame 0 before it loads) for the bestiary, boss gates and the battle queue: 200×220, crisp pixels.
