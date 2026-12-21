@@ -548,10 +548,10 @@ if(!u||a.busy||auto||a.end)return;if(u.foe){let v=a.actor?.skills[a.pick];if(a.t
 panel.scrollTop=0
 if(raid){a.busy=true;a.walk=0;a.startAt=performance.now();a.duration=1950/speed;ui(a,'กำลังเดินข้ามสะพาน · ระลอก '+raid.w);draw(a)}
 else if(a.nm)storyEnter(a)
-else if(entry&&window.Loading){entry=false;a.busy=true;ui(a,'กำลังโหลด…');Loading.run([lateImg.all(),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)])],{min:1000,label:'กำลังเตรียมสนามรบ…'}).then(()=>{if(!live(a))return;a.busy=false;opening(a);ui(a,guide(a));draw(a);bot(a)})}
+else if(entry&&window.Loading){entry=false;a.busy=true;ui(a,'กำลังโหลด…');Loading.run([lateImg.all(),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],{min:1000,label:'กำลังเตรียมสนามรบ…'}).then(()=>{if(!live(a))return;a.busy=false;opening(a);ui(a,guide(a));draw(a);bot(a)})}
 else{opening(a);ui(a,guide(a));draw(a);bot(a)}}
 // รอโมเดลโหลด แล้วให้ทีมวิ่งเข้าฉาก
-async function storyEnter(a){a.busy=true;a.wait=true;ui(a,'กำลังโหลดโมเดลฮีโร่…');draw(a);cutLoad(a.team.map(h=>h.i));await (window.Loading?Loading.run:(l=>Promise.all(l)))([nmCut(a.team.map(h=>h.i)),SM.need(a.team.map(h=>h.i)),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)])],entry?{min:1000,label:'กำลังเตรียมสนามรบ…'}:{delay:350,min:700,label:'กำลังเตรียมสนามรบ…'});entry=false;if(!live(a))return
+async function storyEnter(a){a.busy=true;a.wait=true;ui(a,'กำลังโหลดโมเดลฮีโร่…');draw(a);cutLoad(a.team.map(h=>h.i));await (window.Loading?Loading.run:(l=>Promise.all(l)))([nmCut(a.team.map(h=>h.i)),SM.need(a.team.map(h=>h.i)),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],entry?{min:1000,label:'กำลังเตรียมสนามรบ…'}:{delay:350,min:700,label:'กำลังเตรียมสนามรบ…'});entry=false;if(!live(a))return
 a.wait=false;a.inAt=performance.now();a.inMs=650/speed;sfxLoop('amb_sea',.5,()=>live(a)&&!a.end);sfxPlay(a.foes.some(f=>f.chief||isBossI(f.i))?'boss_roar':'go',{vol:.9});for(let q=0;q<4;q++)setTimeout(()=>live(a)&&sfxPlay('step_run',{vol:.6,gap:20,pan:-.3}),q*150/speed);ui(a,'เข้าสู่สนาม');await wait(650);if(!live(a))return;a.inAt=null;a.busy=false;opening(a);ui(a,guide(a));bot(a)}
 // ข้อความจากกติกากลาง → ตัวเลขและเอฟเฟกต์บนสนาม
 function battleSay(a,u,t,c,type,crit){let num=typeof t==='number',key=num&&u.foe&&a.sk&&!['poison','burn'].includes(type)?a.sk.key:['heal','ward','poison','burn','revive'].includes(type)?type:''
