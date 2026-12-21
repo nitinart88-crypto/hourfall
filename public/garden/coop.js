@@ -246,7 +246,7 @@ function killed(o,by,fst,kl){if(S.quiet)return;ev(3,by.i,o.i,fst?1:0,kl);S.hook.
 // ---- สกิล ----
 const ghost=f=>({x:f.x+f.f*(front(f)?46:f.d.r*.8),y:f.y,dead:1,full:1,hp:0})
 const SKo=(f,i)=>f.sk?SKILL[f.sk[i][0]][f.sk[i][1]]:SKILL[f.h][i]
-function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:.62,p:f.h===1&&i===2?.12:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
+function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:f.h===9&&i===1?.95:.62,p:f.h===1&&i===2?.12:f.h===9&&i===1?.45:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
 // ---- ของที่อยู่ในสนาม: กระสุน พื้นที่ กับดัก ป้อม ----
 // k: 0 เข็ม 1 หอกน้ำแข็ง 2 ค้อนโซ่ 3 ผีเสื้อ 4 ใบไม้ · 5 ระฆัง 6 พายุ 7 ยันต์ 8 กำแพง 9 หมอก 10 สวน 11 อุกกาบาต 12 ไฟพื้น 13 โดรน 14 กล่อง 15 ฟองเวลา 16 แสงเส้น 17 วงระเบิด
 // 18 มีดสั้น 19 ลูกแก้ว 20 โล่ชิ่ง 21 ระเบิดกาว 22 ลม/ราก
@@ -916,7 +916,7 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000,dt=Math.min
 
 // ---- โหลด ----
 const tint=(im,c)=>{const k=World.mk(im.width,im.height),q=k.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k}
-let got=0;const HDB={1:'body-02-mava-hd.webp?v=1',11:'body-12-tala-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')]),['far','pvp/far.webp'],['m','../assets/monsters/retro-v2.png'],['b','../assets/monsters/boss/retro-hd.png'],['_1','pvp/bg.webp'],['_2','pvp/faces.webp'],['_3','pvp/icons.webp'],['_4','pvp/busts.webp']],tot=L.length+SF.length,tick=()=>{got++;tx($('#ld span'),'กำลังโหลด '+Math.round(got/tot*100)+'%')}
+let got=0;const HDB={1:'body-02-mava-hd.webp?v=1',11:'body-12-tala-hd.webp?v=1',9:'body-10-sile-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')]),['far','pvp/far.webp'],['m','../assets/monsters/retro-v2.png'],['b','../assets/monsters/boss/retro-hd.png'],['_1','pvp/bg.webp'],['_2','pvp/faces.webp'],['_3','pvp/icons.webp'],['_4','pvp/busts.webp']],tot=L.length+SF.length,tick=()=>{got++;tx($('#ld span'),'กำลังโหลด '+Math.round(got/tot*100)+'%')}
 SF.forEach(n=>fetch('../assets/sfx/'+(SRC[n]||n)+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>{raw[n]=b;if(AC)AC.decodeAudioData(b.slice(0)).then(b=>buf[n]=b).catch(()=>{})}).catch(()=>{}).finally(tick))
 Promise.all(L.map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=()=>{IM[k]=i;if(k[0]==='h'){IM[k+'w']=tint(i,'#fff');IM[k+'f']=tint(i,'#8fe9ff')}tick();r()};i.onerror=()=>{tick();r()};i.src=u}))).then(()=>{art=World.build();dusk();coPrep();$('#ld').hidden=true;show('co');last=performance.now();requestAnimationFrame(loop)})
 // ---- ห้องเล่นกับเพื่อน ----

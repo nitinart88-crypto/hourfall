@@ -1,0 +1,102 @@
+{
+  "id": "sile",
+  "name": "Sile",
+  "frameWidth": 256,
+  "frameHeight": 256,
+  "anchor": [
+    128,
+    240
+  ],
+  "facing": "right",
+  "frameIndexBase": 0,
+  "clips": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 6,
+      "fps": 6,
+      "loop": true,
+      "columns": 6,
+      "rows": 1,
+      "events": {}
+    },
+    "run": {
+      "file": "run.png",
+      "frames": 8,
+      "fps": 12,
+      "loop": true,
+      "columns": 8,
+      "rows": 1,
+      "events": {}
+    },
+    "attack": {
+      "file": "attack.png",
+      "frames": 11,
+      "fps": 14,
+      "loop": false,
+      "columns": 11,
+      "rows": 1,
+      "events": {
+        "release": 5
+      }
+    },
+    "cast": {
+      "file": "cast.png",
+      "frames": 15,
+      "fps": 12,
+      "loop": false,
+      "columns": 15,
+      "rows": 1,
+      "events": {
+        "lantern": 5,
+        "release": 10
+      }
+    },
+    "big_skill": {
+      "file": "big_skill.png",
+      "frames": 24,
+      "fps": 12,
+      "loop": false,
+      "columns": 24,
+      "rows": 1,
+      "events": {
+        "open": 4,
+        "peak": 11,
+        "beats": [
+          13,
+          17
+        ],
+        "land": 21
+      }
+    },
+    "jump": {
+      "file": "jump.png",
+      "frames": 3,
+      "fps": 6,
+      "loop": false,
+      "columns": 3,
+      "rows": 1,
+      "events": {
+        "peak": 1
+      }
+    },
+    "walk": {
+      "file": "walk.png",
+      "frames": 8,
+      "fps": 8,
+      "loop": true,
+      "columns": 8,
+      "rows": 1,
+      "events": {}
+    }
+  },
+  "bindings": {
+    "A": "cast",
+    "S": "cast",
+    "D": "big_skill"
+  },
+  "skills": {
+    "A": "ผีเสื้อพิษ",
+    "S": "ปีกรัตติกาล",
+    "D": "ฝูงรัตติกาล"
+  }
+}
