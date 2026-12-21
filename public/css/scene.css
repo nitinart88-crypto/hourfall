@@ -1,0 +1,42 @@
+/* ทุกฉากเต็มจอ (js/scene.js) · โหลดหลังไฟล์ css อื่นทั้งหมด
+   หน้าที่มีภาพพื้นหลังสัดส่วนคงที่ (#hfp ภาพ 1672×941) ขยายให้ใหญ่ที่สุดที่ยังเห็นครบ จัดกลาง
+   ขอบข้างที่เหลือเติมด้วยภาพพื้นหลังเดียวกันแบบเบลอ (--sbg) จอไม่มีแถบดำ */
+
+/* กล่องหน้าหลักทุกแบบ: เต็มจอ ไม่มีกรอบ */
+dialog#panel:not(.scSmall):is(:has(#hfp),:has(#story),:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun),:has(#codex)){
+  width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;inset:0;
+  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#050816!important;overflow:hidden auto}
+dialog#panel:not(.scSmall):is(:has(#hfp),:has(#story),:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun),:has(#codex))::before{
+  content:'';position:fixed;inset:-6vmax;z-index:-1;background:var(--sbg,none) center/cover no-repeat,radial-gradient(ellipse at center,#18214e,#03050f 75%);filter:blur(28px) brightness(.5) saturate(1.15);pointer-events:none}
+dialog#panel:is(:has(#hfp),:has(#story),:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun))::backdrop{background:#03050f}
+
+/* หน้าภาพสัดส่วนคงที่ (ผจญภัย แผนที่ หอคอย สะพาน คลังฮีโร่ หออัญเชิญ สมุดมอนสเตอร์ ฯลฯ) · หน้าจัดทีมมีกติกาของตัวเองใน css/team.css */
+@media (min-aspect-ratio:1/1){
+  dialog#panel:has(#hfp:not(.p-team)),dialog#panel:has(#story){display:flex;align-items:center;justify-content:center}
+  dialog#panel:has(#hfp:not(.p-team)) #bodyPanel,dialog#panel:has(#story) #bodyPanel{flex:none;width:min(100vw,calc(100dvh * 1.73));margin:0!important}
+  #trip #hfp:not(.p-team){border-radius:0}
+}
+/* จอแนวตั้ง: หน้าเรียงลงล่างเต็มความกว้าง เลื่อนได้ */
+@media (max-aspect-ratio:1/1){
+  dialog#panel:has(#hfp:not(.p-team)) #bodyPanel,dialog#panel:has(#story) #bodyPanel{width:100vw;margin:0!important}
+}
+
+/* หน้ารายการ (อุปกรณ์ กระเป๋า สะพานแบบรายการ) ใช้เต็มจอ เว้นขอบเล็กน้อย */
+dialog#panel:not(.scSmall):is(:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun),:has(#codex)){padding:clamp(8px,1.2vw,18px)!important;background:linear-gradient(150deg,#14214d,#080f2b 70%)!important}
+dialog#panel:is(:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun),:has(#codex)) #bodyPanel{min-height:calc(100dvh - 2*clamp(8px,1.2vw,18px))}
+
+/* เข้าแบบนุ่มหลังหน้าโหลด */
+#bodyPanel.scIn{animation:scIn .28s ease-out}
+@keyframes scIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#bodyPanel.scIn{animation:none}}
+
+/* หน้าโหลดอยู่เหนือสวนเวลาลอยฟ้า */
+body.gardenOn #hfLoad{z-index:2147483600}
+
+/* อุปกรณ์และกระเป๋า: ใช้ความสูงเต็มจอ ตัวอักษรโตตามจอ */
+@media (min-aspect-ratio:1/1){
+  dialog#panel #ngp{height:calc(100dvh - 2*clamp(8px,1.2vw,18px))!important;font-size:clamp(15px,.95vw,19px)}
+  dialog#panel:has(#bag) #bodyPanel{display:flex;flex-direction:column}
+  dialog#panel #bag{flex:1;display:flex;flex-direction:column;font-size:clamp(14px,.9vw,18px)}
+  dialog#panel #bag .bagBody{flex:1;min-height:0}
+}
