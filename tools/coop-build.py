@@ -156,6 +156,7 @@ css='''<style>
 #co .cr{display:flex;flex-direction:column;gap:calc(12*var(--u));width:70%}#co .cr>div{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:calc(20*var(--u));padding:calc(10*var(--u)) calc(20*var(--u));border-radius:calc(18*var(--u));background:#231a4a;font-size:calc(26*var(--u))}#co .cr .fc{--s:calc(80*var(--u));position:static;margin:0}
 #co .cb>div:last-of-type+button,#co .cb button.bt{flex:none}
 #hud #f1{display:none}
+.fc{background-image:url(pvp/faces-card.webp?v=1)!important}
 #co .cbt{display:flex;gap:calc(30*var(--u));justify-content:center}
 html.co #core,html.co #sc span{font-size:calc(30*var(--u))!important}html.co #core{display:none!important}html.co #sc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(260*var(--u))}
 </style>'''
