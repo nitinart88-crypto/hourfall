@@ -105,9 +105,11 @@ rep("  if(b.k===47){","  if(b.k===50){const a=1-b.t/b.l;g.globalAlpha=a*.6;g.fil
 
 # ======== ภาพตัวละครชุดใหม่ HD (ช่อง 256) : Mava Clockbell ========
 rep("const L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png'])",
-    "const HDB={1:'body-02-mava-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')])")
+    "const HDB={1:'body-02-mava-hd.webp?v=1',11:'body-12-tala-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')])")
 rep("function sprite(im,fr,x,y,f,sx=1,sy=1){g.save();g.translate(x,y);g.scale(f*sx,sy);g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}",
     "function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;g.save();g.translate(x,y);g.scale(f*sx,sy);if(im.width>2000){const K=.31;g.drawImage(im,fr%10*256,(fr/10|0)*256,256,256,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}")
+rep("return A.m===2?q(22,11,t):A.m===3||A.m===5?q(34,15,t):q(50,24,t)}","const bg=BIG[f.h];return A.m===2?q(22,11,t):(bg!==undefined?A.i!==bg:A.m===3||A.m===5)?q(34,15,t):q(50,24,t)}")
+rep("function frm(f){","const BIG={1:2,11:0} // ท่าสกิลใหญ่ของภาพชุดใหม่: Mava ช่อง D, Tala ช่อง A\nfunction frm(f){")
 rep("if(f.s<0)return f.vy<-60?57:f.vy<140?58:61;","if(f.s<0){const hd=IM['h'+f.h]?.width>2000;return f.vy<-60?(hd?74:57):f.vy<140?(hd?75:58):(hd?76:61)}")
 rep("f.at={m:i+3,t:0,d:.62,p:.4,i,","f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:.62,p:f.h===1&&i===2?.12:.4,i,")
 rep("const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.36;","const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.4;")
@@ -135,6 +137,6 @@ setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hi
 e=s.rstrip();assert e.endswith('}');s=e[:-1]+TRYJS+'\n}\n'
 
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222d')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222e')
 open(G+'pvp-next.html','w').write(h)
 print('ok')
