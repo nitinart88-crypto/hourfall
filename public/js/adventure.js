@@ -118,9 +118,9 @@ const icoOre=(k,t=oreRecipes[k][0])=>`<i class="ico iore" role=img aria-label="$
 // การ์ดภาพมอนสเตอร์ (assets/monsters/cards.webp · 10×2 ใบ ใบละ 1:2 · ลำดับ 0-19) · mobArt = ภาพสี่เหลี่ยมจัตุรัสตัดจากการ์ด บอส 20+ ยังใช้สไปรต์
 const mcTop=[.5,.4,.3,.35,.45,.3,.4,.45,.45,.35,.3,.45,.2,.3,.3,.45,.35,.35,.4,.4]
 // ไอคอนหน้ามอนสี่เหลี่ยม assets/monsters/icons.webp (5×4 ช่อง ลำดับ 0-19)
-const mobArt=(n,t=monsters[n-1])=>n>=1&&n<=20?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/icons.webp?v=1) ${(n-1)%5/4*100}% ${(Math.floor((n-1)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:n>=26&&n<=41?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/ch2/icons2.webp?v=3) ${(n-26)%5/4*100}% ${(Math.floor((n-26)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:mobPic(n)
+const mobArt=(n,t=monsters[n-1])=>n>=21&&n<=25?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/boss1/icons.webp?v=1) ${(n-21)/4*100}% 0/500% 100% no-repeat #0a1330"></i>`:n>=1&&n<=20?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/icons.webp?v=1) ${(n-1)%5/4*100}% ${(Math.floor((n-1)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:n>=26&&n<=41?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/ch2/icons2.webp?v=3) ${(n-26)%5/4*100}% ${(Math.floor((n-26)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:mobPic(n)
 const mobCard=(n,t=monsters[n-1])=>n>=1&&n<=20?`<i class="mcard full" role=img aria-label="${t}" style="background-position:${(n-1)%10/9*100}% ${Math.floor((n-1)/10)*100}%"></i>`:''
-const mobPic=(n,anim=false,t=monsters[n-1])=>`<i class="mob${MM.has(n-1)?' hd':n<=20?' ch':''}${anim?' anim':''}" role=img aria-label="${t}" title="${t}" style="${!MM.has(n-1)&&n<=20?`background-position:${(n-1)%5*25}% ${(Math.floor((n-1)/5)/3*100).toFixed(2)}%`:`background-position-y:${MM.has(n-1)?MM.row(n-1)*100:(n-1)/24*100}%`}"></i>`
+const mobPic=(n,anim=false,t=monsters[n-1])=>n>=21&&n<=25?`<i class="mob b1${anim?' anim':''}" role=img aria-label="${t}" title="${t}" style="background-position-y:${(n-21)/4*100}%"></i>`:`<i class="mob${MM.has(n-1)?' hd':n<=20?' ch':''}${anim?' anim':''}" role=img aria-label="${t}" title="${t}" style="${!MM.has(n-1)&&n<=20?`background-position:${(n-1)%5*25}% ${(Math.floor((n-1)/5)/3*100).toFixed(2)}%`:`background-position-y:${MM.has(n-1)?MM.row(n-1)*100:(n-1)/24*100}%`}"></i>`
 const heroWalk=i=>`<canvas class=hsp width=64 height=64 data-i="${i}" role=img aria-label="${heroName(i)}"></canvas>`
 // Idle frames (0–5) cropped to the character (feet at 64,111 in each 160px cell), crisp pixels
 function hsp(){clearInterval(hsp.t);let cs=[...document.querySelectorAll('#hfp canvas.hsp')],f=0;if(!cs.length)return
@@ -533,7 +533,7 @@ let hp=Math.round(k.hp*(1+.05*(s.rank+stars()))*(1+(bo.hp||0)))
 let U=battler(i,k,mult,bo,!raid);U.st.h=hp;return {...U,i,j,front,hp,full:hp,x:sp[j][0],y:sp[j][1],lane:sp[j][1],base:Math.round(k.base*mult*atk)}})
 power*=foeK(raid?Math.min(80,10+raid.w):foeLv())*(!raid&&ch1()?ch1K(n):1)
 let small=!raid&&!ch1()&&s.team.length<3,ids=raid?raid.ids:lineup(m,n,d);if(small){ids=ids.slice(0,s.team.length+1);power*=.62+.12*s.team.length}
-let fy=y=>Math.round(170+(y-200)*.9),sb=!raid&&m===0&&prey<0?storyBoss(n):null,foes=ids.map((i,j)=>{let big=sb&&j===0,arel=big&&isBossI(i)&&d>0,hp=Math.round((raid?(raid.leader?4700:650):arel?995*sb.hp*.6:isBossI(i)?2890:sb?(big?995*sb.hp:995):boss()?690:995)*power*(!raid&&m===0?STORY_HP:1)),[x,y]=raid?.leader?[700,272]:(raid?foeSpots:gridFoes)(ids.length,!raid&&(boss()||!!sb))[j];return {i,j,hp,full:hp,x,y,foe:true,front:false,lane:y,buffs:[],v:[],big:!!big||isBossI(i),D:big||isBossI(i)?140:100,...(big?{atk:sb.atk*(arel?.7:1),scale:isBossI(i)?1.1:sb.scale,chief:sb.label}:{})}})
+let fy=y=>Math.round(170+(y-200)*.9),sb=!raid&&m===0&&prey<0?storyBoss(n):null,foes=ids.map((i,j)=>{let big=sb&&j===0,arel=big&&isBossI(i)&&d>0,hp=Math.round((raid?(raid.leader?4700:650):arel?995*sb.hp*.6:isBossI(i)?2890:sb?(big?995*sb.hp:995):boss()?690:995)*power*(!raid&&m===0?STORY_HP:1)),[x,y]=raid?.leader?[700,272]:(raid?foeSpots:gridFoes)(ids.length,!raid&&(boss()||!!sb))[j];return {i,j,hp,full:hp,x,y,foe:true,front:false,lane:y,buffs:[],v:[],big:!!big||isBossI(i),D:big||isBossI(i)?140:100,...(big?{atk:sb.atk*(arel?.7:1),scale:isBossI(i)&&!MM.c2(i)?1.1:sb.scale,chief:sb.label}:isBossI(i)&&MM.c2(i)?{scale:1.7}:{})}})
 foes.forEach(f=>f.front=f.x<(foes.some(q=>q.x<680)?680:999))
 MM.need(foes.map(f=>f.i))
 let a=r={raid,team,foes,L:1,get T(){return this.turn},rnd:Math.random,el:(u,f)=>u?multEl(affinity[u.i],beasts[f.i]):1,say:(u,t,c,type='',crit=false)=>battleSay(a,u,t,c,type,crit),stop:(f,k)=>{f.stop=k},actor:team[0],target:foes[0],turn:1,power,fx:[],tag:raid?'ระลอก '+raid.w:(m?'':diff[d]+' ')+floor(),pick:-1,lv:raid?Math.min(80,10+raid.w):foeLv()};a.actor=nextUp(a);paused=false;a.nm=!raid&&m===0 // Story Mode ใช้โมเดลชุดใหม่ (js/story-models.js)
@@ -616,7 +616,7 @@ g.restore()
 if(u.foe&&MM.ok(u.i)){
 let ht=u.hitAt?(now-u.hitAt)*.06:99,dt=u.deadAt&&!living(u)?(now-u.deadAt)*.084:-1,z=MM.sz(u.i,u.scale||1),A=dt>=0?'Death':pose?.mm?pose.A:ht<36&&!pose?'Hit':'Idle',tk=dt>=0?dt:pose?.mm?pose.t:A==='Hit'?ht:u.stop?0:now*.06+u.j*23,mv=A==='Idle'||A==='Run'?0:1
 MM.body(g,u.i,A,tk,x,y,z,pose?.fl,mv)
-if(isC2(u.i)&&(A==='Hit'||A==='Death'))MM.fx(g,u.i,tk,x,y,z,A)
+if(MM.c2(u.i)&&(A==='Hit'||A==='Death'))MM.fx(g,u.i,tk,x,y,z,A)
 if(ht<7&&dt<0){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.7*(1-ht/7);MM.body(g,u.i,A,tk,x,y,z,pose?.fl,mv);g.restore()}
 }else if(u.foe){
 let hk=a.nm&&u.hitAt?(now-u.hitAt)/190:9,dk=a.nm&&u.deadAt?(now-u.deadAt)/420:-1;g.save();if(hk<1)x+=15*Math.sin(hk*Math.PI)*(u.deadAt?1.6:1)+Math.sin(hk*26)*3*(1-hk);if(dk>=0){g.globalAlpha=Math.max(0,1-dk);x+=26*dk;y-=10*Math.sin(dk*3.1)}
@@ -638,7 +638,7 @@ if(!pose&&a.walk==null)aura(g,u,t)
 }
 if(a.pose){
  let {u,x,y,key,p,targets,seed}=a.pose
- if(a.pose.mm){if(a.pose.A==='Attack'||isC2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
+ if(a.pose.mm){if(a.pose.A==='Attack'||MM.c2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
 }
 for(let {u,pose,x,y,h} of all){
 if(pose||a.walk!=null||a.inAt||!living(u))continue
@@ -849,7 +849,9 @@ a.origin=null;if(id>=0){await skillCall(a,f,moveset[f.i]);if(!live(a))return}
 let raw=multEl(beasts[f.i],affinity[h.i])*(h.incoming*(.38+.58*a.power)*(isBossI(f.i)?1.55:1)*(f.atk||1)*(id===0?1.55:1)+(id===2?h.full*.06:0))
 // โมเดลใหม่โดน 3 จังหวะ แบ่งดาเมจเท่ากัน รวมเท่าการโจมตี 1 ครั้งเดิม · กระจกหรือปมผูกพันทำงานแล้วจังหวะที่เหลือไม่ลง
 let over=false,hitOn=(k=0,N=1)=>{if(over||!living(h)||!living(f))return;let mir=BR.val(a,h,'mirror'),bond=BR.val(a,h,'bond'),dmg=BR.takeHit(a,f,h,mir?raw:raw/N);if(mir||bond&&!BR.val(a,h,'bond'))over=true;if(a.nm)sfxPlay(dmg?(k===N-1?'hit_heavy':'hit_light'):'block',{vol:.75,pan:panX(h.x),gap:0})}
-if(MM.ok(f.i))await motionMon(a,f,h,hitOn);else{await motion(a,f,h,-1,id);if(live(a))hitOn()}
+// บอสบทที่ 1 ชุด V4: เทิร์นสกิลวนท่า สกิล 1 → สกิล 2 → ไม้ตาย (ดาเมจเท่าเดิม เปลี่ยนแค่ท่า)
+let A=id>=0&&isBossI(f.i)&&MM.c2(f.i)?['Skill','Skill2','Ultimate'][(f.sk=(f.sk||0)+1)%3===0?2:(f.sk%3)-1]:'Attack'
+if(MM.ok(f.i))await motionMon(a,f,h,hitOn,A);else{await motion(a,f,h,-1,id);if(live(a))hitOn()}
 if(!live(a))return
 if(!h.hp&&pas(h.i)===14&&!h.saved){h.saved=true;h.hp=Math.round(h.full*.25*passAmp(h.i));flash(a,h,'พลิกชะตา','#c7a1ff','revive')}
 if(id===1&&BR.foeAfflict(a,f,h,'slow',55)){h.cd[0]+=4;flash(a,h,'CD +4 วิ','#f7c876','slow')}

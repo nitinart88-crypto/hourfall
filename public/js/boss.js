@@ -11,7 +11,7 @@ const bossHDXf = [[[0.0,0.0,1.0,1.0],[0.0,0.0,1.0,1.0],[0.5,0.0,1.01,1.0],[0.5,0
 bossHD.addEventListener('load', () => { if (window.H?.tiles) bossV3.forEach((b, k) => { if (b.body.naturalWidth) H.tiles[20 + k] = bossTile(k) }) })
 bossV3.forEach((b, k) => {
   const load = src => lateImg(src + '?v=20261215')
-  b.body = load('assets/monsters/boss/' + b.key + '-body.png'); b.fx = load('assets/monsters/boss/' + b.key + '-fx.png')
+  b.body = load('assets/monsters/boss/' + b.key + '-body.png'); b.fx = new Image() // เอฟเฟกต์ชุดเก่าไม่โหลดแล้ว (บอสชุด V4 ใช้ของตัวเอง)
   b.body.addEventListener('load', () => { if (window.H?.tiles) H.tiles[20 + k] = bossTile(k) })
   // ตัดเอฟเฟกต์ทุกเฟรมเป็นภาพย่อยตอนโหลด · วาดจากแผ่น 3040×3840 ตรง ๆ ทุกเฟรมทำให้เกมกระตุก
   b.fx.addEventListener('load', () => { const n = Math.max(...Object.values(b.clips).map(([s, c]) => s + c)); b.fc = []; for (let f = 0; f < n; f++) createImageBitmap(b.fx, f % 10 * 304, Math.floor(f / 10) * 192, 304, 192).then(c => { b.fc[f] = c }, () => { b.fc[f] = cropCell(b.fx, f % 10 * 304, Math.floor(f / 10) * 192, 304, 192) }) })

@@ -22,11 +22,11 @@ function drawMonsterRetro(g, i, idx, x, y, size) {
   g.restore()
 }
 function drawMonster(g, i, clip, p, x, y, height) {
-  if (i >= 20 && typeof drawBossV3 === 'function') return drawBossV3(g, i, clip, p, x, y, height)
-  if (MM.ok(i)) { // ท่าวนตามเวลา ส่วนท่าตีบนสะพานใช้ช่วงฟันครั้งแรก (โดนเป้าที่ 60% ของท่า)
-    const A = { idle: 'Idle', walk: 'Walk', run: 'Run' }[clip] || 'Attack', z = MM.sz(i, height / (78 * monFit[i]))
+  if (MM.ok(i)) { // บอสบทที่ 1 ชุด V4 (id 20-24) ผ่าน C2 ด้วย · ยังโหลดไม่เสร็จใช้ภาพเดิม drawBossV3 // ท่าวนตามเวลา ส่วนท่าตีบนสะพานใช้ช่วงฟันครั้งแรก (โดนเป้าที่ 60% ของท่า)
+    const A = { idle: 'Idle', walk: 'Walk', run: 'Run' }[clip] || 'Attack', z = MM.sz(i, height / (78 * monFit[i]) * (i >= 20 && i < 25 ? .7 : 1)) // บอส V4 ภาพใหญ่กว่าชุดเดิม
     MM.body(g, i, A, A === 'Attack' ? MM.act(i, A).hits[0] - 20 + p * 33 : p * MM.act(i, A).len, x, y, z); return true
   }
+  if (i >= 20 && i < 25 && typeof drawBossV3 === 'function') return drawBossV3(g, i, clip, p, x, y, height)
   if (i < 20 && monRetro.naturalWidth) {
     const [start, n] = MonsterMotion.clips[clip] || MonsterMotion.clips.idle
     drawMonsterRetro(g, i, start + Math.max(0, Math.min(n - 1, Math.floor(n * p))), x, y, height * 128 / 96); return true

@@ -303,7 +303,7 @@ function bridgeDraw(b, now) {
       // โมเดลใหม่: ท่าล้มและท่าโดนตีจากไฟล์ท่า
       const react = !MM.ok(u.i) ? '' : !alive(u) ? 'Death' : !u.anim && T - (u.hit || -9) < .5 ? 'Hit' : ''
       g.globalAlpha = alive(u) || react ? 1 : .4; if (flash) g.filter = 'brightness(2)'
-      if (react) MM.body(g, u.i, react, (T - u.hit) * (react === 'Death' ? 84 : 72), x, y, MM.sz(u.i, h / (78 * monFit[u.i])), false, 1)
+      if (react) MM.body(g, u.i, react, (T - u.hit) * (react === 'Death' ? 84 : 72), x, y, MM.sz(u.i, h / (78 * monFit[u.i]) * (u.i >= 20 && u.i < 25 ? .7 : 1)), false, 1)
       else if (!drawMonster(g, u.i, clip, p, x, y, u.i >= 20 ? snap(h / 132) * 132 : snap(h / 96) * 96)) { const t0 = H.tiles[u.i]; if (t0) { const w = h * t0.width / t0.height; g.drawImage(t0, x - w / 2, y - h * .96, w, h) } }
       g.filter = 'none'; g.globalAlpha = 1
       if (u.elite && alive(u)) { g.font = 'bold 12px system-ui'; g.fillStyle = '#ff8f7a'; g.textAlign = 'center'; g.fillText('หัวหน้า', x, y - h - 22) }

@@ -268,3 +268,6 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 #hfp .hbCont small{font-size:.95cqw;color:#ffe7a3;white-space:nowrap}
 @media(max-aspect-ratio:1/1){#hfp .hbPlace.bridge .hbRec{left:50%;right:auto;transform:translateX(-50%)}#hfp .hbRec{top:-45.2cqw;font-size:2.6cqw;padding:.4cqw 2.2cqw}#hfp .hbPlace.story .hbRec{top:-60.6cqw;font-size:2.9cqw}
 #hfp .hbCont{position:static;grid-column:1/-1;width:auto;height:auto;margin:0 2cqw;padding:1.2cqw;gap:2.4cqw;border-radius:2cqw}#hfp .hbCont img{height:13cqw;border-radius:1.4cqw}#hfp .hbCont b{font-size:3.8cqw}#hfp .hbCont small{font-size:3cqw}}
+/* บอสบทที่ 1 ชุด V4 (ไอคอนเคลื่อนไหวในสมุดมอนสเตอร์ ฯลฯ) · 8 เฟรม × 5 แถว */
+.mob.b1{background-image:url('../assets/monsters/boss1/mob.webp?v=1');background-size:800% 500%;image-rendering:auto}.mob.b1.anim{animation-timing-function:steps(7)}
+#hfp.p-bridge .unit.foe .mob.b1{transform:scale(1.45);transform-origin:50% 100%}
