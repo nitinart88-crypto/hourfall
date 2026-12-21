@@ -11,7 +11,7 @@ rep("{n:'รัวเข็มวินาที',cd:6,t:'คอมโบ',r:[95
     "{n:'ฟันเหนือเสียง',cd:9,t:'พุ่งฟัน',q:1,r:[260,90],s:'cast',d:'พุ่งทะลุเป้าหมายไปมาแล้วฟัน 3 ครั้งรวดใน 1.5 วิ ทิ้งรอยเพลิงตามทาง ครั้งสุดท้ายระเบิดแสงแรงที่สุดและทำให้เกราะแตก'}")
 rep("f=>{f.fl={n:4,t:0}}],","(f,o)=>{f.ss={n:3,t:0,o}}],")
 rep("\n if(f.sw>0)for(const e of near(f,f.x,f.y-30,52))",
-    "\n if(f.ss){const q=f.ss;q.t-=dt;if(q.t<=0){q.n--;q.t=.46;const o=q.o,last=q.n<=0,x0=f.x,y0=f.y;let tg=null\n   if(o&&!o.dead&&Math.abs(o.x-f.x)<340&&Math.abs(o.y-f.y)<140){const d=Math.sign(o.x-f.x)||f.f;blink(f,o.x+d*50,o.s,o.y);f.f=-d;tg=o}\n   add({k:44,fx:1,x:x0,y:y0-30,x2:f.x,y2:f.y-30,by:f,team:f.team,l:.34});add({k:45,fx:1,x:tg?tg.x:f.x+f.f*56,y:(tg?tg.y:f.y)-34,r:last?150:110,f:f.f,last:last?1:0,by:f,team:f.team,l:.4});snd('slash',f===S.me?.55:.2);if(last){S.shake=Math.max(S.shake,f===S.me?7:3);snd('crit',f===S.me?.5:.2)}\n   for(const e of foes(f)){const cx=tg?tg.x:f.x+f.f*56;if(Math.abs(e.x-cx)<72&&Math.abs(e.y-f.y)<64){hurt(e,M(f,last?92:48),f,{kb:last?260:40});if(last&&!e.dead)e.br=3}}if(last)f.ss=null}}\n if(f.sw>0)for(const e of near(f,f.x,f.y-30,52))")
+    "\n if(f.ss){const q=f.ss;q.t-=dt;if(q.t<=0){q.n--;q.t=.46;const o=q.o,last=q.n<=0,x0=f.x,y0=f.y;let tg=null\n   if(o&&!o.dead&&Math.abs(o.x-f.x)<340&&Math.abs(o.y-f.y)<140){const d=Math.sign(o.x-f.x)||f.f;blink(f,o.x+d*50,o.s,o.y);f.f=-d;tg=o}\n   add({k:44,fx:1,x:x0,y:y0-30,x2:f.x,y2:f.y-30,by:f,team:f.team,l:.34});add({k:45,fx:1,x:tg?tg.x:f.x+f.f*56,y:(tg?tg.y:f.y)-34,r:last?150:110,f:f.f,last:last?1:0,by:f,team:f.team,l:.4});snd('slash',f===S.me?.55:.2);if(last){S.shake=Math.max(S.shake,f===S.me?7:3);snd('heavy',f===S.me?.5:.2)}\n   for(const e of foes(f)){const cx=tg?tg.x:f.x+f.f*56;if(Math.abs(e.x-cx)<72&&Math.abs(e.y-f.y)<64){hurt(e,M(f,last?92:48),f,{kb:last?260:40});if(last&&!e.dead)e.br=3}}if(last)f.ss=null}}\n if(f.sw>0)for(const e of near(f,f.x,f.y-30,52))")
 rep("hist:[],hp:0,sh:0,dead:RULE.dead,","hist:[],ss:null,hp:0,sh:0,dead:RULE.dead,")
 # --- Mava ช่อง S: คลื่นระฆังวิ่งไกล ---
 rep("{n:'เสียงสะเทือน',cd:7.5,t:'ผลัก',r:[150,55],s:'crush',d:'ตีระฆังส่งคลื่น ผลักศัตรูสองข้างกระเด็น ใช้ดันตกแท่นได้'}",
@@ -35,7 +35,97 @@ rep(" if(b.k===17)boom(h,b.x,b.y,b.r,b.by);if(b.k===16)beam(b,s,o)",
 # ลูกไฟตก (k41) วาดเองก่อนกระแทก · ไม่ให้ ent() ทั่วไปวาด k>=40
 rep("for(const b of S.ents)if((b.k<5||b.k>14&&b.k!==22)&&!VFX.ent(b)&&b.k!==15)ent(b)",
     "for(const b of S.ents)if(b.k<40&&(b.k<5||b.k>14&&b.k!==22)&&!VFX.ent(b)&&b.k!==15)ent(b)\n for(const b of S.ents){if(b.k===41&&b.t<.36){const p=Math.min(1,b.t/.34),M=[2,5,9,10].indexOf(b.by.h),c=['#ffe9b8','#9fe6ff','#c79bff','#ffb347'][M<0?3:M],x=b.x-150*(1-p)*(b.by.f||1),y=b.y-360*(1-p)-14;for(let i=1;i<6;i++)glo(x-(b.by.f||1)*-i*14*(1-p*.3),y-i*26,16-i*2,c,.45-i*.07);glo(x,y,26,c,.95);glo(x,y,12,'#ffffff',1)}\n  if(b.k===44){const a=1-b.t/b.l,dx=b.x2-b.x,L=Math.abs(dx)||1,d=Math.sign(dx)||1;g.save();g.globalCompositeOperation='lighter';for(const[w,c,al]of[[26,'#ff6a1f',.35],[14,'#ffb347',.6],[5,'#fff3c0',.95]]){const gr=g.createLinearGradient(b.x,0,b.x2,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,c);g.globalAlpha=a*al;g.strokeStyle=gr;g.lineWidth=w*a+1;g.lineCap='round';g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x2,b.y2);g.stroke()}g.globalAlpha=a*.55;g.fillStyle='#ff8fd0';g.beginPath();g.ellipse((b.x+b.x2)/2,b.y2+30,L/2+20,5,0,0,7);g.fill();for(let i=0;i<6;i++){g.globalAlpha=a*.8;g.fillStyle=i%2?'#ffd05c':'#ff7ac8';g.fillRect(b.x+dx*Math.random(),b.y-18+Math.random()*36,10+Math.random()*24,2)}g.restore();g.globalAlpha=1}\n  if(b.k===40){const a=Math.min(1,(b.l-b.t)*4);for(let i=0;i<3;i++){g.globalAlpha=a*(.85-i*.25);g.strokeStyle=i?'#ffe3b0':'#fff7e0';g.lineWidth=5-i;g.beginPath();g.ellipse(b.x-Math.sign(b.vx)*i*16,b.y-34,16+i*6,40+i*8,0,Math.sign(b.vx)>0?-1.2:1.95,Math.sign(b.vx)>0?1.2:4.35);g.stroke()}g.globalAlpha=1}}")
+
+# ======== สกิลเวอร์ 6 ท่า (สายกายภาพ) ========
+rep("hist:[],ss:null,hp:0,sh:0,dead:RULE.dead,","hist:[],ss:null,sq:null,hp:0,sh:0,dead:RULE.dead,")
+# ข้อความสกิล
+rep("{n:'ฆ้องเรียกศึก',cd:8,t:'รวบ',r:[205,90],s:'crush',d:'ตีฆ้องดูดศัตรูรอบตัวเข้ามากองรวมกันและเดินช้า ต่อด้วยเสียงสะเทือนได้ทันที'}",
+    "{n:'ระฆังสามกังวาน',cd:9.5,t:'คลื่นวงแหวน',r:[190,90],s:'crush',d:'ฟาดระฆังลงพื้น 3 ครั้ง คลื่นทองกว้างขึ้นทุกครั้งและทำให้ช้า ครั้งสุดท้ายระฆังยักษ์ตกครอบศัตรู ติดอยู่ 0.9 วิ'}")
+rep("{n:'ธรณีแยก',cd:8.5,t:'กระโดดทุบ',q:1,r:[230,150],s:'crush',d:'กระโดดใส่เป้าหมายแล้วทุบพื้น รอบจุดตกเกราะแตกและเดินช้า'}",
+    "{n:'ค้อนอุกกาบาต',cd:9.5,t:'ทุบจากฟ้า',q:1,r:[290,170],s:'crush',d:'กระโดดสูงพ้นจอ มีเงาเตือนจุดตก แล้วพุ่งทุบเหมือนอุกกาบาต ผลึกอเมทิสต์แทงขึ้นเป็นแนว เกราะแตกและเดินช้า'}")
+rep("{n:'ฉากอำลา',cd:9.5,t:'ล่องหน',r:[0,0],s:'ward',self:1,d:'ล่องหน 2.6 วิ วิ่งเร็วขึ้น การโจมตีครั้งถัดไปแรงมาก'}",
+    "{n:'ระบำร้อยมีด',cd:12,t:'ระบำ',q:1,r:[230,120],s:'cast',d:'หายตัวเป็นกลีบดอกไม้ โผล่แทงศัตรูรอบตัว 5 ครั้งจากหลายทิศ ระหว่างร่ายไม่โดนโจมตี จบด้วยกลีบดอกไม้ระเบิดทุกตัวที่โดน'}")
+rep("{n:'กำแพงเคลื่อนที่',cd:8.5,t:'ชาร์จ',r:[170,50],s:'ward',d:'ยกโล่วิ่งชน ดันศัตรูไปข้างหน้าทั้งกลุ่ม และได้โล่'}",
+    "{n:'กำแพงสามชั้น',cd:9,t:'พุ่งชน',r:[260,50],s:'ward',d:'ยกโล่พุ่งชนไกล ทิ้งภาพโล่ทอง 3 ชั้น ลากศัตรูติดไปด้วยแล้วระเบิดแสงรูปโล่ตอนจบ และได้โล่'}")
+rep("{n:'พุ่งสายฟ้า',cd:7,t:'พุ่ง',r:[210,50],s:'cast',d:'พุ่งทะลุศัตรูเป็นสายฟ้า ใช้หนีหรือไล่ก็ได้'}",
+    "{n:'สายฟ้าแปดทิศ',cd:9,t:'กระโดดสายฟ้า',q:1,r:[300,130],s:'cast',d:'กลายเป็นสายฟ้ากระโดดฟันศัตรูสูงสุด 4 ครั้งในพริบตา แล้วฟ้าผ่าลงทุกตัวที่โดนพร้อมกัน มึนสั้นๆ'}")
+rep("{n:'ก้าวเพลิงถอย',cd:6.5,t:'ถอยหนี',r:[85,60],s:'burn',d:'ระเบิดไฟตรงที่ยืนแล้วกระโดดถอยหลัง ศัตรูที่โดนติดไฟ'}",
+    "{n:'ดาบสุริยะแยกร่าง',cd:11,t:'แยกร่าง',q:1,r:[300,130],s:'burn',d:'แยกร่างเงาไฟ 3 ร่างพุ่งฟันเป้าหมายจาก 3 ทิศ ติดไฟ แล้วระเบิดเป็นเสาเพลิง'}")
+# การร่าย
+rep("[(f,o)=>{const T=.5,dx=clamp(o.x-f.x,-250,250),dy=clamp(o.y-f.y,-160,200);f.s=-1;f.jumps=2;f.vy=(dy-500*T*T)/T;f.fo={vx:dx/T,t:T,slam:1,v:M(f,135)};f.drop=-1}",
+    "[(f,o)=>{const T=.8,dx=clamp(o.x-f.x,-300,300),dy=clamp(o.y-f.y,-160,200);f.s=-1;f.jumps=2;f.vy=(dy-500*T*T)/T;f.fo={vx:dx/T,t:T,slam:1,met:1,v:M(f,140)};f.drop=-1;if(!S.quiet)add({k:49,fx:1,x:f.x+dx,y:o.y,r:150,by:f,team:f.team,l:T})}")
+rep("for(const e of near(f,f.x,f.y-30,100)){hurt(e,o.v,f,{area:1});e.br=4;e.slow=1.6}}",
+    "for(const e of near(f,f.x,f.y-30,o.met?150:100)){hurt(e,o.v,f,{area:1});e.br=4;e.slow=1.6}if(o.met&&!S.quiet){add({k:48,fx:1,x:f.x,y:f.y,r:150,by:f,team:f.team,l:.9});S.shake=Math.max(S.shake,f===S.me?9:4)}}if(o.tw){for(const e of o.hit)if(!e.dead){hurt(e,M(f,55),f);push(e,Math.sign(o.vx)*360,.3,-180)}if(!S.quiet)add({k:45,fx:1,x:f.x+Math.sign(o.vx)*40,y:f.y-36,r:120,f:Math.sign(o.vx),last:1,p1:11,p2:11,by:f,team:f.team,l:.4})}")
+rep("[f=>{shield(f,M(f,170),f);f.fo={vx:f.f*370,t:.62,ram:1,v:M(f,110),hit:[]}}",
+    "[f=>{shield(f,M(f,150),f);f.fo={vx:f.f*540,t:.62,ram:1,tw:1,v:M(f,80),hit:[]}}")
+rep("[f=>{f.fo={vx:f.f*760,t:.3,dash:1,v:M(f,140),hit:[]};f.jumps=0;f.inv=Math.max(f.inv,.18)}",
+    "[(f,o)=>{f.sq={k:'chain',n:4,t:0,hit:[],o};f.inv=Math.max(f.inv,.5)}")
+rep("f=>{fx(17,f.x,f.y-24,92,f,.5);for(const e of near(f,f.x,f.y-30,95)){hurt(e,M(f,140),f,{area:1});dot(e,f,16,0)}f.s=-1;f.vy=-270;f.jumps=1;f.fo={vx:-f.f*430,t:.34}}]",
+    "(f,o)=>{f.sq={k:'clone',n:3,t:.05,o}}]")
+rep("f=>{f.hide=2.6;f.dots=[];fx(17,f.x,f.y-30,60,f,.4)}","(f,o)=>{f.sq={k:'dance',n:5,t:0,m:[],o};f.inv=Math.max(f.inv,1.2);f.dots=[]}")
+# Mava ช่อง 3: หาตัว CAST[1][2] แล้วแทน
+i=s.index("const CAST0=[");row=s.index("\n",s.index("\n",i)+1)+1;j=s.index("\n",row)
+r=s[row:j];k=r.rfind(",f=>{fx(17,f.x,f.y-26,205,f,.45);")
+if k<0:sys.exit('mava cast not found')
+s=s[:row]+r[:k]+",f=>{f.sq={k:'bell',n:3,t:0}}],"+s[j:]
+# ลำดับท่า
+rep("\n if(f.ss){","\n if(f.sq)seqTick(f,dt);\n if(f.ss){")
+SEQ=r"""
+function seqTick(f,dt){const q=f.sq;q.t-=dt;if(q.t>0)return;const Q=!S.quiet
+ if(q.k==='bell'){const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.36;if(Q){add({k:46,fx:1,x:f.x,y:f.y,r:R,by:f,team:f.team,l:.5});snd('crush',f===S.me?.5:.2);S.shake=Math.max(S.shake,f===S.me?(last?8:4):2)}
+  for(const e of near(f,f.x,f.y-30,R)){hurt(e,M(f,last?55:38),f,{area:1});e.slow=Math.max(e.slow,1.4);if(last){stun(e,.9);if(Q)add({k:47,fx:1,x:e.x,y:e.y,r:46,by:f,team:f.team,l:1})}}if(q.n<=0)f.sq=null;return}
+ if(q.k==='dance'){q.n--;q.t=.2;const E=foes(f).filter(e=>!e.dead&&Math.abs(e.x-f.x)<250&&Math.abs(e.y-f.y)<140&&!(e.hide>0));if(!E.length){f.sq=null;return}
+  const e=E[(4-q.n)%E.length],sd=q.n%2?1:-1,x0=f.x,y0=f.y;blink(f,e.x+sd*44,e.s,e.y);f.f=-sd;f.inv=Math.max(f.inv,.3);hurt(e,M(f,23),f);if(!q.m.includes(e))q.m.push(e)
+  if(Q){add({k:44,fx:1,x:x0,y:y0-30,x2:f.x,y2:f.y-30,c:1,by:f,team:f.team,l:.3});add({k:45,fx:1,x:e.x,y:e.y-34,r:80,f:f.f,p1:8,p2:3,by:f,team:f.team,l:.3});snd('slash',f===S.me?.45:.18)}
+  if(q.n<=0){for(const m of q.m)if(!m.dead){hurt(m,M(f,40),f);if(Q)add({k:45,fx:1,x:m.x,y:m.y-34,r:88,f:1,last:1,p1:3,p2:8,by:f,team:f.team,l:.45})}f.sq=null}return}
+ if(q.k==='chain'){q.n--;q.t=.11;const E=foes(f).filter(e=>!e.dead&&!(e.hide>0)&&Math.hypot(e.x-f.x,e.y-f.y)<330);let e=E.filter(z=>!q.hit.includes(z)).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0]||E.find(z=>q.hit.includes(z))
+  if(!e){f.sq=null;return}const sd=e.x>f.x?1:-1;if(Q)fx(16,f.x,f.y-34,1,f,.35,e.x,e.y-34);blink(f,e.x+sd*30,e.s,e.y);f.f=-sd;hurt(e,M(f,34),f);q.hit.push(e);if(Q)snd('magic',f===S.me?.4:.15)
+  if(q.n<=0){for(const m of [...new Set(q.hit)])if(!m.dead){hurt(m,M(f,28),f,{area:1});stun(m,.35);if(Q)add({k:42,fx:1,x:m.x,y:m.y,r:36,by:f,team:f.team,l:.9})}if(Q)S.shake=Math.max(S.shake,f===S.me?6:2);f.sq=null}return}
+ if(q.k==='clone'){let o=q.o;if(!o||o.dead||Math.abs(o.x-f.x)>360)o=q.o=foes(f).filter(e=>!e.dead&&Math.abs(e.x-f.x)<320&&Math.abs(e.y-f.y)<140).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];if(!o){f.sq=null;return}
+  const i=3-q.n,D=[[-1,0],[1,0],[0,-1]][i];q.n--;q.t=.18;if(Q){add({k:44,fx:1,x:o.x+D[0]*190,y:o.y-30+D[1]*210,x2:o.x,y2:o.y-30,by:f,team:f.team,l:.32});add({k:45,fx:1,x:o.x,y:o.y-34,r:90,f:D[0]||f.f,p1:10,p2:10,by:f,team:f.team,l:.3});snd('slash',f===S.me?.4:.15)}
+  hurt(o,M(f,30),f);dot(o,f,10,0);if(q.n<=0){for(const e of near(f,o.x,o.y-30,95)){hurt(e,M(f,36),f,{area:1});dot(e,f,12,0)}if(Q)add({k:42,fx:1,x:o.x,y:o.y,r:62,by:f,team:f.team,l:1.2});f.sq=null}return}
+ f.sq=null}
+"""
+i=s.index("function tickSt(f,dt){");s=s[:i]+SEQ+s[i:]
+# AI: Roux ช่อง 2 / Ashen ช่อง 3
+rep("case 17:go=me<.45&&thr||ad>90&&ad<330&&me>.5;break","case 17:go=inr&&(ad<200||late);break")
+rep("case 100:case 102:","case 110:case 100:case 102:")
+# เสาไฟของ Ashen ย้ายไปเปลวสุริยะ
+rep("for(const[h,i]of[[2,0],[5,2],[9,1],[10,0]])","for(const[h,i]of[[2,0],[5,2],[9,1],[10,1]])")
+# ภาพ: k45 ใช้สีตามพารามิเตอร์ · k44 สีชมพู · ของใหม่ k46-k50
+rep("if(b.k===45){const big=b.last;light(0,","if(b.k===45){const big=b.last,P=b.p1??0,Q=b.p2??3;light(P,")
+s=s.replace("star(0,b.x,b.y,b.r*.45,big?.26:.18,o);slash(0,b.x,b.y,b.r,b.f,.24,o);slash(3,b.x,b.y-6,b.r*.85,-b.f,.24,o);shock(3,","star(P,b.x,b.y,b.r*.45,big?.26:.18,o);slash(P,b.x,b.y,b.r,b.f,.24,o);slash(Q,b.x,b.y-6,b.r*.85,-b.f,.24,o);shock(Q,")
+s=s.replace("emit(0,'spark',b.x,b.y,big?18:10,big?420:300,o);emit(3,'star',b.x,b.y,big?12:6,big?360:260,o);if(big){shock(0,b.x,b.y+30,b.r*1.05,.4,o);light(3,","emit(P,pick(TH[P][3]),b.x,b.y,big?18:10,big?420:300,o);emit(Q,pick(TH[Q][3]),b.x,b.y,big?12:6,big?360:260,o);if(big){shock(P,b.x,b.y+30,b.r*1.05,.4,o);light(Q,")
+rep(" if(b.k===43){slash(h,"," if(b.k===46){shock(1,b.x,b.y-24,b.r,.45,o);light(1,b.x,b.y-30,b.r*.8,.25,o);circle(1,b.x,b.y+1,b.r*.85,.5,o);emit(1,'spark',b.x,b.y-10,10,300,{ang:-PI/2,arc:1.4,...o})}\n if(b.k===48){for(let i=-3;i<=3;i++)spikes(6,b.x+i*40,b.y,i?36:52,.85,o);shock(6,b.x,b.y-10,b.r*1.2,.5,o);emit(6,'rock',b.x,b.y-20,16,380,{ang:-PI/2,arc:1,...o});light(6,b.x,b.y-40,b.r,.35,o)}\n if(b.k===43){slash(h,")
+rep("  if(b.k===44){const a=1-b.t/b.l,","  if(b.k===47){const a=Math.min(1,(b.l-b.t)*4),dy=Math.max(0,1-b.t/.18)*-160;g.save();g.translate(b.x,b.y+dy);g.globalAlpha=a*.85;g.fillStyle='#ffd05c55';g.strokeStyle='#ffe38a';g.lineWidth=4;g.beginPath();g.moveTo(-34,0);g.quadraticCurveTo(-34,-70,0,-76);g.quadraticCurveTo(34,-70,34,0);g.closePath();g.fill();g.stroke();g.fillStyle='#ffe38a';g.fillRect(-40,-4,80,7);g.beginPath();g.arc(0,-80,6,0,7);g.fill();g.restore();g.globalAlpha=1}\n  if(b.k===49){const p=b.t/b.l,r=b.r*(.45+.55*p);g.globalAlpha=.25+.45*p;g.fillStyle='#2a0f3a';g.beginPath();g.ellipse(b.x,b.y,r,r*.18,0,0,7);g.fill();g.strokeStyle='#c45cff';g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.ellipse(b.x,b.y,b.r,b.r*.18,0,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1}\n  if(b.k===44){const a=1-b.t/b.l,")
+rep("for(const[w,c,al]of[[26,'#ff6a1f',.35],[14,'#ffb347',.6],[5,'#fff3c0',.95]])","for(const[w,c,al]of(b.c?[[26,'#ff3f9e',.35],[14,'#ff9fd6',.6],[5,'#fff0fa',.95]]:[[26,'#ff6a1f',.35],[14,'#ffb347',.6],[5,'#fff3c0',.95]]))")
+# Tala ภาพโล่ซ้อนระหว่างพุ่ง
+rep("\n if(f.sq)seqTick(f,dt);","\n if(f.sq)seqTick(f,dt);if(f.fo&&f.fo.tw&&!S.quiet){f.fo.ti=(f.fo.ti||0)-dt;if(f.fo.ti<=0){f.fo.ti=.09;add({k:50,fx:1,x:f.x,y:f.y,f:Math.sign(f.fo.vx),by:f,team:f.team,l:.4})}}")
+rep("  if(b.k===47){","  if(b.k===50){const a=1-b.t/b.l;g.globalAlpha=a*.6;g.fillStyle='#ffd05c33';g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.roundRect(b.x+b.f*18-14,b.y-74,28,66,10);g.fill();g.stroke();g.globalAlpha=1}\n  if(b.k===47){")
+
+# ======== โหมดลองสกิล ========
+TRYJS=r"""
+// ======== โหมดลองสกิล: เลือกฮีโร่ ยืนตีหุ่น 3 ตัว ไม่ตาย คูลดาวน์ไว ========
+const TRY={on:0,h:0,fast:1,move:0}
+;(()=>{const st=document.createElement('style');st.textContent=`#tryp{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif}#tryp[hidden]{display:none}#tryp .tpb{display:flex;flex-direction:column;align-items:center;gap:18px;padding:26px 30px;border-radius:24px;background:#1d1640;border:3px solid #6b5aa8;color:#fff3d6;max-width:92vw}#tryp h2{margin:0;color:#ffd56b;font-size:28px}#tryp p{margin:0;color:#d9ceff;font-size:15px}#tryp .tpg{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}#tryp .tpg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:14px;border:3px solid #6b5aa8;background:#231a4a;color:#fff;font:inherit;font-size:14px;cursor:pointer}#tryp .tpg button:hover{border-color:#ffd56b}#tryp .tpg .fc{--s:74px;position:static;margin:0;border-radius:10px}#tryb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;display:flex;gap:8px;font-family:Mitr,sans-serif}#tryb[hidden]{display:none}#tryb button{padding:7px 14px;border-radius:20px;border:2px solid #ffd56b;background:#1d1640e6;color:#fff3d6;font:inherit;font-size:14px;cursor:pointer}#tryb button.off{border-color:#6b5aa8;color:#b9addf}#tryt{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:40;padding:4px 16px;border-radius:14px;background:#1d1640d9;color:#ffd56b;font:15px Mitr,sans-serif}#tryt[hidden]{display:none}#trb{position:absolute;left:calc(960*var(--u));top:calc(20*var(--u));width:calc(400*var(--u));height:calc(120*var(--u));font-size:calc(42*var(--u))}`;document.head.append(st)
+ const p=document.createElement('div');p.id='tryp';p.hidden=true;document.body.append(p)
+ const b=document.createElement('div');b.id='tryb';b.hidden=true;b.innerHTML='<button data-a=h>เปลี่ยนฮีโร่</button><button data-a=f>คูลดาวน์ไว</button><button data-a=m class=off>หุ่นขยับ</button><button data-a=x>ออก</button>';document.body.append(b)
+ const t=document.createElement('div');t.id='tryt';t.hidden=true;t.textContent='โหมดลองสกิล · กด A S D ใส่หุ่น';document.body.append(t)
+ b.onclick=e=>{const a=e.target.dataset?.a;if(!a)return;beep('tick',.4);if(a==='h')tryPick();if(a==='f'){TRY.fast^=1;e.target.classList.toggle('off',!TRY.fast)}if(a==='m'){TRY.move^=1;e.target.classList.toggle('off',!TRY.move)}if(a==='x')tryExit()}
+ const fr=$('#fr');if(fr){const tb=document.createElement('button');tb.id='trb';tb.className=fr.className;tb.innerHTML='<span>ลองสกิล</span>';fr.after(tb);tb.onclick=()=>{beep('tick',.4);tryPick()}}
+ if(/[?&]try/.test(location.search))setTimeout(tryPick,1500)})()
+function tryPick(){const el=$('#tryp');el.hidden=false;el.innerHTML=`<div class=tpb><h2>โหมดลองสกิล</h2><p>เลือกฮีโร่ แล้วลองสกิลใส่หุ่น 3 ตัว · ไม่มีใครตาย · หุ่นที่ล้มจะกลับมาเอง</p><div class=tpg>${ORD.map(h=>`<button data-h="${h}">${fc(h)}<b>${HERO[h].name}</b></button>`).join('')}</div><button class="bt s tpx">ปิด</button></div>`
+ el.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{beep('go',.5);el.hidden=true;tryGo(+x.dataset.h)});el.querySelector('.tpx').onclick=()=>{beep('tick',.4);el.hidden=true}}
+function tryGo(h){audio();const o=ORD.filter(x=>x!==h);TRY.on=1;TRY.h=h;team=[h,...o.slice(0,4)];me=h;Game.setup(team,o.slice(4,9),h);const S=Game.S;S.len=1e9;S.core.t=1e9;S.phase='count';enter();show('hud');trySpot(true);$('#tryb').hidden=false;$('#tryt').hidden=false}
+function tryExit(){TRY.on=0;$('#tryb').hidden=true;$('#tryt').hidden=true;S.phase='idle';show('team')}
+function trySpot(all){const m=S.me;if(!m)return;const E=S.F.filter(f=>f.team!==m.team),side=m.x>W-500?-1:1;E.forEach((e,k)=>{if(k<3){if(all||e.dead){Object.assign(e,{dead:0,hp:e.full,sh:0,dots:[],st:0,fz:0,at:null,fo:null});e.x=clamp(m.x+side*(170+k*80),20,W-20);e.y=m.y-20;e.s=-1;e.vx=e.vy=0;e.f=-side}}else{e.x=W-30;e.dead=0;e.st=9}});for(const f of S.F)if(f.team===m.team&&f!==m){f.x=30;f.st=9;f.dead=0}}
+setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hidden){TRY.on=0;$('#tryb').hidden=true;$('#tryt').hidden=true}return}const m=S.me;if(!m)return;S.len=S.time+599;m.hp=m.full;if(m.dead){m.dead=.01}
+ if(TRY.fast)for(let i=0;i<3;i++)m.cd[i]=Math.min(m.cd[i],.6)
+ for(const f of S.F)if(f!==m){if(f.team===m.team){f.st=Math.max(f.st,1);f.at=null}else{const k=S.F.filter(e=>e.team!==m.team).indexOf(f);if(k>=3){f.st=Math.max(f.st,1);f.at=null;f.x=W-30;continue}if(!TRY.move){f.st=Math.max(f.st,.4);f.at=null;f.fo=null;f.sq=null;f.ss=null;f.cd=[99,99,99]}if(f.dead)setTimeout(()=>trySpot(false),700)}}},60)
+"""
+e=s.rstrip();assert e.endswith('}');s=e[:-1]+TRYJS+'\n}\n'
+
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222a')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222c')
 open(G+'pvp-next.html','w').write(h)
 print('ok')
