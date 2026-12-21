@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="th"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOURFALL ในใจ • MiracleB</title>
+<!DOCTYPE html><html lang="th"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><script>/* มือถือ/แท็บเล็ต: วางหน้าเหมือนจอคอม (กว้างอย่างน้อย 1280 px สูงราว 720) แล้วย่อให้พอดีจอ · เล่นแนวนอนเท่านั้น (js/phone.js) */(()=>{const m=document.querySelector('meta[name=viewport]'),S=screen,phone=matchMedia('(pointer:coarse)').matches&&Math.min(S.width,S.height)<900;if(!phone)return;document.documentElement.classList.add('phone');const fit=()=>{const w=Math.max(S.width,S.height),h=Math.min(S.width,S.height);m.content='width='+Math.max(1280,Math.round(720*w/h))+',viewport-fit=cover'};fit();addEventListener('orientationchange',()=>setTimeout(fit,250))})()</script><title>HOURFALL ในใจ • MiracleB</title>
 <meta name="claude:search" content="HOURFALL is a browser idle RPG set in a floating clockwork city. Players pick heroes, build their skills and gear, and fight turn-based battles in a campaign, a star tower, an auto mine and a raid bridge. A side-scrolling sky garden map adds a platform adventure with Kiran and a playable 5v5 hero battle with three skills per hero, against AI or with friends in a live room. Bright anime pixel-art style with a Thai and Chinese theme song.">
-<link rel=icon href="assets/heroes/icon-01-kiran.png">
+<link rel=icon href="assets/heroes/icon-01-kiran.png"><link rel=manifest href="manifest.webmanifest"><meta name=theme-color content="#050816"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><link rel=apple-touch-icon href="assets/ui/app-icon-512.png">
 <link rel=stylesheet href="css/style.css?v=20261217q">
 <link rel=stylesheet href="css/features.css?v=20261217x">
 <link rel=stylesheet href="css/ux.css?v=20261221b"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
@@ -8,10 +8,10 @@
 <link rel=stylesheet href="css/lobby.css?v=20261217zn">
 <link rel=stylesheet href="css/chapter1.css?v=20261221b">
 <link rel=stylesheet href="css/team.css?v=20261217w">
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261221b">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261221e">
 <div id=gallery hidden></div>
 <div id=dock><b>HOURFALL</b><button id=items onclick="H.atelier()">✦ ไอเทม</button><button id=back onclick="home()">⌂ กลับเมือง</button><button id=arrange onclick="H.arrange(0)">จัดทีม</button><select id=tracks aria-label="เพลง"></select><button id=play onclick="toggleMusic()">▶</button><input id=vol type=range min=0 max=100 value=60 aria-label="ระดับเพลง"><button onclick="lyrics()">♫ เนื้อเพลง</button><button onclick="config()">⚙ เสียง</button></div>
-<main><div id=city><div id=balance></div></div><iframe id=world title="Build Studio" hidden></iframe>
+<div id=rotate role=alert><i aria-hidden=true></i><b>หมุนโทรศัพท์เป็นแนวนอน</b><small>HOURFALL เล่นได้เฉพาะแนวนอน</small></div><main><div id=city><div id=balance></div></div><iframe id=world title="Build Studio" hidden></iframe>
 <button id=caption onclick="lyrics()"></button><div id=mini class=row></div></main>
 <div id=launch><div class=loginArt>
 <img src="assets/bg/login.webp" alt="HOURFALL หน้าเข้าสู่ระบบ: Kiran ยืนมองนครนาฬิกาลอยฟ้า">
@@ -59,7 +59,7 @@
 <script src="js/bridge.js?v=20261221a"></script>
 <script src="js/gear.js?v=20261220z"></script>
 <script src="js/raid.js?v=20261219a"></script>
-<script src="js/ux.js?v=20261221a"></script>
+<script src="js/ux.js?v=20261221b"></script>
 <script src="js/story-data.js?v=20261220x"></script>
 <script src="js/story.js?v=20261220x"></script>
 <script src="js/tutor.js?v=20261220b"></script>
@@ -68,6 +68,7 @@
 <script src="js/quest.js?v=20261218z"></script>
 <script src="js/garden.js?v=20261217z"></script>
 <script src="js/scene.js?v=20261221a"></script>
+<script src="js/phone.js?v=20261221b"></script>
 <script src="js/login.js?v=20261215f"></script>
 <script src="js/boot.js?v=20261215b"></script>
 </html>

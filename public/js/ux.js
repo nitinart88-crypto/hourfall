@@ -207,7 +207,7 @@ function comingSoon(title, text) { pop('soon', title, `<div class=soon><b>เร
   const ready = () => { if (frame().kitQuiet) refreshLobby(); else setTimeout(ready, 200) }
   ready()
   setInterval(() => { if (!panel.open && !city.hidden && !document.hidden) refreshLobby() }, 4000)
-  document.body.insertAdjacentHTML('beforeend', '<div id=rotate><b>⟳</b><p>หมุนจอเป็นแนวนอนเพื่อเล่น HOURFALL</p><button onclick="this.parentNode.classList.add(\'off\')">เล่นแนวตั้งต่อ</button></div>')
+  // หน้าหมุนจอย้ายไป index.html (#rotate) + css/scene.css · บังคับแนวนอนบนมือถือ ไม่มีปุ่มเล่นแนวตั้งต่อแล้ว
 }
 // หยุดกลีบดอกไม้และแสงในหน้าเมืองระหว่างเปิดหน้าต่าง (ฉากต่อสู้ไม่ต้องวาดเมืองซ้ำข้างหลัง)
 new MutationObserver(() => document.documentElement.classList.toggle('dlgOpen', panel.open)).observe(panel, { attributes: true, attributeFilter: ['open'] })

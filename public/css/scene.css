@@ -40,3 +40,14 @@ body.gardenOn #hfLoad{z-index:2147483600}
   dialog#panel #bag{flex:1;display:flex;flex-direction:column;font-size:clamp(14px,.9vw,18px)}
   dialog#panel #bag .bagBody{flex:1;min-height:0}
 }
+
+/* มือถือแนวตั้ง: บังทั้งจอ ให้หมุนเป็นแนวนอน (index.html ใส่คลาส html.phone) */
+#rotate{display:none}
+@media (orientation:portrait){html.phone #rotate{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;background:radial-gradient(ellipse at center,#1b2557,#050816 75%);color:#ffe7a3;font:700 4.2vw 'Noto Sans Thai',Tahoma,sans-serif;text-align:center}
+  html.phone #rotate small{font-size:3vw;color:#c9d3f2;font-weight:500}
+  html.phone #rotate i{width:16vw;height:27vw;border:1.2vw solid #ffe7a3;border-radius:2.6vw;position:relative;animation:rotPh 2.2s ease-in-out infinite}
+  html.phone #rotate i:after{content:'';position:absolute;left:50%;bottom:1.4vw;width:3vw;height:3vw;margin-left:-1.5vw;border-radius:50%;background:#ffe7a3}
+  html.phone body{overflow:hidden}html.phone body>*:not(#rotate),html.phone dialog,html.phone #hfLoad{visibility:hidden!important}}
+@keyframes rotPh{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+/* มือถือ: ปุ่มเต็มจอในหน้าต่อสู้ซ่อนไว้ (เต็มจอแล้วหน้ากลับไปกว้างเท่ามือถือ) */
+html.noFs #war button.fs{display:none}

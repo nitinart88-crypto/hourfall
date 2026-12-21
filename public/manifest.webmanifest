@@ -1,0 +1,11 @@
+{
+  "name": "HOURFALL · Chronos City",
+  "short_name": "HOURFALL",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [{ "src": "assets/ui/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
