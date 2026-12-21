@@ -47,7 +47,7 @@ const Loading = (() => {
   // ตอนกดเข้าเกม: ภาพหน้าแรกที่จะเห็น เสียง ฟอนต์ และรูปไอเทม (ผู้เล่นใหม่โหลดฉาก 1-1 ด้วย)
   function boot() {
     let fresh = false; try { fresh = H.needsStarter() } catch {}
-    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', 'assets/bg/city-lobby-ui.webp?v=2', 'assets/monsters/cards.webp',
+    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', 'assets/bg/city-lobby-ui.webp?v=3', 'assets/monsters/cards.webp',
       ...(fresh ? ['assets/vn/s01.webp', 'assets/vn/K.webp', 'assets/vn/ui-dialogue.webp', 'assets/vn/ui-act.webp'] : ['assets/story/map.webp?v=3'])], { min: 1800, label: fresh ? 'กำลังเปิดบทที่ 1 · วินาทีที่หายไป' : 'กำลังเข้าสู่นครเหนือเมฆ' })
   }
   // สะพานนิรันดร์: ทุกครั้งที่ผู้เล่นกดเข้า ขึ้นหน้าโหลดอย่างน้อย 1 วิ (ไประลอกต่อเองไม่ต้อง)

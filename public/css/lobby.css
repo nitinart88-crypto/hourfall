@@ -49,10 +49,17 @@ body:has(#city:not([hidden]))::before{content:'';position:fixed;inset:-60px;z-in
 #lobArtIn{position:absolute;left:10.053%;top:.119%;width:79.893%;aspect-ratio:1672/941;container-type:inline-size}
 #lobL,#lobR{position:absolute;top:50%;width:min(100%,calc(100dvh*1.7768));aspect-ratio:1672/941;transform:translateY(-50%);container-type:inline-size;pointer-events:none;z-index:1}
 #lobL{left:0;background:linear-gradient(90deg,#0b0a1e80,#0b0a1e38 9%,#0b0a1e00 15%)}#lobR{right:0;z-index:2}
-#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=2) 0 0/100% 100% no-repeat;pointer-events:none}
+#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=3) 0 0/100% 100% no-repeat;pointer-events:none}
 #lobL::before{clip-path:inset(0 50% 0 0)}#lobR::before{clip-path:inset(0 0 0 50%)}
 #lobL>:not(.lobGlow):not(.lobPetal),#lobR>:not(.lobGlow):not(.lobPetal){pointer-events:auto}
 #city button .lobLbl{display:block!important;position:absolute;left:44%;top:50%;transform:translateY(-50%);font:600 1.32cqw/1 Georgia,'Times New Roman',serif;color:#fff6e2;letter-spacing:.02cqw;text-shadow:0 0 .35cqw #12082a,0 0 .8cqw #12082acc,0 .08cqw .1cqw #000;pointer-events:none;white-space:nowrap}
 body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lobby-wide.webp?v=1)}
 #city button .lobLbl.bot{left:50%;top:85%;transform:translate(-50%,-50%);font-size:1.12cqw}
 #city button .lobLbl.adv{top:87.5%;font-style:italic;font-size:1.3cqw;color:#ffe08a;text-shadow:0 0 .35cqw #3a1a00,0 0 .8cqw #2a1000cc,0 .08cqw .1cqw #000}
+/* แถบทรัพยากรชุดใหม่ (assets/ui/res) */
+#city .lobRes{position:absolute;z-index:2;pointer-events:none!important;border-radius:9cqw;background:linear-gradient(#2a5aa6,#143779 42%,#0d2558);border:.16cqw solid #e9bc5e;box-shadow:inset 0 0 0 .1cqw #0a1940,inset 0 .25cqw .2cqw #ffffff1f,0 .15cqw .45cqw #0009}
+#city .lobRes img{position:absolute;left:4%;top:50%;height:124%;transform:translateY(-52%);filter:drop-shadow(0 .08cqw .15cqw #0008)}
+#city .lobRes .lobPlus{display:block;padding:0;margin:0;width:auto;position:absolute;right:4.5%;top:50%;height:74%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:.13cqw solid #f2c565;background:radial-gradient(#1b3f86,#0f2860)}
+#city .lobRes .lobPlus::before,#city .lobRes .lobPlus::after{content:'';position:absolute;left:50%;top:50%;width:52%;height:13%;background:#ffe08a;border-radius:.1cqw;transform:translate(-50%,-50%)}#city .lobRes .lobPlus::after{transform:translate(-50%,-50%) rotate(90deg)}
+#city #lobEnergy,#city #balance,#city #hudGem{font:700 1.45cqw Georgia,'Times New Roman',serif!important;color:#fff4dc!important;text-shadow:0 .1cqw .2cqw #000a}
+#city #hudGem{padding:0!important}
