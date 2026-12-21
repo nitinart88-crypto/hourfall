@@ -132,7 +132,7 @@ open(G+'coop.js','w').write(s)
 
 # ---------- HTML ----------
 h=open(G+'pvp.html').read()
-import re as _r;h=_r.sub(r'<script src="pvp\.js\?v=[0-9a-z]+"></script>','<script src="coop.js?v=20261221e"></script>',h)
+import re as _r;h=_r.sub(r'<script src="pvp\.js\?v=[0-9a-z]+"></script>','<script src="coop.js?v=20261222a"></script>',h)
 h=re.sub(r'<title>[^<]*</title>','<title>ผจญภัยร่วมทีม · สวนเวลาลอยฟ้า</title>',h)
 sec='''<section class="scr dk" id="co" hidden><div class="st"><div class="hd"><button class="rb home" aria-label="กลับหน้าหลัก"><i class="ic" style="--i:5;--s:calc(84*var(--u))"></i></button>ผจญภัยร่วมทีม · ตามรอยเวลา</div><div class="cb"></div></div></section>
 '''
