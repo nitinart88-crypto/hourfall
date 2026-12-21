@@ -49,17 +49,34 @@ body:has(#city:not([hidden]))::before{content:'';position:fixed;inset:-60px;z-in
 #lobArtIn{position:absolute;left:10.053%;top:.119%;width:79.893%;aspect-ratio:1672/941;container-type:inline-size}
 #lobL,#lobR{position:absolute;top:50%;width:min(100%,calc(100dvh*1.7768));aspect-ratio:1672/941;transform:translateY(-50%);container-type:inline-size;pointer-events:none;z-index:1}
 #lobL{left:0;background:linear-gradient(90deg,#0b0a1e80,#0b0a1e38 9%,#0b0a1e00 15%)}#lobR{right:0;z-index:2}
-#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=3) 0 0/100% 100% no-repeat;pointer-events:none}
+#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=4) 0 0/100% 100% no-repeat;pointer-events:none}
 #lobL::before{clip-path:inset(0 50% 0 0)}#lobR::before{clip-path:inset(0 0 0 50%)}
 #lobL>:not(.lobGlow):not(.lobPetal),#lobR>:not(.lobGlow):not(.lobPetal){pointer-events:auto}
-#city button .lobLbl{display:block!important;position:absolute;left:44%;top:50%;transform:translateY(-50%);font:600 1.32cqw/1 Georgia,'Times New Roman',serif;color:#fff6e2;letter-spacing:.02cqw;text-shadow:0 0 .35cqw #12082a,0 0 .8cqw #12082acc,0 .08cqw .1cqw #000;pointer-events:none;white-space:nowrap}
 body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lobby-wide.webp?v=1)}
 #city button .lobLbl.bot{left:50%;top:85%;transform:translate(-50%,-50%);font-size:1.12cqw}
 #city button .lobLbl.adv{top:87.5%;font-style:italic;font-size:1.3cqw;color:#ffe08a;text-shadow:0 0 .35cqw #3a1a00,0 0 .8cqw #2a1000cc,0 .08cqw .1cqw #000}
-/* แถบทรัพยากรชุดใหม่ (assets/ui/res) */
+/* ไอคอนวาดมือ (assets/ui/lob) ตามแบบ HOURFALL-Painted-Lobby */
+#city button.lobIc{border-radius:1cqw}#city button.lobIc:hover,#city button.lobIc:focus-visible{background:radial-gradient(closest-side,#fff3c433,transparent)}
+#city button.lobIc .lobImg{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 .12cqw .25cqw #0009);transition:transform .15s}
+#city button.lobIc:hover .lobImg{transform:scale(1.07)}
+#city button .lobLbl{display:block!important;position:absolute;pointer-events:none;white-space:nowrap;font:500 1.62cqw/1 Georgia,'Times New Roman',serif;color:#fff7e6;letter-spacing:.03cqw;text-shadow:0 0 .3cqw #120a2c,0 0 .9cqw #120a2ccc,0 .1cqw .12cqw #000}
+#city button .lobDiv{position:absolute;pointer-events:none;height:auto;opacity:.95}
+#city button.side .lobImg{left:4%;top:8%;width:40%;height:80%}
+#city button.side .lobLbl{left:50%;top:48%;transform:translateY(-50%)}
+#city button.side .lobDiv{left:2%;bottom:-6%;width:58%}
+#city button.bot .lobImg{left:12%;top:0;width:76%;height:55%}
+#city button.bot .lobLbl{left:50%;top:79%;transform:translate(-50%,-50%);font-size:1.5cqw}
+#city button.bot .lobDiv{left:4%;top:60%;width:92%}
+#city button.bot.adv .lobImg{left:6%;top:0;width:88%;height:64%}
+#city button.bot.adv .lobLbl{top:83%;font-style:italic;font-weight:700;font-size:1.62cqw;color:#ffe08a;text-shadow:0 0 .35cqw #3a1a00,0 0 .9cqw #2a1000cc,0 .1cqw .12cqw #000}
+#city button.bot.adv .lobDiv{top:67%}
+#city button.top .lobImg{inset:6%;width:88%;height:88%}
+#city .lobBotBg{position:absolute;left:44%;right:0;top:76%;bottom:-1%;z-index:0;pointer-events:none!important;background:linear-gradient(0deg,#0a1030ee,#0a1030b8 45%,#0a103000);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
 #city .lobRes{position:absolute;z-index:2;pointer-events:none!important;border-radius:9cqw;background:linear-gradient(#2a5aa6,#143779 42%,#0d2558);border:.16cqw solid #e9bc5e;box-shadow:inset 0 0 0 .1cqw #0a1940,inset 0 .25cqw .2cqw #ffffff1f,0 .15cqw .45cqw #0009}
-#city .lobRes img{position:absolute;left:4%;top:50%;height:124%;transform:translateY(-52%);filter:drop-shadow(0 .08cqw .15cqw #0008)}
-#city .lobRes .lobPlus{display:block;padding:0;margin:0;width:auto;position:absolute;right:4.5%;top:50%;height:74%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:.13cqw solid #f2c565;background:radial-gradient(#1b3f86,#0f2860)}
-#city .lobRes .lobPlus::before,#city .lobRes .lobPlus::after{content:'';position:absolute;left:50%;top:50%;width:52%;height:13%;background:#ffe08a;border-radius:.1cqw;transform:translate(-50%,-50%)}#city .lobRes .lobPlus::after{transform:translate(-50%,-50%) rotate(90deg)}
-#city #lobEnergy,#city #balance,#city #hudGem{font:700 1.45cqw Georgia,'Times New Roman',serif!important;color:#fff4dc!important;text-shadow:0 .1cqw .2cqw #000a}
-#city #hudGem{padding:0!important}
+#city .lobRes img{position:absolute;left:3%;top:50%;height:128%;transform:translateY(-52%);filter:drop-shadow(0 .08cqw .15cqw #0008)}
+#city .lobRes img.lobPlus{left:auto;right:3%;height:84%;transform:translateY(-50%)}
+#city #lobEnergy.lobResN,#city #balance.lobResN,#city #hudGem.lobResN{display:grid;place-items:center;padding:0!important;background:none!important;border:0;font:700 1.75cqw Georgia,'Times New Roman',serif!important;color:#fff4dc!important;text-shadow:0 .1cqw .2cqw #000a;z-index:3}
+#city button.lobHit.lobResN{z-index:4}
+#city #lobDots button::before{width:1cqw;height:1cqw;border:0;box-shadow:none;background:url(../assets/ui/lob/pageoff.webp?v=1) center/contain no-repeat}
+#city #lobDots button[aria-current=true]::before{background:url(../assets/ui/lob/pageon.webp?v=1) center/contain no-repeat}
+#city button.lobArr .lobImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .1cqw .2cqw #0009)}
