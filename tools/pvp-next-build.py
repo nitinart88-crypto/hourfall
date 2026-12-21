@@ -103,6 +103,15 @@ rep("for(const[w,c,al]of[[26,'#ff6a1f',.35],[14,'#ffb347',.6],[5,'#fff3c0',.95]]
 rep("\n if(f.sq)seqTick(f,dt);","\n if(f.sq)seqTick(f,dt);if(f.fo&&f.fo.tw&&!S.quiet){f.fo.ti=(f.fo.ti||0)-dt;if(f.fo.ti<=0){f.fo.ti=.09;add({k:50,fx:1,x:f.x,y:f.y,f:Math.sign(f.fo.vx),by:f,team:f.team,l:.4})}}")
 rep("  if(b.k===47){","  if(b.k===50){const a=1-b.t/b.l;g.globalAlpha=a*.6;g.fillStyle='#ffd05c33';g.strokeStyle='#ffe38a';g.lineWidth=3;g.beginPath();g.roundRect(b.x+b.f*18-14,b.y-74,28,66,10);g.fill();g.stroke();g.globalAlpha=1}\n  if(b.k===47){")
 
+# ======== ภาพตัวละครชุดใหม่ HD (ช่อง 256) : Mava Clockbell ========
+rep("const L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png'])",
+    "const HDB={1:'body-02-mava-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')])")
+rep("function sprite(im,fr,x,y,f,sx=1,sy=1){g.save();g.translate(x,y);g.scale(f*sx,sy);g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}",
+    "function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;g.save();g.translate(x,y);g.scale(f*sx,sy);if(im.width>2000){const K=.31;g.drawImage(im,fr%10*256,(fr/10|0)*256,256,256,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}")
+rep("if(f.s<0)return f.vy<-60?57:f.vy<140?58:61;","if(f.s<0){const hd=IM['h'+f.h]?.width>2000;return f.vy<-60?(hd?74:57):f.vy<140?(hd?75:58):(hd?76:61)}")
+rep("f.at={m:i+3,t:0,d:.62,p:.4,i,","f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:.62,p:f.h===1&&i===2?.12:.4,i,")
+rep("const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.36;","const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.4;")
+
 # ======== โหมดลองสกิล ========
 TRYJS=r"""
 // ======== โหมดลองสกิล: เลือกฮีโร่ ยืนตีหุ่น 3 ตัว ไม่ตาย คูลดาวน์ไว ========
@@ -126,6 +135,6 @@ setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hi
 e=s.rstrip();assert e.endswith('}');s=e[:-1]+TRYJS+'\n}\n'
 
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222c')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222d')
 open(G+'pvp-next.html','w').write(h)
 print('ok')

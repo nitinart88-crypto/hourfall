@@ -207,7 +207,7 @@ function killed(o,by,fst,kl){if(S.quiet)return;ev(3,by.i,o.i,fst?1:0,kl);S.hook.
 // ---- สกิล ----
 const ghost=f=>({x:f.x+f.f*(front(f)?46:f.d.r*.8),y:f.y,dead:1,full:1,hp:0})
 const SKo=(f,i)=>SKILL[f.h][i]
-function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;f.at={m:i+3,t:0,d:.62,p:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
+function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:.62,p:f.h===1&&i===2?.12:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
 // ---- ของที่อยู่ในสนาม: กระสุน พื้นที่ กับดัก ป้อม ----
 // k: 0 เข็ม 1 หอกน้ำแข็ง 2 ค้อนโซ่ 3 ผีเสื้อ 4 ใบไม้ · 5 ระฆัง 6 พายุ 7 ยันต์ 8 กำแพง 9 หมอก 10 สวน 11 อุกกาบาต 12 ไฟพื้น 13 โดรน 14 กล่อง 15 ฟองเวลา 16 แสงเส้น 17 วงระเบิด
 // 18 มีดสั้น 19 ลูกแก้ว 20 โล่ชิ่ง 21 ระเบิดกาว 22 ลม/ราก
@@ -282,7 +282,7 @@ function ents(dt){for(const e of S.F)e.bell=false
 // สถานะประจำตัวที่เดินตามเวลา
 
 function seqTick(f,dt){const q=f.sq;q.t-=dt;if(q.t>0)return;const Q=!S.quiet
- if(q.k==='bell'){const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.36;if(Q){add({k:46,fx:1,x:f.x,y:f.y,r:R,by:f,team:f.team,l:.5});snd('crush',f===S.me?.5:.2);S.shake=Math.max(S.shake,f===S.me?(last?8:4):2)}
+ if(q.k==='bell'){const i=3-q.n,R=[115,150,190][i],last=q.n<=1;q.n--;q.t=.4;if(Q){add({k:46,fx:1,x:f.x,y:f.y,r:R,by:f,team:f.team,l:.5});snd('crush',f===S.me?.5:.2);S.shake=Math.max(S.shake,f===S.me?(last?8:4):2)}
   for(const e of near(f,f.x,f.y-30,R)){hurt(e,M(f,last?55:38),f,{area:1});e.slow=Math.max(e.slow,1.4);if(last){stun(e,.9);if(Q)add({k:47,fx:1,x:e.x,y:e.y,r:46,by:f,team:f.team,l:1})}}if(q.n<=0)f.sq=null;return}
  if(q.k==='dance'){q.n--;q.t=.2;const E=foes(f).filter(e=>!e.dead&&Math.abs(e.x-f.x)<250&&Math.abs(e.y-f.y)<140&&!(e.hide>0));if(!E.length){f.sq=null;return}
   const e=E[(4-q.n)%E.length],sd=q.n%2?1:-1,x0=f.x,y0=f.y;blink(f,e.x+sd*44,e.s,e.y);f.f=-sd;f.inv=Math.max(f.inv,.3);hurt(e,M(f,23),f);if(!q.m.includes(e))q.m.push(e)
@@ -782,8 +782,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='hud
 const cv=$('#c'),g=cv.getContext('2d'),IM={};let art,VW=1100,VH=600,Z=1,asp=1.7,dpr=1,T=0,cam={x:W/2,y:560,w:1500}
 function size(){dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);asp=innerWidth/innerHeight}addEventListener('resize',size);size()
 function camera(dt){const m=S.me;if(!m)return;const tw=asp<1?470:Math.max(800,asp*440),k=1-Math.pow(.02,dt),tx=m.dead?cam.x:m.x+m.f*40,cut=asp<1?.56:.76,ty=m.dead?cam.y:m.y>=520?700-VH*cut+VH*(asp<1?.42:.52):m.y-70;cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.w=lerp(cam.w,tw,k*.6);VW=Math.min(cam.w,W)*(1-VFX.zoom);VH=VW/asp}
-function sprite(im,fr,x,y,f,sx=1,sy=1){g.save();g.translate(x,y);g.scale(f*sx,sy);g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}
-function frm(f){const A=f.at,q=(a,n,t)=>a+Math.min(n-1,Math.floor(n*t));if(A){const t=Math.min(.999,A.t/A.d);return A.m===2?q(22,11,t):A.m===3||A.m===5?q(34,15,t):q(50,24,t)}if(f.s<0)return f.vy<-60?57:f.vy<140?58:61;return Math.abs(f.vx)>30?14+Math.floor(f.t*12)%8:Math.floor(f.t*6)%6}
+function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;g.save();g.translate(x,y);g.scale(f*sx,sy);if(im.width>2000){const K=.31;g.drawImage(im,fr%10*256,(fr/10|0)*256,256,256,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}
+function frm(f){const A=f.at,q=(a,n,t)=>a+Math.min(n-1,Math.floor(n*t));if(A){const t=Math.min(.999,A.t/A.d);return A.m===2?q(22,11,t):A.m===3||A.m===5?q(34,15,t):q(50,24,t)}if(f.s<0){const hd=IM['h'+f.h]?.width>2000;return f.vy<-60?(hd?74:57):f.vy<140?(hd?75:58):(hd?76:61)}return Math.abs(f.vx)>30?14+Math.floor(f.t*12)%8:Math.floor(f.t*6)%6}
 // แท่นสปริงและหัวใจเวลา
 function mapFx(){for(const x of Game.PAD){const y=groundY(x),q=calm?0:Math.sin(T*5)*1.5;g.fillStyle='#1b1436';g.fillRect(x-20,y-7,40,8);g.fillStyle='#ffcf5c';g.fillRect(x-18,y-6+q*.4,36,4);g.strokeStyle='#c98a2a';g.lineWidth=2.5;g.beginPath();for(let i=0;i<5;i++)g.lineTo(x-8+(i%2)*16,y-1-i*1.2);g.stroke();for(let i=0;i<3;i++){const t=(T*.9+i/3)%1;g.globalAlpha=(1-t)*.8;g.strokeStyle='#ffe27a';g.lineWidth=3;g.beginPath();g.moveTo(x-9,y-14-t*44);g.lineTo(x,y-22-t*44);g.lineTo(x+9,y-14-t*44);g.stroke()}g.globalAlpha=1}
  const C=Game.CORE,K=S.core,y=surf[C.s].y,m=(C.x0+C.x1)/2,w=(C.x1-C.x0)/2,c=K.on?K.p>.02?TC[0]:K.p<-.02?TC[1]:'#ffcf5c':'#8f80bd';g.globalAlpha=K.on?.28+.1*Math.sin(T*5):.1;const L=g.createLinearGradient(0,y-120,0,y);L.addColorStop(0,c+'00');L.addColorStop(1,c);g.fillStyle=L;g.fillRect(m-w,y-120,w*2,120);g.globalAlpha=K.on?1:.45;g.strokeStyle=c;g.lineWidth=3;g.strokeRect(m-w,y-3,w*2,4)
@@ -876,7 +876,7 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000,dt=Math.min
 
 // ---- โหลด ----
 const tint=(im,c)=>{const k=World.mk(im.width,im.height),q=k.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k}
-let got=0;const L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png']),['far','pvp/far.webp'],['_1','pvp/bg.webp'],['_2','pvp/faces.webp'],['_3','pvp/icons.webp'],['_4','pvp/busts.webp']],tot=L.length+SF.length,tick=()=>{got++;tx($('#ld span'),'กำลังโหลด '+Math.round(got/tot*100)+'%')}
+let got=0;const HDB={1:'body-02-mava-hd.webp?v=1'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')]),['far','pvp/far.webp'],['_1','pvp/bg.webp'],['_2','pvp/faces.webp'],['_3','pvp/icons.webp'],['_4','pvp/busts.webp']],tot=L.length+SF.length,tick=()=>{got++;tx($('#ld span'),'กำลังโหลด '+Math.round(got/tot*100)+'%')}
 SF.forEach(n=>fetch('../assets/sfx/'+(SRC[n]||n)+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>{raw[n]=b;if(AC)AC.decodeAudioData(b.slice(0)).then(b=>buf[n]=b).catch(()=>{})}).catch(()=>{}).finally(tick))
 Promise.all(L.map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=()=>{IM[k]=i;if(k[0]==='h'){IM[k+'w']=tint(i,'#fff');IM[k+'f']=tint(i,'#8fe9ff')}tick();r()};i.onerror=()=>{tick();r()};i.src=u}))).then(()=>{art=World.build();dusk();$('#ld').hidden=true;show('team');last=performance.now();requestAnimationFrame(loop)})
 // ---- ห้องเล่นกับเพื่อน ----
