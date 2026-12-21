@@ -128,7 +128,7 @@ function buildPanelChrome() {
   top.id = 'panelTop'
   top.innerHTML = '<button id=navBack onclick="navBack()" hidden>‹ กลับ</button><h2 id=ttl></h2><button onclick="home()">⌂ เมือง</button>'
   const tabs = document.createElement('nav'); tabs.id = 'tabbar'
-  tabs.innerHTML = [['home', '<i class=icn style="background-position:0.0% 0%"></i>', 'เมือง', 'home()'], ['heroes', '<i class=icn style="background-position:12.5% 0%"></i>', 'ฮีโร่', "peopleList('hero')"], ['adventure', '<i class=icn style="background-position:25.0% 0%"></i>', 'ผจญภัย', 'H.hub()'], ['bag', '<i class=icn style="background-position:37.5% 0%"></i>', 'กระเป๋า', 'openBag()'], ['skills', '<i class=icn style="background-position:50.0% 0%"></i>', 'สกิล', 'skillCodex()']]
+  tabs.innerHTML = [['home', '<i class="icn icp" style="--u:url(/assets/ui/lob/chapter1.webp?v=1)"></i>', 'เมือง', 'home()'], ['heroes', '<i class="icn icp" style="--u:url(/assets/ui/lob/heroes.webp?v=1)"></i>', 'ฮีโร่', "peopleList('hero')"], ['adventure', '<i class="icn icp" style="--u:url(/assets/ui/lob/adventure.webp?v=1)"></i>', 'ผจญภัย', 'H.hub()'], ['bag', '<i class="icn icp" style="--u:url(/assets/ui/lob/bag.webp?v=1)"></i>', 'กระเป๋า', 'openBag()'], ['skills', '<i class="icn icp" style="--u:url(/assets/ui/lob/skills.webp?v=1)"></i>', 'สกิล', 'skillCodex()']]
     .map(([k, icon, label, go]) => `<button data-tab=${k} onclick="${go}"><span>${icon}</span>${label}</button>`).join('')
   panel.append(tabs)
   panel.addEventListener('close', () => { if (!panel.open && world.hidden && $('gallery').hidden) navStack.length = 0 })
