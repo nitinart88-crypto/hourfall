@@ -1196,3 +1196,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 /* ฉากต่อสู้: หน้าเมืองข้างหลังหยุดขยับและไม่ต้องเบลอใหม่ทุกเฟรม */
 .dlgOpen #city,.dlgOpen #city *,.dlgOpen #city *::before,.dlgOpen #city *::after{animation-play-state:paused!important}
 dialog:has(#war)::backdrop,dialog:has(#bridgeRun)::backdrop{backdrop-filter:none;background:#050b19e0}
+/* หน้าต่อสู้เต็มจอ: ไม่มีกรอบ ไม่จำกัด 1600px · สนามคงสัดส่วน 2:1 (ให้ตัวละครตรงกับพื้นในภาพ) จัดกลาง ส่วนเกินด้านข้างเป็นสีเข้ม */
+dialog#panel:has(#war){width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;inset:0;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#141c44,#03050f 75%)!important}
+#panel:has(#war) #bodyPanel{margin:0!important;width:min(100vw,200dvh);flex:none}
+#panel:has(#war) #trip #war{margin:0!important;border-radius:0}

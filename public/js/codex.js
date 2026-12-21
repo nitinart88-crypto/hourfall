@@ -11,11 +11,13 @@ function paintPortraits(root) {
   root.querySelectorAll('canvas[data-pic]').forEach(c => paintHero(c, +c.dataset.pic, true))
 }
 
-function skillCodex(i = codexHero) {
+// หน้า Skills เดิม (คลังสกิลทุกตัวละคร) ซ้ำกับหน้าฝึกฝน · ปุ่มสกิลทุกที่เปิดหน้าฝึกฝน (openBuild แท็บ 1) แทน
+function skillCodex(i) { return openBuild(1, i ?? (typeof selected === 'number' ? selected : 0)) }
+function skillCodexOld(i = codexHero) {
   codexHero = i
   const all = [...Array(30).keys(), ...normalIds]
   const shown = all.filter(j => codexRole === 'ทั้งหมด' || heroRoleName(j) === codexRole)
-  if (!shown.includes(i) && shown.length) return skillCodex(shown[0])
+  if (!shown.includes(i) && shown.length) return skillCodexOld(shown[0])
   const owned = H.inv().owned
   const item = j => `<button aria-pressed="${j === i}" onclick="skillCodex(${j})"><canvas width=48 height=48 data-pic=${j}></canvas><span><b>${heroLabel(j)}</b><small>${heroRoleName(j)}${rareLike(j) ? ' · ★' + H.starAt(j) + (owned.includes(j) ? '' : ' · ยังไม่มี') : ''}</small></span></button>`
   const list = shown.filter(j => j < 15).map(item).join('') +

@@ -81,7 +81,7 @@ function betterGear(u) {
 // ---------- navigation: back, home, tabs ----------
 const navStack = []
 let navBusy = false
-const navGroups = { home: [], heroes: ['gallery', 'arrange', 'build', 'duel'], skills: ['codex'], adventure: ['hub', 'map', 'battle', 'vault', 'bridge', 'formation', 'book', 'hunt', 'play'], bag: ['bag', 'atelier', 'boxes', 'gear'] }
+const navGroups = { home: [], heroes: ['gallery', 'arrange', 'duel'], skills: ['codex', 'build'], adventure: ['hub', 'map', 'battle', 'vault', 'bridge', 'formation', 'book', 'hunt', 'play'], bag: ['bag', 'atelier', 'boxes', 'gear'] }
 function track(name, fn) {
   return function (...args) {
     if (!navBusy) {
