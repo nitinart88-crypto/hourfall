@@ -202,7 +202,32 @@ e=s.rstrip();assert e.endswith("}");s=e[:-1]+"""
 }
 """
 
+# ---------- หน้าต่างข้อมูลฮีโร่: บทบาท ค่าพลัง สกิล A S D และสกิลติดตัว (ใช้ร่วมกับโหมดตะลุยด่าน) ----------
+rep("function show(n){scr=n;","function show(n){scr=n;$('#hinf')?.remove();")
+rep("$('#rh_').innerHTML=ORD.map(","{const q=my??0;$('#rhi').innerHTML=`<span>${HERO[q].name} · ${RN[HERO[q].role]}</span>${[0,1,2].map(i=>si(q,i)).join('')}<b>ดูสกิล</b>`}$('#rh_').innerHTML=ORD.map(")
+e=s.rstrip();assert e.endswith("}");s=e[:-1]+"""
+// opt.use(h) เลือกตัวนี้ · opt.taken(h) มีคนเลือกแล้ว · opt.draft โหมดที่ดราฟสกิลแยก
+function heroInfo(h,opt={}){$('#hinf')?.remove();const o=document.createElement('div');o.id='hinf';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');const cur=opt.cur?opt.cur():-1
+ const draw=()=>{const d=HERO[h],m=d.rg==='m',tk=opt.taken?.(h),row=(ic_,k,n,sub,t)=>`<div class="hr">${ic_}<div><b>${k?`<kbd>${k}</kbd>`:''}${n}</b><small>${sub}</small><p>${t}</p></div></div>`
+  o.innerHTML=`<div class="hx"><button class="hc_" aria-label="ปิด">×</button><div class="hs_">${ORD.map(x=>`<button data-h="${x}" class="${x===h?'on':''} ${opt.taken?.(x)?'tk':''}" aria-label="${HERO[x].name}">${fc(x)}</button>`).join('')}</div>
+  <div class="hm"><div class="hl">${fc(h)}<h3>${d.name}</h3><em>${RN[d.role]}</em><dl><dt>HP</dt><dd>${fmt(d.hp)}</dd><dt>พลังโจมตี</dt><dd>${d.atk}</dd><dt>ระยะตี</dt><dd>${m?'ประชิด':'ไกล'}</dd><dt>ตีก่อนเติม</dt><dd>${m?4:3} ครั้ง</dd></dl></div>
+  <div class="hk">${opt.draft?'<p class="hd_">โหมดนี้ดราฟสกิล A S D เอง ชุดนี้ใช้เมื่อไม่ได้ดราฟ ส่วนสกิลติดตัวได้เสมอ</p>':''}${row(ic(13),'',d.pas[0],'สกิลติดตัว · ทำงานเอง',d.pas[2])}${SKILL[h].map((k,i)=>row(si(h,i),'ASD'[i],k.n,k.t+' · คูลดาวน์ '+k.cd+' วิ',k.d)).join('')}</div></div>
+  ${opt.use?`<button class="hu" ${tk||h===cur?'disabled':''}>${tk?'มีคนเลือกแล้ว':h===cur?'กำลังใช้ตัวนี้':'เลือก '+d.name}</button>`:''}</div>`
+  o.querySelectorAll('.hs_ button').forEach(b=>b.onclick=()=>{beep('tick',.4);h=+b.dataset.h;draw()});o.querySelector('.hc_').onclick=()=>o.remove();const u=o.querySelector('.hu');if(u)u.onclick=()=>{beep('go',.4);o.remove();opt.use(h)}
+  o.querySelector('.hs_ .on')?.scrollIntoView({inline:'center',block:'nearest'})}
+ o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o);draw();o.querySelector('.hc_').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#hinf')?.remove()})
+{const st=document.createElement('style');st.textContent=`#rhi{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));top:calc(12*var(--u));height:calc(64*var(--u));display:flex;align-items:center;gap:calc(8*var(--u));padding:0 calc(10*var(--u)) 0 calc(20*var(--u));border-radius:calc(20*var(--u));border:calc(3*var(--u)) solid #ffcf5c;background:#3a2a6a;color:#fff6e0;font-size:calc(30*var(--u));white-space:nowrap}#rhi span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}#rhi .si{--s:calc(46*var(--u))}#rhi b{background:#ffcf5c;color:#1b1436;border-radius:calc(14*var(--u));padding:calc(2*var(--u)) calc(18*var(--u));font-weight:600}
+#hinf{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif;color:#fff3d6}#hinf .hx{position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:min(940px,96vw);max-height:96dvh;padding:12px 16px 14px;border-radius:20px;background:#1d1640;border:3px solid #6b5aa8}#hinf button{font:inherit;color:inherit;cursor:pointer}
+#hinf .hc_{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:2px solid #6b5aa8;background:#231a4a;font-size:24px;line-height:1;z-index:1}#hinf .hs_{display:flex;gap:6px;overflow-x:auto;margin-right:46px;padding:3px;flex:none;scrollbar-width:none}#hinf .hs_ button{flex:none;padding:0;border:2px solid #6b5aa8;border-radius:10px;overflow:hidden;background:#3a2c6c}#hinf .hs_ .on{border-color:#ffcf5c;box-shadow:0 0 0 2px #ffcf5c}#hinf .hs_ .tk{opacity:.4}#hinf .hs_ .fc{--s:clamp(38px,5.2vw,48px)}
+#hinf .hm{display:grid;grid-template-columns:clamp(130px,22%,190px) 1fr;gap:16px;min-height:0;overflow:auto}#hinf .hl{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}#hinf .hl .fc{--s:clamp(84px,21dvh,170px);border-radius:14px;border:2px solid #ffcf5c}#hinf h3{margin:4px 0 0;font-size:22px;line-height:1.1;color:#ffcf5c}#hinf .hl em{font-style:normal;color:#9af0c9;font-size:14px}#hinf dl{display:grid;grid-template-columns:auto auto;gap:1px 12px;margin:4px 0 0;font-size:13px;width:100%}#hinf dt{color:#bcb0e6;text-align:left}#hinf dd{margin:0;text-align:right}
+#hinf .hk{display:flex;flex-direction:column;gap:7px}#hinf .hr{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:7px 12px 7px 8px;border-radius:14px;background:#2a1f52}#hinf .hr .si,#hinf .hr .ic{--s:48px}#hinf .hr b{font-size:16px;font-weight:600;color:#ffe9a8;margin-right:8px}#hinf .hr small{font-size:12.5px;color:#9af0c9}#hinf .hr p{margin:1px 0 0;font-size:14px;line-height:1.4;color:#f3edff}#hinf kbd{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#ffcf5c;color:#1b1436;font:700 13px Mitr}#hinf .hd_{margin:0;font-size:13px;color:#ffd9a0}
+#hinf .hu{flex:none;align-self:center;min-width:240px;padding:8px 24px;border:0;border-radius:14px;background:#ffcf5c;color:#1b1436;font-size:17px;font-weight:600}#hinf .hu:disabled{background:#4a3f78;color:#cfc4ea;cursor:default}@media(max-height:450px){#hinf .hx{gap:6px;padding:7px 14px 8px;width:97vw;max-height:99dvh}#hinf .hs_ .fc{--s:32px}#hinf .hc_{width:34px;height:34px;top:6px;font-size:20px}#hinf .hk{gap:5px}#hinf .hr{padding:3px 10px 4px 7px}#hinf .hr .si,#hinf .hr .ic{--s:42px}#hinf .hr p{font-size:13px;line-height:1.32}#hinf .hr b{font-size:15px}#hinf .hu{padding:4px 24px;font-size:15px}#hinf h3{font-size:19px}}@media(max-width:560px){#hinf .hm{grid-template-columns:1fr}#hinf dl{max-width:220px}}`;document.head.append(st)
+ const b=document.createElement('button');b.id='rhi';b.setAttribute('aria-label','ดูข้อมูลและสกิลของฮีโร่');$('#rhp p').replaceWith(b);const mine=()=>Net.room?.sl.find(x=>x.p===Net.myId())?.h??0;b.onclick=()=>{beep('tick',.4);heroInfo(mine(),{cur:mine,taken:h=>!!Net.room?.sl.some(x=>x.h===h&&x.p&&x.p!==Net.myId()),use:Net.room?.st==='lobby'?h=>{Net.ask(-1,h);drawRoom()}:null})}}
+}
+"""
+
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222y')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222z')
 open(G+'pvp-next.html','w').write(h)
 print('ok')
