@@ -1,3 +1,4 @@
+# หมายเหตุ 23 ธ.ค. 2026: ผลของสคริปต์นี้อยู่ในเกมจริงแล้ว (garden/pvp.js, garden/coop.js) แก้ไฟล์จริงโดยตรง อย่ารันซ้ำ
 # สร้าง garden/coop.js และ coop.html จาก pvp.js / pvp.html (โหมดผจญภัยร่วมทีม)
 import re,sys
 G='/home/claude/hourfall/public/garden/'

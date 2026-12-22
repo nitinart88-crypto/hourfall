@@ -5,7 +5,7 @@
 #garden header{display:flex;align-items:center;gap:16px;padding:10px 18px;min-height:64px}
 #garden h1{margin:0 auto;letter-spacing:0;font-size:clamp(20px,3vw,34px);display:flex;align-items:center;gap:10px;line-height:1.2}#garden h1 img{width:1.6em;height:1.6em}
 #garden .gdBack{min-height:44px;padding:6px 16px;background:#34246a;border:2px solid #7d6bb0;white-space:nowrap}
-.gdModes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+.gdModes{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr}
 #garden .gdCard{position:relative;border:0;border-radius:0;padding:clamp(14px,3vw,40px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;text-align:left;color:#fff;overflow:hidden;background:url(../garden/img/far.webp) 50% 40%/cover;box-shadow:none}
 #garden .gdCard::before{content:"";position:absolute;inset:0;background:linear-gradient(#1b143600 35%,#1b1436e6)}
 #garden .gdCard.pvp{background:linear-gradient(#5b4bb0,#ff8f86 50%,#ffc06e),url(../garden/img/far.webp) 50% 40%/cover;background-blend-mode:multiply}
@@ -13,6 +13,8 @@
 .gdCard b{display:block;font-size:clamp(24px,4vw,50px);line-height:1.1;text-shadow:0 3px 0 #1b1436,0 0 14px #1b1436}.gdCard i{font-style:normal;display:block;font-size:clamp(16px,1.8vw,22px);font-weight:700;color:#ffd05c;margin:4px 0}.gdCard small{display:block;font-size:clamp(14px,1.3vw,17px);max-width:30em;line-height:1.45}
 .gdCard em{font-style:normal;font-weight:700;font-size:18px;padding:9px 26px 14px;background:url(../garden/img/kit/btn-primary-normal.png) center/100% 100%;text-shadow:0 1px 2px #7a2c08}
 #garden .gdCard:hover,#garden .gdCard:focus-visible{filter:brightness(1.1);outline:4px solid #ffd05c;outline-offset:-4px}
-@media(orientation:portrait){.gdModes{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#garden header{flex-wrap:wrap;gap:4px 12px}#garden h1{margin:0}}
+@media(orientation:portrait){.gdModes{grid-template-columns:1fr;grid-template-rows:1fr 1fr 1fr}#garden header{flex-wrap:wrap;gap:4px 12px}#garden h1{margin:0}}
 @media(max-height:480px){#garden header{min-height:52px;padding:4px 14px}.gdCard small{display:none}#garden .gdCard{gap:4px;padding:12px 18px}.gdCard em{font-size:16px;padding:5px 20px 10px}}
 body.gardenOn{overflow:hidden}body.gardenOn>:not(#garden){visibility:hidden}
+
+#garden .gdCard.coop{background:linear-gradient(#2f7f9b,#7ad0b4 50%,#ffe08a),url(../garden/pvp/bg.webp) 50% 60%/cover;background-blend-mode:multiply}

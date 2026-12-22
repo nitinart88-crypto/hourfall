@@ -11,7 +11,7 @@
 #how>div{width:min(560px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:18px 20px;border:2px solid #ffd05c;border-radius:14px;background:#1b1436;color:#fff;font-size:16px;line-height:1.45}
 #how h2{margin:0 0 10px;font-size:22px;color:#ffe08a;text-align:center}#how ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}#how li{padding:9px 12px;border-radius:10px;background:#2a2150}#how li b{display:block;color:#ffd05c}
 #how button{display:block;margin:14px auto 0;min-width:180px;min-height:46px;border:0;border-radius:10px;background:#ffb52e;color:#2b1a08;font:700 18px inherit;font-family:inherit;cursor:pointer}
-#howq{position:fixed;left:49vw;top:8px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid #ffd05c;background:#1b1436e6;color:#ffe08a;font:700 20px sans-serif;cursor:pointer}`
+#howq{position:fixed;left:${coop ? 45 : 28}vw;top:8px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid #ffd05c;background:#1b1436e6;color:#ffe08a;font:700 20px sans-serif;cursor:pointer}`
   const el = document.createElement('div'); el.id = 'how'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'วิธีเล่น')
   el.innerHTML = `<div><h2>วิธีเล่น</h2><ol>${L.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ol><button>เริ่มเลย</button></div>`
   const q = document.createElement('button'); q.id = 'howq'; q.textContent = '?'; q.setAttribute('aria-label', 'วิธีเล่น'); q.onclick = () => { el.hidden = false }

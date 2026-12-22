@@ -1,3 +1,4 @@
+# หมายเหตุ 23 ธ.ค. 2026: ผลของสคริปต์นี้อยู่ในเกมจริงแล้ว (garden/pvp.js, garden/coop.js) แก้ไฟล์จริงโดยตรง อย่ารันซ้ำ
 # pvp.js -> pvp-next.js : สกิลชุดใหม่ (ตัวอย่าง) · Kiran ฟันเหนือเสียง · Mava คลื่นระฆัง · Roux มีดไกลขึ้น · ฟันใหญ่ · เสาธาตุสายเวท
 import sys
 G='/home/claude/hourfall/public/garden/'
