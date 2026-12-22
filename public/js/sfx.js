@@ -8,7 +8,7 @@ const SFX = {
 // ชุดเสียงใหม่ (ตัวอย่าง): เปิดด้วย ?next=1 หรือปุ่มในหน้าฟังเสียง · รายชื่อเสียงอยู่ใน js/sfx-bank.js (สร้างโดย tools/sfx-build.py)
 try { const q = location.search.match(/[?&]next=([01])/); if (q) localStorage.setItem('hf-next', q[1]); SFX.v2 = localStorage.getItem('hf-next') === '1' && typeof SFX2 !== 'undefined' } catch { SFX.v2 = false }
 window.HFNEXT = !!SFX.v2 // ชุดตัวอย่าง (เสียงใหม่ + บทสอนฉบับกระชับ)
-if (SFX.v2) SFX.packs = [1, 2].map(k => fetch(`assets/sfx/pack2-${k}.mp3?v=1`).then(r => r.arrayBuffer()).catch(() => null))
+if (SFX.v2) SFX.packs = [1, 2].map(k => fetch(`assets/sfx/pack2-${k}.mp3?v=2`).then(r => r.arrayBuffer()).catch(() => null))
 SFX.raw = SFX.v2 ? null : fetch('assets/sfx/pack.mp3?v=1').then(r => r.arrayBuffer()).catch(() => null)
 function sfxBus() {
   if (SFX.bus) return SFX.bus
@@ -23,7 +23,7 @@ function sfxBus() {
 }
 function sfxLoad() {
   if (SFX.loading || !ctx) return
-  if (SFX.v2) { SFX.loading = SFX.packs[0].then(() => Promise.all(Object.keys(SFX2.at).filter(n => /^(ui_|enter|step_run|hit_light|hit_heavy|coin|turn|go)/.test(n)).map(sfxDecode))); return }
+  if (SFX.v2) { SFX.loading = SFX.packs[0].then(() => Promise.all(Object.keys(SFX2.at).filter(n => /^(ui_|enter|step_run|hit_light|hit_heavy|hit_crit|coin|turn|go)/.test(n)).map(sfxDecode))); return }
   SFX.loading = SFX.raw.then(b => b && Promise.all(Object.entries(SFX.at).map(([n, [s, l]]) => ctx.decodeAudioData(b.slice(s, s + l)).then(x => (SFX.buffers[n] = x)).catch(() => {}))))
 }
 document.addEventListener('click', () => sfxLoad())
@@ -62,7 +62,13 @@ function sfxPick(name) {
   else if (L.length > 1) { let k; do k = Math.floor(Math.random() * L.length); while (k === w.k); w.k = k } else w.k = 0
   w.t = now; return name + L[w.k]
 }
-const sfxBig = /^(ult_|cutin|boss_roar|sk_crush|summon|win|defeat|hit_crit)/
+// คริติคอล: จังหวะปิดท้ายได้เสียงใหญ่ พร้อมหรี่เพลงและเสียงอื่น · จังหวะย่อยที่ติดคริถี่ๆ ใช้เสียงสั้น
+function sfxCrit(pan = 0, last = true) {
+  if (!SFX.v2) return
+  const now = performance.now()
+  if (last && now - (SFX.critAt || 0) > 1300) { SFX.critAt = now; sfxPlay('hit_crit', { vol: 1.1, gap: 0, pan, vary: .015 }); sfxDuck(900, .3) } else sfxPlay('hit_critlite', { vol: .8, gap: 90, pan })
+}
+const sfxBig = /^(ult_|cutin|boss_roar|sk_crush|summon|win|defeat|hit_crit$)/
 function sfxPlay2(name, { vol = 1, rate = 1, pan = 0, gap = 45, vary = .035, wet = 1 } = {}) {
   sfxLoad()
   if (name === 'step_walk' || name === 'step_run') { let k; do k = 1 + Math.floor(Math.random() * 4); while (k === SFX.foot); SFX.foot = k; name += '_' + k }
@@ -76,7 +82,7 @@ function sfxPlay2(name, { vol = 1, rate = 1, pan = 0, gap = 45, vary = .035, wet
       src.buffer = buf; src.playbackRate.value = rate * (ui ? 1 : 1 + (Math.random() * 2 - 1) * vary)
       g.gain.value = sfxLevel() * vol * v * (ui || big ? 1 : .9 + Math.random() * .16) * (SFX.voices > 12 && !big ? .75 : 1); p.pan.value = Math.max(-1, Math.min(1, pan * (big ? .5 : 1)))
       src.connect(g).connect(p).connect(big ? bus.c : bus.soft); if (!ui) { const w = ctx.createGain(); w.gain.value = wet; p.connect(w).connect(bus.send) }
-      if (big) { const s = bus.soft.gain; s.cancelScheduledValues(t); s.setTargetAtTime(.5, t, .02); s.setTargetAtTime(1, t + .4, .25) }
+      if (big) { const s = bus.soft.gain; s.cancelScheduledValues(t); s.setTargetAtTime(n === 'hit_crit' ? .25 : .5, t, .015); s.setTargetAtTime(1, t + (n === 'hit_crit' ? .7 : .4), .25) }
       SFX.voices++; src.onended = () => SFX.voices--; src.start()
     }
     SFX.buffers[id] ? fire(SFX.buffers[id]) : sfxDecode(id).then(fire)

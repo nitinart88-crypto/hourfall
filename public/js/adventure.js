@@ -563,7 +563,7 @@ a.wait=false;a.inAt=performance.now();a.inMs=650/speed;sfxLoop('amb_sea',.5,()=>
 function battleSay(a,u,t,c,type,crit){let num=typeof t==='number',key=num&&u.foe&&a.sk&&!['poison','burn'].includes(type)?a.sk.key:['heal','ward','poison','burn','revive'].includes(type)?type:''
 if(!num&&u.foe&&a.dx===undefined)a.dx=0
 let same=a.fx.filter(f=>f.u===u&&f.word&&performance.now()-f.at<260).length
-flash(a,u,t,c||a.sk?.color||'#ffe9a8',key,a.dx||0);let f=a.fx[a.fx.length-1];if(!num){f.word=true;f.dy=same*22}if(crit){f.crit=true;if(SFX.v2)sfxPlay('hit_crit',{vol:.7,gap:110,pan:panX(u.x??480)})}}
+flash(a,u,t,c||a.sk?.color||'#ffe9a8',key,a.dx||0);let f=a.fx[a.fx.length-1];if(!num){f.word=true;f.dy=same*22}if(crit){f.crit=true;sfxCrit(panX(u.x??480),!a.hit||a.hit.k>=a.hit.n-1)}}
 function live(a){return a===r&&panel.open&&view==='trip'&&!!$('stage')}
 // Cooldowns run in real time (stop while paused, faster at ×2); the hand buttons update in place every frame.
 function cdTick(a,now){let dt=a.cdAt?Math.min(.25,(now-a.cdAt)/1000):0;a.cdAt=now;if(paused||a.end||!dt)return;let opened=false
