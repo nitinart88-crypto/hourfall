@@ -1,6 +1,6 @@
-// วิธีเล่นแบบสั้น ขึ้นครั้งแรกที่เข้า PvP และร่วมทีม (เปิดเมื่อใช้ชุดใหม่ ?next=1) · ดูซ้ำด้วยปุ่ม ?
+// วิธีเล่นแบบสั้น ขึ้นครั้งแรกที่เข้า PvP และร่วมทีม · ดูซ้ำด้วยปุ่ม ?
 (() => {
-  try { if (localStorage.getItem('hf-next') !== '1') return } catch { return }
+  try { if (localStorage.getItem('hf-next') === '0') return } catch {}
   const coop = /coop/.test(location.pathname), key = 'hf-how-' + (coop ? 'coop' : 'pvp'), touch = matchMedia('(pointer:coarse)').matches
   const ctl = touch ? 'จอยซ้ายเดิน · ปุ่มขวาโจมตี กระโดด และใช้สกิล' : 'ลูกศรเดิน · เว้นวรรคกระโดด · Z โจมตี · A S D สกิล'
   const L = coop

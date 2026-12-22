@@ -1,8 +1,8 @@
 // สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 2 โหมด (garden/adventure.html, garden/pvp.html)
 // เปิดเป็นชั้นเต็มจอทับเมือง ไม่แตะเซฟเดิมของเกม ตั้งชื่อแมพและโหมดได้ที่ GARDEN
 const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
-  { key: 'adventure', file: 'garden/adventure.html?v=20261223b', icon: 'adventure', title: 'ผจญภัย', sub: 'ตามรอยเวลา', text: 'บังคับ Kiran วิ่ง กระโดด ตีมอนสเตอร์ 8 ด่าน แล้วท้าบอส' },
-  { key: 'pvp', file: 'garden/pvp.html?v=20261223b', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'จัดทีม Rare 15 ตัว บังคับเองพร้อม 3 สกิล สู้กับ AI หรือเปิดห้องเล่นกับเพื่อน' }] }
+  { key: 'adventure', file: 'garden/adventure.html?v=20261223c', icon: 'adventure', title: 'ผจญภัย', sub: 'ตามรอยเวลา', text: 'บังคับ Kiran วิ่ง กระโดด ตีมอนสเตอร์ 8 ด่าน แล้วท้าบอส' },
+  { key: 'pvp', file: 'garden/pvp.html?v=20261223c', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'จัดทีม Rare 15 ตัว บังคับเองพร้อม 3 สกิล สู้กับ AI หรือเปิดห้องเล่นกับเพื่อน' }] }
 {
   let resume = false, opener = null, cityWas = false, direct = false
   const box = document.createElement('div')
