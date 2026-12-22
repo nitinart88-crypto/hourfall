@@ -254,12 +254,14 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
   $('bLog').onclick = () => { clearTimeout(timer); $('log').innerHTML = '<ol>' + hist.map(h => `<li><b style="color:${h[1]}">${h[0]}</b>${h[2]}</li>`).join('') + '</ol>'; $('log').hidden = false; $('log').scrollTop = 1e6; $('bLog').setAttribute('aria-pressed', true) }
   $('log').onclick = shut
   $('stage').onclick = e => { if (e.target.closest('button,#pop,#log')) return; next() }
+  // เบราว์เซอร์ปิดหน้าต่างเอง (ปุ่มย้อนกลับ Android กดซ้ำ): จบฉากให้ครบขั้นตอน ไม่ค้างกลางทาง
+  host.addEventListener('close', () => { if (host.open) return; if (cb) close(); else document.documentElement.classList.remove('vnOpen') })
   host.addEventListener('cancel', e => { e.preventDefault(); $('log').hidden ? $('bSkip').onclick() : shut() })
   host.addEventListener('keydown', e => { if (e.composedPath()[0]?.closest?.('button')) return; if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); next() } })
 
   const seen = k => !!H.st().seen[k]
   return {
-    show, next, open: () => host.open, skip: () => $('bSkip').onclick(), dom,
+    show, next, open: () => host.open, skip: () => $('bSkip').onclick(), dom, waiting: () => !$('pop').hidden, go: () => $('pop').querySelector('[data-go=end]')?.click(),
     before(n, go) {
       if (!STORY[n - 1] || seen(n + 'a')) return false
       show(n, 0, () => {

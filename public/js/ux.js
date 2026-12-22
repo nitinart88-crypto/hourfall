@@ -56,7 +56,7 @@ function refreshLobby() {
   if (!$('hudLevel') || city.hidden) return
   const u = H.uxState(), lv = accountLevel(u), g = nextGoal(u)
   $('hudLevel').querySelector('b').textContent = 'Lv. ' + lv.level
-  $('lobStage').textContent = H.storyNow()
+  $('lobStage').textContent = H.storyNow(); $('lobChap').textContent = H.storyNow().match(/^(\d+)-/)?.[1] || 1
   $('hudLevel').querySelector('u').style.width = Math.round(lv.part * 100) + '%'
   $('hudPower').textContent = '⚔ ' + fmt(teamPower(u))
   $('hudGem').textContent = fmt(H.inv().gem)

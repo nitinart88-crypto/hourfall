@@ -84,7 +84,7 @@ for(const [en,th,x,y,w,h,fn,shape] of lobMenu){const el=document.createElement('
 if(en==='เรียก')el.innerHTML='<i class=dot hidden></i>'}
 // แถบบนและป้ายบท
 city.append(balance)
-city.insertAdjacentHTML('beforeend','<b id=lobEnergy>80/100</b><b id=lobStage></b>')
+city.insertAdjacentHTML('beforeend','<b id=lobEnergy>80/100</b><b id=lobStage></b><b id=lobChap style="left:86.6%;top:31.5%">1</b>')
 // แบนเนอร์ 4 หน้า: หน้าแรกคือภาพที่วาดไว้ หน้าอื่นใช้ภาพที่เกมมีอยู่แล้ว
 const lobSlides=[['สะพานนิรันดร์','',null,()=>H.bridge()],['สวนเวลาลอยฟ้า','ผจญภัย · PvP 5 ต่อ 5','garden/pvp/bg.webp',()=>openGarden()],['หออัญเชิญ','เรียกเพื่อนใหม่เข้าทีม','assets/summon/bg-gold.webp',()=>H.summon()],['หอคอยกาลเวลา','ไต่ 20 ชั้น ชิงดารา','assets/ui/bg-tower.webp',()=>H.map(1)]]
 let lobSlide=0,lobTurn=Date.now()

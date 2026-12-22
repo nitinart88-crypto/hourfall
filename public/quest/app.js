@@ -69,10 +69,10 @@ window.meteor = (() => {
     const t = ms / 1000; g.clearRect(0, 0, W, H)
     for (const d of dots) { g.globalAlpha = .35 + .45 * Math.sin(t * 1.7 + d.p) ** 2; g.fillStyle = '#e9f4ff'; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill() }
     g.globalAlpha = 1
-    if (!still.matches && t > next) spawn(t)
+    if (!still.matches && W > 0 && k > 0 && t > next) spawn(t)
     stars = stars.filter(s => {
       const u = (t - s.t0) / s.life; if (u >= 1) return false
-      const x = s.x + s.vx * (t - s.t0), y = s.y + s.vy * (t - s.t0), sp = Math.hypot(s.vx, s.vy), tx = x - s.vx / sp * s.len, ty = y - s.vy / sp * s.len
+      const x = s.x + s.vx * (t - s.t0), y = s.y + s.vy * (t - s.t0), sp = Math.hypot(s.vx, s.vy) || 1, tx = x - s.vx / sp * s.len, ty = y - s.vy / sp * s.len
       const fade = Math.sin(Math.PI * u), gr = g.createLinearGradient(x, y, tx, ty)
       gr.addColorStop(0, `rgba(255,255,255,${fade})`); gr.addColorStop(.25, `rgba(170,235,255,${fade * .7})`); gr.addColorStop(1, 'rgba(120,180,255,0)')
       g.strokeStyle = gr; g.lineWidth = Math.max(1.5, k * .012); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(tx, ty); g.stroke()

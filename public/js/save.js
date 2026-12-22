@@ -156,7 +156,7 @@ function savePrefs() { Save.store('hf-prefs', uxPrefs) }
 // lateImg(src) คืน Image ที่ยังไม่ตั้ง src · lateImg.go() เริ่มโหลดทีละ 3 ไฟล์ (เรียกหลังเข้าเกม) · lateImg.go(true) โหลดที่เหลือทันที (ก่อนเริ่มสู้)
 const lateImg = (() => {
   const q = [], busy = new Set(), MAX = 3; let on = false
-  const pump = rush => { while (q.length && (rush || busy.size < MAX)) { const im = q.shift(); busy.add(im); const done = () => { busy.delete(im); if (on) pump() }; im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); im.src = im._src } }
+  const pump = rush => { if (!rush && q.length && window.Loading?.busy('page')) { setTimeout(() => pump(), 800); return } while (q.length && (rush || busy.size < MAX)) { const im = q.shift(); busy.add(im); const done = () => { busy.delete(im); if (on) pump() }; im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); im.src = im._src } }
   const all = []
   const f = src => { const im = new Image(); im._src = src; im._p = new Promise(ok => { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }) }); q.push(im); all.push(im); if (on) pump(); return im }
   f.go = (rush = false) => { on = true; pump(rush) }

@@ -18,11 +18,12 @@ const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
     play.onload = () => play?.contentWindow?.focus(); box.append(play); box.classList.add('playing')
   }
   // openGarden('pvp') เข้าโหมดนั้นทันที และออกแล้วกลับล็อบบี้เลย
-  window.openGarden = key => { opener = document.activeElement; resume = !audio.paused; if (panel.open) panel.close(); cityWas = city.hidden; city.hidden = true; document.body.classList.add('gardenOn'); box.hidden = false; box.querySelector('.gdCard').focus(); const m = GARDEN.modes.find(q => q.key === key); if (m) { direct = true; run(m) } }
+  window.openGarden = key => { opener = document.activeElement; resume = !audio.paused; if (panel.open) panel.close(); if (!world.hidden) { world.hidden = true; city.hidden = mini.hidden = false } cityWas = false; city.hidden = true; document.body.classList.add('gardenOn'); box.hidden = false; box.querySelector('.gdCard').focus(); const m = GARDEN.modes.find(q => q.key === key); if (m) { direct = true; run(m) } }
   box.querySelector('.gdBack').onclick = close
   box.querySelectorAll('.gdCard').forEach((b, i) => b.onclick = () => run(GARDEN.modes[i]))
   addEventListener('message', e => { if (play && e.source === play.contentWindow && e.data === 'garden:exit') back() })
   addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden && !play) close() })
+  window.Garden = { get open() { return !box.hidden }, get playing() { return !!play }, back: () => play ? back() : close() }
   // ทางเข้า: ไอคอน Garden ในล็อบบี้ (js/lobby.js) และปุ่มในหน้า Adventure
   const hub = H.hub
   H.hub = (...a) => { const out = hub(...a), f = document.querySelector('#hfp footer, .p-hub footer, #bodyPanel footer'); if (f && !f.querySelector('.gdHub')) { const b = document.createElement('button'); b.className = 'gdHub'; b.textContent = GARDEN.name; b.onclick = openGarden; f.prepend(b) } return out }

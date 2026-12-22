@@ -552,10 +552,10 @@ if(!u||a.busy||auto||a.end)return;if(u.foe){let v=a.actor?.skills[a.pick];if(a.t
 panel.scrollTop=0
 if(raid){a.busy=true;a.walk=0;a.startAt=performance.now();a.duration=1950/speed;ui(a,'กำลังเดินข้ามสะพาน · ระลอก '+raid.w);draw(a)}
 else if(a.nm)storyEnter(a)
-else if(entry&&window.Loading){entry=false;a.busy=true;ui(a,'กำลังโหลด…');Loading.run([lateImg.all(),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],{min:1000,label:'กำลังเตรียมสนามรบ…'}).then(()=>{if(!live(a))return;a.busy=false;opening(a);ui(a,guide(a));draw(a);bot(a)})}
+else if(entry&&window.Loading){entry=false;a.busy=true;ui(a,'กำลังโหลด…');Loading.run([lateImg.all(),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],{min:1000,max:14000,scope:'battle',label:'กำลังเตรียมสนามรบ…'}).then(()=>{if(!live(a))return;a.busy=false;opening(a);ui(a,guide(a));draw(a);bot(a)})}
 else{opening(a);ui(a,guide(a));draw(a);bot(a)}}
 // รอโมเดลโหลด แล้วให้ทีมวิ่งเข้าฉาก
-async function storyEnter(a){a.busy=true;a.wait=true;ui(a,'กำลังโหลดโมเดลฮีโร่…');draw(a);cutLoad(a.team.map(h=>h.i));await (window.Loading?Loading.run:(l=>Promise.all(l)))([nmCut(a.team.map(h=>h.i)),SM.need(a.team.map(h=>h.i)),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],entry?{min:1000,label:'กำลังเตรียมสนามรบ…'}:{delay:350,min:700,label:'กำลังเตรียมสนามรบ…'});entry=false;if(!live(a))return
+async function storyEnter(a){a.busy=true;a.wait=true;ui(a,'กำลังโหลดโมเดลฮีโร่…');draw(a);cutLoad(a.team.map(h=>h.i));await (window.Loading?Loading.run:(l=>Promise.all(l)))([nmCut(a.team.map(h=>h.i)),SM.need(a.team.map(h=>h.i)),Promise.race([MM.need(a.foes.map(f=>f.i)),wait(8000)]),Promise.race([window.UltFX?UltFX.need(a.team.map(h=>h.i)):0,wait(12000)])],entry?{min:1000,max:14000,scope:'battle',label:'กำลังเตรียมสนามรบ…'}:{delay:350,min:700,max:14000,scope:'battle',label:'กำลังเตรียมสนามรบ…'});entry=false;if(!live(a))return
 a.wait=false;a.inAt=performance.now();a.inMs=650/speed;sfxLoop('amb_sea',.5,()=>live(a)&&!a.end);sfxPlay(a.foes.some(f=>f.chief||isBossI(f.i))?'boss_roar':'go',{vol:.9});for(let q=0;q<4;q++)setTimeout(()=>live(a)&&sfxPlay('step_run',{vol:.6,gap:20,pan:-.3}),q*150/speed);ui(a,'เข้าสู่สนาม');await wait(650);if(!live(a))return;a.inAt=null;a.busy=false;opening(a);ui(a,guide(a));bot(a)}
 // ข้อความจากกติกากลาง → ตัวเลขและเอฟเฟกต์บนสนาม
 function battleSay(a,u,t,c,type,crit){let num=typeof t==='number',key=num&&u.foe&&a.sk&&!['poison','burn'].includes(type)?a.sk.key:['heal','ward','poison','burn','revive'].includes(type)?type:''
@@ -574,10 +574,10 @@ function bigText(g,str,x,y,size,top,bot,sc=1,rot=0){g.save();g.translate(x,y);g.
 g.lineWidth=size*.3;g.strokeStyle='#150a1f';g.strokeText(str,0,size*.05);g.lineWidth=size*.08;g.strokeStyle='#fffdf2';g.strokeText(str,0,0)
 let q=g.createLinearGradient(0,-size*.75,0,size*.08);q.addColorStop(0,top);q.addColorStop(.3,top);q.addColorStop(1,bot);g.fillStyle=q;g.fillText(str,0,0);g.restore()}
 function dmgText(g,f,p){let str=String(f.text),m=/^(\d+)(.*)$/.exec(str),foe=f.u.foe,fin=f.k===f.n-1,pop=p<.1?1.6-.68*(p/.1):p<.17?.92+.08*(p-.1)/.07:1,al=p>.76?1-(p-.76)/.24:1
-g.save();g.globalAlpha=Math.max(0,al);let y0=f.u.y-(bigU(f.u)?120:foe?74:104),x0=Math.max(70,Math.min(890,f.u.x))
+let old=f._old||0;g.save();g.globalAlpha=Math.max(0,al)*(old?Math.max(0,1-(performance.now()-old)/260):1);let y0=f.u.y-(bigU(f.u)?120:foe?74:104),x0=Math.max(70,Math.min(890,f.u.x))
 if(f.combo){let X=Math.min(870,x0+(f.combo.sum>9999?112:98)),y=Math.max(96,y0-2-p*8);bigText(g,f.combo.n+' HIT!',X,y,22,'#fff3a8','#ff9d2e',pop,-.08);bigText(g,'รวม '+f.combo.sum.toLocaleString('en-US'),X,y+18,14,'#ffffff','#ffd66b',Math.min(1.2,pop))}
-else if(m&&foe){let sk=f.type||f.color!=='#fff4b0',sz=(f.ult?35:28)+(fin?(f.n>1||f.ult?9:5):0),side=f.n>1?(f.k%2?10:-7):0,y=Math.max(74,y0+40-f.k*25-(fin&&f.n>1?5:0)-12*Math.sqrt(p))
-if(f.crit)bigText(g,'CRI',x0+side-4,y-sz*.82,13,'#fff','#ff5fa8',pop);bigText(g,(+m[1]).toLocaleString('en-US'),x0+side,y,sz+(f.crit?5:0),f.crit?'#fff7c2':fin?'#ffe436':'#fffbe6',f.crit?'#ff1f7a':fin?'#ff3208':'#ff9d1c',pop,(f.k%2?.05:-.05));if(m[2])bigText(g,m[2].trim(),x0+side,y+16,13,'#fff','#c9d4ee')}
+else if(m&&foe){let sk=f.type||f.color!=='#fff4b0',sz=(f.ult?35:28)+(fin?(f.n>1||f.ult?9:5):0),side=f.n>1?(f.k%2?10:-7):0,y=Math.max(74,y0+40-Math.min(f.k,2)*14-(fin&&f.n>1?5:0)-12*Math.sqrt(p))
+if(f.crit)bigText(g,'CRI',x0+side-4,y-sz*.82,13,'#fff','#ff5fa8',pop);bigText(g,(+m[1]).toLocaleString('en-US'),x0+side,y,sz+(f.crit?5:0),f.crit?'#fff7c2':fin?'#ffe436':'#fffbe6',f.crit?'#ff1f7a':fin?'#ff3208':'#ff9d1c',pop,(f.k%2?.05:-.05));if(m[2]&&fin)bigText(g,m[2].trim(),x0+side,y+16,13,'#fff','#c9d4ee')}
 else{let hurt=/^[−-]/.test(str),heal=/^\+/.test(str),sh=/^◆/.test(str);bigText(g,str,x0+(f.dx||0),Math.max(66,y0+26-22*Math.sqrt(p)-(f.dy||0)),hurt?28:heal||sh?22:18,hurt?'#ffd0c2':heal?'#eaffd9':sh?'#e6fbff':'#ffffff',hurt?'#ff2b3d':heal?'#2fd36b':sh?'#36b8ff':f.color,pop)}
 g.restore()}
 // เงาใต้เท้า วาดครั้งเดียวแล้วใช้ซ้ำ
@@ -668,6 +668,7 @@ else if(isActor||isTarget){let bob=Math.sin(t*.8)*2;g.fillStyle=isActor?(pk==='h
 if(st){g.textAlign='center';g.font='bold 11px system-ui';g.lineWidth=3;g.strokeStyle='#0b1222';g.strokeText(st,0,isActor||isTarget?-31:-19);g.fillStyle=u.foe?'#ffd0a0':'#78e8ff';g.fillText(st,0,isActor||isTarget?-31:-19)}
 g.restore()}
 ShotFX.draw(g,a,now);if(typeof SlashFX!=='undefined')SlashFX.draw(g,a,now,speed);if(typeof HeroFX!=='undefined')HeroFX.draw(g,a,now,speed);if(typeof UltFX!=='undefined')UltFX.draw(g,a,now,speed);a.fx=a.fx.filter(f=>now-f.at<(a.nm?1050:740));for(let f of a.fx)if(now-f.at<740)burst(g,f,(now-f.at)/740)
+if(a.nm){let last=new Map();for(let i=a.fx.length;i--;){let f=a.fx[i];if(f.combo||!/^\d/.test(f.text)||!f.u.foe)continue;if(last.has(f.u))f._old||=now;else last.set(f.u,f)}} // ตัวเลขชุดเก่าบนตัวเดียวกันจางออกเมื่อตัวใหม่ขึ้น ไม่ซ้อนกัน
 if(a.nm)for(let f of a.fx)dmgText(g,f,(now-f.at)/1050);else for(let f of a.fx)label(f.text,f.u.x+(f.dx||0),f.u.y-48-(now-f.at)*.11-(f.dy||0),f.big?26:32,f.color)
 if(a.wait)label('กำลังโหลดโมเดลฮีโร่…',480,250,22,'#fff3d6')
 if(a.end&&a.nm)a.endAt??=now

@@ -241,7 +241,7 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 #rdp .info{grid-template-columns:1fr}#rdp .act{grid-row:auto;grid-column:auto}#rdp .set{flex-wrap:wrap;margin-bottom:1.2em}
 #fgp .anvil{position:relative;left:auto;top:auto;translate:none;margin:3vh auto;width:22vh;animation:none}#fgp .lvtag,#fgp .pips{position:relative;left:auto;top:auto;translate:none;width:max-content;margin:0 auto 1em}#fgp .bag{grid-template-columns:repeat(5,1fr)}}
 @media(prefers-reduced-motion:reduce){#rdp .stage,#fgp .anvil,#hfp .hbRaid{animation:none}}
-#war.s4{background:url(../assets/gear/raid-bg.webp) center/cover no-repeat}
+#war.s4{background:url(../assets/gear/raid-bg.webp) center/cover no-repeat;background-position:center!important;background-size:cover!important}
 /* ปุ่มทองต้องใช้ตัวอักษรสีเข้ม (หน้าอุปกรณ์ Raid ตีบวก บังคับสีปุ่มเป็นสีอ่อน) */
 #ngp .gold,#rdp .gold,#fgp .gold{color:#2b1a08;text-shadow:0 1px 0 #fff3c466}#ngp .gold:disabled,#rdp .gold:disabled,#fgp .gold:disabled{color:#5a4a33;filter:grayscale(.6);opacity:.75}
 #fgp .hit:disabled{opacity:1;filter:none;background:#2a3554;border:1px solid #7280a8;color:#ffc9c0;text-shadow:none;box-shadow:none}

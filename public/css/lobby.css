@@ -49,7 +49,7 @@ body:has(#city:not([hidden]))::before{content:'';position:fixed;inset:-60px;z-in
 #lobArtIn{position:absolute;left:10.053%;top:.119%;width:79.893%;aspect-ratio:1672/941;container-type:inline-size}
 #lobL,#lobR{position:absolute;top:50%;width:min(100%,calc(100dvh*1.7768));aspect-ratio:1672/941;transform:translateY(-50%);container-type:inline-size;pointer-events:none;z-index:1}
 #lobL{left:0;background:linear-gradient(90deg,#0b0a1e80,#0b0a1e38 9%,#0b0a1e00 15%)}#lobR{right:0;z-index:2}
-#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=4) 0 0/100% 100% no-repeat;pointer-events:none}
+#lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=5) 0 0/100% 100% no-repeat;pointer-events:none}
 #lobL::before{clip-path:inset(0 50% 0 0)}#lobR::before{clip-path:inset(0 0 0 50%)}
 #lobL>:not(.lobGlow):not(.lobPetal),#lobR>:not(.lobGlow):not(.lobPetal){pointer-events:auto}
 body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lobby-wide.webp?v=1)}
@@ -80,3 +80,6 @@ body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lob
 #city #lobDots button::before{width:1cqw;height:1cqw;border:0;box-shadow:none;background:url(../assets/ui/lob/pageoff.webp?v=1) center/contain no-repeat}
 #city #lobDots button[aria-current=true]::before{background:url(../assets/ui/lob/pageon.webp?v=1) center/contain no-repeat}
 #city button.lobArr .lobImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .1cqw .2cqw #0009)}
+
+/* เลขบทบนป้าย CHAPTER (ในภาพไม่มีเลขแล้ว ใส่ตามบทที่เล่นอยู่จริง) */
+#city #lobChap{position:absolute;font:400 2.05cqw/1 'Marcellus',serif;color:#f6e6b4;text-shadow:0 .1cqw .2cqw #000,0 0 .3cqw #0a1030;z-index:3;pointer-events:none}.ui2 #city #lobChap{display:none}

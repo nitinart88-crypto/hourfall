@@ -76,7 +76,7 @@ const Quest = (() => {
   // ---------- ชั้นเต็มจอ ----------
   const box = document.createElement('div'); box.id = 'questLayer'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'ภารกิจ'); document.body.append(box)
   let fr = null, cityWas = false
-  function open() { if (panel.open) panel.close(); cityWas = city.hidden; box.hidden = false; if (!fr) { fr = document.createElement('iframe'); fr.title = 'ภารกิจ'; fr.src = 'quest/index.html?v=3'; box.append(fr) } else fr.contentWindow?.draw?.() }
+  function open() { if (panel.open) panel.close(); cityWas = city.hidden; box.hidden = false; if (!fr) { fr = document.createElement('iframe'); fr.title = 'ภารกิจ'; fr.src = 'quest/index.html?v=4'; box.append(fr) } else fr.contentWindow?.draw?.() }
   function close() { box.hidden = true; city.hidden = cityWas; dot() }
   function go(id) { close(); (GO[id] || (() => {}))() }
   // เริ่มนับ: เข้าเกม · อัญเชิญ · อัปเลเวล · เช็กอิน

@@ -27,7 +27,7 @@ dialog#panel:is(:has(#ngp),:has(#bag),:has(#bridgeSetup),:has(#bridgeRun),:has(#
 
 /* เข้าแบบนุ่มหลังหน้าโหลด */
 #bodyPanel.scIn{animation:scIn .28s ease-out}
-@keyframes scIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes scIn{from{opacity:.5;transform:scale(.99)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#bodyPanel.scIn{animation:none}}
 
 /* หน้าโหลดอยู่เหนือสวนเวลาลอยฟ้า */
@@ -51,3 +51,24 @@ body.gardenOn #hfLoad{z-index:2147483600}
 @keyframes rotPh{0%,20%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 /* มือถือ: ปุ่มเต็มจอในหน้าต่อสู้ซ่อนไว้ (เต็มจอแล้วหน้ากลับไปกว้างเท่ามือถือ) */
 html.noFs #war button.fs{display:none}
+
+/* แถบเมนูล่างของกล่องข้อความ: อยู่ใต้เนื้อหาเสมอ ไม่ทับปุ่ม (เนื้อหายาวเลื่อนในกล่องเอง) */
+dialog#panel[open]:not(:has(#hfp)):not(:has(#story)):not(:has(#war)):not(:has(#ngp)):not(:has(#rdp)):not(:has(#fgp)):not(:has(#bridgeRun)):not(:has(#codex)){display:flex;flex-direction:column;overflow:hidden}
+dialog#panel[open]:not(:has(#hfp)):not(:has(#story)):not(:has(#war)):not(:has(#ngp)):not(:has(#rdp)):not(:has(#fgp)):not(:has(#bridgeRun)):not(:has(#codex))>#bodyPanel{flex:0 1 auto;min-height:0!important;overflow:auto}
+dialog#panel[open]:has(#bag)>#bodyPanel{flex:1 1 0!important;overflow:hidden!important}
+dialog#panel[open]>:is(#panelTop,#tabbar){flex:none}
+dialog#panel #tabbar{background:none}
+/* หน้าอุปกรณ์: ช่องไอเทมไม่ซ้อนกันบนจอเตี้ย */
+#ngp .bag{grid-auto-rows:max-content}#ngp .bag>button{height:auto;min-height:0}
+/* จอเตี้ย: ปุ่มหลักต้องเห็นเสมอ */
+#daily .dlFoot{position:sticky;bottom:0;z-index:2;padding:6px 0;background:linear-gradient(#0d172900,#0d1729 35%)}
+#ngp .hr{overflow:auto}#ngp .hr .best{position:sticky;bottom:0;flex:none;z-index:2}
+@media (max-height:640px){dialog#panel:has(#daily) #tabbar{display:none}}
+
+/* ฟาร์มสะพาน: ซ่อนแถบเมนูที่ทับแถวผลลัพธ์ (ออกได้ที่ปุ่ม ถอย / เมือง) */
+dialog#panel:has(#bridgeRun) #tabbar{display:none}
+
+/* กล่องที่ปิดแล้วต้องไม่ถูกวาดเด็ดขาด (กติกา display ด้านบนเคยทำให้หน้าที่ปิดไปแล้วค้างทับเมือง) */
+dialog:not([open]){display:none!important}
+
+#hfLoad .lExit{position:absolute;left:max(18px,2vw);top:max(16px,2.4vh);z-index:2;min-height:46px;padding:0 20px;border-radius:99px;border:1px solid #e9c57c;background:#0a1330e0;color:#ffe9b0;font:600 16px 'Noto Sans Thai',Tahoma,sans-serif;cursor:pointer}#hfLoad .lExit[hidden]{display:none}
