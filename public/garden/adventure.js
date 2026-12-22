@@ -21,7 +21,7 @@ const SFX='ui uic punch slash heavy light cast finish step1 step2 stun heal down
 const NX=(()=>{try{return localStorage.getItem('hf-next')!=='0'}catch(e){return true}})();const SV={hit_light:3,atk_bash:3,atk_twin:3,atk_magic_dark:3,sk_mend:2,atk_hammer:3,atk_bow:3,atk_blade:3,atk_magic_wind:3,mon_melee:3,step_run_2:1,block:3,hit_heavy:3,atk_magic_water:3,atk_fist:3,sk_heal:2,ui_click:3,atk_magic_fire:3,sk_stun:2,ui_confirm:3,hero_down:2,sk_burn:2,atk_magic_light:3,sk_freeze:2,atk_magic:3,boss_roar:3,finish:1,sk_ward:2,cast_wind:2,cast_water:2,cast_light:2,cast_fire:2,go:2,sk_crush:2,cast:2,cast_dark:2,step_run_1:1,atk_magic_earth:3,cast_earth:2,tick:1,defeat:1};const SEL=['fire','wind','water','earth','light','dark']
 const sfile=(n,ok)=>{if(!NX)return fetch('../assets/sfx/'+(SRC[n]||n)+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>ok(n,b));const b=SRC[n]||n,L=[b,...(b==='atk_magic'||b==='cast'?SEL.map(e=>b+'_'+e):[])];return Promise.all(L.flatMap(q=>Array.from({length:SV[q]||1},(_,k)=>fetch('../assets/sfx/2/'+q+(k?'_'+(k+1):'')+'.mp3?v=2').then(r=>r.arrayBuffer()).then(x=>ok(n+q.slice(b.length)+(k?'_'+(k+1):''),x)))))}
 let SLK={},SBUS;const svar=n=>{if(!NX)return n;const k=[n,n+'_2',n+'_3'].filter(x=>buf[x]);if(k.length<2)return n;let i;do i=Math.random()*k.length|0;while(i===SLK[n]);SLK[n]=i;return k[i]},sbus=()=>{if(!NX)return AC.destination;if(!SBUS){SBUS=AC.createDynamicsCompressor();SBUS.threshold.value=-14;SBUS.ratio.value=5;SBUS.attack.value=.003;SBUS.release.value=.15;SBUS.connect(AC.destination)}return SBUS}
-const list=[['k','img/kiran.png'],['m','../assets/monsters/retro-v2.png'],['b','../assets/monsters/boss/retro-hd.png'],['far','img/far.webp'],['ic','../assets/ui/icons.webp']]
+const list=[['k','../assets/heroes/body-01-kiran-hd.webp?v=1'],['m','../assets/monsters/retro-v2.png'],['b','../assets/monsters/boss/retro-hd.png'],['far','img/far.webp'],['ic','../assets/ui/icons.webp']]
 let got=0;const tot=list.length+SFX.length+1,tick=()=>{got++;const b=$('#play');if(got<tot)b.textContent='กำลังโหลด '+Math.round(got/tot*100)+'%';else{b.disabled=false;b.textContent='เริ่มเล่น'}}
 let art
 Promise.all(list.map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=()=>{IM[k]=i;tick();r()};i.onerror=()=>{tick();r()};i.src=u}))).then(()=>{prep();art=World.build();tick();boot()})
@@ -33,7 +33,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 const tint=(im,col)=>{const c=World.mk(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c}
 let MB=[],BB=[]
 function boxes(im,n,per){const c=World.mk(im.width,im.height),g=c.getContext('2d');g.drawImage(im,0,0);const o=[];for(let i=0;i<n;i++){const x0=i%per*256,y0=(i/per|0)*256,d=g.getImageData(x0,y0,256,256).data;let a=256,b=0,t=256,e=0;for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2)if(d[(y*256+x)*4+3]>100){a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);e=Math.max(e,y)}o.push({sx:x0+a,sy:y0+t,w:b-a+2,h:e-t+2})}return o}
-function prep(){IM.kw=tint(IM.k,'#fff');IM.kg=tint(IM.k,'#ffd76a');IM.mw=tint(IM.m,'#fff');IM.mf=tint(IM.m,'#7fe3ff');IM.bw=tint(IM.b,'#fff');MB=boxes(IM.m,20,5);BB=boxes(IM.b,5,5)}
+function prep(){IM.kw={of:IM.k,c:'#fff'};IM.kg={of:IM.k,c:'#ffd76a'};IM.mw=tint(IM.m,'#fff');IM.mf=tint(IM.m,'#7fe3ff');IM.bw=tint(IM.b,'#fff');MB=boxes(IM.m,20,5);BB=boxes(IM.b,5,5)}
 
 // ---- เส้นทางสำหรับโหมดออโต้ ----
 const edges=surf.map(()=>[])
@@ -186,10 +186,13 @@ const cv=$('#c'),g=cv.getContext('2d');let Z=2,VW=800,VH=420,DPR=1
 let PORT=false;function size(){DPR=Math.min(3,devicePixelRatio||1);const w=innerWidth,h=innerHeight;PORT=h>w;VH=PORT?h*Math.max(340/w,470/h):clamp(h*.62,400,520);VW=w*VH/h;if(VW>1200){VW=1200;VH=1200*h/w}Z=clamp(Math.ceil(h*DPR/VH-.15),2,4);cv.width=Math.round(VW*Z);cv.height=Math.round(VH*Z)}
 addEventListener('resize',size);size()
 const petals=Array.from({length:calm?0:34},(_,i)=>({x:rnd(0,900),y:rnd(0,700),s:rnd(14,34),p:rnd(0,9),z:i%3}))
-function sprite(im,fr,x,y,f,sx=1,sy=1){g.save();g.translate(Math.round(x*Z)/Z,Math.round(y*Z)/Z);g.scale(f*sx,sy);g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}
+// Kiran ชุดเดียวกับ PvP และร่วมทีม (ช่องละ 256) · สีแฟลชย้อมทีละเฟรม ไม่เก็บสำเนาทั้งแผ่น
+const TNT=document.createElement('canvas');TNT.width=TNT.height=256
+function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;const K=.31,sX=fr%10*256,sY=(fr/10|0)*256;g.save();g.translate(x,y);g.scale(f*sx,sy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ if(im.of){const c=TNT.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,256,256);c.drawImage(im.of,sX,sY,256,256,0,0,256,256);c.globalCompositeOperation='source-in';c.fillStyle=im.c;c.fillRect(0,0,256,256);g.drawImage(TNT,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,sX,sY,256,256,-120*K,-240*K,256*K,256*K);g.restore();g.imageSmoothingEnabled=false}
 function frame(){const A=P.at,q=(a,n,t)=>a+Math.min(n-1,Math.floor(n*t))
- if(P.dead)return 33;if(P.rope)return 74+(Math.floor((P.ph||0)*5)&1);if(A){const t=A.t/A.d;if(A.k==='a')return A.c===2?q(57,8,t):A.c===1?q(40,6,t):q(24,7,t);if(A.k==='s1')return q(36,11,t);if(A.k==='s2')return 59;return q(50,24,t)}
- if(P.hurt>0)return 33;if(P.s<0)return P.vy<-120?57:P.vy<60?58:61;if(Math.abs(P.vx)>30)return 14+Math.floor(P.t*13)%8;return Math.floor(P.t*6)%6}
+ if(P.dead)return 76;if(P.rope)return Math.floor((P.ph||0)*5)&1?75:62;if(A){const t=A.t/A.d;if(A.k==='a')return A.c===2?q(57,8,t):A.c===1?q(40,6,t):q(24,7,t);if(A.k==='s1')return q(36,11,t);if(A.k==='s2')return 59;return q(50,24,t)}
+ if(P.hurt>0)return 76;if(P.s<0)return P.vy<-120?74:P.vy<60?75:76;if(Math.abs(P.vx)>30)return 14+Math.floor(P.t*13)%8;return Math.floor(P.t*6)%6}
 function star(x,y,r,n,a,c){g.fillStyle=c;g.beginPath();for(let i=0;i<n*2;i++){const q=a+i*Math.PI/n,R=i%2?r*.34:r;g.lineTo(x+Math.cos(q)*R,y+Math.sin(q)*R)}g.closePath();g.fill()}
 function cres(r,w,a0,a1,c){g.fillStyle=c;g.beginPath();const n=18;for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}for(let i=n;i>=0;i--){const t=i/n,a=lerp(a0,a1,t),R=r-w*Math.sin(Math.pow(t,1.5)*Math.PI*.98);g.lineTo(Math.cos(a)*R,Math.sin(a)*R)}g.fill()}
 function clock(r,t,al){g.globalAlpha=al;g.strokeStyle='#ffd05c';g.lineWidth=3;for(const k of[1,.9,.5]){g.beginPath();g.arc(0,0,r*k,0,7);g.stroke();g.lineWidth=1.3}for(let i=0;i<60;i++){const a=i*Math.PI/30,k=i%5?.94:.8;g.lineWidth=i%5?1:3;g.beginPath();g.moveTo(Math.cos(a)*r*.98,Math.sin(a)*r*.98);g.lineTo(Math.cos(a)*r*k,Math.sin(a)*r*k);g.stroke()}
@@ -226,7 +229,7 @@ function draw(){
  mons.forEach(drawMob);if(boss)drawBoss(boss)
  for(const G of ghosts){g.globalAlpha=.5*(1-G.t/.3);sprite(IM.kg,G.fr,G.x,G.y,G.f)}g.globalAlpha=1
  if(!P.rope)shadow(P.x,P.s>=0?P.y:surf.reduce((a,s,i)=>!s.ground&&inX(i,P.x)&&s.y>=P.y&&s.y<a?s.y:a,groundY(P.x)),17)
- const fr=frame(),sq=P.sq;if(!(P.inv>0&&P.hurt<=0&&!P.at&&!P.dead&&Math.floor(time*16)&1)){if(P.dead){g.save();g.translate(P.x,P.y-4);g.rotate(-P.f*Math.min(1.5,(2.4-P.dead)*6));g.translate(-P.x,-P.y);sprite(IM.k,33,P.x,P.y,P.f);g.restore()}else sprite(P.hurt>.18?IM.kw:IM.k,fr,P.x,P.y,P.f,1-sq,1+sq)}
+ const fr=frame(),sq=P.sq;if(!(P.inv>0&&P.hurt<=0&&!P.at&&!P.dead&&Math.floor(time*16)&1)){if(P.dead){g.save();g.translate(P.x,P.y-4);g.rotate(-P.f*Math.min(1.5,(2.4-P.dead)*6));g.translate(-P.x,-P.y);sprite(IM.k,0,P.x,P.y,P.f);g.restore()}else sprite(P.hurt>.18?IM.kw:IM.k,fr,P.x-(P.rope?14*P.f:0),P.y,P.f,1-sq,1+sq)}
  for(const s of shots){g.save()
   if(s.k==='needle'){const t=s.t/s.l;g.translate(s.x,s.y);g.scale(Math.sign(s.vx),1);g.globalAlpha=Math.min(1,(1-t)*4);g.fillStyle='#1b1436';g.beginPath();[-46,0,-10,-15,62,0,-10,15].forEach((v,i,a)=>i%2||g.lineTo(v,a[i+1]));g.fill();g.fillStyle='#ffb52e';g.beginPath();[-42,0,-9,-12,57,0,-9,12].forEach((v,i,a)=>i%2||g.lineTo(v,a[i+1]));g.fill();g.fillStyle='#fff6c9';g.beginPath();[-30,0,-8,-6,50,0].forEach((v,i,a)=>i%2||g.lineTo(v,a[i+1]));g.fill();g.strokeStyle='#ffd05c';g.lineWidth=4;g.beginPath();g.arc(-30,0,13,0,7);g.stroke();g.globalCompositeOperation='lighter';g.globalAlpha*=.5;for(let i=0;i<4;i++){g.fillStyle='#ffd05c';g.fillRect(-120+i*9,-13+i*8,70,2)}}
   if(s.k==='wave'){g.globalAlpha=Math.min(1,(s.l-s.t)*3);g.translate(s.x,s.y);for(let i=0;i<4;i++){const h=26-i*6;g.fillStyle=['#fff','#ffe27a','#ff9b2f','#e0284e'][i];g.beginPath();const o=-Math.sign(s.vx)*i*11;g.moveTo(o-9,2);g.lineTo(o+Math.sign(s.vx)*5,-h-Math.sin(s.t*30+i)*4);g.lineTo(o+9,2);g.fill()}}

@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 #me{left:calc(12px + var(--safe-l));top:calc(10px + var(--safe-t));display:grid;grid-template-columns:62px auto;gap:4px 10px;align-items:center}
-#face{width:62px;height:62px;border-radius:14px;border:3px solid var(--gold);background:#3d6fb5 url(img/face.png) center/cover;box-shadow:0 3px 0 #8a5a1e,0 5px 14px #0006}
+#face{width:62px;height:62px;border-radius:14px;border:3px solid var(--gold);background:#3d6fb5 url(pvp/faces-card.webp?v=1) 0 0/1500% 100%;box-shadow:0 3px 0 #8a5a1e,0 5px 14px #0006}
 #me b{font-weight:500;font-size:16px}#me p{margin:0;display:flex;gap:7px;align-items:center}#me>div:nth-child(2),#coins{background:var(--plate);border-radius:12px;padding:4px 12px;width:max-content}
 #coins{grid-column:1/3;display:flex;gap:14px;font-size:17px}#coins span{display:flex;gap:4px;align-items:center}
 #quest{grid-column:1/3;background:var(--plate);border-radius:10px;padding:7px 12px 8px;max-width:230px;font-size:13.5px;text-align:start}
@@ -140,7 +140,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font
 #act .ki{width:66%;height:66%}html:not(.touch) #act .ki{margin-bottom:8px}#act .sk{width:68px;height:68px}#act .sk .ki{width:70%;height:70%}#act .wait .ki{opacity:.3}#act .sk i{inset:8%}#act .sk b{font-size:24px}
 #act kbd{bottom:-5px;background:#1b1436;border-radius:7px;padding:0 7px}
 .sq{background:var(--k-round-normal) center/100% 100%!important;border:0!important;width:50px;height:50px}.sq .ki{width:32px;height:32px}
-#face{border:0;border-radius:0;background:none;position:relative;box-shadow:none;width:70px;height:70px}#face::before{content:"";position:absolute;inset:8%;background:#3d6fb5 url(img/face.png) center/cover}#face::after{content:"";position:absolute;inset:0;background:var(--k-frame-rare) center/100% 100%}
+#face{border:0;border-radius:0;background:none;position:relative;box-shadow:none;width:70px;height:70px}#face::before{content:"";position:absolute;inset:8%;background:#3d6fb5 url(pvp/faces-card.webp?v=1) 0 0/1500% 100%}#face::after{content:"";position:absolute;inset:0;background:var(--k-frame-rare) center/100% 100%}
 #quest{background:none;border-radius:0;padding:12px 18px 14px;max-width:250px;border-image:var(--k-panel-gem) 40 fill/18px stretch}#quest.done{background:none;filter:drop-shadow(0 0 7px #c8f56a)}
 #pots{background:none;padding:0}#pots button{border:0;width:54px;height:54px;background:var(--k-round-pressed) center/100% 100%}
 dialog{border:0;border-radius:0;background:none;color:var(--cream);border-image:var(--k-panel-gear) 52 fill/44px stretch;box-shadow:none;padding:16px 14px 18px;filter:drop-shadow(0 12px 30px #000a)}dialog header{background:none;padding:6px 14px 4px 26px;font-size:21px;position:static}.in{padding:8px 26px 16px}
@@ -165,5 +165,5 @@ dialog{border:0;border-radius:0;background:none;color:var(--cream);border-image:
 <div id="start"><div><h2>ตามรอยเวลา</h2><p>สวนเวลาลอยฟ้าติดอยู่ในชั่วโมงที่ซากุระบาน Kiran ต้องเก็บเวลาคืนจากมอนสเตอร์ทีละเกาะ แล้วโค่นบอสท้ายด่าน</p><button id="play" disabled>กำลังโหลด 0%</button><small id="hint"></small><button id="leave" class="back">‹ กลับหน้าเลือกโหมด</button></div><img src="../assets/heroes/art-01-kiran.webp" alt="Kiran ผมขาว ผ้าพันคอแดง ถือนาฬิกาพก"></div>
 <dialog id="dlg"><header><span id="dt"></span><button class="x" id="dx" aria-label="ปิด">×</button></header><div class="in" id="db"></div></dialog>
 <audio id="bgm" loop preload="none" src="../assets/music/hourfall-th.mp3"></audio>
-<script src="world.js"></script><script src="adventure.js?v=20261223c"></script>
+<script src="world.js"></script><script src="adventure.js?v=20261223g"></script>
 </body></html>
