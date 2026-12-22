@@ -14,7 +14,7 @@
 #howq{position:fixed;left:${coop ? 45 : 28}vw;top:8px;z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid #ffd05c;background:#1b1436e6;color:#ffe08a;font:700 20px sans-serif;cursor:pointer}`
   const el = document.createElement('div'); el.id = 'how'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'วิธีเล่น')
   el.innerHTML = `<div><h2>วิธีเล่น</h2><ol>${L.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ol><button>เริ่มเลย</button></div>`
-  const q = document.createElement('button'); q.id = 'howq'; q.textContent = '?'; q.setAttribute('aria-label', 'วิธีเล่น'); q.onclick = () => { el.hidden = false }
+  const q = document.createElement('button'); q.id = 'howq'; if (!coop) q.className = 'gq'; q.textContent = '?'; q.setAttribute('aria-label', 'วิธีเล่น'); q.onclick = () => { el.hidden = false }
   el.querySelector('button').onclick = () => { el.hidden = true; try { localStorage.setItem(key, '1') } catch {} }
   document.head.append(css); document.body.append(q, el)
   const team = document.getElementById('team'), on = () => !team || !team.hidden // ปุ่ม ? อยู่เฉพาะหน้าเลือกตัว ไม่บังสนาม
