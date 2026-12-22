@@ -78,16 +78,18 @@ const MM = (() => {
     12: { z: .4, c: '#6afaff', d: '#7251ff' }, 13: { z: .4, c: '#ffeaa3', d: '#916aff' }, 14: { z: .385, c: '#ff87ff', d: '#9625ff', tri: 1 }, 15: { z: .41, c: '#ffbd32', d: '#ff370b' },
     16: { z: .385, c: '#ff6686', d: '#d81147' }, 17: { z: .44, c: '#ffdc48', d: '#ff4611' }, 18: { z: .42, c: '#ffe395', d: '#ed8e12', tri: 1 }, 19: { z: .41, c: '#ff98cf', d: '#ae2791' } }
   const of = {}; for (const s of MON_HD) { for (const [i, m] of Object.entries(s.mon)) { of[i] = s; for (const a of Object.values(m.acts)) a.t = a.pos.flatMap(p => Array(p[3]).fill(p)) } }
+  // บทที่ 4-5: โมเดลบทที่ 1 ย้อมสี (js/ch45.js) · ใช้แผ่นภาพเดิม แต่แยกชุดเฟรมที่ย้อมแล้ว
+  if (window.CH3) CH3.M.forEach((q, j) => { if (q[2] >= 20) return; const i = CH3.BASE + j, s = of[q[2]]; of[i] = { ...s, mon: { [i]: s.mon[q[2]] }, tint: [q[4], q[5]], img: null, job: null }; look[i] = { ...look[q[2]], c: q[4], d: q[4] } })
   const rows = Object.keys(of).map(Number).sort((a, b) => a - b)
   // โหลดเฉพาะชุดของมอนสเตอร์ที่จะเจอ (ระหว่างรอใช้ภาพนิ่งชุด Chibi)
-  const load = s => s.job ||= loadCells('assets/monsters/hd/' + s.src + '.webp?v=1', s.cells).then(i => { s.img = i; tile(s); return true }, () => { s.job = null; return false })
+  const load = s => s.job ||= loadCells('assets/monsters/hd/' + s.src + '.webp?v=1', s.cells).then(i => s.tint ? Promise.all(i.map(b => b && CH3.tint(b, s.tint))) : i).then(i => { s.img = i; tile(s); return true }, () => { s.job = null; return false })
   // เก็บไว้ในหน่วยความจำไม่เกิน 12 ตัวล่าสุด
   let used = []
   const need = l => { const now = [...new Set(l.map(i => of[i]).filter(Boolean))]; used = [...now, ...used.filter(s => !now.includes(s))]
     for (const s of used.splice(Math.max(12, now.length))) { if (s.img) { freeCells(s.img); s.img = s.job = null } else used.push(s) }
     return Promise.all(now.map(load)) }
   const has = i => !!of[i], ok = i => has(i) && !!of[i].img
-  const act = (i, A) => of[i].mon[i].acts[A]
+  const act = (i, A) => of[i].mon[i].acts[A] || (i > 40 ? of[i].mon[i].acts.Attack : undefined)
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.t[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
   // ช่วงของท่าโจมตีที่ใช้จริง: ตัดช่วงยืนรอก่อนง้างและหลังถอยออก
   const span = i => { const a = act(i, 'Attack'); let e = a.len; while (e > 1 && Math.abs(a.t[e - 1][1]) < 4) e--; return [Math.min(13, a.hits[0] - 21), Math.min(a.len, e + 2)] }

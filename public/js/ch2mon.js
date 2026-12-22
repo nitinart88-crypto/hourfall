@@ -9,7 +9,7 @@ const C2=(()=>{
   const HD=!document.documentElement.classList.contains('phone')
   const BASE=25,of={},keys=Object.keys(C2_DATA).filter(k=>!/^B[12]/.test(k));keys.forEach((k,j)=>{const h=HD&&k.startsWith('BOSS-')&&C2_DATA['B2H-'+k.slice(-2)];of[BASE+j]={...C2_DATA[k],...(h||{}),key:k,no:k.slice(-2)}})
   for(const k of Object.keys(C2_DATA))if(k.startsWith(HD?'B1H-':'B1-'))of[20+(+k.slice(-2))-7]={...C2_DATA[k],key:k,no:k.slice(-2)}
-  if(window.CH3)CH3.M.forEach((q,j)=>{of[CH3.BASE+j]={...of[q[2]],name:q[0],en:q[1],skill:q[7],skill2:q[8],title:q[9],tint:[q[4],q[5]],job:null}})
+  if(window.CH3)CH3.M.forEach((q,j)=>{if(q[2]<20)return;const b1=q[2]<25&&C2_DATA['B1-'+String(q[2]-13).padStart(2,'0')];of[CH3.BASE+j]={...(b1||of[q[2]]),name:q[0],en:q[1],skill:q[7],skill2:q[8],title:q[9],tint:[q[4],q[5]],job:null}})
   const NAME={Idle:'idle',Walk:'run',Run:'run',Attack:'attack',Skill:'skill',Skill2:'skill2',Ultimate:'ultimate',Hit:'hit',Death:'death'}
   const RATE={Idle:60,Walk:60,Run:75,Hit:60,Death:84,Attack:96,Skill:96,Skill2:96,Ultimate:96}
   const Z=.46,REACH=350
@@ -33,7 +33,7 @@ const C2=(()=>{
       return Promise.all([Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
   let used=[]
   // ภาพสำรองระหว่างโมเดลเต็ม (3-9 MB) ยังโหลดไม่เสร็จ: ตัดจากแผ่น mob2/mob3 ให้เห็นมอนสเตอร์เสมอ ไม่หายไปจากสนาม
-  const SH={};const spare=i=>{if(i<25||i>56||of[i].img||tile[i]||window.H?.tiles?.[i])return;const f=i>40?'mob3.webp?v=1':'mob2.webp?v=2';(SH[f]||=new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>{SH[f]=null;no()};m.src='assets/monsters/ch2/'+f})).then(m=>{if(of[i].img||H.tiles[i])return;const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(m,0,(i>40?i-41:i-25)*200,200,200,0,8,200,200);c.retro=c.hd=1;H.tiles[i]=c}).catch(()=>{})}
+  const SH={};const spare=i=>{if(i<25||of[i].img||tile[i]||window.H?.tiles?.[i])return;const f=i>40?'mob'+CH3.sheet(i)+'.webp?v=1':'mob2.webp?v=2';(SH[f]||=new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>{SH[f]=null;no()};m.src='assets/monsters/ch2/'+f})).then(m=>{if(of[i].img||H.tiles[i])return;const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(m,0,(i>40?CH3.row(i):i-25)*200,200,200,0,8,200,200);c.retro=c.hd=1;H.tiles[i]=c}).catch(()=>{})}
   const need=l=>{const now=[...new Set(l.filter(has))];now.forEach(spare);used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];for(const b of [...(m.bc||[]),...(m.fc||[])])b?.close?.();m.img=m.fx=m.bc=m.fc=null;m.job=null}return Promise.all(now.map(load))}
   function body(g,i,A,t,x,y,z,flip,mv=0){const m=of[i];if(!m?.img)return;const p=at(i,A,t),c=m.cells[p[0]];if(!c)return
     g.save();g.imageSmoothingEnabled=true;g.translate(x+p[1]*z*mv,y+p[2]*z*mv);if(flip)g.scale(-1,1)
@@ -42,7 +42,7 @@ const C2=(()=>{
     const b=m.fc?.[j],s=m.fxS*z,FW=m.fxW||304,FH=m.fxH||192;if(!b)return
     g.save();g.imageSmoothingEnabled=true;g.drawImage(b,ox-m.fxA[0]*s,oy-m.fxA[1]*s,FW*s,FH*s);g.restore()}
   function tile(i){const m=of[i],k=m.cells[m.clips.idle.s],bm=m.bc?.[m.clips.idle.s];if(!bm)return;const c=document.createElement('canvas');c.width=c.height=256;const u=(m.unit||1)*256/(m.S*(m.unit||1)||256);c.getContext('2d').drawImage(bm,k[4]*u,k[5]*u,k[2]*u,k[3]*u);c.retro=c.hd=1;if(window.H?.tiles)H.tiles[i]=c;tile[i]=c}
-  const info=i=>of[i]
+  const info=i=>of[i]||(q=>q&&{name:q[0],skill:q[7],skill2:q[8],title:q[9],chance:30})(window.CH3?.M[i-CH3.BASE])
   return {BASE,has,ok,need,act,at,span,sz,top,body,fx,tile,reach,info,ids:Object.keys(of).map(Number)}
 })()
 // ผูกเข้ากับ MM: id ของบทที่ 2 ใช้ C2 ที่เหลือใช้ของเดิม
