@@ -9,6 +9,7 @@ const C2=(()=>{
   const HD=!document.documentElement.classList.contains('phone')
   const BASE=25,of={},keys=Object.keys(C2_DATA).filter(k=>!/^B[12]/.test(k));keys.forEach((k,j)=>{const h=HD&&k.startsWith('BOSS-')&&C2_DATA['B2H-'+k.slice(-2)];of[BASE+j]={...C2_DATA[k],...(h||{}),key:k,no:k.slice(-2)}})
   for(const k of Object.keys(C2_DATA))if(k.startsWith(HD?'B1H-':'B1-'))of[20+(+k.slice(-2))-7]={...C2_DATA[k],key:k,no:k.slice(-2)}
+  if(window.CH3)CH3.M.forEach((q,j)=>{of[CH3.BASE+j]={...of[q[2]],name:q[0],en:q[1],skill:q[7],skill2:q[8],title:q[9],tint:[q[4],q[5]],job:null}})
   const NAME={Idle:'idle',Walk:'run',Run:'run',Attack:'attack',Skill:'skill',Skill2:'skill2',Ultimate:'ultimate',Hit:'hit',Death:'death'}
   const RATE={Idle:60,Walk:60,Run:75,Hit:60,Death:84,Attack:96,Skill:96,Skill2:96,Ultimate:96}
   const Z=.46,REACH=350
@@ -28,7 +29,7 @@ const C2=(()=>{
   // เอฟเฟกต์แบ่งหลายแผ่น (สูงไม่เกิน 4096): แผ่น q = -fx, -fx1, ... แผ่นละ frows แถว · c[4] = เลขแผ่น
   const fxCells=m=>{let n=0;for(const c of Object.values(m.clips))for(const j of c.fx)n=Math.max(n,j+1);const [W,H]=m.fcell,R=m.frows||1e9;return Array.from({length:n},(_,j)=>{const r=Math.floor(j/m.fcols);return [j%m.fcols*W,(m.fy||0)+r%R*H,W,H,Math.floor(r/R)]})}
   const load=i=>{const m=of[i],P='assets/monsters/'+(m.dir||'ch2')+'/'+m.file,FP=m.comb?0:m.fp||1,BP=m.bp||1,V=/hd$/.test(m.dir||'')?'?v=1':'?v=6'
-    return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3]))
+    return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3])).then(b=>m.tint?CH3.tint(b,m.tint):b)
       return Promise.all([Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
   let used=[]
   const need=l=>{const now=[...new Set(l.filter(has))];used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];for(const b of [...(m.bc||[]),...(m.fc||[])])b?.close?.();m.img=m.fx=m.bc=m.fc=null;m.job=null}return Promise.all(now.map(load))}

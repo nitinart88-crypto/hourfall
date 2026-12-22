@@ -161,7 +161,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 <div id="act" class="cover" hidden></div><div id="pop" class="cover" hidden></div><div id="log" class="cover" hidden></div></section>`
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
   const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp'
-  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'W' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
+  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'W' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
   const PLAN = { 'คู่หู': 1, 'หัวหอก': 2, 'คู่บุก': 3, 'สามประสาน': 4 }
   let I = 0, phase = 0, at = 0, L = [], hist = [], left = '', right = '', token = 0, busy = 0, typing = null, timer = 0, auto = false, skipWait = null, cb = null, replay = false, got = {}
   const snd = (n, v = .5) => { try { sfxPlay(n, { vol: v }) } catch {} }
@@ -204,9 +204,9 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     B.className = c === '-' ? 'narr' : c === '*' ? 'act' : ''; $('sp').hidden = !talk; if (talk) { $('sp').textContent = talk[0]; $('sp').style.color = talk[1] }
     hist.push([talk ? talk[0] : '', talk ? talk[1] : '#b9c9f3', t])
     if (m === -1) { $('stage').classList.add('tilt'); $('flash').className = ''; void $('flash').offsetWidth; $('flash').className = 'go'; snd('sk_ward', .8) }
-    else if (typeof m === 'number') { $('mon').hidden = false; const c2 = m >= 25; $('mon').style.backgroundImage = c2 ? 'url(assets/monsters/ch2/mob2.webp?v=2)' : ''; $('mon').style.backgroundSize = c2 ? '800% 1600%' : ''; $('mon').style.backgroundPositionY = (c2 ? (m - 25) / 15 : m / 19) * 100 + '%'; snd('boss_roar', .45) } else if (talk) $('mon').hidden = true
+    else if (typeof m === 'number') { $('mon').hidden = false; const c2 = m >= 25; $('mon').style.backgroundImage = c2 ? `url(assets/monsters/ch2/${m > 40 ? 'mob3.webp?v=1' : 'mob2.webp?v=2'})` : ''; $('mon').style.backgroundSize = c2 ? '800% 1600%' : ''; $('mon').style.backgroundPositionY = (c2 ? ((m > 40 ? m - 16 : m) - 25) / 15 : m / 19) * 100 + '%'; snd('boss_roar', .45) } else if (talk) $('mon').hidden = true
     const F = $('face'); F.hidden = full || !talk || NOPIC.includes(c); if (!full && F.hidden) B.classList.add('noface')
-    if (!F.hidden) { const r = ROW.indexOf(c); if (r >= 0) { F.style.backgroundImage = 'url(assets/vn/faces.webp?v=4)'; F.style.backgroundSize = '400% 900%'; F.style.backgroundPosition = 'nshd'.indexOf(mood(m)) / 3 * 100 + '% ' + r / 8 * 100 + '%' } else { F.style.backgroundImage = `url(assets/vn/${c}.webp?v=2)`; F.style.backgroundSize = F.style.backgroundPosition = '' } }
+    if (!F.hidden) { const r = ROW.indexOf(c); if (r >= 0) { F.style.backgroundImage = 'url(assets/vn/faces.webp?v=4)'; F.style.backgroundSize = '400% 900%'; F.style.backgroundPosition = 'nshd'.indexOf(mood(m)) / 3 * 100 + '% ' + r / 8 * 100 + '%' } else { F.style.backgroundImage = `url(assets/vn/${c}.webp?v=2)`; F.style.backgroundSize = VN[c] ? '560% auto' : ''; F.style.backgroundPosition = VN[c] ? (c === 'E' ? '36% 4%' : '24% 2%') : '' } }
     if (inKey) { if (talk && !key[2].includes(c)) { right = c; dress('wr', c, m); B.classList.add('right') } else $('wr').className = 'who none' }
     else if (boss) { $('wl').classList.toggle('off', !!left); $('wr').classList.toggle('off', !!right); B.classList.add('mid') }
     else if (full && talk && !NOPIC.includes(c)) {

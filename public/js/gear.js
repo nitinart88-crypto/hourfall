@@ -94,12 +94,12 @@ const Gear = (() => {
   // เรียกตอนชนะด่านเนื้อเรื่อง (js/adventure.js finish) · first = ผ่านครั้งแรก
   function drop(n, first, level) {
     // ด่าน 31-60 = บทที่ 2: เสื้อเกราะ หมวก รองเท้า (ชนิด 6-14) ขั้นตามช่วงด่าน
-    const ch = n > 30 ? 2 : 1, g = data(), z = Math.min(2, Math.floor(((n - 1) % 30) / 10)), out = { items: [], stone: 0 }
+    const ch = Math.min(3, Math.ceil(n / 30)), g = data(), z = Math.min(2, Math.floor(((n - 1) % 30) / 10)), out = { items: [], stone: 0 }
     // ผู้เล่นใหม่: ของชุดแรกสำหรับบทสอน 1-2 ได้มีด 1-4 ได้เกราะ
     const gift = first && level === 0 && H.newbie() ? { 2: [0, 1], 4: [4, 1] }[n] : null
     if (gift) out.items.push(add(roll(z, ...gift)))
     else if (Math.random() < DROP) {
-      out.items.push(add(roll(z, ch === 2 ? 6 + R(9) : R(6), conRoll(g))))
+      out.items.push(add(roll(z, ch === 3 ? 15 + R(3) : ch === 2 ? 6 + R(9) : R(6), conRoll(g))))
     }
     if (n % 10 === 0 && (first || Math.random() < .35)) { g.stone++; out.stone = 1 }
     return out.items.length || out.stone ? out : null

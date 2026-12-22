@@ -249,6 +249,7 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 /* ปุ่มเปลี่ยนบทบนแผนที่เนื้อเรื่อง (ทับลูกศร ‹ › ในภาพ) */
 #hfp.sm .smChap{padding:0;border:0;background:none;box-shadow:none;border-radius:calc(10*var(--u));cursor:pointer}#hfp.sm .smChap:hover{background:#ffffff2b}#hfp.sm .smChap.off{background:#08102acc;cursor:default}
 #trip #hfp.sm.ch2{--bg:url(../assets/story/map2.webp?v=9)}
+#trip #hfp.sm.ch3{--bg:url(../assets/story/map3.webp?v=1)}
 
 #hfp.sm .smTile em.cnt,.smTile em.cnt{position:absolute;right:calc(5*var(--u));top:calc(4*var(--u));font-style:normal;font-weight:800;font-size:calc(17*var(--u));line-height:1;color:#fff;text-shadow:0 0 calc(3*var(--u)) #000,0 0 calc(3*var(--u)) #000,0 0 calc(2*var(--u)) #000;pointer-events:none}
 #hfp.sm .smTile:has(>.mcard.ico) u{bottom:calc(3*var(--u))}
