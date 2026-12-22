@@ -187,11 +187,19 @@ const BOSST=[1,6]
 function coSetup(party,me,sk){const B=[0,1,2,3,4].map(i=>party[i%party.length]);setup(party,B.slice(0,5),me)
  const tpl=S.F.find(f=>f.team===1);S.F=S.F.filter(f=>f.team===0)
  for(let j=0;j<10;j++){const f={...tpl,j,i:5+j,team:1,dots:[],by:{},hist:[],swh:[],cd:[1e9,1e9,1e9],dead:1e9,mob:null,hp:1,full:1};S.F.push(f)}
- for(const f of S.F)if(f.team===0){f.lv=3;f.rv=0;f.down=0}
+ S.F.forEach((f,i)=>f.i=i);for(const f of S.F)if(f.team===0){f.lv=3;f.rv=0;f.down=0}
  if(S.me&&sk)S.me.sk=sk;S.len=1e9;S.co={st:0,kills:0,sp:1.5,spawned:0,clr:0,boss:null,won:0,lost:0,n:party.length};coStage(0)}
+// ศึกออนไลน์: ช่องเรียงตามห้อง (ผู้เล่นก่อน แล้ว AI) ทุกเครื่องได้ลำดับตัวละครตรงกัน
+function coNet(sl,n){coSetup(sl.slice(0,n).map(x=>x.h),-1,null);sl.slice(0,n).forEach((x,i)=>{if(x.sk)S.F[i].sk=x.sk})}
+function monShape(f,k,boss,hp,atk){const fly=!boss&&MFLY.has(k),tp=boss?BOSST[k]??6:fly?2:0;f.h=tp;f.mob=k;f.boss=!!boss;f.d={...HERO[tp],name:boss?BNAME[k]:MNAME[k],hp,atk,pas:['','',''],r:boss?96:fly?230:52,as:boss?1.1:fly?1.5:1.25,hits:1,rg:fly?'r':'m',role:boss?0:1}}
+const stageBan=i=>{const T=STAGE[i];ban('ด่าน '+(i+1)+' · '+T[0],T[3]>=0?'บอส '+BNAME[T[3]]:'ล้มมอนสเตอร์ '+T[2]+' ตัว',-1);snd('go',.6)}
+const clearBan=i=>{ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
+function monDie(o){burst(o.x,o.y-30,o.boss?60:22,['#c79bff','#fff','#ffd05c'],o.boss?320:180);ring(o.x,o.y-30,o.boss?180:70,'#c79bff',.5);snd(o.boss?'down':'light',.5);S.shake=Math.max(S.shake,o.boss?10:2);if(o.boss)ban(o.d.name+' พ่ายแพ้!','',0)}
+// เครื่องเพื่อน: รับสถานะด่านจากเจ้าของห้อง
+function coRecv(v){const c=S.co;if(!c)return;if(v[0]!==c.st){c.st=v[0];stageBan(c.st)}if(v[2]>0&&!(c.clr>0))clearBan(c.st);c.clr=v[2];c.kills=v[1];c.boss=v[3]>=0?S.F[v[3]]||null:null;c.won=v[4];c.lost=v[5]}
 function coStage(i){const c=S.co;Object.assign(c,{st:i,kills:0,spawned:0,sp:2,clr:0,boss:null});const T=STAGE[i]
  if(T[3]>=0){c.boss=spawnMon(S.F.find(f=>f.team===1),T[3],true)}
- ban('ด่าน '+(i+1)+' · '+T[0],T[3]>=0?'บอส '+BNAME[T[3]]:'ล้มมอนสเตอร์ '+T[2]+' ตัว',-1);snd('go',.6)}
+ stageBan(i)}
 const pScale=()=>.55+.2*S.co.n
 function spawnMon(f,k,boss){const st=S.co.st,lv=1+st*.3,ps=pScale(),fly=!boss&&MFLY.has(k),tp=boss?BOSST[k]??6:fly?2:0,H=HERO[tp]
  const hp=Math.round((boss?5200*(k?1.7:1):300)*lv*ps),atk=Math.round((boss?66:24)*(1+st*.16))
@@ -203,14 +211,15 @@ function coKill(o,by){Object.assign(o,{hp:0,sh:0,dead:1e9,at:null,dots:[],fz:0,s
  for(const f of S.F)if(f.team===0&&f!==by&&S.time-(o.by[f.h]??-9)<5)f.a++
  if(!S.quiet){ev(3,by.i,o.i,0,0);burst(o.x,o.y-30,o.boss?60:22,['#c79bff','#fff','#ffd05c'],o.boss?320:180);ring(o.x,o.y-30,o.boss?180:70,'#c79bff',.5);snd(o.boss?'down':'light',.5);S.shake=Math.max(S.shake,o.boss?10:2);if(o.boss)ban(o.d.name+' พ่ายแพ้!','',0)}}
 function coDown(o){o.lv=Math.max(0,o.lv-1);if(o.lv<=0){o.down=1;o.dead=1e9;o.rv=0}}
-function revive(p){Object.assign(p,{dead:0,down:0,hp:p.full*.45,inv:1.8,rv:0});born(p);ring(p.x,p.y-30,70,'#9dffb0',.6);snd('go',.5);ban(p.d.name+' กลับมาแล้ว!','',0)}
+function revSay(p){ring(p.x,p.y-30,70,'#9dffb0',.6);snd('go',.5);ban((p.nick||p.d.name)+' กลับมาแล้ว!','',0)}
+function revive(p){Object.assign(p,{dead:0,down:0,hp:p.full*.45,inv:1.8,rv:0,mg:undefined,rl:0});if(p.lv<1)p.lv=1;p.tp++;born(p);revSay(p)}
 function coAi(f,E){if(f.mob!=null||f.ctl)return false;const d=S.F.find(p=>p.team===0&&p.down);if(!d)return false;if(E.some(e=>Math.abs(e.x-f.x)<200&&Math.abs(e.y-f.y)<70))return false;if(Math.abs(d.x-f.x)>40||Math.abs(d.y-f.y)>60){nav(f,d.ls||0,d.x);return true}return true}
 function coTick(dt){const c=S.co,T=STAGE[c.st],P=S.F.filter(f=>f.team===0),M=S.F.filter(f=>f.team===1)
  for(const p of P)if(p.down){const h=P.some(q=>!q.dead&&Math.abs(q.x-p.x)<70&&Math.abs(q.y-p.y)<70);p.rv=h?p.rv+dt:Math.max(0,p.rv-dt*.5);if(p.rv>=3)revive(p)}
  if(c.clr>0){c.clr-=dt;if(c.clr<=0){if(c.st>=STAGE.length-1){c.won=1;S.phase='end';S.hook.end?.();return}for(const p of P){if(p.down)revive(p);p.hp=Math.min(p.full,p.hp+p.full*.5)}coStage(c.st+1)}return}
  if(P.every(p=>p.down)){c.lost=1;S.phase='end';if(!S.quiet)S.hook.end?.();return}
  const done=T[3]>=0?c.boss&&c.boss.dead:c.kills>=T[2]
- if(done){c.clr=3.2;for(const m of M)if(!m.dead){m.dead=1e9;burst(m.x,m.y-30,10,['#c79bff','#fff'],120)}ban('ผ่านด่าน '+(c.st+1)+'!',c.st>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6);return}
+ if(done){c.clr=3.2;for(const m of M)if(!m.dead){m.dead=1e9;burst(m.x,m.y-30,10,['#c79bff','#fff'],120)}clearBan(c.st);return}
  const cap=Math.min(9,3+c.n+Math.floor(c.st/2)),alive=M.filter(m=>!m.dead).length;c.sp-=dt
  if(c.sp<=0&&alive<cap+(c.boss?1:0)&&(T[3]>=0||c.spawned<T[2])){const f=M.find(m=>m.dead&&m!==c.boss);if(f){spawnMon(f,T[1][R()*T[1].length|0],false);c.spawned++}c.sp=T[3]>=0?2.6:.9}}
 function setup(A,B,me,seed){R=World.rng(seed??(Math.random()*1e9|0));Object.assign(S,{time:0,score:[0,0],orbs:[],nums:[],parts:[],rings:[],shake:0,cnt:3.4,bot:false,remote:false,ents:[],core:{on:0,t:22,p:0,n:[0,0]},caps:[0,0]});orbT=1.5;first=false;n=0;cc0=null
@@ -241,7 +250,7 @@ function die(o,by){if(o.res){o.res=false;o.hp=o.full*.15;o.inv=1;tell(o,2);retur
  Object.assign(o,{rt:0,fe:0,hst:0,th:0,sw:0,fl:null,slow:0,hide:0,cn:0,fo:null,lk:null,wp:null,dm:null,sl:0,zz:0,hist:[],ss:null,sq:null,hp:0,sh:0,dead:RULE.dead,kl:0,at:null,dots:[],fz:0,st:0,br:0});o.de++;by.k++;by.kl++;S.score[by.team]++;for(const f of S.F)if(f.team===by.team&&f!==by&&S.time-(o.by[f.h]??-9)<5)f.a++;o.by={}
  if(S.co&&o.team===0)coDown(o);const fst=!first;first=true;killed(o,by,fst,by.kl)}
 function killed(o,by,fst,kl){if(S.quiet)return;ev(3,by.i,o.i,fst?1:0,kl);S.hook.die?S.hook.die(o,by):burst(o.x,o.y-30,30,[TC[o.team],'#fff','#ffd05c'],210);ring(o.x,o.y-30,90,TC[o.team],.5);snd('down',.5);S.shake=Math.max(S.shake,4);S.hook.kill?.(by,o)
- if(S.co){if(o.team===0)ban(o.d.name+' ล้ม!',o.down?'รอเพื่อนชุบ':'ชีวิตเหลือ '+o.lv,1)}else if(fst){ban('ล้มคนแรก!',by.d.name+' เปิดศึก',by.team)}else if(by===S.me)ban('ล้ม '+o.d.name+'!',kl>2?'ล้มรวด '+kl+' คน':'',0);else if(kl===3)ban(by.d.name+' ล้มรวด 3','',by.team)}
+ if(S.co){if(o.team===0)ban((o.nick||o.d.name)+' ล้ม!',o.down?'รอเพื่อนชุบ':'ชีวิตเหลือ '+o.lv,1)}else if(fst){ban('ล้มคนแรก!',by.d.name+' เปิดศึก',by.team)}else if(by===S.me)ban('ล้ม '+o.d.name+'!',kl>2?'ล้มรวด '+kl+' คน':'',0);else if(kl===3)ban(by.d.name+' ล้มรวด 3','',by.team)}
 
 // ---- สกิล ----
 const ghost=f=>({x:f.x+f.f*(front(f)?46:f.d.r*.8),y:f.y,dead:1,full:1,hp:0})
@@ -454,7 +463,7 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 function even(A,B){const used=[...A,...B].filter(x=>x!==null),L=HERO.map((_,i)=>i).filter(i=>!used.includes(i));let best=null,bc=9;for(let k=0;k<500;k++){const q=shuf(L);let j=0;const a=A.map(x=>x===null?q[j++]:x),b=B.map(x=>x===null?q[j++]:x),n=r=>b.filter(x=>HERO[x].role===r).length,c=Math.abs(odds(a,b)-.5)+(n(0)?0:.02)+(n(3)?0:.02)+Math.random()*.025;if(c<bc){bc=c;best=[a,b]}}return best}
 const rival=A=>even(A,[null,null,null,null,null])[1]
 function sim(N,pick,dt=1/60){S.quiet=true;const o={log:[],w:[0,0],k:0,g:HERO.map(()=>0),v:HERO.map(()=>0)};for(let i=0;i<N;i++){const[A,B]=pick(i);setup(A,B,-1,i*7919+3);S.phase='fight';while(S.phase==='fight')step(dt);const r=result();o.w[r.w]++;if(o.log)o.log.push([A,B,r.w]);o.c=(o.c||0)+S.caps[0]+S.caps[1];o.k+=S.score[0]+S.score[1];S.F.forEach(f=>{o.g[f.h]++;o.v[f.h]+=f.team===r.w})}S.quiet=false;S.phase='idle';return o}
-return{coSetup,STAGE,MNAME,BNAME,MAG,ammo,num,tell,killed,phys,control,ghost,snd,ban,S,setup,step,result,rival,sim,skill,dash,DASH,PR,jumpMe,burst,fmt,TC,EC,reach,aim,SKo,CORE,PAD,coreSay,odds,even}
+return{coSetup,coNet,coRecv,monShape,monDie,revSay,STAGE,MNAME,BNAME,MAG,ammo,num,tell,killed,phys,control,ghost,snd,ban,S,setup,step,result,rival,sim,skill,dash,DASH,PR,jumpMe,burst,fmt,TC,EC,reach,aim,SKo,CORE,PAD,coreSay,odds,even}
 })()
 
 // เอฟเฟกต์สกิล: วาดจากของที่อยู่ในสนามล้วน ๆ ไม่ยุ่งกับกติกา จึงเห็นเหมือนกันทุกเครื่องในห้องเพื่อน
@@ -627,7 +636,7 @@ const nameOf=p=>{const q=typeof p==='string'?peer(p):p;if(!q)return'ผู้เ
 const put=o=>R&&R.presence(o).catch(()=>{})
 
 async function init(){if(!CL?.use){N.state='off';draw();return}
- try{const[r,u]=await Promise.all([CL.use('room','pvp-next'),CL.use('user').catch(()=>null)]);if(shut)return;if(!r){N.state='off';draw();return}R=r;U=u
+ try{const[r,u]=await Promise.all([CL.use('room','coop'),CL.use('user').catch(()=>null)]);if(shut)return;if(!r){N.state='off';draw();return}R=r;U=u
   const bad=()=>{if(N.state==='off')return;N.state='off';if(N.role)leave('การเชื่อมต่อห้องหลุด');draw()}
   off_=[R.onPeers(change,bad),R.onConnection(c=>{N.state=c?'ok':N.state==='wait'?'wait':'lost';if(c){put({n:N.nick||null});again()}draw()},bad)]
  }catch(e){N.state='off';draw()}}
@@ -637,9 +646,11 @@ addEventListener('pagehide',close);window.gdClose=close
 const draw=()=>A()?.drawRoom?.()
 
 // ---- ห้อง ----
-const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==10)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null})}return{st:['lobby','vs','play','end'].includes(r.st)?r.st:'lobby',k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}
+const skOk=k=>Array.isArray(k)&&k.length===3&&k.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&SKILL[x[0]]&&[0,1,2].includes(x[1]))&&new Set(k.map(x=>x[0]*3+x[1])).size===3?k.map(x=>[x[0],x[1]]):null
+N.sk=null
+const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==5)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null,sk:skOk(x[2])})}return{st:['lobby','play','end'].includes(r.st)?r.st:'lobby',n:int(r.n,3,5)||3,k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}
 const rooms=()=>peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>({p:p.peer,name:nameOf(p),r:readRoom(p)})).filter(x=>x.r).slice(0,4)
-const pub=()=>{const r=N.room;put({r:{v:1,c:N.code,e:N.ep,st:r.st,k:r.k,sl:r.sl.map(s=>[s.h,s.p||0])}});draw()}
+const pub=()=>{const r=N.room;put({r:{v:1,c:N.code,e:N.ep,st:r.st,k:r.k,n:r.n,sl:r.sl.map(s=>[s.h,s.p||0,s.sk||0])}});draw()}
 const mine=()=>peers().find(p=>p.sameTab)?.peer||null
 const JC=(()=>{try{const c=new URLSearchParams(location.search).get('room')||'';return/^[a-z0-9]{4,12}$/.test(c)?c:''}catch(e){return''}})()
 N.jc=JC;N.code=(()=>{let c='';try{c=sessionStorage.getItem('hf-room')||''}catch(e){}if(!/^[a-z0-9]{6}$/.test(c)){c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');try{sessionStorage.setItem('hf-room',c)}catch(e){}}return c})()
@@ -648,59 +659,61 @@ const byCode=c=>{let b=null,m=-1;for(const p of peers()){if(p.sameTab||p.kind!==
 function auto(){if(!N.jc||N.role||N.state!=='ok')return;const p=byCode(N.jc);if(p){N.jc='';join(p)}}
 // ต่อใหม่ได้หมายเลขใหม่: เจ้าของห้องประกาศห้องเดิม เพื่อนขอช่องเดิมคืน
 function again(){const id=mine();if(!id||id===my||!N.role)return;const old=my;my=id;if(N.role==='host'){N.host=id;N.ep=Date.now();for(const x of N.room.sl)if(x.p===old)x.p=id;for(const x of N.room.sl)if(x.p&&x.p!==id&&seen[x.p])seen[x.p].t=now();pub()}else reask(old)}
-function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0},i:inp})}
-function open(){my=mine();if(!my)return;N.jc='';N.ep=Date.now();const t=A().team(),f=Game.rival(t);N.role='host';N.host=my;N.slot=0;seen={};const me=t.indexOf(A().me());N.room={st:'lobby',k:0,sl:[...t,...f].map(h=>({h,p:null}))};N.slot=Math.max(0,me);N.room.sl[N.slot].p=my;put({to:null,w:null,i:null});pub()}
-function join(p){my=mine();const q=peer(p),r=q&&readRoom(q);if(!my||!r)return;N.role='guest';N.host=p;N.room=r;N.slot=-1;inp=[0,0,0,0,0,0,0,0,0,0,0];lastI='';gone=0;joinT=now();put({r:null,g:null,to:p,w:{q:++wq,s:-1,h:A().me()},i:inp});draw()}
+function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0,k:N.sk||0},i:inp})}
+function open(){my=mine();if(!my)return;N.jc='';N.ep=Date.now();N.role='host';N.host=my;N.slot=0;seen={};const me=A().me(),o=HERO.map((_,h)=>h).filter(h=>h!==me).sort(()=>Math.random()-.5);N.room={st:'lobby',k:0,n:A().size(),sl:[me,...o.slice(0,4)].map(h=>({h,p:null,sk:null}))};N.room.sl[N.slot].p=my;put({to:null,w:null,i:null});pub()}
+function join(p){my=mine();const q=peer(p),r=q&&readRoom(q);if(!my||!r)return;N.role='guest';N.host=p;N.room=r;N.slot=-1;inp=[0,0,0,0,0,0,0,0,0,0,0];lastI='';gone=0;joinT=now();put({r:null,g:null,to:p,w:{q:++wq,s:-1,h:A().me(),k:N.sk||0},i:inp});draw()}
 function leave(msg){const was=N.role,fight=N.on;N.role='';N.on=false;N.room=null;N.host=null;N.slot=-1;S.remote=false;put({r:null,g:null,to:null,w:null,i:null});if(was)A().netLeft(fight,msg)}
 // เลือกช่องหรือฮีโร่ (s=-1 คือไม่เปลี่ยนช่อง)
-function ask(s,h){if(N.role==='host'){apply(my,s,h);pub()}else if(N.role==='guest')put({w:{q:++wq,s,h}})}
-function apply(p,s,h){const L=N.room.sl;let c=L.findIndex(x=>x.p===p);if(c<0){if(L.every(x=>x.p))return;const n=t=>L.filter((x,i)=>x.p&&(i/5|0)===t).length,t=n(0)<=n(1)?0:1;c=L.findIndex((x,i)=>!x.p&&(i/5|0)===t);if(c<0)c=L.findIndex(x=>!x.p);L[c].p=p;if(N.on){const f=S.F[c];hook(f,p)}}
- if(N.room.st!=='lobby')return;if(Number.isInteger(s)&&s>=0&&s<10&&s!==c&&!L[s].p){[L[s],L[c]]=[L[c],L[s]];c=s}
+function ask(h){if(N.role==='host'){apply(my,-1,h,N.sk);pub()}else if(N.role==='guest')put({w:{q:++wq,s:-1,h,k:N.sk||0}})}
+function setSize(n){if(N.role!=='host'||N.room.st!=='lobby')return;N.room.n=Math.max(n,N.room.sl.filter(x=>x.p).length);pub()}
+function apply(p,s,h,k){const L=N.room.sl;let c=L.findIndex(x=>x.p===p);if(c<0){c=L.findIndex((x,i)=>!x.p&&(!N.on||i<N.room.n));if(c<0)return;L[c].p=p;if(N.on)hook(S.F[c],p);else L[c].sk=null}
+ if(N.room.st!=='lobby')return;L[c].sk=skOk(k);N.room.n=Math.max(N.room.n,L.filter(x=>x.p).length);if(p===my)N.slot=c
  if(Number.isInteger(h)&&HERO[h]&&L[c].h!==h){const j=L.findIndex(x=>x.h===h);if(j>=0){if(L[j].p)return;L[j].h=L[c].h}L[c].h=h}
- if(p===my)N.slot=c}
-function free(i){const L=N.room.sl;L[i].p=null;if(N.on){const f=S.F[i];f.ctl=null;f.net=null;f.nick=''}}
+}
+function free(i){const L=N.room.sl;L[i].p=null;if(N.room.st==='lobby')L[i].sk=null;if(N.on){const f=S.F[i];f.ctl=null;f.net=null;f.nick=''}}
 
 function change(c){if(U){const ids=c.peers.map(p=>p.by).filter(b=>b&&!(b in names));if(ids.length){ids.forEach(i=>names[i]='');U.profiles(ids).then(q=>{for(const i of ids)names[i]=q[i]?.name||'';relabel();draw()}).catch(()=>{})}}
  auto();if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();if(c.joined.length||c.left.length||!N.on)draw()}
 function hostPeers(){const L=N.room.sl,P=peers(),t=now();let d=false
  for(const p of P){const q=pr(p);if(p.sameTab||p.kind!=='viewer'||q.to!==my)continue;const s=seen[p.peer]||(seen[p.peer]={q:-1});s.t=t
-  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(p.peer,q.w.s,q.w.h);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
- for(let i=0;i<10;i++){const p=L[i].p;if(!p||p===my)continue;const q=peer(p);if(q&&pr(q).to===my)continue;if(q&&t-(seen[p]?.t||0)>3000||t-(seen[p]?.t||0)>8000){free(i);delete seen[p];d=true}}
+  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(p.peer,q.w.s,q.w.h,q.w.k);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
+ for(let i=0;i<5;i++){const p=L[i].p;if(!p||p===my)continue;const q=peer(p);if(q&&pr(q).to===my)continue;if(q&&t-(seen[p]?.t||0)>3000||t-(seen[p]?.t||0)>8000){free(i);delete seen[p];d=true}}
  if(d)pub()}
 function guestPeers(){const nh=N.room?.c&&byCode(N.room.c);if(nh&&nh!==N.host){N.host=nh;reask();return}const q=peer(N.host),r=q&&readRoom(q);if(!r){if(!gone)gone=now();return}gone=0;const o=N.room;N.room=r;const s=r.sl.findIndex(x=>x.p===my);if(s>=0){if(N.on&&s!==N.slot)done.play=0;N.slot=s}
  if(s<0&&N.slot>=0&&now()-joinT>6000){leave('ช่องของคุณถูกปิดแล้ว');return}
  if(r.st==='vs'&&r.k!==done.vs){done.vs=r.k;A().netVs(r.sl,N.slot)}
  if((r.st==='play'||r.st==='end')&&r.k!==done.play&&N.slot>=0&&r.st==='play'){done.play=r.k;startRemote()}
- if(r.st==='lobby'&&o.st!=='lobby')A().netLobby();const g=pr(q).g;if(N.on&&g)recv(g)}
+ if(r.st==='lobby'&&o.st!=='lobby')A().netLobby();const g=pr(q).g;if(N.on)relabel();if(N.on&&g)recv(g)}
 
 // ---- เจ้าของห้อง ----
 function balance(){if(N.role!=='host'||N.room.st!=='lobby')return;const L=N.room.sl,q=L.map(x=>x.p?x.h:null),[a,b]=Game.even(q.slice(0,5),q.slice(5));[...a,...b].forEach((h,i)=>L[i].h=h);pub()}
-function start(){const r=N.room;if(N.role!=='host'||r.st!=='lobby')return;r.st='vs';r.k++;pub();A().netVs(r.sl,N.slot)}
+function start(){const r=N.room;if(N.role!=='host'||r.st!=='lobby')return;r.sl=[...r.sl.filter(x=>x.p),...r.sl.filter(x=>!x.p)];N.slot=r.sl.findIndex(x=>x.p===my);r.k++;begin();A().netFight()}
 function hook(f,p){f.ctl={dir:0,down:false,atk:false};f.net={p,c:null,ack:0,q:[]};f.nick=nameOf(p)}
-function begin(){const r=N.room;r.st='play';N.on=true;evs=[];evN=0;Game.setup(r.sl.slice(0,5).map(x=>x.h),r.sl.slice(5).map(x=>x.h),-1);r.sl.forEach((x,i)=>{const f=S.F[i];if(x.p===my){S.me=f;f.ctl=S.input;f.cd=[.5,1,1.5];f.nick=nameOf(my)}else if(x.p)hook(f,x.p)});S.phase='count';pub();hostPeers()}
+function begin(){const r=N.room;r.st='play';N.on=true;evs=[];evN=0;Game.coNet(r.sl,r.n);r.sl.forEach((x,i)=>{const f=S.F[i];if(x.p===my){S.me=f;f.ctl=S.input;f.cd=[.5,1,1.5];f.nick=nameOf(my)}else if(x.p)hook(f,x.p)});S.phase='count';pub();hostPeers()}
 // ปุ่มของเพื่อน: [ลำดับ, ทิศ, ลง, ตี, นับกระโดด, นับลงแท่น, นับสกิล1, นับสกิล2, ให้ AI เล่น]
 function feed(f,i){const n=f.net;if(!n||!Array.isArray(i)||i.length<11)return;i=i.slice(0,11).map(v=>Number.isFinite(v)?v|0:0);if(i[8]){f.ctl=null}else if(!f.ctl)f.ctl={dir:0,down:false,atk:false};if(f.ctl){f.ctl.dir=Math.sign(i[1]);f.ctl.down=!!i[2];f.ctl.atk=!!i[3]}
  if(n.c&&f.ctl){const d=k=>Math.min(2,Math.max(0,i[k]-n.c[k]));for(let k=d(5);k>0;k=0)Game.jumpMe(f,true);for(let k=d(4);k>0;k--)Game.jumpMe(f,false);[6,7,9,10].forEach((x,k)=>{if(d(x))n.q.push([k,now()+350])})}n.c=i;n.ack=i[0]}
 const B=f=>(f.fz>0?1:0)|(f.st>0?2:0)|(f.br>0?4:0)|(f.inv>0?8:0)|(f.buff>0?16:0)|(f.dots.length?f.dots[0].p?64:32:0)|(f.hide>0?128:0)|(f.slow>0?256:0)|(f.bell?512:0)|(f.cn>0?1024:0)|(f.fo&&!f.fo.dd||f.fe>0||f.ss||f.sq?2048:0)|(f.sl?4096:0)|(f.wp?8192:0)|(f.dm?16384:0)|(f.rt>0?32768:0)|(f.fe>0?65536:0)|(f.hst>0?131072:0)|(f.th>0?262144:0)|(f.sw>0?524288:0)|(f.fo&&f.fo.dd?1048576:0)
-function pack(){const z=S.F.map(f=>{const a=f.at,o=a&&a.o;return[f.x|0,f.y|0,f.s,f.f>0?1:0,f.vx|0,f.vy|0,Math.ceil(f.hp),f.sh|0,a?a.m:0,a?Math.min(99,a.t/a.d*100|0):0,o&&o.i!==undefined?o.i:-1,Math.ceil(f.dead*10),B(f),Math.max(0,Math.ceil(f.cd[0]*10)),Math.max(0,Math.ceil(f.cd[1]*10)),Math.max(0,Math.ceil(f.cd[2]*10)),f.k,f.de,f.a,f.dmg|0,f.heal|0,f.net?f.net.ack:0,f.tp,f.lk?f.lk.o.i:-1,f.mg??9,Math.max(0,Math.ceil((f.rl||0)*20))].join()}).join(';')
- const g={T:now()|0,k:N.room.k,ph:S.phase,t:S.time*100|0,c:Math.ceil(S.cnt*100),sc:S.score,f:z,o:S.orbs.map(b=>[b.s,b.x|0,b.k?1:0].join()).join(';'),n:evN,e:'',u:S.ents.slice(-34).map(b=>b.k>=40?[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),(b.k===44?b.x2:b.k===40?b.vx:b.r)|0,(b.k===44?b.y2:b.f)|0,b.k===45?(b.last?256:0)+(b.p1??0)*16+(b.p2??3):b.c?1:0,b.by.i,b.id].join():[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),Game.PR(b)?b.vx|0:b.k===16?b.x2|0:b.r|0,Game.PR(b)?b.vy|0:b.k===16?b.y2|0:0,b.k===16?b.r|0:0,b.by.i,b.id].join()).join(';'),h:[S.core.on?1:0,Math.round(S.core.t*10),Math.round(S.core.p*100),...S.core.n].join()};let e=evs.slice(-44).map(x=>x.join());while(e.length&&z.length+g.u.length+e.join(';').length>12000)e.shift();g.e=e.join(';');return g}
+function pack(){const z=S.F.map(f=>{const a=f.at,o=a&&a.o;return[f.x|0,f.y|0,f.s,f.f>0?1:0,f.vx|0,f.vy|0,Math.ceil(f.hp),f.sh|0,a?a.m:0,a?Math.min(99,a.t/a.d*100|0):0,o&&o.i!==undefined?o.i:-1,Math.ceil(f.dead*10),B(f),Math.max(0,Math.ceil(f.cd[0]*10)),Math.max(0,Math.ceil(f.cd[1]*10)),Math.max(0,Math.ceil(f.cd[2]*10)),f.k,f.de,f.a,f.dmg|0,f.heal|0,f.net?f.net.ack:0,f.tp,f.lk?f.lk.o.i:-1,f.mg??9,Math.max(0,Math.ceil((f.rl||0)*20)),f.mob!=null?f.mob+1+(f.boss?100:0):0,f.full|0,f.lv||0,Math.round((f.rv||0)*10),f.down?1:0].join()}).join(';')
+ const g={q:S.co?[S.co.st,S.co.kills,Math.max(0,Math.ceil(S.co.clr*10)),S.co.boss?S.co.boss.i:-1,S.co.won?1:0,S.co.lost?1:0].join():'',T:now()|0,k:N.room.k,ph:S.phase,t:S.time*100|0,c:Math.ceil(S.cnt*100),sc:S.score,f:z,o:S.orbs.map(b=>[b.s,b.x|0,b.k?1:0].join()).join(';'),n:evN,e:'',u:S.ents.slice(-34).map(b=>b.k>=40?[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),(b.k===44?b.x2:b.k===40?b.vx:b.r)|0,(b.k===44?b.y2:b.f)|0,b.k===45?(b.last?256:0)+(b.p1??0)*16+(b.p2??3):b.c?1:0,b.by.i,b.id].join():[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),Game.PR(b)?b.vx|0:b.k===16?b.x2|0:b.r|0,Game.PR(b)?b.vy|0:b.k===16?b.y2|0:0,b.k===16?b.r|0:0,b.by.i,b.id].join()).join(';'),h:[S.core.on?1:0,Math.round(S.core.t*10),Math.round(S.core.p*100),...S.core.n].join()};let e=evs.slice(-44).map(x=>x.join());while(e.length&&z.length+g.u.length+e.join(';').length>12000)e.shift();g.e=e.join(';');return g}
 S.hook.ev=a=>{if(N.on&&N.role==='host'){evs.push(a);evN++;if(evs.length>60)evs.splice(0,20)}}
 function hostTick(dt){const t=now();for(const f of S.F)if(f.net?.q.length){const[k,u]=f.net.q[0];if(t>u||(k===3?Game.dash(f):Game.skill(k,f)))f.net.q.shift()}sendT-=dt;if(sendT<=0){sendT=.066;N.last=pack();put({g:N.last})}}
 
 // ---- เครื่องเพื่อน ----
 let buf=[],off=0,lastE=0,hist=[],bad=0,lag=.2,acks=[],pk=-1,gap=66,lastR=0
-function startRemote(){const r=N.room;N.on=true;Game.setup(r.sl.slice(0,5).map(x=>x.h),r.sl.slice(5).map(x=>x.h),-1);S.remote=true;S.phase='count';S.me=S.F[N.slot];S.me.ctl=S.input;S.me.cd=[0,0,0];buf=[];off=0;lastE=-1;hist=[];acks=[];pk=r.k;inp[8]=0;lastR=now();relabel();A().netFight()}
-function relabel(){if(N.on&&N.room)N.room.sl.forEach((x,i)=>{if(S.F[i])S.F[i].nick=x.p?nameOf(x.p):''})}
-const KEY='x y s f vx vy hp sh am aq ao dead fl c0 c1 c2 k de a dmg heal ack tp lk mg rl'.split(' '),LIM={x:[0,World.W],y:[-2000,1200],s:[-1,World.surf.length-1],f:[0,1],vx:[-900,900],vy:[-900,900],hp:[0,9999],sh:[0,9999],am:[0,5],aq:[0,99],ao:[-1,9],dead:[0,60],fl:[0,2097151],c0:[0,300],c1:[0,300],c2:[0,300],k:[0,999],de:[0,999],a:[0,999],dmg:[0,9999999],heal:[0,9999999],ack:[0,1e9],tp:[0,1e6],lk:[-1,9],mg:[0,9],rl:[0,60]}
+function startRemote(){const r=N.room;N.on=true;Game.coNet(r.sl,r.n);S.remote=true;S.phase='count';S.me=S.F[N.slot];S.me.ctl=S.input;S.me.cd=[0,0,0];buf=[];off=0;lastE=-1;hist=[];acks=[];pk=r.k;inp[8]=0;lastR=now();relabel();A().netFight()}
+function relabel(){if(N.on&&N.room)N.room.sl.forEach((x,i)=>{if(S.F[i]&&S.F[i].team===0)S.F[i].nick=x.p?nameOf(x.p):''})}
+const KEY='x y s f vx vy hp sh am aq ao dead fl c0 c1 c2 k de a dmg heal ack tp lk mg rl mb fu lv rv dw'.split(' '),LIM={x:[0,World.W],y:[-2000,1200],s:[-1,World.surf.length-1],f:[0,1],vx:[-900,900],vy:[-900,900],mb:[0,200],fu:[1,9999999],lv:[0,3],rv:[0,30],dw:[0,1],hp:[0,9999999],sh:[0,99999],am:[0,5],aq:[0,99],ao:[-1,14],dead:[0,60],fl:[0,2097151],c0:[0,300],c1:[0,300],c2:[0,300],k:[0,999],de:[0,999],a:[0,999],dmg:[0,9999999],heal:[0,9999999],ack:[0,1e9],tp:[0,1e6],lk:[-1,14],mg:[0,9],rl:[0,60]}
 function recv(g){if(typeof g!=='object'||g.k!==pk||typeof g.f!=='string'||!Number.isFinite(g.T)||buf.length&&g.T<=buf[buf.length-1].T)return
- const R_=g.f.split(';');if(R_.length!==10)return;const F=R_.map(r=>{const v=r.split(','),o={};KEY.forEach((k,i)=>o[k]=num(v[i],...LIM[k]));return o}),t=now();const d=t-g.T;if(!buf.length)off=d;else{off=d<off?d:off+(d-off)*.02;gap+=(Math.min(400,t-lastR)-gap)*.1}lastR=t
+ const R_=g.f.split(';');if(R_.length!==S.F.length)return;const F=R_.map(r=>{const v=r.split(','),o={};KEY.forEach((k,i)=>o[k]=num(v[i],...LIM[k]));return o}),t=now();const d=t-g.T;if(!buf.length)off=d;else{off=d<off?d:off+(d-off)*.02;gap+=(Math.min(400,t-lastR)-gap)*.1}lastR=t
  buf.push({T:g.T,F});if(buf.length>24)buf.shift()
  S.phase=['count','fight','end'].includes(g.ph)?(S.phase==='end'?'end':g.ph):S.phase;S.time=num(g.t,0,S.len*100)/100;S.cnt=num(g.c,-100,400)/100;S.score=[int(g.sc?.[0],0,999),int(g.sc?.[1],0,999)]
  S.orbs=String(g.o||'').split(';').filter(Boolean).slice(0,3).map(q=>{const v=q.split(','),s=int(v[0],0,World.surf.length-1),x=num(v[1],0,World.W),old=S.orbs.find(b=>b.s===s&&b.x===x);return old||{s,x,y:World.surf[s].ground?700:World.surf[s].y,k:v[2]==='1',t:0}})
- F.forEach((q,i)=>{const f=S.F[i];f.hp=q.hp;f.sh=q.sh;f.k=q.k;f.de=q.de;f.a=q.a;f.dmg=q.dmg;f.heal=q.heal})
- S.ents=String(g.u||'').split(';').filter(Boolean).slice(0,40).map(q=>{const v=q.split(',').map(x=>num(x,-3000,3000)),k=int(v[0],0,60),b={k,team:v[1]?1:0,x:v[2],y:v[3],t:v[4]/20,l:v[5]/20,r:v[6],id:v[10]|0,by:S.F[int(v[9],0,9)]||S.F[0]};if(k>=40){b.fx=1;b.f=v[7];if(k===44){b.x2=v[6];b.y2=v[7];b.c=v[8]}else if(k===40){b.vx=v[6];b.vy=0;b.r=0}else if(k===45){b.last=v[8]>>8&1;b.p1=v[8]>>4&15;b.p2=v[8]&15}}else if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}if(k===16){b.x2=v[6];b.y2=v[7];b.r=v[8]}return b});{const v=String(g.h||'').split(',').map(x=>num(x,-1000,1000));S.core={on:v[0]?1:0,t:v[1]/10||0,p:v[2]/100||0,n:[v[3]|0,v[4]|0]}}
+ F.forEach((q,i)=>{const f=S.F[i];if(f.team===1){const b=q.mb>100,m=(q.mb|0)-1-(b?100:0);if(q.mb>0&&m<(b?5:20)&&(f.mob!==m||f.boss!==b))Game.monShape(f,m,b,q.fu,1);f.full=q.fu}else{const d=f.down;f.lv=q.lv;f.rv=q.rv/10;f.down=q.dw;if(d&&!f.down)Game.revSay(f)}f.hp=q.hp;f.sh=q.sh;f.k=q.k;f.de=q.de;f.a=q.a;f.dmg=q.dmg;f.heal=q.heal})
+ S.ents=String(g.u||'').split(';').filter(Boolean).slice(0,40).map(q=>{const v=q.split(',').map(x=>num(x,-3000,3000)),k=int(v[0],0,60),b={k,team:v[1]?1:0,x:v[2],y:v[3],t:v[4]/20,l:v[5]/20,r:v[6],id:v[10]|0,by:S.F[int(v[9],0,14)]||S.F[0]};if(k>=40){b.fx=1;b.f=v[7];if(k===44){b.x2=v[6];b.y2=v[7];b.c=v[8]}else if(k===40){b.vx=v[6];b.vy=0;b.r=0}else if(k===45){b.last=v[8]>>8&1;b.p1=v[8]>>4&15;b.p2=v[8]&15}}else if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}if(k===16){b.x2=v[6];b.y2=v[7];b.r=v[8]}return b});{const v=String(g.h||'').split(',').map(x=>num(x,-1000,1000));S.core={on:v[0]?1:0,t:v[1]/10||0,p:v[2]/100||0,n:[v[3]|0,v[4]|0]}}
  // เหตุการณ์ใหม่: ตัวเลขดาเมจ สกิล การล้ม
- const E=String(g.e||'').split(';').filter(Boolean),n=int(g.n,0,1e9),first=n-E.length;if(lastE<0)lastE=Math.max(first,n-3);E.slice(0,60).forEach((x,i)=>{if(first+i<lastE)return;const v=x.split(',').map(Number);if(v[0]===4){if(v[1]>=0&&v[1]<3)Game.coreSay(v[1]|0,v[2]?1:0);return}const a=S.F[v[1]],b=S.F[v[v[0]===1?5:2]];if(!a)return;if(v[0]===1&&b&&[0,1,3,4,5].includes(v[3]))Game.num(a,num(v[2],0,99999),v[3],!!v[4],b);else if(v[0]===2&&v[2]>=0&&v[2]<6){if(!(a===S.me&&(v[2]<2||v[2]===5)&&S.me.ctl))Game.tell(a,v[2]|0)}else if(v[0]===3&&b)Game.killed(b,a,!!v[3],int(v[4],0,99))});lastE=Math.max(lastE,n)
+ const E=String(g.e||'').split(';').filter(Boolean),n=int(g.n,0,1e9),first=n-E.length;if(lastE<0)lastE=Math.max(first,n-3);E.slice(0,60).forEach((x,i)=>{if(first+i<lastE)return;const v=x.split(',').map(Number);if(v[0]===4){if(v[1]>=0&&v[1]<3)Game.coreSay(v[1]|0,v[2]?1:0);return}const a=S.F[v[1]],b=S.F[v[v[0]===1?5:2]];if(!a)return;if(v[0]===1&&b&&[0,1,3,4,5].includes(v[3]))Game.num(a,num(v[2],0,99999),v[3],!!v[4],b);else if(v[0]===2&&v[2]>=0&&v[2]<6){if(!(a===S.me&&(v[2]<2||v[2]===5)&&S.me.ctl))Game.tell(a,v[2]|0)}else if(v[0]===3&&b&&b.team===1)Game.monDie(b);else if(v[0]===3&&b)Game.killed(b,a,!!v[3],int(v[4],0,99))});lastE=Math.max(lastE,n)
+ {const v=String(g.q||'').split(',').map(Number);if(v.length===6&&v.every(Number.isInteger)&&v[0]>=0&&v[0]<10)Game.coRecv(v)}
  if(S.me)fix(F[N.slot],t);if(S.phase==='end'&&!N.fin){N.fin=true;S.hook.end()}if(S.phase!=='end')N.fin=false}
 function fix(q,t){const m=S.me;for(const a of acks)if(!a.ok&&q.ack>=a.n){a.ok=1;lag+=(Math.min(.8,(t-a.t)/1000)-lag)*.25;N.ping=lag*1000|0}acks=acks.filter(a=>!a.ok&&t-a.t<3000)
  const cd=[q.c0/10,q.c1/10,q.c2/10];for(const i of[0,1,2])if(!(m.pred?.[i]>t))m.cd[i]=cd[i]
@@ -720,8 +733,8 @@ function guestTick(){const I=S.input;inp[1]=I.dir;inp[2]=I.down?1:0;inp[3]=I.atk
 function bot(v){if(N.role==='host')S.me.ctl=v?null:S.input;else{inp[8]=v?1:0;S.me.ctl=v?null:S.input;hist=[]}S.bot=v}
 function tick(dt){if(N.role==='guest'){if(gone&&now()-gone>25000){leave('เจ้าของห้องออกไปแล้ว');return}N.stall=N.on&&S.phase!=='end'&&now()-lastR>2500;if(N.slot<0&&now()-joinT>8000){leave('เข้าห้องไม่สำเร็จ ห้องอาจเต็ม');return}if(N.on)guestTick()}else if(N.role==='host'){if((N.hp=(N.hp||0)+dt)>1){N.hp=0;hostPeers()}if(N.on)hostTick(dt)}}
 function over(){if(N.role==='host'&&N.room.st==='play'){N.room.st='end';pub()}}
-function lobby(){N.on=false;S.remote=false;if(N.role==='host'){N.room.st='lobby';put({g:null});pub()}else put({i:null})}
-return Object.assign(N,{init,rooms,open,join,leave,ask,start,balance,begin,step,tick,act,bot,over,lobby,nameOf,setNick(v){N.nick=clean(v);put({n:N.nick||null});return N.nick},myId:()=>my||mine(),size(){return JSON.stringify(N.last||{}).length},peers})
+function lobby(){N.on=false;S.remote=false;N.sk=null;if(N.role==='host'){N.room.st='lobby';for(const x of N.room.sl)x.sk=null;put({g:null});pub()}else put({i:null})}
+return Object.assign(N,{setSize,init,rooms,open,join,leave,ask,start,balance,begin,step,tick,act,bot,over,lobby,nameOf,setNick(v){N.nick=clean(v);put({n:N.nick||null});return N.nick},myId:()=>my||mine(),size(){return JSON.stringify(N.last||{}).length},peers})
 })()
 
 // หน้าจอ การควบคุม เสียง และการวาดภาพ
@@ -785,7 +798,7 @@ function hud(){const s=$$('#sc b'),l=Math.max(0,Math.ceil(S.len-S.time)),c=$('#s
  {const b=$('#bd'),c=Math.max(0,m.dc);b.style.setProperty('--q',(c/Game.DASH).toFixed(3))}
  for(const i of[0,1,2]){const b=$('#b'+(i+1)),c=Math.max(0,m.cd[i]);const w=i===0&&!!m.wp;b.classList.toggle('re',w);b.style.setProperty('--q',w?0:Math.min(1,c/(m.sk?SKILL[m.sk[i][0]][m.sk[i][1]]:SKILL[m.h][i]).cd).toFixed(3));tx(b.children[1],w?'วาร์ป':c>0?''+Math.ceil(c):'')}
  const K=S.core,kb=$('#core');kb.classList.toggle('on',!!K.on);tx(kb.querySelector('span'),K.on?K.n[0]===K.n[1]&&K.n[0]?'กำลังแย่งกัน!':'ยึดแท่นกลาง +'+Game.CORE.pts:S.len-S.time-K.t<8?'':'หัวใจเวลาเปิดใน '+Math.max(0,Math.ceil(K.t))+' วิ');kb.hidden=S.phase!=='fight'||!K.on&&S.len-S.time-K.t<8;kb.style.setProperty('--p',(K.on?K.p:0).toFixed(2))
- const r=$('#rsp'),w=Net.stall;r.hidden=!m.dead&&!w;if(w)tx(r,'สัญญาณจากเจ้าของห้องหาย กำลังรอ…');else if(m.dead)tx(r,'เกิดใหม่ใน '+Math.ceil(m.dead));const pg=$('#pg');pg.hidden=!Net.on;if(Net.on)tx(pg,Net.role==='host'?'คุณเป็นเจ้าของห้อง':'หน่วง '+(Net.ping||'–')+' ms');mini()}
+ const r=$('#rsp'),w=Net.stall;r.hidden=!m.dead&&!w;if(w)tx(r,'สัญญาณจากเจ้าของห้องหาย กำลังรอ…');else if(m.dead)tx(r,m.down?'หมดชีวิตแล้ว รอเพื่อนมายืนข้างๆ 3 วิเพื่อชุบ':'เกิดใหม่ใน '+Math.ceil(m.dead));const pg=$('#pg');pg.hidden=!Net.on;if(Net.on)tx(pg,Net.role==='host'?'คุณเป็นเจ้าของห้อง':'หน่วง '+(Net.ping||'–')+' ms');mini()}
 const mc=$('#mm').getContext('2d');function mini(){const k=340/W,X=x=>12+x*k,Y=y=>24+(y-230)*.275;mc.clearRect(0,0,364,178);mc.strokeStyle='#7d6bb0';mc.lineWidth=7;mc.lineCap=mc.lineJoin='round';mc.beginPath();for(let x=0;x<=W;x+=40)mc.lineTo(X(x),Y(groundY(x)));mc.stroke();mc.beginPath();for(const s of surf)if(!s.ground){mc.moveTo(X(s.x),Y(s.y));mc.lineTo(X(s.x+s.w),Y(s.y))}mc.stroke()
  if(S.core.on){mc.fillStyle='#ffcf5c';mc.fillRect(X(Game.CORE.x0),Y(470)-9,X(Game.CORE.x1)-X(Game.CORE.x0),9)}
  for(const f of S.F)if(!f.dead&&!(f.hide>0&&S.me&&f.team!==S.me.team)){mc.beginPath();mc.arc(X(f.x),Y(f.y)-7,f===S.me?11:8.5,0,7);mc.fillStyle=TC[f.team];mc.fill();mc.lineWidth=f===S.me?5:2.5;mc.strokeStyle=f===S.me?'#ffcf5c':'#fff6e0';mc.stroke()}}
@@ -913,7 +926,7 @@ function draw(){const w=cv.width,h=cv.height;Z=w/VW;const sh=calm?0:S.shake,ov=V
  for(const p of S.parts){g.globalAlpha=1-p.t/p.l;g.fillStyle=p.c;g.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}g.globalAlpha=1
  // ป้ายชื่อ: กรอบสีทีม เส้นโยงลงหัว ไม่ให้ทับกัน
  g.textAlign='center';g.lineJoin='round';const pw=60*u,ph=26*u,seen=[]
- const L=S.F.filter(f=>f.x>cx-30&&f.x<cx+VW+30&&!(f.hide>0&&f.team!==S.me?.team)).sort((a,b)=>(b===S.me)-(a===S.me)||a.x-b.x)
+ const L=S.F.filter(f=>f.mob==null&&f.x>cx-30&&f.x<cx+VW+30&&!(f.hide>0&&f.team!==S.me?.team)).sort((a,b)=>(b===S.me)-(a===S.me)||a.x-b.x)
  for(const f of L){const hy=(f.dead?floor(f):f.y)-72,X=clamp(f.x,cx+pw/2+3*u,cx+VW-pw/2-3*u);let y=hy-ph-3*u,go=1;for(let k=0;k<9&&go;k++){go=0;for(const o of seen)if(Math.abs(o.x-X)<pw+3*u&&Math.abs(o.y-y)<ph+3*u){y=o.y-ph-3.2*u;go=1}}f.ly=f.ly===undefined||Math.abs(f.ly-y)>160?y:lerp(f.ly,y,.22);seen.push({x:X,y});f.lx=X;f.hy=hy}
  for(const f of L)if(f.hy-f.ly-ph>7*u){g.strokeStyle=TC[f.team];g.lineWidth=2*u;g.globalAlpha=.8;g.beginPath();g.moveTo(f.lx,f.ly+ph);g.lineTo(f.x,f.hy+2);g.stroke();g.globalAlpha=1}
  for(const f of[...L].reverse()){const x=f.lx-pw/2,y=f.ly;g.globalAlpha=f.dead?.75:1;g.fillStyle='#1b1436ee';g.strokeStyle=f===S.me?'#ffcf5c':TC[f.team];g.lineWidth=1.8*u;g.beginPath();g.roundRect(x,y,pw,ph,6*u);g.fill();g.stroke();const nm=f.nick||f.d.name;g.font=`${(f.nick?11.5:12.5)*u}px "Lilita One",Mitr`;g.fillStyle=f===S.me?'#ffcf5c':f.nick?'#9af0c9':'#fff6e0';g.fillText(nm,f.lx,y+13*u,pw-8*u);const bx=x+5*u,by=y+16.500*u,bw=pw-10*u,bh=5.5*u,q=f.dead?1-f.dead/4:Math.max(0,f.hp/f.full);g.fillStyle='#0b0722';g.beginPath();g.roundRect(bx,by,bw,bh,2.5*u);g.fill();if(q>.02){g.fillStyle=f.dead?'#ffcf5c':TC[f.team];g.beginPath();g.roundRect(bx,by,bw*q,bh,2.5*u);g.fill()}if(f.sh>0){g.fillStyle='#d8f8ff';g.fillRect(bx,by,bw*Math.min(1,f.sh/f.full),bh*.4)}g.globalAlpha=1}
@@ -937,7 +950,7 @@ Net.nick=typeof sv.nick==='string'?sv.nick.slice(0,12):'';$('#nk').value=Net.nic
 $('#fr').onclick=()=>{audio();beep('go',.4);show('room')};$('#rb_').onclick=()=>{beep('tick',.4);if(Net.role)Net.leave();else show('team')}
 let note='';const say=t=>{note=t;drawRoom()}
 function slotHtml(r,i,mineP){const x=r.sl[i],you=x.p&&x.p===mineP;return`<button class="sr t${i/5|0} ${you?'me':''}" data-s="${i}" ${x.p?'disabled':''} aria-label="${x.p?'':'ย้ายมาช่องนี้ '}${HERO[x.h].name}">${fc(x.h)}<span><b class="n">${HERO[x.h].name}</b><small data-p="${i}"></small></span>${ic(HERO[x.h].role)}</button>`}
-function drawRoom(){const b=$('#fr');b.disabled=Net.state==='off'||team.length<5;tx(b.querySelector('span'),'เล่นกับเพื่อน');if(scr!=='room')return;const r=Net.room,inr=!!r&&Net.role,me_=Net.myId();$('#rl_').hidden=!!inr;$('#rm').hidden=!inr;$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host';{const v=$('#ivb');if(v)v.hidden=Net.role!=='host'}
+function drawRoom(){const b=$('#fr');b.disabled=Net.state==='off'||team.length<5;tx(b.querySelector('span'),'เล่นกับเพื่อน');if(scr!=='room')return;const r=Net.room,inr=!!r&&Net.role,me_=Net.myId();$('#rl_').hidden=!!inr;$('#rm').hidden=!inr;$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host';{const v=$('#ivb');if(v)v.hidden=Net.role!=='host';const w=$('#ivn');if(w)w.hidden=Net.role!=='guest'}
  if(!inr){const L=Net.rooms(),ok=Net.state==='ok';tx($('#rst'),note||(Net.state==='off'?'เชื่อมต่อเซิร์ฟเวอร์ห้องไม่ได้ ลองใหม่อีกครั้ง':Net.state==='ok'?(L.length?'เลือกห้องที่จะเข้า หรือสร้างใหม่':'ยังไม่มีห้อง กดสร้างห้องแล้วรอเพื่อนเข้ามา'):'กำลังเชื่อมต่อ…'));if(Net.jc&&!note)tx($('#rst'),Net.state==='ok'?'กำลังหาห้องของเพื่อน… ให้เพื่อนเปิดหน้าห้องค้างไว้':'กำลังเชื่อมต่อ…');$('#mk').disabled=!ok;const n=Math.max(0,Net.peers().length-1);$('#inv').hidden=L.length>0;tx($('#onl'),ok?(n?'เพื่อนที่เปิดหน้านี้อยู่ '+n+' คน':'ยังไม่มีเพื่อนเปิดหน้านี้'):'')
   const K=$('#rls');K.replaceChildren(...L.map(x=>{const e=document.createElement('button');e.className='bx rj';const h=x.r.sl.filter(s=>s.p).length,a=document.createElement('span'),c=document.createElement('small');a.textContent='ห้องของ '+x.name;c.textContent=(x.r.st==='lobby'?'รอเริ่ม':'กำลังสู้')+' · '+h+'/10 คน';e.append(a,c);e.disabled=h>=10||!ok;e.onclick=()=>{beep('go',.5);note='';Net.join(x.p);drawRoom()};return e}));return}
  const sig=JSON.stringify(r.sl)+me_+Net.role;if(drawRoom.k!==sig){drawRoom.k=sig;const foc=document.activeElement?.dataset?.s;for(const t of[0,1])$('#rt'+t).innerHTML=[0,1,2,3,4].map(i=>slotHtml(r,t*5+i,me_)).join('');const my=r.sl.find(x=>x.p===me_)?.h;$('#rh_').innerHTML=ORD.map(h=>{const o=r.sl.find(x=>x.h===h),tk=o&&o.p&&o.p!==me_;return`<button data-h="${h}" class="${h===my?'on':''}" ${tk?'disabled':''} aria-label="${HERO[h].name}">${fc(h)}</button>`}).join('');if(foc)$(`.sr[data-s="${foc}"]`)?.focus()}
@@ -971,13 +984,13 @@ setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hi
 
 ;(()=>{const st=document.createElement('style');st.textContent=`#ba .mgr{position:absolute;inset:calc(-24*var(--u));border-radius:50%;-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 89%);mask:radial-gradient(closest-side,#0000 88%,#000 89%);pointer-events:none}#ba.rel .ic{opacity:.4;filter:grayscale(1)}#ba.big{border-color:#ff5a3c;box-shadow:0 0 calc(34*var(--u)) #ff7a3c}`;document.head.append(st);const k=document.querySelector('#kh');if(k)k.innerHTML+='<br>ตีปกติ ใกล้ 4 ครั้ง ไกล 3 ครั้ง · ครั้งสุดท้ายแรงพิเศษ แล้วต้องรอเติม'})();
 
-;(()=>{const st=document.createElement('style');st.textContent=`#ivb{left:calc(1673*var(--u));top:calc(36*var(--u));width:calc(620*var(--u));height:calc(116*var(--u));font-size:calc(42*var(--u));position:absolute}#ivb[hidden]{display:none}@media(max-aspect-ratio:1/1){#ivb{left:calc(230*var(--u));top:calc(1900*var(--u))}}#ivl{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif;color:#fff3d6}#ivl div{background:#1d1640;border:3px solid #6b5aa8;border-radius:20px;padding:22px;width:min(560px,90vw);display:grid;gap:12px;text-align:center}#ivl input{font:16px monospace;padding:12px;border-radius:10px;border:2px solid #6b5aa8;background:#0f0a26;color:#fff;width:100%;box-sizing:border-box}#ivl button{font:inherit;padding:10px;border-radius:10px;background:#ffcf5c;color:#1b1436;border:0;cursor:pointer}`;document.head.append(st)
- const b=document.createElement('button');b.id='ivb';b.className='bt';b.hidden=true;b.textContent='ส่งลิงก์ชวนเพื่อน';$('#rm').append(b)
+;(()=>{const st=document.createElement('style');st.textContent=`#ivb{left:calc(1673*var(--u));top:calc(36*var(--u));width:calc(620*var(--u));height:calc(116*var(--u));font-size:calc(42*var(--u));position:absolute}#ivb[hidden],#ivn[hidden]{display:none}#ivn{position:absolute;left:calc(1743*var(--u));top:calc(50*var(--u));width:calc(550*var(--u));box-sizing:border-box;font:max(16px,calc(38*var(--u))) Mitr,sans-serif;padding:calc(12*var(--u)) calc(24*var(--u));border-radius:calc(20*var(--u));border:calc(4*var(--u)) solid #ffcf5c;background:#0f0a26;color:#fff}@media(max-aspect-ratio:1/1){#ivb{left:calc(230*var(--u));top:calc(1900*var(--u))}}#ivl{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif;color:#fff3d6}#ivl div{background:#1d1640;border:3px solid #6b5aa8;border-radius:20px;padding:22px;width:min(560px,90vw);display:grid;gap:12px;text-align:center}#ivl input{font:16px monospace;padding:12px;border-radius:10px;border:2px solid #6b5aa8;background:#0f0a26;color:#fff;width:100%;box-sizing:border-box}#ivl button{font:inherit;padding:10px;border-radius:10px;background:#ffcf5c;color:#1b1436;border:0;cursor:pointer}`;document.head.append(st)
+ const b=document.createElement('button');b.id='ivb';b.className='bt';b.hidden=true;b.textContent='ส่งลิงก์ชวนเพื่อน';$('#rm').append(b);{const w=document.createElement('input');w.id='ivn';w.maxLength=12;w.placeholder='ใส่ชื่อของคุณ';w.autocomplete='off';w.setAttribute('aria-label','ชื่อที่เพื่อนเห็น');w.hidden=true;w.value=Net.nick;w.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')w.blur()};w.onblur=()=>{w.value=$('#nk').value=Net.setNick(w.value);save();drawRoom()};$('#rm').append(w)}
  const box=u=>{const d=document.createElement('div');d.id='ivl';d.innerHTML='<div><b>ลิงก์ชวนเพื่อน</b><input readonly><button>ปิด</button></div>';const i=d.querySelector('input');i.value=u;d.querySelector('button').onclick=()=>d.remove();document.body.append(d);i.focus();i.select()}
  let tm=0;const done=()=>{b.textContent='คัดลอกลิงก์แล้ว';clearTimeout(tm);tm=setTimeout(()=>b.textContent='ส่งลิงก์ชวนเพื่อน',2500)}
- b.onclick=async()=>{beep('tick',.4);const u=Net.link();if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'HOURFALL PvP',text:'มาเล่น HOURFALL PvP ด้วยกัน',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);done()}catch(e){box(u)}}
+ b.onclick=async()=>{beep('tick',.4);const u=Net.link();if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'HOURFALL ตะลุยด่าน',text:'มาตะลุย 10 ด่านด้วยกันใน HOURFALL',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);done()}catch(e){box(u)}}
  $('#inv').innerHTML='<b>ชวนเพื่อน</b><span>1. กด “สร้างห้อง”</span><span>2. กด “ส่งลิงก์ชวนเพื่อน” แล้วส่งให้เพื่อน</span><span>3. เพื่อนเปิดลิงก์ จะเข้าห้องของคุณเอง</span>'
- if(Net.jc){let n=0;const iv=setInterval(()=>{if(scr==='team'||++n>100){clearInterval(iv);show('room')}},100)}})();
+ if(0){let n=0;const iv=setInterval(()=>{if(scr==='team'||++n>100){clearInterval(iv);show('room')}},100)}})();
 
 // ======== ผจญภัยร่วมทีม: มอนสเตอร์ (ภาพพิกเซลชุดเดียวกับโหมดผจญภัย) ========
 let MB=[],BB=[]
@@ -997,21 +1010,50 @@ function drawMon(f,fy){const B=f.boss,b=B?BB[f.mob]:MB[f.mob],im=B?IM.b:IM.m,fly
 const CO={n:3,me:0,pool:[],pick:[]}
 function coShow(step){CO.step=step;const b=$('#co .cb')
  if(step==='hero'){b.innerHTML=`<h2>เลือกฮีโร่ของคุณ</h2><div class="cg">${ORD.map(h=>`<button class="ch ${h===CO.me?'on':''}" data-h="${h}">${fc(h)}<b>${HERO[h].name}</b></button>`).join('')}</div>
-  <div class="cn"><span>ขนาดทีม (ตัวอย่าง: เพื่อนร่วมทีมเป็น AI)</span>${[3,4,5].map(n=>`<button class="cz ${n===CO.n?'on':''}" data-n="${n}">${n} คน</button>`).join('')}</div><button class="bt cgo">ต่อไป · ดราฟสกิล</button>`
+  <div class="cn"><span>ขนาดทีม</span>${[3,4,5].map(n=>`<button class="cz ${n===CO.n?'on':''}" data-n="${n}">${n} คน</button>`).join('')}</div><div class="cbt"><button class="bt s cfr">เล่นกับเพื่อน</button><button class="bt cgo">เล่นกับ AI · ดราฟสกิล</button></div>`
+  b.querySelector('.cfr').onclick=()=>{beep('go',.4);audio();CO.note='';coShow(Net.role?'room':'net')}
   b.querySelectorAll('.ch').forEach(e=>e.onclick=()=>{beep('tick',.4);CO.me=+e.dataset.h;coShow('hero')});b.querySelectorAll('.cz').forEach(e=>e.onclick=()=>{beep('tick',.4);CO.n=+e.dataset.n;coShow('hero')})
   b.querySelector('.cgo').onclick=()=>{beep('go',.5);const all=[];for(let h=0;h<15;h++)for(let i=0;i<3;i++)all.push([h,i]);CO.pool=shufl(all).slice(0,6);CO.pick=[];coShow('draft')}}
+ if(step==='net')coNetUi(b);if(step==='room'){CO.sig='';coDraw()}
  if(step==='draft'){const kn=['A','S','D'];b.innerHTML=`<h2>ดราฟสกิล · เลือก 3 จาก 6</h2><p class="ct">ลำดับที่เลือกคือปุ่ม A S D · สกิลมาจากฮีโร่ทั้ง 15 ตัว</p><div class="cd">${CO.pool.map(([h,i],k)=>{const sk=SKILL[h][i],p=CO.pick.findIndex(x=>x===k);return`<button class="ck ${p>=0?'on':''}" data-k="${k}"><i class="si" style="--k:${h*3+i}"></i><b>${sk.n}</b><small>${HERO[h].name} · ${sk.t} · CD ${sk.cd} วิ</small><span>${sk.d}</span>${p>=0?`<kbd>${kn[p]}</kbd>`:''}</button>`}).join('')}</div>
   <div class="cbt"><button class="bt s cbk">ย้อนกลับ</button><button class="bt cgo" ${CO.pick.length<3?'disabled':''}>เริ่มผจญภัย · 10 ด่าน</button></div>`
   b.querySelectorAll('.ck').forEach(e=>e.onclick=()=>{const k=+e.dataset.k,p=CO.pick.indexOf(k);if(p>=0)CO.pick.splice(p,1);else if(CO.pick.length<3)CO.pick.push(k);beep('tick',.4);coShow('draft')})
   b.querySelector('.cbk').onclick=()=>{beep('tick',.4);coShow('hero')};b.querySelector('.cgo').onclick=()=>{if(CO.pick.length<3)return;beep('go',.6);coGo()}}}
+// ======== ห้องออนไลน์: สร้างห้อง เข้าห้อง เลือกฮีโร่ ดราฟ และเริ่ม ========
+const newPool=()=>{const all=[];for(let h=0;h<15;h++)for(let i=0;i<3;i++)all.push([h,i]);CO.pool=shufl(all).slice(0,6);CO.pick=[]}
+function coNetUi(b){b.innerHTML=`<h2>ตะลุยด่านกับเพื่อน</h2><div class="nn"><label for="cnk">ชื่อที่เพื่อนเห็น</label><input id="cnk" maxlength="12" placeholder="ใส่ชื่อเล่น" autocomplete="off"></div><p class="ct nst" role="status"></p><div class="nl"></div><p class="ct nh">สร้างห้องแล้วกด “ส่งลิงก์ชวนเพื่อน” เพื่อนเปิดลิงก์จะเข้าห้องของคุณเอง</p><div class="cbt"><button class="bt s cbk">ย้อนกลับ</button><button class="bt cmk">สร้างห้อง</button></div>`
+ const k=b.querySelector('#cnk');k.value=Net.nick;k.onchange=()=>{k.value=Net.setNick(k.value);save()}
+ b.querySelector('.cbk').onclick=()=>{beep('tick',.4);Net.jc='';coShow('hero')};b.querySelector('.cmk').onclick=()=>{audio();beep('go',.5);CO.note='';newPool();CO.pane='hero';Net.open();if(Net.role)coShow('room')};coDraw()}
+function coDraw(){if(CO.step==='net'&&Net.role){newPool();CO.pane='hero';CO.step='room';CO.sig=''}
+ const b=$('#co .cb')
+ if(CO.step==='net'){const st=b.querySelector('.nst');if(!st)return;const ok=Net.state==='ok',L=Net.rooms();tx(st,CO.note||(Net.state==='off'?'เชื่อมต่อเซิร์ฟเวอร์ห้องไม่ได้ ลองใหม่อีกครั้ง':!ok?'กำลังเชื่อมต่อ…':Net.jc?'กำลังหาห้องของเพื่อน… ให้เพื่อนเปิดหน้าห้องค้างไว้':L.length?'เลือกห้องที่จะเข้า หรือสร้างใหม่':'ยังไม่มีห้องเปิดอยู่'));b.querySelector('.cmk').disabled=!ok
+  const sig=JSON.stringify(L.map(x=>[x.p,x.name,x.r.st,x.r.sl.filter(s=>s.p).length]))+ok;if(sig===CO.nsig&&b.querySelector('.nl').childElementCount===L.length)return;CO.nsig=sig
+  b.querySelector('.nl').replaceChildren(...L.map(x=>{const e=document.createElement('button'),h=x.r.sl.filter(s=>s.p).length;e.className='cz';e.textContent='ห้องของ '+x.name+' · '+h+'/5 · '+(x.r.st==='lobby'?'รอเริ่ม':'กำลังลุย');e.disabled=!ok||h>=5;e.onclick=()=>{audio();beep('go',.5);CO.note='';Net.join(x.p);coDraw()};return e}));return}
+ if(CO.step!=='room'||scr!=='co')return;const r=Net.room;if(!r||!Net.role)return;const id=Net.myId(),mine=r.sl.find(x=>x.p===id),host=Net.role==='host',P=r.sl.filter(x=>x.p),L=[...P,...r.sl.filter(x=>!x.p)].slice(0,r.n);if(mine)CO.me=mine.h
+ const rd=P.filter(x=>x.sk).length,sig=JSON.stringify([L,L.map(x=>x.p?Net.nameOf(x.p):''),r.n,r.st,id,host,CO.pane,CO.pick,CO.pool,Net.state]);if(sig===CO.sig||document.activeElement?.id==='cn2')return;CO.sig=sig
+ const lob=r.st==='lobby',kn=['A','S','D'],ready=!!mine?.sk
+ b.innerHTML=`<div class="nr"><div class="np"><div class="nq"><b class="nt">ทีมของเรา ${P.length}/${r.n}</b><input id="cn2" maxlength="12" placeholder="ใส่ชื่อของคุณ" aria-label="ชื่อที่เพื่อนเห็น" autocomplete="off"></div>${L.map((x,i)=>`<div class="ns ${x.p===id?'me':''} ${x.p?'':'ai'}">${fc(x.h)}<div><b>${HERO[x.h].name}</b><small data-i="${i}"></small></div><span class="nk">${x.sk?x.sk.map(([h,j])=>`<i class="si" style="--k:${h*3+j}"></i>`).join(''):x.p?'<em>กำลังเลือก</em>':''}</span></div>`).join('')}${host?`<div class="cn"><span>ขนาดทีม</span>${[3,4,5].map(n=>`<button class="cz ${n===r.n?'on':''}" data-n="${n}" ${n<P.length?'disabled':''}>${n}</button>`).join('')}</div>`:''}</div>
+ <div class="nx">${!lob?'<h2>ห้องกำลังลุยด่านอยู่</h2><p class="ct">รอสักครู่</p>':ready?`<h2>พร้อมแล้ว!</h2><p class="ct">${host?'กด “เริ่มลุย” ได้เลย หรือรอเพื่อนให้ครบก่อน':'รอเจ้าของห้องกดเริ่ม'}</p><div class="nk big">${mine.sk.map(([h,j],i)=>`<div><i class="si" style="--k:${h*3+j}"></i><b>${kn[i]} · ${SKILL[h][j].n}</b></div>`).join('')}</div><button class="cz ned">เปลี่ยนฮีโร่หรือสกิล</button>`:CO.pane==='hero'?`<h2>1. เลือกฮีโร่</h2><div class="cg g5">${ORD.map(h=>{const o=r.sl.find(x=>x.h===h&&x.p&&x.p!==id);return`<button class="ch ${h===CO.me?'on':''}" data-h="${h}" ${o?'disabled':''}>${fc(h)}<b>${HERO[h].name}</b></button>`}).join('')}</div>`:`<h2>2. เลือกสกิล 3 จาก 6</h2><div class="cd d2">${CO.pool.map(([h,i],k)=>{const sk=SKILL[h][i],p=CO.pick.indexOf(k);return`<button class="ck ${p>=0?'on':''}" data-k="${k}"><i class="si" style="--k:${h*3+i}"></i><b>${sk.n}</b><small>${HERO[h].name} · ${sk.t} · CD ${sk.cd} วิ</small><span>${sk.d}</span>${p>=0?`<kbd>${kn[p]}</kbd>`:''}</button>`}).join('')}</div>`}</div></div>
+ <div class="cbt"><button class="bt s nlv">ออกจากห้อง</button>${host?'<button class="bt s niv">ส่งลิงก์ชวนเพื่อน</button>':''}${lob&&!ready?`<button class="bt nnx" ${CO.pane==='draft'&&CO.pick.length<3?'disabled':''}>${CO.pane==='hero'?'ต่อไป · ดราฟสกิล':'ยืนยันสกิล'}</button>`:''}${host&&lob&&ready?`<button class="bt nst2">เริ่มลุย (พร้อม ${rd}/${P.length})</button>`:''}</div>`
+ b.querySelectorAll('.ns small').forEach(e=>{const x=L[+e.dataset.i];e.textContent=x.p?(x.p===id?'คุณ · ':'')+Net.nameOf(x.p):'AI'})
+ const on=(q,f)=>b.querySelectorAll(q).forEach(e=>e.onclick=()=>{beep('tick',.4);f(e)})
+ {const k=b.querySelector('#cn2');k.value=Net.nick;k.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')k.blur()};k.onblur=()=>{Net.setNick(k.value);save();CO.sig='';setTimeout(coDraw)}}
+ on('.np .cz',e=>Net.setSize(+e.dataset.n));on('.nx .ch',e=>{CO.me=+e.dataset.h;Net.ask(CO.me);coDraw()})
+ on('.nx .ck',e=>{const k=+e.dataset.k,p=CO.pick.indexOf(k);if(p>=0)CO.pick.splice(p,1);else if(CO.pick.length<3)CO.pick.push(k);coDraw()})
+ on('.nnx',()=>{if(CO.pane==='hero'){CO.pane='draft';coDraw();return}if(CO.pick.length<3)return;Net.sk=CO.pick.map(k=>CO.pool[k]);Net.ask(CO.me);coDraw()})
+ on('.ned',()=>{Net.sk=null;CO.pane='hero';Net.ask(CO.me);coDraw()});on('.nlv',()=>Net.leave());on('.nst2',()=>{audio();Net.start()})
+ on('.niv',async e=>{await $('#ivb').onclick();if(!matchMedia('(pointer:coarse)').matches&&!$('#ivl')){e.textContent='คัดลอกลิงก์แล้ว';setTimeout(()=>e.textContent='ส่งลิงก์ชวนเพื่อน',2500)}})}
+Object.assign(PVP,{drawRoom:coDraw,me:()=>CO.me,size:()=>CO.n,netVs(){},netFight(){menu(false);document.documentElement.classList.add('co');enter()},netLobby(){Net.lobby();newPool();CO.pane='hero';menu(false);S.phase='idle';show('co');coShow('room')},netLeft(f,msg){S.phase='idle';menu(false);Net.sk=null;CO.note=msg||'';show('co');coShow('net')}})
 const shufl=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])
 function coGo(){audio();document.documentElement.classList.add('co');const others=shufl(ORD.filter(h=>h!==CO.me)),party=[CO.me,...others.slice(0,CO.n-1)];team=party;me=CO.me
  Game.coSetup(party,CO.me,CO.pick.map(k=>CO.pool[k]));S.phase='count';enter()}
-function coEnd(){beep('finish',.8);hud();clear();const C=S.co;S.hook.ban(C.won?'ชนะครบ 10 ด่าน!':'ทีมล้มหมดแล้ว','',-1);setTimeout(()=>{if(scr!=='hud')return;const b=$('#co .cb');show('co');
- b.innerHTML=`<h2>${C.won?'ผจญภัยสำเร็จ!':'ผจญภัยจบที่ด่าน '+(C.st+1)}</h2><p class="ct">${C.won?'ทีมผ่านครบทั้ง 10 ด่าน':'ด่าน '+(C.st+1)+' · '+Game.STAGE[C.st][0]}</p><div class="cr">${S.F.filter(f=>f.team===0).map(f=>`<div>${fc(f.h)}<b>${f.d.name}${f===S.me?' (คุณ)':''}</b><span>ล้มมอนสเตอร์ ${f.k} · ดาเมจ ${fmt(f.dmg)} · ฮีล+โล่ ${fmt(f.heal)}</span></div>`).join('')}</div><div class="cbt"><button class="bt s cbk">เลือกฮีโร่ใหม่</button><button class="bt cgo">เล่นอีกครั้ง (สกิลเดิม)</button></div>`
+function coEnd(){Net.over();beep('finish',.8);hud();clear();const C=S.co;S.hook.ban(C.won?'ชนะครบ 10 ด่าน!':'ทีมล้มหมดแล้ว','',-1);setTimeout(()=>{if(scr!=='hud')return;const b=$('#co .cb');show('co');
+ b.innerHTML=`<h2>${C.won?'ผจญภัยสำเร็จ!':'ผจญภัยจบที่ด่าน '+(C.st+1)}</h2><p class="ct">${C.won?'ทีมผ่านครบทั้ง 10 ด่าน':'ด่าน '+(C.st+1)+' · '+Game.STAGE[C.st][0]}</p><div class="cr">${S.F.filter(f=>f.team===0).map(f=>`<div>${fc(f.h)}<b>${f.d.name}${f===S.me?' (คุณ)':''}</b><span>${f.nick?'<small class="o"></small>':''}ล้มมอนสเตอร์ ${f.k} · ดาเมจ ${fmt(f.dmg)} · ฮีล+โล่ ${fmt(f.heal)}</span></div>`).join('')}</div><div class="cbt">${Net.role?'<button class="bt s nlv">ออกจากห้อง</button><button class="bt nbk">กลับห้อง</button>':'<button class="bt s cbk">เลือกฮีโร่ใหม่</button><button class="bt cgo">เล่นอีกครั้ง (สกิลเดิม)</button>'}</div>`
+ CO.step='end';{const T=S.F.filter(f=>f.team===0);b.querySelectorAll('.cr>div').forEach((e,i)=>{const o=e.querySelector('small.o');if(o)o.textContent=T[i].nick+' · '})}
+ if(Net.role){b.querySelector('.nlv').onclick=()=>{beep('tick',.4);Net.leave()};b.querySelector('.nbk').onclick=()=>{beep('go',.5);PVP.netLobby()};return}
  b.querySelector('.cbk').onclick=()=>{beep('tick',.4);coShow('hero')};b.querySelector('.cgo').onclick=()=>{beep('go',.6);coGo()}},1800)}
 S.hook.end=()=>{if(S.co)coEnd()}
-for(const b of $$('#co .home,#m4'))b.onclick=()=>{$('#mn').hidden=true;hold=false;if(embed)parent.postMessage('garden:exit',location.origin);else{S.phase='idle';coShow('hero');show('co')}}
-coShow('hero')
+for(const b of $$('#co .home,#m4'))b.onclick=()=>{$('#mn').hidden=true;hold=false;if(Net.role){Net.leave();return}if(embed)parent.postMessage('garden:exit',location.origin);else{S.phase='idle';coShow('hero');show('co')}}
+coShow(Net.jc?'net':'hero')
 
 }
