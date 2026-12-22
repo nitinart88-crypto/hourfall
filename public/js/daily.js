@@ -19,6 +19,7 @@ const Daily = (() => {
   }
   let shown = -1
   function open() {
+    if (!world.hidden || !$('gallery').hidden) home() // มาจากหน้าปรับแต่งสกิลหรือคลังฮีโร่: ปิดก่อน ไม่ให้สองหน้าซ้อนกัน
     shown = Save.today()
     // รับวันนี้แล้ว: โชว์รอบเดิมจนถึงช่องที่เพิ่งรับ (ครบ 7 ช่องก็ยังเห็นครบทั้งรอบ)
     const L = st(), ok = can(), base = ok ? L.n : Math.max(0, L.n - 1), cur = base % 7, round = Math.floor(base / 7) + 1

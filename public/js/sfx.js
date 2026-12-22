@@ -5,26 +5,86 @@ const SFX = {
   at: {"amb_sea":[0,120731],"atk_bash":[120731,10650],"atk_blade":[131381,7724],"atk_blade_2":[139105,7724],"atk_blade_3":[146829,8090],"atk_bow":[154919,8821],"atk_fist":[163740,6627],"atk_fist_2":[170367,6627],"atk_hammer":[176994,14307],"atk_magic":[191301,19061],"atk_twin":[210362,8455],"atk_twin_2":[218817,8090],"block":[226907,10284],"boss_roar":[237191,27996],"cast":[265187,23450],"coin":[288637,11381],"cutin":[300018,22718],"cutin_ult":[322736,26167],"defeat":[348903,36094],"enter":[384997,35310],"equip":[420307,9553],"finish":[429860,26429],"forge":[456289,27107],"go":[483396,17233],"hero_down":[500629,22353],"hit_heavy":[522982,9918],"hit_heavy_2":[532900,10650],"hit_heavy_3":[543550,9187],"hit_light":[552737,6261],"hit_light_2":[558998,5895],"hit_light_3":[564893,5895],"hit_magic":[570788,12844],"kill":[583632,17598],"levelup":[601230,26167],"mon_magic":[627397,19061],"mon_melee":[646458,8455],"reward":[654913,23815],"sk_blizzard":[678728,23555],"sk_break":[702283,13941],"sk_burn":[716224,21255],"sk_crush":[737479,21255],"sk_drain":[758734,21621],"sk_freeze":[780355,21987],"sk_front":[802342,20158],"sk_heal":[822500,25384],"sk_hit":[847884,12113],"sk_mend":[859997,24181],"sk_poison":[884178,20158],"sk_stun":[904336,18330],"sk_ward":[922666,23816],"sk_wave":[946482,20890],"squad_horn":[967372,30870],"step_monster":[998242,5530],"step_run_1":[1003772,2238],"step_run_2":[1006010,2238],"step_run_3":[1008248,2238],"step_run_4":[1010486,2238],"step_walk_1":[1012724,2604],"step_walk_2":[1015328,2604],"step_walk_3":[1017932,2604],"step_walk_4":[1020536,2604],"summon":[1023140,32176],"summon_rare":[1055316,30608],"tick":[1085924,4067],"turn":[1089991,12844],"ui_back":[1102835,6627],"ui_click":[1109462,4433],"ui_confirm":[1113895,16501],"ui_deny":[1130396,6261],"ui_hover":[1136657,4067],"ui_open":[1140724,9553],"ui_tab":[1150277,4798],"ui_toggle":[1155075,4433],"ult_hit":[1159508,25644],"win":[1185152,36616]},
   buffers: {}, raw: null, loading: null, last: {}, voices: 0, bus: null, loops: {},
 }
-SFX.raw = fetch('assets/sfx/pack.mp3?v=1').then(r => r.arrayBuffer()).catch(() => null)
+// ชุดเสียงใหม่ (ตัวอย่าง): เปิดด้วย ?next=1 หรือปุ่มในหน้าฟังเสียง · รายชื่อเสียงอยู่ใน js/sfx-bank.js (สร้างโดย tools/sfx-build.py)
+try { const q = location.search.match(/[?&]next=([01])/); if (q) localStorage.setItem('hf-next', q[1]); SFX.v2 = localStorage.getItem('hf-next') === '1' && typeof SFX2 !== 'undefined' } catch { SFX.v2 = false }
+window.HFNEXT = !!SFX.v2 // ชุดตัวอย่าง (เสียงใหม่ + บทสอนฉบับกระชับ)
+if (SFX.v2) SFX.packs = [1, 2].map(k => fetch(`assets/sfx/pack2-${k}.mp3?v=1`).then(r => r.arrayBuffer()).catch(() => null))
+SFX.raw = SFX.v2 ? null : fetch('assets/sfx/pack.mp3?v=1').then(r => r.arrayBuffer()).catch(() => null)
 function sfxBus() {
   if (SFX.bus) return SFX.bus
   const c = ctx.createDynamicsCompressor(), out = ctx.createGain(), send = ctx.createGain(), room = ctx.createConvolver()
   c.threshold.value = -15; c.knee.value = 12; c.ratio.value = 5; c.attack.value = .003; c.release.value = .16
   const n = Math.floor(ctx.sampleRate * .9), ir = ctx.createBuffer(2, n, ctx.sampleRate)
   for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { y += (Math.random() * 2 - 1 - y) * .35; d[i] = y * Math.exp(-5.5 * i / n) } }
-  room.buffer = ir; send.gain.value = .16; out.gain.value = 1.05
+  room.buffer = ir; send.gain.value = SFX.v2 ? .05 : .16; out.gain.value = 1.05
+  const soft = ctx.createGain(); soft.connect(c) // เสียงเล็กผ่าน soft: หรี่ลงชั่วครู่เมื่อมีเสียงใหญ่ (ชุดใหม่)
   c.connect(out).connect(ctx.destination); send.connect(room).connect(c)
-  return SFX.bus = { c, send }
+  return SFX.bus = { c, send, soft }
 }
 function sfxLoad() {
   if (SFX.loading || !ctx) return
+  if (SFX.v2) { SFX.loading = SFX.packs[0].then(() => Promise.all(Object.keys(SFX2.at).filter(n => /^(ui_|enter|step_run|hit_light|hit_heavy|coin|turn|go)/.test(n)).map(sfxDecode))); return }
   SFX.loading = SFX.raw.then(b => b && Promise.all(Object.entries(SFX.at).map(([n, [s, l]]) => ctx.decodeAudioData(b.slice(s, s + l)).then(x => (SFX.buffers[n] = x)).catch(() => {}))))
 }
 document.addEventListener('click', () => sfxLoad())
 const sfxLevel = () => Math.min(1.5, sfx * 2.6)
 // name: a sound, or 'step_walk' / 'step_run' for a random footstep. pan -1..1 places the sound left/right. wet = share sent to the room reverb.
+// ---- ชุดใหม่ ----
+// ถอดเสียงเมื่อใช้ครั้งแรกแล้วเก็บไว้ (ไม่เกิน 130 เสียง) เครื่องที่แรมน้อยไม่ต้องถอดทั้ง 200 กว่าเสียงพร้อมกัน
+function sfxDecode(n) {
+  const a = SFX2.at[n]; if (!a) return Promise.resolve(null)
+  if (SFX.buffers[n]) return Promise.resolve(SFX.buffers[n])
+  SFX.busy ||= {}
+  return SFX.busy[n] ||= SFX.packs[a[0]].then(b => b && ctx.decodeAudioData(b.slice(a[1], a[1] + a[2]))).then(x => { delete SFX.busy[n]; if (!x) return null; SFX.buffers[n] = x; const k = Object.keys(SFX.buffers); if (k.length > 130) { const o = k.find(q => !/^(ui_|step_|hit_|amb_)/.test(q)); o && delete SFX.buffers[o] } return x }).catch(() => { delete SFX.busy[n]; return null })
+}
+const sfxEl = ['fire', 'wind', 'water', 'earth', 'light', 'dark'], sfxAlts = {}
+// ใครกำลังออกท่า: กำหนดธาตุของเสียงร่าย เสียงเวท และเสียงกระแทกถัดไป
+function sfxBy(u) { if (!SFX.v2 || !u) return; const e = u.foe ? beasts[u.i] : affinity[u.i]; SFX.by = { el: sfxEl[e], at: 0 }; for (const n of ['cast_', 'el_', 'atk_magic_']) sfxDecode(n + SFX.by.el) }
+// ชื่อเสียงเดิม → เสียงตามธาตุ และชั้นเสียงเสริม
+function sfxLayer(name) {
+  const b = SFX.by, now = performance.now(), hot = b?.el && now - b.at < 2600
+  if (b?.el) {
+    if (name === 'cast') { b.at = now; return ['cast_' + b.el] }
+    if (name === 'atk_magic' || name === 'mon_magic') { b.at = now; return ['atk_magic_' + b.el] }
+    if (name === 'ult_hit') return ['ult_' + b.el]
+    if (/^(atk_|mon_melee)/.test(name)) b.at = 0
+    if (hot && name === 'hit_magic') return ['el_' + b.el]
+    if (hot && name === 'hit_heavy') return [name, ['el_' + b.el, .62]]
+    if (hot && name === 'hit_light') return [name, ['el_' + b.el, .4]]
+  }
+  return [name]
+}
+// แบบที่สุ่ม: ไม่ซ้ำกับครั้งก่อน · ปุ่มที่กดต่อกันเร็วๆ ไล่โน้ตขึ้นเป็นทำนอง
+function sfxPick(name) {
+  const L = sfxAlts[name] ||= ['', '_2', '_3', '_4', '_5'].filter(x => SFX2.at[name + x]), S = SFX.walk ||= {}, w = S[name] ||= { k: -1, t: 0 }, now = performance.now()
+  if (!L.length) return null
+  if (L.length === 5 && /^ui_(click|tab|hover)$/.test(name)) w.k = now - w.t < 1500 ? (w.k + 1) % 5 : 0
+  else if (L.length > 1) { let k; do k = Math.floor(Math.random() * L.length); while (k === w.k); w.k = k } else w.k = 0
+  w.t = now; return name + L[w.k]
+}
+const sfxBig = /^(ult_|cutin|boss_roar|sk_crush|summon|win|defeat|hit_crit)/
+function sfxPlay2(name, { vol = 1, rate = 1, pan = 0, gap = 45, vary = .035, wet = 1 } = {}) {
+  sfxLoad()
+  if (name === 'step_walk' || name === 'step_run') { let k; do k = 1 + Math.floor(Math.random() * 4); while (k === SFX.foot); SFX.foot = k; name += '_' + k }
+  const now = performance.now(); if (now - (SFX.last[name] || 0) < gap || SFX.voices > 26) return
+  SFX.last[name] = now
+  for (const q of sfxLayer(name)) {
+    const [n, v] = Array.isArray(q) ? q : [q, 1], id = sfxPick(n); if (!id) continue
+    const fire = buf => {
+      if (!buf || performance.now() - now > 160) return
+      const ui = n.startsWith('ui_'), big = sfxBig.test(n), src = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), bus = sfxBus(), t = ctx.currentTime
+      src.buffer = buf; src.playbackRate.value = rate * (ui ? 1 : 1 + (Math.random() * 2 - 1) * vary)
+      g.gain.value = sfxLevel() * vol * v * (ui || big ? 1 : .9 + Math.random() * .16) * (SFX.voices > 12 && !big ? .75 : 1); p.pan.value = Math.max(-1, Math.min(1, pan * (big ? .5 : 1)))
+      src.connect(g).connect(p).connect(big ? bus.c : bus.soft); if (!ui) { const w = ctx.createGain(); w.gain.value = wet; p.connect(w).connect(bus.send) }
+      if (big) { const s = bus.soft.gain; s.cancelScheduledValues(t); s.setTargetAtTime(.5, t, .02); s.setTargetAtTime(1, t + .4, .25) }
+      SFX.voices++; src.onended = () => SFX.voices--; src.start()
+    }
+    SFX.buffers[id] ? fire(SFX.buffers[id]) : sfxDecode(id).then(fire)
+  }
+}
 function sfxPlay(name, { vol = 1, rate = 1, pan = 0, gap = 45, vary = .05, wet = 1 } = {}) {
   if (!sfx || !ctx) return
+  if (SFX.v2) return sfxPlay2(name, arguments[1])
   sfxLoad()
   if (name === 'step_walk' || name === 'step_run') name += '_' + (1 + Math.floor(Math.random() * 4))
   const now = performance.now()
@@ -46,7 +106,7 @@ function sfxPlay(name, { vol = 1, rate = 1, pan = 0, gap = 45, vary = .05, wet =
 function sfxLoop(name, vol, keep) {
   sfxLoopStop(name); if (!sfx || !ctx) return
   const L = SFX.loops[name] = {}
-  ;(SFX.loading || Promise.resolve()).then(() => {
+  ;(SFX.v2 ? sfxDecode(name) : SFX.loading || Promise.resolve()).then(() => {
     if (SFX.loops[name] !== L || !SFX.buffers[name]) return
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = SFX.buffers[name]; s.loop = true
     g.gain.value = 0; g.gain.linearRampToValueAtTime(sfxLevel() * vol, ctx.currentTime + 1.5); s.connect(g).connect(sfxBus().c); s.start(); L.s = s; L.g = g
@@ -65,6 +125,7 @@ const sfxBtn = 'button,[role=button],[onclick],select,summary,input[type=range],
 function sfxKind(b) {
   const t = ((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')).trim().slice(0, 60), c = ' ' + (typeof b.className === 'string' ? b.className : '') + ' '
   if (b.disabled || b.getAttribute('aria-disabled') === 'true') return 'ui_deny'
+  if (SFX.v2 && (b.matches('.smGo,.tmBattle') || /^(เริ่มต่อสู้|เริ่มสู้|ท้าทาย|ท้าสู้|เริ่มฟาร์ม|BATTLE)/.test(t))) return 'ui_start'
   if (b.matches('select,input')) return 'ui_toggle'
   if (/ (hsk|hatk|hart) /.test(c)) return 'ui_tab'
   if (/^[‹✕❮⌂■]|ปิด|กลับ|ย้อน|ยกเลิก|ออกจาก|แผนที่|ถอย/.test(t) || /stBack|homeB/.test(c)) return 'ui_back'
@@ -93,6 +154,7 @@ const impactSound = key => ['hammer', 'bash', 'fist'].includes(key) ? 'hit_heavy
 
 // เวลา (วินาที) ก่อนถึงจังหวะกระแทกในไฟล์เสียง ใช้เริ่มเสียงล่วงหน้าให้ตรงกับภาพ
 const sfxLead = { atk_blade: .085, atk_twin: .05, atk_bash: .09, atk_hammer: .13, atk_fist: .055, atk_bow: .21, atk_magic: .24, sk_freeze: .28, sk_blizzard: .4, sk_break: .11, sk_burn: .3, sk_crush: .2, sk_stun: .05, sk_wave: .28, sk_hit: .13, sk_drain: .12, sk_poison: .1, sk_ward: .16, sk_front: .04 }
+if (SFX.v2) Object.assign(sfxLead, SFX2.lead)
 const panX = x => Math.max(-.6, Math.min(.6, (x / 960 - .5) * 1.3))
 // Turn-based battles (campaign, tower, mine): swing/cast at the start, the skill's own sound when it lands.
 function sfxMotion(u, skill, key, j, duration) {

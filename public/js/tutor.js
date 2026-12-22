@@ -6,10 +6,11 @@ const Tutor = (() => {
   // หน้าที่กำลังเปิดอยู่
   function page() {
     if (!launch.hidden) return 'login'
+    if (window.Loading?.open) return 'login' // หน้าโหลดยังบังอยู่ ไม่สอนใต้หน้าโหลด
     { const r = $('rotate'); if (r && r.offsetWidth && getComputedStyle(r).display !== 'none') return 'login' }
     if (Story.open()) return 'vn'
     if (!world.hidden) return 'build'
-    if (panel.open) { if (q('#war')) return 'war'; if (q('#ngp')) return 'gear'; const f = q('#hfp'); if (f) return (f.className.match(/p-([a-z]+)/g) || ['p-x']).pop().slice(2); return 'panel' }
+    if (panel.open) { if (q('#war')) return 'war'; if (q('#ngp')) return 'gear'; if (q('#rdp')) return 'raid'; if (q('#fgp')) return 'plus'; const f = q('#hfp'); if (f) return (f.className.match(/p-([a-z]+)/g) || ['p-x']).pop().slice(2); return 'panel' }
     return $('gallery').hidden ? 'city' : 'gallery'
   }
   const onMap = n => () => page() === 'story' && clear() >= n
@@ -120,6 +121,84 @@ const Tutor = (() => {
       { by: 'M', say: 'ทีม 5 ตัวแยกจากทีมบทที่ 1 อย่าลืมจัดทีมใหม่ก่อนเข้าระดับยาก หอคอย หรือสะพาน' },
       { by: 'N', say: 'ถ้าลืมเรื่องไหน เปิดสมุดบทสอนดูซ้ำได้ที่ปุ่มตั้งค่าในเมือง' }] },
   ]
+  // ---------- บทสอนฉบับกระชับ (ตัวอย่าง: ?next=1) ----------
+  // ฉบับเดิม 89 ขั้น บทสกิลบทเดียว 27 ขั้น · ฉบับนี้บทละไม่เกิน 7 ขั้น และเพิ่มหน้าที่ไม่เคยสอน (เมือง หอคอย สะพาน Raid ตีบวก)
+  // บทเดิมของสกิลเก็บไว้เป็น "คู่มือสกิลแบบเต็ม" ในสมุดบทสอน เปิดเองเมื่ออยากดู
+  if (window.HFNEXT) {
+    const full = LESSONS.find(l => l.id === 'skill'), old = Object.fromEntries(LESSONS.map(l => [l.id, l]))
+    const set = (id, o) => Object.assign(old[id], o)
+    set('fight', { d: 'ใช้สกิล โจมตีปกติ และโหมดอัตโนมัติ', loose: 2, steps: [
+      { by: 'K', at: '#hand .hsk.k-atk', go: 1, say: 'แตะสกิลสีแดงของฉัน' },
+      { by: 'K', at: '#cmd .gold', go: 1, say: 'กดใช้คำสั่ง หรือแตะตัวมอนสเตอร์ก็ได้' },
+      { by: 'K', at: '#hand .hatk', go: 1, say: 'สกิลต้องรอคูลดาวน์ ระหว่างรอแตะดาบนี้เพื่อโจมตีปกติ' },
+      { by: 'K', at: '.hudR button[aria-pressed]', go: 1, say: 'อยากให้สู้เองก็กดอัตโนมัติ กดซ้ำเพื่อกลับมาคุมเอง' }] })
+    set('result', { d: 'ของที่ได้และการไปต่อ', steps: [
+      { by: 'K', at: '.wzLoot', say: 'นี่คือของที่ได้ แตะดูได้ว่าใช้ทำอะไร ทุกคนที่ลงสนามได้ EXP ด้วย' },
+      { by: 'K', at: '.wzBtns .gold', go: 1, say: 'ไปด่านต่อไปกัน' }] })
+    set('map', { d: 'เลือกด่านและเริ่มสู้', steps: [
+      { by: 'K', at: '.smNode.sel', say: 'ฉันยืนอยู่ที่ด่านต่อไป แตะวงที่ผ่านแล้วเพื่อเล่นซ้ำได้' },
+      { by: 'K', at: '.smGo', go: 1, say: 'พร้อมแล้วกดเริ่มต่อสู้' }] })
+    set('team', { d: 'แถวหน้า แถวหลัง และแผนทีม', steps: [
+      { by: 'M', at: '.tmChange', go: 1, say: 'มีสองคนแล้ว แตะเพื่อเปลี่ยนแผนทีม' },
+      { by: 'M', at: '.tmPlans [data-plan="1"]', go: 1, say: 'เลือก "คู่หู" หน้า 1 หลัง 1' },
+      { by: 'M', at: '.place[data-index="1"]', go: 1, say: 'แตะช่องแถวหลัง ฝั่งนี้ปลอดภัยกว่า' },
+      { by: 'M', at: '.lineup [data-member="0"]', go: 1, say: 'ใส่ Kiran เขาตีแรงแต่ไม่ทน' },
+      { by: 'M', at: '.place[data-index="0"]', go: 1, say: 'แล้วแตะช่องแถวหน้า ศัตรูตีแถวนี้ก่อน' },
+      { by: 'M', at: '.lineup [data-member="1"]', go: 1, say: 'ใส่ฉัน ฉันเป็นแทงก์' },
+      { by: 'M', at: '.tmBattle', go: 1, say: 'ครบแล้วโบนัสของแผนจะทำงาน เริ่มสู้ได้เลย' }] })
+    set('level', { steps: [
+      { by: 'K', say: 'เหรียญที่ได้ใช้เพิ่มเลเวลได้ ไปดูกัน', run: () => H.openHero(0, 'H.map(0)') },
+      { by: 'K', at: '.lvbox .go', go: 1, soft: 1, say: 'กดอัปเลเวล HP กับพลังโจมตีเพิ่มทุกเลเวล' },
+      { by: 'K', say: 'เลเวลแยกกันแต่ละคน ถ้าสู้ไม่ผ่าน ลองอัปแถวหน้าก่อน', run: () => H.map(0, 0) }] })
+    set('gear', { steps: [
+      old.gear.steps[1], { by: 'M', at: '#ngp .dt ul', say: 'ลูกศรเขียวคือค่าที่ได้ ลูกศรแดงคือค่าที่เสีย' }, old.gear.steps[3],
+      { by: 'M', at: '#ngp .best', go: 1, soft: 1, say: 'ปุ่มนี้เลือกชิ้นที่ดีที่สุดให้เอง' }, { by: 'M', at: '#ngp .sq', go: 1, say: 'กลับไปสู้กันต่อ' }] })
+    set('spear', { d: 'หัวหอก หน้า 1 หลัง 2', steps: [{ by: 'M', say: 'มีสามคนแล้ว ไปจัดทีมใหม่กัน', run: () => H.party() }, old.spear.steps[1], { by: 'M', at: '.tmPlans [data-plan="2"]', go: 1, say: '"หัวหอก" หน้า 1 หลัง 2 ฉันรับหน้าไหว' }, old.spear.steps[3], old.spear.steps[4]] })
+    set('pure', { d: 'ลบค่าติดลบของอุปกรณ์', steps: [
+      { by: 'M', say: 'บอสให้หินชำระมาหนึ่งก้อน ไปดูกัน', run: () => Gear.open(1, -1, 'H.map(0)') },
+      { by: 'M', at: '#ngp header span:nth-of-type(1)', say: 'หินชำระลบค่าสีแดงได้ 1 ค่า ได้จากบอสเท่านั้น เก็บไว้ใช้กับชิ้นที่ชอบ' },
+      { by: 'M', at: '#ngp nav .r', say: 'ของร้าวที่ไม่ใช้ กดย่อยรวดเดียวได้ ชิ้นที่สวมหรือล็อกไว้ไม่หาย', run: () => H.map(0, 0) }] })
+    set('element', { t: 'ธาตุ', d: 'ตีธาตุที่แพ้ทาง ดาเมจ +20%', steps: [
+      { by: 'K', at: '.smTile:not(:empty)', say: 'ดิน ชนะ น้ำ · น้ำ ชนะ ไฟ · ไฟ ชนะ ลม · ลม ชนะ ดิน · แสงกับมืดแรงใส่กันเอง ตีถูกทางแรงขึ้น 20%' }] })
+    set('summon', { steps: [
+      { by: 'K', say: 'หออัญเชิญเปิดแล้ว เรามีตั๋วแดงพอสำหรับ 10 ครั้ง', run: () => H.summon(0) },
+      { by: 'K', at: '.smFoot .go.pullBtn', go: 1, soft: 1, say: 'กดอัญเชิญ 10 ครั้งเลย' },
+      { by: 'K', at: '.smBox .grid', opt: 1, say: 'ป้าย "ใหม่!" คือเพื่อนใหม่ ตัวซ้ำเก็บไว้อัปดาว' },
+      { by: 'K', say: 'ตัวใหม่เริ่มที่เลเวล 1 อย่าลืมอัปก่อนลงสนาม', run: () => H.map(0, 0) }] })
+    set('star', { steps: [
+      { by: 'N', say: 'ฮีโร่ตัวซ้ำเอาไว้อัปดาว ไปดูกัน', run: () => H.openHero(starId() >= 0 ? starId() : 0, 'H.map(0)') },
+      { by: 'N', at: '.upgrade .go', go: 1, soft: 1, opt: 1, say: () => starId() >= 0 ? 'ตัวซ้ำพอแล้ว กดอัปดาวเลย สกิลแรงขึ้น และได้ SP เพิ่ม' : 'อัปดาวแล้วสกิลแรงขึ้น และได้ SP เพิ่ม ได้ตัวซ้ำพอเมื่อไรกลับมากดปุ่มนี้' },
+      old.star.steps[4], { by: 'N', say: 'เอา SP ใหม่ไปใส่ในหน้าปรับแต่งสกิลได้เลย', run: () => H.map(0, 0) }] })
+    set('tri', { steps: [{ by: 'M', at: '.tmChange', say: 'แผนใหม่ "สามประสาน" ยืนหน้าทั้งสามคน HP +8% ลองเปลี่ยนดูได้' }] })
+    set('end', { steps: [
+      { by: 'K', at: '.smPill.diff', say: 'จบบทที่ 1 แล้ว ระดับยากและนรกเปิดให้เล่น ลงได้เต็ม 5 ตัว อย่าลืมจัดทีมใหม่ก่อน' },
+      { by: 'N', say: 'ลืมเรื่องไหน เปิดสมุดบทสอนได้ที่ปุ่มตั้งค่าในเมือง' }] })
+    full.id = 'skillfull'; full.t = 'คู่มือสกิลแบบเต็ม'; full.d = 'ทุกปุ่มในหน้าปรับแต่งสกิล (27 ขั้น)'; full.when = () => false
+    const S = full.steps, add = l => LESSONS.push(l), first = l => add({ any: 1, ...l })
+    LESSONS.splice(LESSONS.indexOf(full), 0, { id: 'skill', at: 6, t: 'ปรับแต่งสกิล', d: 'ใช้ SP อัปสกิล และบันทึก Build', page: 'story', when: onMap(6), open: () => { if (page() !== 'build') openBuild(0, 0) }, steps: [
+      { by: 'K', nav: 1, say: 'เรามีแต้มสกิล (SP) ที่ยังไม่ได้ใช้ ไปใส่กัน', run: () => openBuild(0, 0) }, S[1],
+      { by: 'K', at: '#bsBody .c.sel', page: 'build', say: 'ใบที่มีเครื่องหมายถูกคือสกิลที่ใช้อยู่ มีให้เลือก 6 ใบ ใช้ได้ 3' },
+      { by: 'K', at: '#bsBody .c.sel .pm button:last-child', go: 1, soft: 1, page: 'build', say: 'กด +1 Lv. ใช้ 1 SP คืนแต้มได้ตลอด ลองได้ไม่ต้องกลัวพลาด' },
+      { by: 'K', at: '#bsMain .r2 button:nth-child(2)', go: 1, page: 'build', say: 'แท็บ Passive คือผลติดตัว ใช้ SP กองเดียวกัน' },
+      { ...S[S.length - 1], say: 'ใส่ SP ที่เหลือตามใจ แล้วกดบันทึก Build' }] })
+    old.bridge.when = () => false; LESSONS.splice(LESSONS.indexOf(old.bridge), 1)
+    // หน้าที่เข้าครั้งแรก: สั้นๆ 1-3 ขั้น ขึ้นให้ผู้เล่นทุกคนที่ยังไม่เคยเห็น
+    first({ id: 'v-city', at: 1, t: 'เมือง', d: 'ปุ่มหลักในหน้าเมือง', page: 'city', when: () => page() === 'city' && clear() >= 1 && clear() < 30, open: () => home(), steps: [
+      { by: 'N', at: '.lobIc.adv', say: 'เข็มทิศพาไปเนื้อเรื่องและทุกโหมดต่อสู้', page: 'city' },
+      { by: 'N', at: '#lobDaily', opt: 1, say: 'แวะรับของรายวันตรงนี้ได้ทุกวัน', page: 'city' },
+      { by: 'N', at: '.lobIc.side', say: 'ภารกิจ ทำครบแล้วกลับมารับเหรียญกับผลึก', page: 'city' }] })
+    first({ id: 'v-tower', at: 12, t: 'หอคอยกาลเวลา', d: 'ไต่ชั้นรับตราดารา', page: 'tower', when: () => page() === 'tower', open: () => H.map(1, 0), steps: [
+      { by: 'K', at: '#hfp.p-tower .go,#hfp.p-tower .gold', say: 'ไต่ทีละชั้น ทุก 5 ชั้นมีบอสและได้ตราดาราที่เพิ่ม HP ถาวร แพ้แล้วลองใหม่ได้' }] })
+    first({ id: 'v-bridge', at: 15, t: 'สะพานนิรันดร์', d: 'หมวก รองเท้า แหวน และสร้อย', page: 'bridge', when: () => page() === 'bridge', open: () => H.bridge(), steps: [
+      { by: 'M', at: () => [...document.querySelectorAll('#hfp button')].find(b => /เลือกบอส/.test(b.textContent)), opt: 1, say: 'เลือกบอสที่ดรอปชุดที่อยากได้ ใส่เซ็ตเดียวกันได้โบนัส' },
+      { by: 'M', at: () => [...document.querySelectorAll('#hfp button')].find(b => /จัดทีม/.test(b.textContent)), opt: 1, say: 'ทีมสะพานลงได้ 4 ตัว แยกจากทีมเนื้อเรื่อง' },
+      { by: 'M', at: () => [...document.querySelectorAll('#hfp button')].find(b => /เริ่มฟาร์ม/.test(b.textContent)), opt: 1, say: 'ทีมสู้เองทั้งหมด กดเริ่มแล้วดูได้เลย' }] })
+    first({ id: 'v-raid', at: 30, t: 'Raid Boss', d: 'บอสประจำวันและเซตอุปกรณ์', page: 'raid', when: () => page() === 'raid', open: () => Raid.open(), steps: [
+      { by: 'M', at: '#rdp .act button', say: 'ชนะได้วันละ 3 ครั้ง แพ้ไม่เสียสิทธิ์ ชนะแล้วได้ชิ้นส่วนเซตและเปิดบอสตัวถัดไป' }] })
+    first({ id: 'v-plus', at: 30, t: 'โรงตีบวก', d: 'เพิ่มค่าอุปกรณ์ด้วยแร่', page: 'plus', when: () => page() === 'plus', open: () => Raid.forge(), steps: [
+      { by: 'M', at: '#fgp .bag', say: 'เลือกชิ้นที่ใส่อยู่ก่อน' },
+      { by: 'M', at: '#fgp .hit', say: 'ตีบวกใช้แร่กับเหรียญ พลาดแล้วของไม่หาย และครั้งหน้ามีโอกาสมากขึ้น' }] })
+  }
   const starId = () => { const s = H.st(), c = H.uxState().costs; return s.owned.find(i => s.stars[i] < 10 && s.dupes[i] >= c[s.stars[i]]) ?? -1 }
 
   // ---------- กล่องบทสอน ----------
@@ -127,7 +206,7 @@ const Tutor = (() => {
   el.innerHTML = '<i class=hole></i><div class=bub role=dialog aria-live=polite><i class=fc></i><div><b></b><p></p><div class=rw><button class="tNext gold">เข้าใจแล้ว</button><span class=tp></span><button class=tSkip>ข้ามเรื่องนี้</button></div></div></div>'
   document.body.append(el); const hole = el.querySelector('.hole'), bub = el.querySelector('.bub')
   const NAME = { K: ['Kiran', 0], M: ['Mava', 1], N: ['Nima', 2] }
-  let cur = null, k = 0, lost = 0, forced = false, hold = 0, shown = -1, moved = null
+  let gate = -1, gateId = '', cur = null, k = 0, lost = 0, forced = false, hold = 0, shown = -1, moved = null
 
   function find(st) {
     if (!st.at) return { none: 1 }
@@ -170,7 +249,13 @@ const Tutor = (() => {
   function tick() {
     if (!window.H?.st || Date.now() < hold) return
     const p = page(); if (p === 'vn' || p === 'login') return hide()
-    if (!cur) { if (!H.newbie() && !(H.st().prog && !H.st().tut.end)) return; const l = LESSONS.find(l => !H.st().tut[l.id] && l.when()); if (l) begin(l); else return }
+    if (!cur) {
+      const nb = H.newbie() || H.st().prog && !H.st().tut.end; if (!nb && !window.HFNEXT) return
+      const l = LESSONS.find(l => !H.st().tut[l.id] && (nb || l.any) && l.when()); if (!l) return
+      // ชุดใหม่: บนแผนที่เนื้อเรื่องสอนได้ทีละบทต่อหนึ่งด่านที่ผ่าน ไม่ต่อกันยาว
+      if (window.HFNEXT && l.page === 'story') { if (gate === clear() && gateId !== l.id) return; gate = clear(); gateId = l.id }
+      begin(l)
+    }
     const st = cur.steps[k], f = find(st)
     if (f && (!f.none || okPage(p, st))) { lost = 0; return place(f, st) }
     hide(); lost += 1
@@ -220,7 +305,7 @@ const Tutor = (() => {
   }
   function book() {
     const n = clear(), nb = H.newbie()
-    pop('tbook', 'สมุดบทสอน', `<div id=tbook><p>แตะเรื่องที่อยากดูซ้ำ เกมจะพาไปที่หน้านั้นแล้วสอนทีละขั้น</p><div class=tg>${LESSONS.filter(l => l.open).map(l => { const off = nb && n < l.at || l.id === 'star' && starId() < 0 || l.id === 'pure' && !Gear.data().stone && false; return `<button onclick="Tutor.replay('${l.id}')" ${off ? 'disabled' : ''}><b>${off ? '🔒 ' : H.st().tut[l.id] ? '✓ ' : ''}${l.t}</b><small>${nb && n < l.at ? 'ผ่าน 1-' + l.at + ' ก่อน' : l.d}</small></button>` }).join('')}</div></div>`)
+    pop('tbook', 'สมุดบทสอน', `<div id=tbook><p>แตะเรื่องที่อยากดูซ้ำ เกมจะพาไปที่หน้านั้นแล้วสอนทีละขั้น</p><div class=tg>${[...LESSONS].filter(l => l.open).sort((a, b) => (a.id === 'skillfull') - (b.id === 'skillfull') || a.at - b.at).map(l => { const off = nb && n < l.at || l.id === 'star' && starId() < 0 || l.id === 'pure' && !Gear.data().stone && false; return `<button onclick="Tutor.replay('${l.id}')" ${off ? 'disabled' : ''}><b>${off ? '🔒 ' : H.st().tut[l.id] ? '✓ ' : ''}${l.t}</b><small>${nb && n < l.at ? 'ผ่าน 1-' + l.at + ' ก่อน' : l.d}</small></button>` }).join('')}</div></div>`)
   }
   function replay(id) { const l = LESSONS.find(x => x.id === id); if (!l) return; finish(false); l.open(); setTimeout(() => { begin(l, true); if (l.steps[0].nav && page() === l.steps[1]?.page) k = 1; hold = 0 }, 450) }
   return { book, replay, settings, testSummon, swap: swapSave, page, LESSONS, GATES, locked, get cur() { return cur && [cur.id, k] }, stop: () => finish(false) }

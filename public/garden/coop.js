@@ -171,7 +171,7 @@ const ORBS=surf.map((_,i)=>i).slice(1).filter(i=>dist(i)[0]<20)
 
 const S={F:[],time:0,phase:'idle',cnt:3,score:[0,0],orbs:[],me:null,bot:false,quiet:false,nums:[],parts:[],rings:[],shake:0,ents:[],core:{on:0,t:22,p:0,n:[0,0]},caps:[0,0],hook:{},input:{dir:0,down:false,atk:false},len:RULE.len,remote:false}
 let R=Math.random,orbT=2,first=false,n=0,cc0=null
-const snd=(k,v)=>S.quiet||S.hook.snd?.(k,v),ban=(a,b,t)=>S.quiet||S.hook.ban?.(a,b,t)
+const snd=(k,v,f)=>S.quiet||S.hook.snd?.(k,v,f),ban=(a,b,t)=>S.quiet||S.hook.ban?.(a,b,t)
 function base(f,wide){f.x=f.team?W-110-(wide?R()*200:f.j*62):110+(wide?R()*200:f.j*62);f.s=f.ls=0;f.y=groundY(f.x);f.vx=f.vy=0;f.jumps=0;f.f=f.team?-1:1}
 const pals=f=>S.F.filter(o=>o.team===f.team&&!o.dead),foes=f=>S.F.filter(o=>o.team!==f.team&&!o.dead),front=f=>f.d.rg==='m',pa=f=>f.d.pas[1]
 function born(f){f.born=S.time;if(pa(f)==='mav')f.sh+=f.full*.12}
@@ -231,7 +231,7 @@ const cost=(f,o)=>dist(o.ls)[f.ls]*210+Math.abs(f.x-o.x)*(f.ls===o.ls?1:.6)
 const ev=(...a)=>S.remote||S.quiet||S.hook.ev?.(a)
 function num(f,v,c,big,by){if(S.quiet)return;v=Math.round(v);ev(1,f.i,v,c,big?1:0,by.i);S.nums.push({x:f.x+vr(-14,14),y:f.y-40,v:(c===4?'+':c===5?'โล่ ':'')+fmt(v),c,big,t:0,mine:by===S.me||f===S.me});if(c<2){f.hit=.14;S.hook.hit?S.hook.hit(f,by,big,v):burst(f.x,f.y-30,3,['#fff',TC[by.team]]);snd(big?'heavy':'light',by===S.me||f===S.me?.34:.16);if(f===S.me)S.shake=Math.max(S.shake,big?5:2.5)}}
 // รหัส: 0-1 และ 5 ชื่อสกิล 1-3 · 2 รอดตาย 3 พลังเวลา 4 ฟื้นเวลา
-function tell(f,k){if(S.quiet)return;ev(2,f.i,k);const me=f===S.me;if(k<2||k===5){const s=SKo(f,k===5?2:k);say(f,s.n,SC_[s.s]);snd(s.s,me?.5:.22)}else if(k===2){say(f,'พลิกชะตา!','#d398ff');burst(f.x,f.y-30,26,['#d398ff','#fff'])}else{const b=k===3;say(f,b?'พลังเวลา +30%':'ฟื้นเวลา',b?'#ffd05c':'#60ffab');burst(f.x,f.y-24,18,[b?'#ffd05c':'#60ffab','#fff']);snd('heal',me?.5:.2)}}
+function tell(f,k){if(S.quiet)return;ev(2,f.i,k);const me=f===S.me;if(k<2||k===5){const s=SKo(f,k===5?2:k);say(f,s.n,SC_[s.s]);snd(s.s,me?.5:.22,f)}else if(k===2){say(f,'พลิกชะตา!','#d398ff');burst(f.x,f.y-30,26,['#d398ff','#fff'])}else{const b=k===3;say(f,b?'พลังเวลา +30%':'ฟื้นเวลา',b?'#ffd05c':'#60ffab');burst(f.x,f.y-24,18,[b?'#ffd05c':'#60ffab','#fff']);snd('heal',me?.5:.2)}}
 function say(f,t,c){if(!S.quiet)S.nums.push({x:f.x,y:f.y-88,v:t,c:9,col:c,t:0,say:1,mine:f===S.me})}
 function burst(x,y,k,c,sp=130){if(S.quiet)return;for(let i=0;i<k;i++){const a=vr(0,6.3),q=vr(.3,1)*sp;S.parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-40,t:0,l:vr(.25,.6),c:c[i%c.length],s:vr(1.5,4)})}}
 const ring=(x,y,r,c,l,e)=>S.quiet||S.rings.push({x,y,t:0,l,c,r,e}),fmt=v=>Math.round(v).toLocaleString('en-US')
@@ -379,7 +379,7 @@ function dash(f=S.me,d=0){if(!f||S.phase!=='fight'||f.dead||f.st>0||f.fz>0||f.fo
 const MAG=f=>f.mob!=null?0:front(f)?4:3,RELOAD=f=>front(f)?.7:1,LAST=f=>front(f)?LASTM:LASTR,LASTM=2,LASTR=2
 function ammo(f,dt){const m=MAG(f);if(!m)return;f.mg??=m;f.mi=(f.mi||0)+dt;if(f.rl>0){f.rl-=dt;if(f.rl<=0){f.rl=0;f.mg=m;if(f===S.me)snd('tick',.45)}}else if(f.mg<m&&f.mi>1.5){f.mg=m;if(f===S.me)snd('tick',.3)}}
 function control(f){const I=f.ctl;f.dir=I.dir;if(f.sw>0||f.at&&!(f.at.m>2&&f.at.t>f.at.p*f.at.d))return;if(I.atk&&f.acd<=0&&!(f.rl>0)){const o=aim(f,...reach(f))||ghost(f);attack(f,o)}}
-function attack(f,o){if(f.cn>0)return;if(!(o.dead&&f.ctl))f.f=o.x<f.x?-1:1;f.at={m:2,t:0,d:front(f)?.44:.56,p:.425,i:-1,o,n:0};f.acd=f.d.as*(f.buff>0?.75:1)*(f.hst>0?.55:1);if(f.hst>0)f.at.d*=.7;const mm=MAG(f);if(mm){f.mg=(f.mg??mm)-1;f.mi=0;if(f.mg<=0){f.mg=0;f.at.last=1;f.rl=f.rm=f.at.d+RELOAD(f)*(f.hst>0?.55:1);if(f===S.me)snd('heavy',.3)}}if(f.s>=0&&front(f))f.vx=f.f*60;snd(f.d.snd,f===S.me?.32:.12)}
+function attack(f,o){if(f.cn>0)return;if(!(o.dead&&f.ctl))f.f=o.x<f.x?-1:1;f.at={m:2,t:0,d:front(f)?.44:.56,p:.425,i:-1,o,n:0};f.acd=f.d.as*(f.buff>0?.75:1)*(f.hst>0?.55:1);if(f.hst>0)f.at.d*=.7;const mm=MAG(f);if(mm){f.mg=(f.mg??mm)-1;f.mi=0;if(f.mg<=0){f.mg=0;f.at.last=1;f.rl=f.rm=f.at.d+RELOAD(f)*(f.hst>0?.55:1);if(f===S.me)snd('heavy',.3)}}if(f.s>=0&&front(f))f.vx=f.f*60;snd(f.d.snd,f===S.me?.32:.12,f)}
 
 // ---- AI ----
 function jump(f){if(f.s>=0){const sp=onPad(f);f.s=-1;f.vy=sp?-745:-430;f.jumps=1;if(sp){ring(f.x,f.y,40,'#ffd05c',.4,1);snd('go',f===S.me?.4:.1)}}else if(f.jumps<2){f.jumps=2;f.vy=-395;ring(f.x,f.y,26,'#fff6c9',.3,1)}}
@@ -833,11 +833,15 @@ press('#ba',()=>I.atk=true,()=>I.atk=false);press('#bj',doJump);press('#b1',()=>
 
 // ---- เสียง ----
 const SRC={slash:'atk_blade',bash:'atk_bash',magic:'atk_magic',bow:'atk_bow',twin:'atk_twin',hammer:'atk_hammer',light:'hit_light',heavy:'hit_heavy',freeze:'sk_freeze',burn:'sk_burn',ward:'sk_ward',hheal:'sk_heal',crush:'sk_crush',heal:'sk_mend',down:'hero_down',ui:'ui_click',uic:'ui_confirm'},SF='ui uic slash bash magic bow twin hammer light heavy cast freeze burn ward hheal crush heal down go tick finish block'.split(' ')
+// ชุดเสียงใหม่ (เปิดจากหน้าเกมด้วย ?next=1): ไฟล์ใน assets/sfx/2 หลายแบบต่อเสียง และเสียงเวทตามธาตุ
+const NX=(()=>{try{return localStorage.getItem('hf-next')==='1'}catch(e){return false}})();const SV={hit_light:3,atk_bash:3,atk_twin:3,atk_magic_dark:3,sk_mend:2,atk_hammer:3,atk_bow:3,atk_blade:3,atk_magic_wind:3,mon_melee:3,step_run_2:1,block:3,hit_heavy:3,atk_magic_water:3,atk_fist:3,sk_heal:2,ui_click:3,atk_magic_fire:3,sk_stun:2,ui_confirm:3,hero_down:2,sk_burn:2,atk_magic_light:3,sk_freeze:2,atk_magic:3,boss_roar:3,finish:1,sk_ward:2,cast_wind:2,cast_water:2,cast_light:2,cast_fire:2,go:2,sk_crush:2,cast:2,cast_dark:2,step_run_1:1,atk_magic_earth:3,cast_earth:2,tick:1,defeat:1};const SEL=['fire','wind','water','earth','light','dark'],SAF=[4,0,2,4,2,1,0,1,5,5,3,0,3,2,5,2,0,1,4,5,3,1,5,4,5,2,1,0,0,3]
+const sfile=(n,ok)=>{if(!NX)return fetch('../assets/sfx/'+(SRC[n]||n)+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>ok(n,b));const b=SRC[n]||n,L=[b,...(b==='atk_magic'||b==='cast'?SEL.map(e=>b+'_'+e):[])];return Promise.all(L.flatMap(q=>Array.from({length:SV[q]||1},(_,k)=>fetch('../assets/sfx/2/'+q+(k?'_'+(k+1):'')+'.mp3?v=1').then(r=>r.arrayBuffer()).then(x=>ok(n+q.slice(b.length)+(k?'_'+(k+1):''),x)))))}
+let SLK={},SBUS;const svar=n=>{if(!NX)return n;const k=[n,n+'_2',n+'_3'].filter(x=>buf[x]);if(k.length<2)return n;let i;do i=Math.random()*k.length|0;while(i===SLK[n]);SLK[n]=i;return k[i]},sbus=()=>{if(!NX)return AC.destination;if(!SBUS){SBUS=AC.createDynamicsCompressor();SBUS.threshold.value=-14;SBUS.ratio.value=5;SBUS.attack.value=.003;SBUS.release.value=.15;SBUS.connect(AC.destination)}return SBUS}
 let AC;const raw={},buf={},LS={}
 function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();for(const n in raw)AC.decodeAudioData(raw[n].slice(0)).then(b=>buf[n]=b).catch(()=>{})}catch(e){}else if(AC.state==='suspended')AC.resume();music()}
 addEventListener('pointerdown',audio,{once:true,capture:true});addEventListener('keydown',audio,{once:true,capture:true})
 function music(){const m=$('#bgm');m.volume=scr==='hud'?.24:.16;if(!AC||mute||document.hidden||hold)m.pause();else if(m.paused)m.play().catch(()=>{})}
-function beep(n,v){if(!AC||mute||!buf[n])return;const t=AC.currentTime;if(t-(LS[n]||-1)<.06)return;LS[n]=t;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[n];s.playbackRate.value=vr(.95,1.06);g.gain.value=v;s.connect(g).connect(AC.destination);s.start()}S.hook.snd=beep
+function beep(n,v,f){if(NX&&f&&(n==='magic'||n==='cast')){const e=n+'_'+SEL[SAF[f.h]];if(buf[e])n=e}if(!AC||mute||!buf[n])return;const t=AC.currentTime;if(t-(LS[n]||-1)<.06)return;LS[n]=t;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf[svar(n)];s.playbackRate.value=NX?(n[0]==='u'?1:vr(.97,1.04)):vr(.95,1.06);g.gain.value=v;if(NX&&f&&f.x!==undefined){const p=AC.createStereoPanner();p.pan.value=Math.max(-.7,Math.min(.7,(f.x-cam.x)/VW*1.3));s.connect(g).connect(p).connect(sbus())}else s.connect(g).connect(sbus());s.start()}S.hook.snd=beep
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)beep(/เริ่ม|พร้อม|ค้นหา|ยืนยัน|สู้|ตกลง/.test(b.textContent+(b.ariaLabel||''))?'uic':'ui',.45)},true)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='hud'&&S.phase==='fight'&&!hold&&!Net.on)menu(true);if(document.hidden)clear();music();last=performance.now()})
 
@@ -943,7 +947,7 @@ function loop(n){requestAnimationFrame(loop);const raw=(n-last)/1000,dt=Math.min
 // ---- โหลด ----
 const tint=(im,c)=>{const k=World.mk(im.width,im.height),q=k.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,k.width,k.height);return k}
 let got=0;const HDB={14:'body-15-voss-hd.webp?v=1',13:'body-14-senna-hd.webp?v=1',12:'body-13-pico-hd.webp?v=1',10:'body-11-ashen-hd.webp?v=1',8:'body-09-roux-hd.webp?v=1',7:'body-08-nima-hd.webp?v=1',6:'body-07-bron-hd.webp?v=1',0:'body-01-kiran-hd.webp?v=1',2:'body-03-oren-hd.webp?v=1',3:'body-04-lumi-hd.webp?v=1',4:'body-05-tev-hd.webp?v=1',5:'body-06-veyra-hd.webp?v=1',1:'body-02-mava-hd.webp?v=1',11:'body-12-tala-hd.webp?v=1',9:'body-10-sile-hd.webp?v=2'},L=[...HERO.map(h=>['h'+h.n,'../assets/heroes/'+(HDB[h.n]||'body-'+String(h.n+1).padStart(2,'0')+'-'+h.id+'.png')]),['far','pvp/far.webp'],['m','../assets/monsters/retro-v2.png'],['b','../assets/monsters/boss/retro-hd.png'],['_1','pvp/bg.webp'],['_2','pvp/faces.webp'],['_3','pvp/icons.webp'],['_4','pvp/busts.webp']],tot=L.length+SF.length,tick=()=>{got++;tx($('#ld span'),'กำลังโหลด '+Math.round(got/tot*100)+'%')}
-SF.forEach(n=>fetch('../assets/sfx/'+(SRC[n]||n)+'.mp3?v=2').then(r=>r.arrayBuffer()).then(b=>{raw[n]=b;if(AC)AC.decodeAudioData(b.slice(0)).then(b=>buf[n]=b).catch(()=>{})}).catch(()=>{}).finally(tick))
+SF.forEach(n=>sfile(n,(n,b)=>{raw[n]=b;if(AC)AC.decodeAudioData(b.slice(0)).then(b=>buf[n]=b).catch(()=>{})}).catch(()=>{}).finally(tick))
 Promise.all(L.map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=()=>{IM[k]=i;if(k[0]==='h'){IM[k+'w']=lite(i,'#fff');IM[k+'f']=lite(i,'#8fe9ff')}tick();r()};i.onerror=()=>{tick();r()};i.src=u}))).then(()=>{art=World.build();dusk();coPrep();$('#ld').hidden=true;show('co');last=performance.now();requestAnimationFrame(loop)})
 // ---- ห้องเล่นกับเพื่อน ----
 Net.nick=typeof sv.nick==='string'?sv.nick.slice(0,12):'';$('#nk').value=Net.nick;$('#nk').onchange=e=>{e.target.value=Net.setNick(e.target.value);save();drawRoom()}

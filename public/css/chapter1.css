@@ -274,3 +274,10 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 /* บอสบทที่ 1 ชุด V4 (ไอคอนเคลื่อนไหวในสมุดมอนสเตอร์ ฯลฯ) · 8 เฟรม × 5 แถว */
 .mob.b1{background-image:url('../assets/monsters/boss1/mob.webp?v=1');background-size:800% 500%;image-rendering:auto}.mob.b1.anim{animation-timing-function:steps(7)}
 #hfp.p-bridge .unit.foe .mob.b1{transform:scale(1.45);transform-origin:50% 100%}
+
+/* บอสที่ล็อก: ชื่ออ่านได้ ข้อความล็อกอยู่บรรทัดใต้ชื่อ ไม่ทับกัน (เดิมตัวหนังสือซ้อนกันสองชั้น) */
+#rdp .rbc:has(.lock) small{visibility:hidden}#rdp .rbc .lock{background:#04091573;place-items:center start;padding:1.7em 0 0 6.7em;font-size:.86em;color:#ffdf9a}
+/* จอเตี้ย (โน้ตบุ๊ก): ยกบอสกับชื่อขึ้น ไม่ให้แผงรางวัลทับชื่อ */
+@media(min-width:900px) and (max-height:800px) and (min-height:521px){#rdp .stage{top:47%;width:min(21vw,33vh)}#rdp .bname{top:47%}#rdp .bname b{font-size:1.5em}}
+/* เหมือง: ปุ่มเริ่มฟาร์มติดขอบล่างเสมอ ไม่ต้องเลื่อนหา */
+#trip>footer{position:sticky;bottom:0;z-index:2;background:#0c1832f2;border-radius:.5em;padding:.35em .5em}

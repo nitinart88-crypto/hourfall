@@ -186,7 +186,7 @@ function bridgeStep(b, dt) {
     if (target && dist <= h.range && h.wait <= 0) {
       h.wait = h.every
       h.anim = { at: b.time, len: .55, key: h.key, target, skill: false }
-      sfxPlay(attackSound(h.key), { vol: .8, pan: panAt(b, h.x) })
+      sfxBy(h); sfxPlay(attackSound(h.key), { vol: .8, pan: panAt(b, h.x) })
       b.shots.push({ from: h, to: target, at: b.time, len: .55, key: h.key, sound: impactSound(h.key), hit: () => { if (alive(target)) BR.strike(b, h, target, BR.basicRate(h) * (.92 + Math.random() * .16), BR.mainStat(h), {}); target.guard = false; BR.drones(b, h, alive(target) ? target : null) } })
     }
   })
@@ -213,7 +213,7 @@ function bridgeStep(b, dt) {
     f.wait = f.every
     const info = monsterData[f.i], special = ++f.attacks % info.interval === 0 && !BR.has(b, f, 'seal')
     f.anim = { at: b.time, len: special ? 1 : .55, skill: special }
-    sfxPlay(special ? (f.boss ? 'boss_roar' : 'cast') : attackSound(f.key, true), { vol: special ? .9 : .55, gap: 120, pan: panAt(b, f.x) })
+    sfxBy(f); sfxPlay(special ? (f.boss ? 'boss_roar' : 'cast') : attackSound(f.key, true), { vol: special ? .9 : .55, gap: 120, pan: panAt(b, f.x) })
     if (special) pop2(b, f, info.skill, '#ff8f7a', true)
     const self = special && (info.kind === 'restore' || info.kind === 'guard')
     const victims = special && f.boss && !self ? H4 : [target]
@@ -249,7 +249,7 @@ function monsterHit(b, f, victims, special, info) {
 function castSkill(b, h, j, list) {
   const v = h.skills[j], target = list[0]
   h.anim = { at: b.time, len: .9, key: v.fx, target, skill: true, j }
-  sfxPlay('cast', { vol: .7, pan: panAt(b, h.x) })
+  sfxBy(h); sfxPlay('cast', { vol: .7, pan: panAt(b, h.x) })
   b.fx.push({ x: h.x, y: h.y - 120, text: v.name, color: v.color, at: b.time, big: true })
   $('bridgeReport').textContent = heroName(h.i) + ' · ' + v.name + ' · ' + v.note
   b.shots.push({ from: h, to: target || h, at: b.time, len: .9, key: v.fx, skill: true, sound: skillSounds[v.type] || 'sk_hit', support: v.support, targets: list, hit: () => {

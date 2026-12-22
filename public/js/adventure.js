@@ -563,7 +563,7 @@ a.wait=false;a.inAt=performance.now();a.inMs=650/speed;sfxLoop('amb_sea',.5,()=>
 function battleSay(a,u,t,c,type,crit){let num=typeof t==='number',key=num&&u.foe&&a.sk&&!['poison','burn'].includes(type)?a.sk.key:['heal','ward','poison','burn','revive'].includes(type)?type:''
 if(!num&&u.foe&&a.dx===undefined)a.dx=0
 let same=a.fx.filter(f=>f.u===u&&f.word&&performance.now()-f.at<260).length
-flash(a,u,t,c||a.sk?.color||'#ffe9a8',key,a.dx||0);let f=a.fx[a.fx.length-1];if(!num){f.word=true;f.dy=same*22}if(crit)f.crit=true}
+flash(a,u,t,c||a.sk?.color||'#ffe9a8',key,a.dx||0);let f=a.fx[a.fx.length-1];if(!num){f.word=true;f.dy=same*22}if(crit){f.crit=true;if(SFX.v2)sfxPlay('hit_crit',{vol:.7,gap:110,pan:panX(u.x??480)})}}
 function live(a){return a===r&&panel.open&&view==='trip'&&!!$('stage')}
 // Cooldowns run in real time (stop while paused, faster at ×2); the hand buttons update in place every frame.
 function cdTick(a,now){let dt=a.cdAt?Math.min(.25,(now-a.cdAt)/1000):0;a.cdAt=now;if(paused||a.end||!dt)return;let opened=false
@@ -759,7 +759,7 @@ async function motionNM(a,u,v,j,n,onHit){let nmKey=normal29(u.i)
  let ev=support||!H0.length?[Math.round(M.len*.5)]:H0.length>=n?H0.slice(-n):[...H0,...Array.from({length:n-H0.length},(_,k)=>H0[H0.length-1]+9*(k+1))]
  while(ev.length<n)ev.push(ev[ev.length-1]+9)
  let far=range29(nmKey),stay=support||far,reach=((M.hits[0]?.[1]??575)-p0[1])*z,G=far?null:groupSpot(a,skill),X=stay?u.x:G?G.x-40:v.x-reach-(bigU(v)?22:6),Y=stay?u.y:G?G.y:v.y,rate=(j<0?1.55:A==='Ultimate'?1.3:1.4)*60,cut=Math.min(M.len+20,Math.max(ev[ev.length-1]+(support?50:42),0))
- let snd=skill?skillSounds[skill.type]||'sk_hit':attackSound(nmKey),lead=(sfxLead[snd]||0)*rate*speed,sw=0,sh=0,stop=0,foot=0;if(skill)sfxPlay('cast',{vol:.75,pan:panX(u.x)})
+ sfxBy(u);let snd=skill?skillSounds[skill.type]||'sk_hit':attackSound(nmKey),lead=(sfxLead[snd]||0)*rate*speed,sw=0,sh=0,stop=0,foot=0;if(skill)sfxPlay('cast',{vol:.75,pan:panX(u.x)})
  let last=performance.now(),step=async()=>{await new Promise(requestAnimationFrame);let now=performance.now(),d=Math.min(.1,(now-last)/1000)*speed;last=now;if(stop>0){stop-=d;return 0}return paused?0:d}
  let go=async(x0,y0,x1,y1,fl,leap=false)=>{let D=Math.hypot(x1-x0,y1-y0),T=Math.max(leap?.34:.16,D/1100),q=0,c=0;if(D<8)return;while(live(a)&&q<1){q=Math.min(1,q+(await step())/T);c=q*T*90;if(c-foot>=11||!foot){foot=c||.1;sfxPlay('step_run',{vol:.5,gap:40,pan:panX(x0+(x1-x0)*q)})}a.pose={u,nm:true,A:'Run',t:c,x:x0+(x1-x0)*q,y:y0+(y1-y0)*q-(leap?Math.sin(Math.PI*q)*Math.min(150,40+D*.25):0),ox:0,oy:0,fl,targets:[]}}}
  await go(u.x,u.y,X,Y,X<u.x-4,!!G);if(G&&live(a)){shake(4);sfxPlay('step_run',{vol:.8,pan:panX(X)})}
@@ -794,14 +794,14 @@ async function c2Turn(a,f){let I=C2.info(f.i),big=!!f.chief,n=f.c2n=(f.c2n||0)+1
 async function motionMon(a,u,v,onHit,A='Attack'){let z=MM.sz(u.i,u.scale||1),M=MM.act(u.i,A),X=Math.min(u.x,v.x+(MM.reach?.(u.i)??392)*z),Y=v.y,rate=96,[t,tEnd]=A==='Attack'?MM.span(u.i):[0,M.len],k=0,stop=0,foot=0,last=performance.now()
  let step=async()=>{await new Promise(requestAnimationFrame);let now=performance.now(),d=Math.min(.1,(now-last)/1000)*speed;last=now;if(stop>0){stop-=d;return 0}return paused?0:d}
  let go=async(x0,y0,x1,y1,fl)=>{let D=Math.hypot(x1-x0,y1-y0),T=Math.max(.16,D/1000),q=0;if(D<8)return;foot=0;while(live(a)&&q<1){q=Math.min(1,q+(await step())/T);if(q*T-foot>=.14||!foot){foot=q*T||.01;sfxPlay('step_monster',{vol:.4,gap:40,pan:panX(x0+(x1-x0)*q)})}a.pose={u,mm:true,A:'Run',t:q*T*75,x:x0+(x1-x0)*q,y:y0+(y1-y0)*q,fl,targets:[]}}}
- await go(u.x,u.y,X,Y,false);let snd=attackSound('blade',true),sw=0
+ await go(u.x,u.y,X,Y,false);sfxBy(u);let snd=attackSound('blade',true),sw=0
  while(live(a)&&t<tEnd){t+=(await step())*rate;a.pose={u,mm:true,A,t,x:X,y:Y,targets:[]};while(sw<M.hits.length&&t>=M.hits[sw]-7){sfxPlay(snd,{vol:.75,gap:0,pan:panX(v.x)});sw++}while(k<M.hits.length&&t>=M.hits[k]){let fin=k===M.hits.length-1;onHit(k++,M.hits.length);stop=fin?.06:.03;shake(fin?5:2)}}
  if(live(a))await go(X,Y,u.x,u.y,true);a.pose=null}
 async function motion(a,u,v,j,enemyMove=-1,list=[v]){
  let skill=u.skills?.[j],key=u.foe?(enemyMove<0?([0,2,3,7,9,11,12,14,22,24].includes(u.i)?'magic':'blade'):['hammer','slow','bolt','wave','drain'][enemyMove]):skill?skill.fx:normal29(u.i)
  let targets=list
  let ranged=range29(key)||skill?.all;let duration=(u.foe?510:j<0?640:890)/speed,start=performance.now()
- sfxMotion(u,skill,key,j,duration)
+ sfxBy(u);sfxMotion(u,skill,key,j,duration)
  while(live(a)){
  if(paused){let t0=performance.now();while(paused&&live(a))await new Promise(requestAnimationFrame);start+=performance.now()-t0}
  let p=Math.min(1,(performance.now()-start)/duration)
