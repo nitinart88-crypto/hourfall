@@ -7,7 +7,7 @@
 /* หน้าจัดทีมบทที่ 1 (ไม่เกิน 3 ตัว) */
 .tmB3{display:block;width:7.6cqw;aspect-ratio:1;background:url(../assets/vn/plans.webp) 0 0/700% 100% no-repeat}.tmPlan .tmB3{width:8.6cqw}
 #hfp.p-team.c1 .tmField{justify-content:center}#hfp.p-team.c1 .tmGroup{flex:0 0 calc(var(--n)*17cqw)}
-.tmCh1{flex:1;text-align:center;font-style:normal;font-size:1.25cqw;line-height:2.9cqw;color:var(--gold);white-space:nowrap}
+.tmCh1{flex:1;text-align:center;font-style:normal;font-size:1.02cqw;line-height:1.4cqw;padding:.35cqw 0;color:var(--gold);white-space:nowrap}.tmNext{display:block;font-size:.95cqw;line-height:1.3;color:var(--gold);white-space:nowrap}
 .tmPlans.c1{grid-template-columns:repeat(5,1fr)}.tmPlans.c1 .tmB3{width:9cqw}#hfp.p-team .tmPlans button.lock{opacity:.72;cursor:default}
 @media(max-aspect-ratio:1/1){.tmB3,.tmPlan .tmB3{width:22cqw}#hfp.p-team.c1 .tmGroup{flex:none}.tmCh1{font-size:3.6cqw;line-height:10cqw}.tmPlans.c1{grid-template-columns:1fr 1fr}.tmPlans.c1 .tmB3{width:24cqw}}
 /* ไอเทม: รูป + กรอบสภาพ */

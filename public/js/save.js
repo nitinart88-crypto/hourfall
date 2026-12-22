@@ -83,9 +83,9 @@ function normalizeAdventure(o) {
   // Heroes: Rare 0–14 and Normal 30–49 are playable; per-hero tables hold 50 slots (15–29 are SR/SSR previews).
   const fresh = !Array.isArray(s.team)
   benchNormals(s)
-  // ทีมเล็กของบทที่ 1 (js/adventure.js teamCtx): ผู้เล่นเก่าโหลดเกมแล้วกลับไปใช้ทีมใหญ่เสมอ
+  // ทีมเล็ก 3 ช่อง (js/adventure.js teamCtx): จบบทที่ 3 แล้วโหลดเกมกลับไปใช้ทีมใหญ่เสมอ
   s.seen = table(s.seen); s.tut = table(s.tut); s.got = table(s.got)
-  if (s.sm && !(s.prog && s.clear[0] < 30)) { if (Array.isArray(s.team)) s.small = { team: s.team, form: s.form, slots: s.slots }; if (s.big && Array.isArray(s.big.team)) { s.team = s.big.team; s.form = s.big.form; s.slots = s.big.slots } else if (![0, 1, 2, 3].includes(s.form)) s.form = 0; s.sm = false }
+  if (s.sm && s.clear[0] >= 90) { if (Array.isArray(s.team)) s.small = { team: s.team, form: s.form, slots: s.slots }; if (s.big && Array.isArray(s.big.team)) { s.team = s.big.team; s.form = s.big.form; s.slots = s.big.slots } else if (![0, 1, 2, 3].includes(s.form)) s.form = 0; s.sm = false }
   const hero = v => Number.isInteger(v) && (v < 15 || (NORMALS_ON && v >= 30 && v < 50)) && v >= 0
   const heroes = a => Array.isArray(a) && a.every(hero)
   const table50 = (a, max) => { const ok = Array.isArray(a) && (a.length === 15 || a.length === 50) && a.every(v => Number.isInteger(v) && v >= 0 && v <= max); const t = ok ? a.slice() : []; while (t.length < 50) t.push(0); return t }
