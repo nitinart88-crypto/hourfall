@@ -1,0 +1,91 @@
+/* UI 2: ชุดปรับหน้าตา (เปิดด้วย ?ui=2) · กรอบกรมท่า-ทองชุดเดียวกันทุกหน้า ตัวหนังสืออ่านชัดบนฉากสว่าง */
+html.ui2{--g1:#ffe9b0;--g2:#e2b45c;--g3:#8f6a2c;--n1:#1b2f6e;--n2:#0e1a47;--n3:#070d29;--f:'Marcellus','Noto Sans Thai',serif;--t:'Noto Sans Thai',Tahoma,sans-serif;
+ --frame:0 0 0 1px #050a22,0 0 0 3px var(--g3),0 0 0 4px var(--g1),0 0 0 5px #050a22}
+/* ===== ล็อบบี้ ===== */
+.ui2 #lobL::before,.ui2 #lobR::before{display:none}
+.ui2 #lobL{background:none}
+.ui2 #city .lobBotBg{left:52.6%;top:81.4%;bottom:.6%;border-radius:1.4cqw 0 0 1.4cqw;-webkit-mask-image:none;mask-image:none;background:linear-gradient(#1a2c69f2,#0a1236f5);border:.12cqw solid var(--g2);border-right:0;box-shadow:inset 0 0 0 .22cqw #0a1236,inset 0 0 0 .3cqw #ffe9b044,0 .3cqw 1.4cqw #020618b0}
+.ui2 #city button .lobLbl{font-family:var(--f);font-weight:400;color:#fff6df;letter-spacing:.04cqw;text-shadow:0 .1cqw .15cqw #000}
+.ui2 #city button.bot .lobLbl{top:84%;font-size:1.42cqw}.ui2 #city button.bot .lobDiv,.ui2 #city button.side .lobDiv{display:none}
+.ui2 #city button.bot .lobImg{top:3%;height:66%;left:8%;width:84%}
+.ui2 #city button.bot.adv{filter:drop-shadow(0 0 1cqw #ffc45a80)}.ui2 #city button.bot.adv::before{content:'';position:absolute;inset:-9% 0 0;border-radius:1.2cqw;background:radial-gradient(circle at 50% 38%,#fff1b85c,#d58a1f33 60%,#0000 72%)}
+.ui2 #city button.bot.adv .lobImg{top:-12%;height:88%;left:-2%;width:104%}.ui2 #city button.bot.adv .lobLbl{top:86%;font-style:normal;font-size:1.5cqw;color:var(--g1)}
+.ui2 #city button.side{border-radius:.5cqw 3cqw 3cqw .5cqw;background:linear-gradient(90deg,#12205af0,#0d1744d9 62%,#0d174470);border:.1cqw solid #e2b45c99;border-left:.32cqw solid var(--g2);box-shadow:inset 0 .1cqw 0 #ffffff1f,0 .2cqw .8cqw #02061899}
+.ui2 #city button.side:is(:hover,:focus-visible){background:linear-gradient(90deg,#2c469f,#182766 70%,#18276699);border-color:var(--g1)}
+.ui2 #city button.side .lobImg{left:3%;top:5%;width:36%;height:90%}.ui2 #city button.side .lobLbl{left:43%;top:52%;font-size:1.55cqw}
+.ui2 #city button.lobIc:active{transform:scale(.96)}
+.ui2 #city .lobRes{background:linear-gradient(#22408c,#0e1c50)}.ui2 #city :is(#lobEnergy,#balance,#hudGem).lobResN{font-family:var(--t)!important;font-weight:700!important;font-size:1.5cqw!important;font-variant-numeric:tabular-nums}
+.u2pro{position:absolute;left:1.2%;top:1.6%;width:19%;height:10.6%;pointer-events:none!important;z-index:1}
+.u2pro img{position:absolute;left:0;top:0;height:100%;filter:drop-shadow(0 .15cqw .4cqw #000a);z-index:2}
+.u2pro b{position:absolute;left:22%;right:0;top:6%;height:88%;border-radius:0 3cqw 3cqw 0;background:linear-gradient(90deg,#12205af2,#0d1744e0 70%,#0d174480);border:.1cqw solid #e2b45c99;font:600 1.45cqw/2.8cqw var(--t);color:#fff6df;padding-left:12%;white-space:nowrap;overflow:hidden;text-shadow:0 .1cqw .15cqw #000}
+.ui2 #hudLevel,.ui2 #hudPower{z-index:3}
+/* การ์ดขวา */
+.u2card{position:absolute;pointer-events:none!important;z-index:0;overflow:hidden;border-radius:.9cqw;background:#0d1744 center/cover no-repeat;border:.14cqw solid var(--g2);box-shadow:inset 0 0 0 .2cqw #081030,inset 0 0 0 .28cqw #ffe9b066,0 .35cqw 1.2cqw #020618a0;color:#fff6df}
+.u2card::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#070d29e6 6%,#070d2999 48%,#070d2911 78%)}
+.u2card>*{z-index:1}.u2card b{position:absolute;left:6%;top:15%;font:400 2cqw/1.15 var(--f);letter-spacing:.06cqw;color:var(--g1);text-shadow:0 .1cqw .3cqw #000}.u2card small{position:absolute;left:6%;bottom:14%;right:32%;font:600 1.22cqw/1.3 var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .1cqw .3cqw #000}
+.u2card img{position:absolute;right:2.5%;top:50%;height:96%;transform:translateY(-50%);filter:drop-shadow(0 .15cqw .5cqw #000b)}
+.u2card.pvp{border-color:#ffb48a;background-color:#5a0f1c}.u2card.pvp::after{background:linear-gradient(90deg,#4a0b18f2 6%,#8f1b2bb0 55%,#8f1b2b33)}
+.ui2 #city #lobStage{display:none}
+.ui2 #city button.lobHit:is([aria-label=Chapter],[aria-label=PvP]):is(:hover,:focus-visible){background:#ffffff1a;border-radius:.9cqw}
+.u2med{position:absolute;pointer-events:none!important;text-align:center}.u2med img{display:block;width:78%;margin:auto;filter:drop-shadow(0 .2cqw .6cqw #000a)}.u2med b{display:inline-block;margin-top:-.75cqw;position:relative;padding:.12cqw 1cqw;border-radius:2cqw;background:linear-gradient(#22408c,#0c174a);border:.1cqw solid var(--g2);font:400 1.18cqw/1.5 var(--f);color:#fff6df;box-shadow:0 .15cqw .5cqw #000a}
+.ui2 #city #lobBanner{border-radius:.9cqw;background:#0d1744 center/cover no-repeat;border:.14cqw solid var(--g2);box-shadow:inset 0 0 0 .2cqw #081030,inset 0 0 0 .28cqw #ffe9b066,0 .35cqw 1.2cqw #020618a0;overflow:hidden}
+.ui2 #city #lobBanner em{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:.25cqw;position:absolute;inset:0;padding:0 5%;text-align:left;background:none!important}.ui2 #city #lobBanner strong{font:700 1.8cqw/1.25 var(--t)}.ui2 #city #lobBanner small{font:500 1.15cqw/1.3 var(--t);white-space:nowrap}
+/* ===== กล่องข้อความเล็ก: ร้านค้า ตั้งค่า รายวัน ===== */
+.ui2 dialog#panel.scSmall{overflow:visible;padding:0!important;border:0!important;border-radius:14px!important;background:linear-gradient(#1a2c6af7,#0a1238fa)!important;box-shadow:var(--frame),0 24px 70px #000c!important;color:#f6efdc;font-family:var(--t);width:min(var(--u2w,760px),94vw)!important;max-height:94dvh}
+.ui2 dialog#panel.scSmall::before,.ui2 dialog#panel.scSmall::after{content:'';position:absolute;left:50%;width:18px;height:18px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#d6fbff,#38b8d8 55%,#0e5e86);box-shadow:0 0 0 2px #0a1238,0 0 0 4px var(--g2),0 0 16px #58dcff;z-index:3}
+.ui2 dialog#panel.scSmall::before{top:-11px}.ui2 dialog#panel.scSmall::after{bottom:-11px}
+.ui2 dialog#panel.scSmall::backdrop{background:#040818b8;backdrop-filter:blur(5px)}
+.ui2 .scSmall #panelTop{margin:0!important;padding:10px 14px!important;background:linear-gradient(90deg,#0000,#e2b45c2e 30% 70%,#0000);border-bottom:1px solid #e2b45c66;position:static!important}
+.ui2 .scSmall #ttl{font:400 25px/1.4 var(--f);color:var(--g1);text-align:center;text-shadow:0 2px 6px #000}
+.ui2 .scSmall #panelTop button{min-height:44px;border-radius:10px;background:linear-gradient(#22408c,#0e1c50);border:1px solid var(--g2);color:#fff6df}
+.ui2 .scSmall #bodyPanel{margin:0!important;padding:16px 22px 20px;max-height:calc(94dvh - 70px);overflow:auto;font-size:16px;line-height:1.55}
+.ui2 .scSmall #tabbar{display:none!important}
+.ui2 .scSmall #bodyPanel button{min-height:46px;border-radius:10px;border:1px solid #6b7fc4;background:linear-gradient(#243d8a,#122158);color:#fff6df;font-weight:600;box-shadow:inset 0 1px 0 #ffffff26,0 2px 6px #0006}
+.ui2 .scSmall #bodyPanel button:is(.gold,.pick,[aria-pressed=true]){background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527);border-color:#fff0b7;color:#2b1806;text-shadow:0 1px 0 #fff3c480}
+.ui2 .scSmall input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none}.ui2 .scSmall input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#45d3c4,#2b6fd0);box-shadow:0 0 0 2px #0a1238,0 0 0 3px var(--g3)}.ui2 .scSmall input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d8,#e7ab48 60%,#8f6a2c);box-shadow:0 0 0 2px #2b1806,0 2px 8px #000a}.ui2 .scSmall input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:linear-gradient(90deg,#45d3c4,#2b6fd0)}.ui2 .scSmall input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#e7ab48}
+/* ตัวละครยืนข้างกล่อง (ภาพเป็นแผ่น 2x2 สีหน้า ใช้ช่องยิ้ม) */
+.u2vn{position:absolute;right:calc(100% - 64px);bottom:-5px;height:min(560px,88dvh);aspect-ratio:var(--ar,.6);background-size:200% 200%;background-position:100% 0;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 10px 22px #000b);z-index:2;-webkit-mask-image:linear-gradient(#000 88%,#0000);mask-image:linear-gradient(#000 88%,#0000)}
+.ui2 dialog#panel.scSmall.hasVn{transform:translateX(min(170px,11vw))}.ui2 .hasVn #bodyPanel,.ui2 .hasVn #panelTop{padding-left:76px!important}
+@media(max-width:900px){.u2vn{display:none}.ui2 dialog#panel.scSmall.hasVn{transform:none}.ui2 .hasVn #bodyPanel,.ui2 .hasVn #panelTop{padding-left:16px!important}}
+/* ===== กระเป๋า และ อุปกรณ์ ===== */
+.ui2 dialog#panel:not(.scSmall):is(:has(#ngp),:has(#bag)){background:linear-gradient(#060b2466,#060b24b8),url(../assets/bg/moon.webp) center/cover!important;font-family:var(--t);color:#f6efdc}
+.ui2 #panel:has(#bag) #tabbar{display:none!important}
+.ui2 #panel:has(#bag) #panelTop{position:static;margin:0 0 10px!important;padding:4px 6px!important;background:none!important;border:0!important}
+.ui2 #panel:has(#bag) #ttl,.ui2 #ngp header h2{font:400 30px/1.2 var(--f);color:var(--g1);text-shadow:0 2px 8px #000}
+.ui2 #panel:has(#bag) #panelTop button,.ui2 #ngp .sq{min-height:46px;border-radius:10px;background:linear-gradient(#22408c,#0e1c50);border:1px solid var(--g2);color:#fff6df}
+.ui2 #panel:has(#bag) #bodyPanel{min-height:0!important;height:calc(100dvh - 2*clamp(8px,1.2vw,18px) - 64px)}
+.ui2 #bag{background:none!important;padding:0!important;min-height:0}
+.ui2 #bag .bagBody{display:grid;grid-template-columns:200px minmax(0,1fr) 330px;gap:18px;padding:5px}
+.ui2 #bag .bagBody>*,.ui2 #ngp .pn{border:0!important;border-radius:12px;background:linear-gradient(#182963e8,#0a1238f0)!important;box-shadow:var(--frame),0 10px 30px #0009;padding:14px!important;height:auto!important;min-height:0;overflow:auto}
+.ui2 #bag .chips button,.ui2 #ngp nav button,.ui2 #ngp header .hb{min-height:42px;padding:0 18px;border-radius:10px;border:1px solid #5a6fb8;background:linear-gradient(#22397f,#101d50);color:#e7edff;font-weight:600}
+.ui2 #bag .chips [aria-pressed=true],.ui2 #ngp nav [aria-pressed=true]{background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527)!important;border-color:#fff0b7!important;color:#2b1806!important}
+.ui2 #bag .purse span,.ui2 #ngp header span{padding:5px 14px;border-radius:99px;background:#0a1238d9;border:1px solid #e2b45c80;color:#ffe9b0;font-size:14.5px}
+.ui2 #bag .bagCats{display:flex;flex-direction:column;gap:7px}.ui2 #bag .bagCats button{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;text-align:left;border:0;border-left:3px solid #0000;border-radius:6px 10px 10px 6px;background:#ffffff0f;color:#e7edff;font-weight:600;font-size:15px}.ui2 #bag .bagCats [aria-pressed=true]{border-left-color:var(--g1);background:linear-gradient(90deg,#e2b45c80,#e2b45c1a);color:#fff3cf}.ui2 #bag .bagCats small{background:#060b24b0;border-radius:9px;padding:1px 9px;color:#cfd9ff}
+.ui2 #bag .bagGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;align-content:start}
+.ui2 #bag .tile,.u2slot{aspect-ratio:1;border-radius:10px;border:2px solid #4d66b5!important;background:radial-gradient(circle at 50% 35%,#34509f,#121f55 72%)!important;box-shadow:inset 0 0 0 2px #0a1238,inset 0 0 18px #0007!important;padding:4px;position:relative}
+.ui2 #bag .tile[aria-pressed=true]{border-color:var(--g1)!important;box-shadow:inset 0 0 0 2px #0a1238,0 0 0 2px #e2b45c,0 0 20px #ffcf6a99!important}
+.ui2 #bag .tile.r1{border-color:#b06bff!important;background:radial-gradient(circle at 50% 35%,#6b3fa8,#241052 72%)!important}.ui2 #bag .tile.r2{border-color:#ffc24d!important;background:radial-gradient(circle at 50% 35%,#a8762a,#3a2008 72%)!important}
+.u2slot{border-color:#2c3f80!important;background:#0a123899!important;box-shadow:inset 0 0 14px #0008!important}
+.ui2 #bag .qty{font:700 14px/1.4 var(--t);right:5px;bottom:4px;padding:0 7px;background:#060b24d9;border-radius:7px;color:#fff}
+.ui2 #bag .bagSide{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.ui2 #bag .bagSide button{min-height:46px;border-radius:10px;border:1px solid #6b7fc4;background:linear-gradient(#243d8a,#122158);color:#fff6df;font-weight:600}
+.u2art{display:grid;place-items:center;height:min(190px,26dvh);border-radius:10px;background:radial-gradient(circle,#6fa8ff55,#0000 62%),repeating-conic-gradient(#ffffff0d 0 6deg,#0000 6deg 18deg);border-bottom:1px solid #e2b45c55;flex:none}.u2art>*{width:min(140px,20dvh)!important;height:auto!important;filter:drop-shadow(0 8px 14px #000a)}
+/* อุปกรณ์ */
+.ui2 #ngp{grid-template-columns:minmax(0,1fr) 320px 300px;gap:18px;padding:5px;box-sizing:border-box}
+.ui2 #ngp .bag{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:14px}
+.ui2 #ngp h3{font:400 23px/1.3 var(--f);color:var(--g1)}
+.ui2 #ngp .hr{position:relative;isolation:isolate}
+.ui2 #ngp .hr::before{content:'';position:absolute;inset:0 0 auto;height:300px;z-index:-1;background:url(../assets/ui/team-cards.webp) var(--hx,0) var(--hy,0)/1000% auto;background-size:1000% 500%;aspect-ratio:384/640;height:auto;width:100%;-webkit-mask-image:linear-gradient(#000 34%,#0000 74%);mask-image:linear-gradient(#000 34%,#0000 74%)}
+.ui2 #ngp .hr h3{order:-1;margin-top:min(178px,22dvh);font-size:27px;text-align:center;text-shadow:0 2px 8px #000,0 0 18px #000}.ui2 #ngp .hs{margin:4px 0 8px;justify-content:center;gap:5px}
+.ui2 #ngp .doll.d6{grid-template-columns:repeat(3,min(66px,8.6dvh));justify-content:center;gap:6px 18px;margin:0 0 8px}.ui2 #ngp .doll.d6 small{margin-top:2px}.ui2 #ngp .hr .best{position:sticky;bottom:0;flex:none}.ui2 #ngp .hs button{width:30px;height:30px;border-color:#7f92d6;box-shadow:0 2px 8px #000a}.ui2 #ngp .doll .x{background:#0a1238b0;border-color:#7f92d6}
+.ui2 #ngp dl{font-size:14.5px}.ui2 :is(#ngp,#bag) .gold,.ui2 #ngp .best{min-height:50px;border-radius:12px;background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527);border:1px solid #fff0b7;font-weight:700;font-size:16.5px;color:#2b1806}
+@media(max-height:520px){.ui2 #panel:has(#bag) #ttl,.ui2 #ngp header h2{font-size:21px}.ui2 #bag .bagBody{grid-template-columns:150px minmax(0,1fr) 230px;gap:12px}.ui2 #ngp{grid-template-columns:minmax(0,1fr) 220px 220px;gap:12px}.ui2 #bag .bagCats button{min-height:36px;font-size:13px}.ui2 #bag .bagGrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}.ui2 #ngp .bag{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px}.ui2 #bag .bagBody>*,.ui2 #ngp .pn{padding:10px!important}.ui2 .scSmall #ttl{font-size:20px}.ui2 .scSmall #bodyPanel{padding-top:10px;font-size:14.5px}}
+.ui2 dialog#panel.scSmall.hasVn{min-height:min(430px,84dvh)}
+.ui2 dialog#panel:not(.scSmall):is(:has(#ngp),:has(#bag))::before{display:none!important}
+.ui2 #bag .bagSide{align-self:stretch!important;max-height:none!important}
+.ui2 #ngp .hs{flex-wrap:nowrap!important;overflow-x:auto;justify-content:safe center!important;padding:3px;flex:none;scrollbar-width:none}.ui2 #ngp .hs button{flex:none}
+.ui2 #ngp .hr h3{margin-top:min(206px,25dvh)!important}
+@media(max-width:900px){.ui2 dialog#panel.scSmall.hasVn{min-height:0}}
+.ui2 .hasVn #bodyPanel>p:first-child{font-size:18px;line-height:1.6;margin:10px 0 18px}
+.ui2 .hasVn #bodyPanel>button{min-width:min(250px,44%);min-height:66px;margin:0 10px 10px 0;font-size:18px}
+.ui2 #city #lobDaily span{white-space:nowrap}
