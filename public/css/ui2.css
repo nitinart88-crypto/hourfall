@@ -89,3 +89,36 @@ html.ui2{--g1:#ffe9b0;--g2:#e2b45c;--g3:#8f6a2c;--n1:#1b2f6e;--n2:#0e1a47;--n3:#
 .ui2 .hasVn #bodyPanel>p:first-child{font-size:18px;line-height:1.6;margin:10px 0 18px}
 .ui2 .hasVn #bodyPanel>button{min-width:min(250px,44%);min-height:66px;margin:0 10px 10px 0;font-size:18px}
 .ui2 #city #lobDaily span{white-space:nowrap}
+/* อุปกรณ์: ปุ่มไม่บังค่าสถานะ */
+.ui2 #ngp .hr{padding-bottom:0!important}.ui2 #ngp .hr .best{margin:8px 0 12px;box-shadow:0 0 0 6px #0b1440}.ui2 #ngp dl{flex:none}
+@media(max-height:780px){.ui2 #ngp .hr h3{margin-top:21dvh!important;font-size:24px}.ui2 #ngp .doll.d6{grid-template-columns:repeat(3,56px);gap:3px 20px}.ui2 #ngp dl{gap:2px 8px;font-size:13.5px}}
+/* ===== หน้าต่อสู้ ===== */
+.ui2 dialog#panel:has(#war)::before{content:''!important;display:block!important;position:fixed;inset:-4vmax;z-index:-1;background:linear-gradient(#060b2466,#060b2466),var(--u2war,none) center/cover!important;filter:blur(22px) saturate(1.2)!important}
+.ui2 dialog#panel:has(#war){background:#060b24!important;isolation:isolate}
+.ui2 #war{isolation:isolate;overflow:hidden}
+.ui2 #war.s0.sv{background:var(--sv) center/100% 100% no-repeat}
+.ui2 #war::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 60% 34% at 50% 70%,#ffe9b83b,#0000 70%),linear-gradient(112deg,#fff3d02e 0 6%,#0000 13% 19%,#fff3d021 23% 27%,#0000 36%);opacity:.8}
+.ui2 #war::after{content:'';position:absolute;left:0;right:0;top:0;height:210%;z-index:-1;pointer-events:none;will-change:transform;background-image:radial-gradient(circle,#ffe9b0 0 1.4px,#0000 2.4px),radial-gradient(circle,#fff6df 0 1px,#0000 2px),radial-gradient(circle,#9fdcff 0 1.6px,#0000 2.8px);background-size:230px 300px,170px 200px,370px 600px;opacity:.6;animation:u2mote 40s linear infinite}
+@keyframes u2mote{to{transform:translateY(-600px)}}
+@media(prefers-reduced-motion:reduce){.ui2 #war::before,.ui2 #war::after{animation:none}}
+.ui2 #hudTop>div,.ui2 #cmd,.ui2 #queue{background:linear-gradient(#22397ff2,#0b1440f5);border:.13cqw solid var(--g2);box-shadow:inset 0 0 0 .16cqw #081030,inset 0 0 0 .22cqw #ffe9b033,0 .3cqw 1cqw #000a}
+.ui2 #hudTop>div{height:3.3cqw;border-radius:.8cqw}
+.ui2 .hudStage b{font:400 1.75cqw/1 var(--f)!important;color:var(--g1)}.ui2 .hudStage span{font-family:var(--t);font-size:1.08cqw!important}
+.ui2 #hudTop .hudVs{position:relative;height:3.7cqw;padding:0 1.8cqw;gap:.8cqw}
+.ui2 #hudTop .hudVs .vbar{width:14cqw;height:1.05cqw;border-radius:.3cqw;transform:skewX(-24deg);background:#050a22;border:.1cqw solid #ffe9b066;overflow:hidden;box-shadow:inset 0 .1cqw .3cqw #000}
+.ui2 #hudTop .hudVs .vbar i{height:100%!important;border-radius:0!important;background:linear-gradient(#a5ffd8,#25c48a 55%,#0f8a5e)!important;box-shadow:0 0 .8cqw #3fe0a099;transition:width .35s}.ui2 #hudTop .hudVs .vbar.red i{background:linear-gradient(#ffb0a4,#ee3d56 55%,#a31532)!important;box-shadow:0 0 .8cqw #ff5b6b99}
+.ui2 #hudTop .hudVs #round{position:relative;min-width:6.4cqw;text-align:center;font:700 1.18cqw/1.2 var(--t)!important;color:#2b1806;padding:.5cqw .9cqw;background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527);clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)}
+.ui2 #hudTop :is(#vsL,#vsR){font:700 1.55cqw var(--t)!important;text-shadow:0 .1cqw .2cqw #000}
+.ui2 #hudTop button{font-family:var(--t);border-radius:.5cqw}.ui2 #hudTop button.spd{background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527);color:#2b1806}
+.ui2 #queue{border-radius:.9cqw;padding:.65cqw .5cqw}.ui2 #queue span{border-radius:.45cqw;border-width:.16cqw}.ui2 #queue span[data-now]{position:relative;border-color:var(--g1);box-shadow:0 0 0 .12cqw #8f6a2c,0 0 1.1cqw #ffd686}
+.ui2 #cmd{border-radius:.9cqw}.ui2 #cmd .top b{font:700 1.2cqw var(--t);color:var(--g1)}.ui2 #cmd .mvn{font-size:1.4cqw}.ui2 #cmd small{color:#cfe0ff}
+.ui2 #trip .hcard{border:.16cqw solid var(--g2);border-radius:.8cqw;background:linear-gradient(#22397f,#0b1440);box-shadow:inset 0 0 0 .14cqw #081030,0 .35cqw .9cqw #000a}
+.ui2 #trip .hcard.on{border-color:#fff0b7;background:linear-gradient(#3d5cc0,#142363);box-shadow:0 0 0 .16cqw #e7ab48,0 0 2cqw #ffd686cc,0 .6cqw 1.2cqw #000a;transform:translateY(-.9cqw)}
+.ui2 #trip .hcard.on::before{content:'';position:absolute;left:50%;top:0;width:1.1cqw;height:1.1cqw;transform:translate(-50%,-10%) rotate(45deg);background:linear-gradient(135deg,#d6fbff,#38b8d8 55%,#0e5e86);box-shadow:0 0 0 .12cqw #e7ab48,0 0 1cqw #58dcff;z-index:4}
+.ui2 #trip .hcard.done{filter:saturate(.75) brightness(.8)}
+.ui2 #trip .hart b{font:700 1.28cqw var(--t);bottom:1.15cqw}.ui2 #trip .hart .hbar{height:.72cqw;border:.08cqw solid #ffe9b055;background:#050a22}.ui2 #trip .hart .hbar i{background:linear-gradient(#a5ffd8,#25c48a 55%,#0f8a5e)}
+.ui2 #trip .hsk u{font:800 1.5cqw var(--t)}
+.ui2 #pauseMenu>div{padding:26px 30px;border:0;border-radius:14px;background:linear-gradient(#1a2c6af7,#0a1238fa);box-shadow:var(--frame),0 20px 60px #000c}.ui2 #pauseMenu b{font:400 25px var(--f);color:var(--g1)}.ui2 #pauseMenu button{min-height:50px;border-radius:10px;border:1px solid #6b7fc4;background:linear-gradient(#243d8a,#122158);color:#fff6df;font-weight:600}.ui2 #pauseMenu button.gold{background:linear-gradient(#ffe9ad,#e7ab48 55%,#c98527);border-color:#fff0b7;color:#2b1806}
+.ui2 .hudStage b{font:700 1.55cqw/1 var(--t)!important}
+/* มือถือ: ละอองแสงอยู่นิ่ง ประหยัดเครื่อง */
+.phone.ui2 #war::after{animation:none;opacity:.35}
