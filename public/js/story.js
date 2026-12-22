@@ -44,7 +44,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 #tools button:hover{border-color:#ffe39c}#tools [aria-pressed=true]{background:#e9c57c;color:#1b1430}
 #back{position:absolute;left:14px;top:12px;height:44px;padding:0 14px;border-radius:10px;border:1px solid #b8934f88;background:#0a1330d9;font-size:14px;z-index:5}
 /* ภาพหลังชนะ: ตัวละครอยู่ในภาพแล้ว */
-.key #bg{background-position:center top}
+.key #bg{background-position:center top}.key.multi #name{opacity:0;transition:opacity .5s}
 @container (max-aspect-ratio:1/1){.key #bg{background:#15235a no-repeat;background-size:auto 56cqh!important;background-position:center 100px!important}}
 /* กล่องคำพูด */
 #box{position:absolute;left:50%;bottom:3.2cqh;translate:-50% 0;width:min(94cqw,1180px);min-height:22cqh;padding:30px 44px 24px;border-radius:14px;background:linear-gradient(#111c49f2,#080f2bf5);border:1.5px solid var(--line);box-shadow:inset 0 0 0 4px #080f2b,inset 0 0 0 5px #b8934f66,0 12px 36px #000a}
@@ -161,7 +161,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 <div id="act" class="cover" hidden></div><div id="pop" class="cover" hidden></div><div id="log" class="cover" hidden></div></section>`
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
   const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp'
-  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WGRJ' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
+  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WR' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
   const PLAN = { 'คู่หู': 1, 'หัวหอก': 2, 'คู่บุก': 3, 'สามประสาน': 4 }
   let I = 0, phase = 0, at = 0, L = [], hist = [], left = '', right = '', token = 0, busy = 0, typing = null, timer = 0, auto = false, skipWait = null, cb = null, replay = false, got = {}
   const snd = (n, v = .5) => { try { sfxPlay(n, { vol: v }) } catch {} }
@@ -189,7 +189,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     if (!host.open) host.showModal(); document.documentElement.classList.add('vnOpen')
     const key = p && o.key
     // รอภาพฉากไม่เกิน 6 วินาที เน็ตช้าก็ยังเล่นต่อได้
-    await Promise.race([Promise.all([load(b), key && load(key[0]), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
+    await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
     if (!key || 0 < key[1]) setBg(b)
     if (!p && I % 10 === 0) { const a = ACTS[I / 10]; $('act').innerHTML = `<div><small>${a[0]}</small><div class="ab"><h2>${a[1]}</h2></div></div>`; $('act').hidden = false; snd('tick', .6); busy = 1; await wait(2300); if (me !== token) return; $('act').hidden = true; busy = 0 }
     $('box').hidden = false; line()
@@ -198,6 +198,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     const q = L[at]; if (!q) return done()
     const key = phase && STORY[I][3]?.key, inKey = key && at >= key[1]
     if (inKey && !$('stage').classList.contains('key')) { setBg(key[0]); $('stage').classList.add('key'); left = right = ''; $('wl').className = $('wr').className = $('wc').className = 'who none' }
+    $('stage').classList.toggle('multi', !!(inKey && key[3])); if (inKey && key[3]) setBg(key[3].filter(q => at >= q[0]).pop()[1]) // ฉากจบหลายภาพ: [เริ่มที่บรรทัด, ภาพ]
     let [c, t, m] = q; c = who(c); const full = !$('stage').classList.contains('short'), talk = CAST[c], B = $('box')
     const ev = c === '*' && typeof m === 'string' ? m.split('-') : null, boss = 'SA'.includes(c) && full && !inKey
     if (ev || boss) { dress('wc', ev ? ev[0] : c, ev ? ev[1] : m); $('stage').classList.add('boss'); $('mon').hidden = true; if (ev) snd('boss_roar', .35) } else if (talk) $('wc').classList.toggle('off', $('stage').classList.contains('boss')); else $('wc').className = 'who none'
