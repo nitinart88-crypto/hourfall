@@ -627,9 +627,9 @@ const nameOf=p=>{const q=typeof p==='string'?peer(p):p;if(!q)return'ผู้เ
 const put=o=>R&&R.presence(o).catch(()=>{})
 
 async function init(){if(!CL?.use){N.state='off';draw();return}
- try{const[r,u]=await Promise.all([CL.use('room'),CL.use('user').catch(()=>null)]);if(shut)return;if(!r){N.state='off';draw();return}R=r;U=u
+ try{const[r,u]=await Promise.all([CL.use('room','pvp-next'),CL.use('user').catch(()=>null)]);if(shut)return;if(!r){N.state='off';draw();return}R=r;U=u
   const bad=()=>{if(N.state==='off')return;N.state='off';if(N.role)leave('การเชื่อมต่อห้องหลุด');draw()}
-  off_=[R.onPeers(change,bad),R.onConnection(c=>{N.state=c?'ok':N.state==='wait'?'wait':'lost';if(c)put({n:N.nick||null});draw()},bad)]
+  off_=[R.onPeers(change,bad),R.onConnection(c=>{N.state=c?'ok':N.state==='wait'?'wait':'lost';if(c){put({n:N.nick||null});again()}draw()},bad)]
  }catch(e){N.state='off';draw()}}
 // ปิดหน้า PvP ที่ฝังในเกมหลัก: ช่องห้องเป็นของหน้าหลัก จึงต้องเลิกฟังและลบสถานะเอง
 let shut=false;function close(){if(shut)return;shut=true;for(const f of off_)try{f()}catch(e){}put({n:null,r:null,g:null,to:null,w:null,i:null});R=null}
@@ -637,11 +637,19 @@ addEventListener('pagehide',close);window.gdClose=close
 const draw=()=>A()?.drawRoom?.()
 
 // ---- ห้อง ----
-const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==10)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null})}return{st:['lobby','vs','play','end'].includes(r.st)?r.st:'lobby',k:int(r.k,0,1e9)||0,sl}}
+const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==10)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null})}return{st:['lobby','vs','play','end'].includes(r.st)?r.st:'lobby',k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}
 const rooms=()=>peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>({p:p.peer,name:nameOf(p),r:readRoom(p)})).filter(x=>x.r).slice(0,4)
-const pub=()=>{const r=N.room;put({r:{v:1,st:r.st,k:r.k,sl:r.sl.map(s=>[s.h,s.p||0])}});draw()}
+const pub=()=>{const r=N.room;put({r:{v:1,c:N.code,e:N.ep,st:r.st,k:r.k,sl:r.sl.map(s=>[s.h,s.p||0])}});draw()}
 const mine=()=>peers().find(p=>p.sameTab)?.peer||null
-function open(){my=mine();if(!my)return;const t=A().team(),f=Game.rival(t);N.role='host';N.host=my;N.slot=0;seen={};const me=t.indexOf(A().me());N.room={st:'lobby',k:0,sl:[...t,...f].map(h=>({h,p:null}))};N.slot=Math.max(0,me);N.room.sl[N.slot].p=my;put({to:null,w:null,i:null});pub()}
+const JC=(()=>{try{const c=new URLSearchParams(location.search).get('room')||'';return/^[a-z0-9]{4,12}$/.test(c)?c:''}catch(e){return''}})()
+N.jc=JC;N.code=(()=>{let c='';try{c=sessionStorage.getItem('hf-room')||''}catch(e){}if(!/^[a-z0-9]{6}$/.test(c)){c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');try{sessionStorage.setItem('hf-room',c)}catch(e){}}return c})()
+N.link=()=>location.origin+location.pathname+'?room='+N.code
+const byCode=c=>{let b=null,m=-1;for(const p of peers()){if(p.sameTab||p.kind!=='viewer')continue;const r=readRoom(p);if(r&&r.c===c&&r.e>m){m=r.e;b=p.peer}}return b}
+function auto(){if(!N.jc||N.role||N.state!=='ok')return;const p=byCode(N.jc);if(p){N.jc='';join(p)}}
+// ต่อใหม่ได้หมายเลขใหม่: เจ้าของห้องประกาศห้องเดิม เพื่อนขอช่องเดิมคืน
+function again(){const id=mine();if(!id||id===my||!N.role)return;const old=my;my=id;if(N.role==='host'){N.host=id;N.ep=Date.now();for(const x of N.room.sl)if(x.p===old)x.p=id;for(const x of N.room.sl)if(x.p&&x.p!==id&&seen[x.p])seen[x.p].t=now();pub()}else reask(old)}
+function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0},i:inp})}
+function open(){my=mine();if(!my)return;N.jc='';N.ep=Date.now();const t=A().team(),f=Game.rival(t);N.role='host';N.host=my;N.slot=0;seen={};const me=t.indexOf(A().me());N.room={st:'lobby',k:0,sl:[...t,...f].map(h=>({h,p:null}))};N.slot=Math.max(0,me);N.room.sl[N.slot].p=my;put({to:null,w:null,i:null});pub()}
 function join(p){my=mine();const q=peer(p),r=q&&readRoom(q);if(!my||!r)return;N.role='guest';N.host=p;N.room=r;N.slot=-1;inp=[0,0,0,0,0,0,0,0,0,0,0];lastI='';gone=0;joinT=now();put({r:null,g:null,to:p,w:{q:++wq,s:-1,h:A().me()},i:inp});draw()}
 function leave(msg){const was=N.role,fight=N.on;N.role='';N.on=false;N.room=null;N.host=null;N.slot=-1;S.remote=false;put({r:null,g:null,to:null,w:null,i:null});if(was)A().netLeft(fight,msg)}
 // เลือกช่องหรือฮีโร่ (s=-1 คือไม่เปลี่ยนช่อง)
@@ -653,13 +661,13 @@ function apply(p,s,h){const L=N.room.sl;let c=L.findIndex(x=>x.p===p);if(c<0){if
 function free(i){const L=N.room.sl;L[i].p=null;if(N.on){const f=S.F[i];f.ctl=null;f.net=null;f.nick=''}}
 
 function change(c){if(U){const ids=c.peers.map(p=>p.by).filter(b=>b&&!(b in names));if(ids.length){ids.forEach(i=>names[i]='');U.profiles(ids).then(q=>{for(const i of ids)names[i]=q[i]?.name||'';relabel();draw()}).catch(()=>{})}}
- if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();if(c.joined.length||c.left.length||!N.on)draw()}
+ auto();if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();if(c.joined.length||c.left.length||!N.on)draw()}
 function hostPeers(){const L=N.room.sl,P=peers(),t=now();let d=false
  for(const p of P){const q=pr(p);if(p.sameTab||p.kind!=='viewer'||q.to!==my)continue;const s=seen[p.peer]||(seen[p.peer]={q:-1});s.t=t
-  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;apply(p.peer,q.w.s,q.w.h);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
- for(let i=0;i<10;i++){const p=L[i].p;if(!p||p===my)continue;const q=peer(p);if(q&&pr(q).to===my)continue;if(q||t-(seen[p]?.t||0)>4000){free(i);delete seen[p];d=true}}
+  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(p.peer,q.w.s,q.w.h);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
+ for(let i=0;i<10;i++){const p=L[i].p;if(!p||p===my)continue;const q=peer(p);if(q&&pr(q).to===my)continue;if(q&&t-(seen[p]?.t||0)>3000||t-(seen[p]?.t||0)>8000){free(i);delete seen[p];d=true}}
  if(d)pub()}
-function guestPeers(){const q=peer(N.host),r=q&&readRoom(q);if(!r){if(!gone)gone=now();return}gone=0;const o=N.room;N.room=r;const s=r.sl.findIndex(x=>x.p===my);if(s>=0)N.slot=s
+function guestPeers(){const nh=N.room?.c&&byCode(N.room.c);if(nh&&nh!==N.host){N.host=nh;reask();return}const q=peer(N.host),r=q&&readRoom(q);if(!r){if(!gone)gone=now();return}gone=0;const o=N.room;N.room=r;const s=r.sl.findIndex(x=>x.p===my);if(s>=0){if(N.on&&s!==N.slot)done.play=0;N.slot=s}
  if(s<0&&N.slot>=0&&now()-joinT>6000){leave('ช่องของคุณถูกปิดแล้ว');return}
  if(r.st==='vs'&&r.k!==done.vs){done.vs=r.k;A().netVs(r.sl,N.slot)}
  if((r.st==='play'||r.st==='end')&&r.k!==done.play&&N.slot>=0&&r.st==='play'){done.play=r.k;startRemote()}
@@ -673,9 +681,9 @@ function begin(){const r=N.room;r.st='play';N.on=true;evs=[];evN=0;Game.setup(r.
 // ปุ่มของเพื่อน: [ลำดับ, ทิศ, ลง, ตี, นับกระโดด, นับลงแท่น, นับสกิล1, นับสกิล2, ให้ AI เล่น]
 function feed(f,i){const n=f.net;if(!n||!Array.isArray(i)||i.length<11)return;i=i.slice(0,11).map(v=>Number.isFinite(v)?v|0:0);if(i[8]){f.ctl=null}else if(!f.ctl)f.ctl={dir:0,down:false,atk:false};if(f.ctl){f.ctl.dir=Math.sign(i[1]);f.ctl.down=!!i[2];f.ctl.atk=!!i[3]}
  if(n.c&&f.ctl){const d=k=>Math.min(2,Math.max(0,i[k]-n.c[k]));for(let k=d(5);k>0;k=0)Game.jumpMe(f,true);for(let k=d(4);k>0;k--)Game.jumpMe(f,false);[6,7,9,10].forEach((x,k)=>{if(d(x))n.q.push([k,now()+350])})}n.c=i;n.ack=i[0]}
-const B=f=>(f.fz>0?1:0)|(f.st>0?2:0)|(f.br>0?4:0)|(f.inv>0?8:0)|(f.buff>0?16:0)|(f.dots.length?f.dots[0].p?64:32:0)|(f.hide>0?128:0)|(f.slow>0?256:0)|(f.bell?512:0)|(f.cn>0?1024:0)|(f.fo&&!f.fo.dd||f.fe>0?2048:0)|(f.sl?4096:0)|(f.wp?8192:0)|(f.dm?16384:0)|(f.rt>0?32768:0)|(f.fe>0?65536:0)|(f.hst>0?131072:0)|(f.th>0?262144:0)|(f.sw>0?524288:0)|(f.fo&&f.fo.dd?1048576:0)
+const B=f=>(f.fz>0?1:0)|(f.st>0?2:0)|(f.br>0?4:0)|(f.inv>0?8:0)|(f.buff>0?16:0)|(f.dots.length?f.dots[0].p?64:32:0)|(f.hide>0?128:0)|(f.slow>0?256:0)|(f.bell?512:0)|(f.cn>0?1024:0)|(f.fo&&!f.fo.dd||f.fe>0||f.ss||f.sq?2048:0)|(f.sl?4096:0)|(f.wp?8192:0)|(f.dm?16384:0)|(f.rt>0?32768:0)|(f.fe>0?65536:0)|(f.hst>0?131072:0)|(f.th>0?262144:0)|(f.sw>0?524288:0)|(f.fo&&f.fo.dd?1048576:0)
 function pack(){const z=S.F.map(f=>{const a=f.at,o=a&&a.o;return[f.x|0,f.y|0,f.s,f.f>0?1:0,f.vx|0,f.vy|0,Math.ceil(f.hp),f.sh|0,a?a.m:0,a?Math.min(99,a.t/a.d*100|0):0,o&&o.i!==undefined?o.i:-1,Math.ceil(f.dead*10),B(f),Math.max(0,Math.ceil(f.cd[0]*10)),Math.max(0,Math.ceil(f.cd[1]*10)),Math.max(0,Math.ceil(f.cd[2]*10)),f.k,f.de,f.a,f.dmg|0,f.heal|0,f.net?f.net.ack:0,f.tp,f.lk?f.lk.o.i:-1,f.mg??9,Math.max(0,Math.ceil((f.rl||0)*20))].join()}).join(';')
- const g={T:now()|0,k:N.room.k,ph:S.phase,t:S.time*100|0,c:Math.ceil(S.cnt*100),sc:S.score,f:z,o:S.orbs.map(b=>[b.s,b.x|0,b.k?1:0].join()).join(';'),n:evN,e:'',u:S.ents.slice(-34).map(b=>[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),Game.PR(b)?b.vx|0:b.k===16?b.x2|0:b.r|0,Game.PR(b)?b.vy|0:b.k===16?b.y2|0:0,b.k===16?b.r|0:0,b.by.i,b.id].join()).join(';'),h:[S.core.on?1:0,Math.round(S.core.t*10),Math.round(S.core.p*100),...S.core.n].join()};let e=evs.slice(-44).map(x=>x.join());while(e.length&&z.length+g.u.length+e.join(';').length>3350)e.shift();g.e=e.join(';');return g}
+ const g={T:now()|0,k:N.room.k,ph:S.phase,t:S.time*100|0,c:Math.ceil(S.cnt*100),sc:S.score,f:z,o:S.orbs.map(b=>[b.s,b.x|0,b.k?1:0].join()).join(';'),n:evN,e:'',u:S.ents.slice(-34).map(b=>b.k>=40?[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),(b.k===44?b.x2:b.k===40?b.vx:b.r)|0,(b.k===44?b.y2:b.f)|0,b.k===45?(b.last?256:0)+(b.p1??0)*16+(b.p2??3):b.c?1:0,b.by.i,b.id].join():[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),Game.PR(b)?b.vx|0:b.k===16?b.x2|0:b.r|0,Game.PR(b)?b.vy|0:b.k===16?b.y2|0:0,b.k===16?b.r|0:0,b.by.i,b.id].join()).join(';'),h:[S.core.on?1:0,Math.round(S.core.t*10),Math.round(S.core.p*100),...S.core.n].join()};let e=evs.slice(-44).map(x=>x.join());while(e.length&&z.length+g.u.length+e.join(';').length>12000)e.shift();g.e=e.join(';');return g}
 S.hook.ev=a=>{if(N.on&&N.role==='host'){evs.push(a);evN++;if(evs.length>60)evs.splice(0,20)}}
 function hostTick(dt){const t=now();for(const f of S.F)if(f.net?.q.length){const[k,u]=f.net.q[0];if(t>u||(k===3?Game.dash(f):Game.skill(k,f)))f.net.q.shift()}sendT-=dt;if(sendT<=0){sendT=.066;N.last=pack();put({g:N.last})}}
 
@@ -690,7 +698,7 @@ function recv(g){if(typeof g!=='object'||g.k!==pk||typeof g.f!=='string'||!Numbe
  S.phase=['count','fight','end'].includes(g.ph)?(S.phase==='end'?'end':g.ph):S.phase;S.time=num(g.t,0,S.len*100)/100;S.cnt=num(g.c,-100,400)/100;S.score=[int(g.sc?.[0],0,999),int(g.sc?.[1],0,999)]
  S.orbs=String(g.o||'').split(';').filter(Boolean).slice(0,3).map(q=>{const v=q.split(','),s=int(v[0],0,World.surf.length-1),x=num(v[1],0,World.W),old=S.orbs.find(b=>b.s===s&&b.x===x);return old||{s,x,y:World.surf[s].ground?700:World.surf[s].y,k:v[2]==='1',t:0}})
  F.forEach((q,i)=>{const f=S.F[i];f.hp=q.hp;f.sh=q.sh;f.k=q.k;f.de=q.de;f.a=q.a;f.dmg=q.dmg;f.heal=q.heal})
- S.ents=String(g.u||'').split(';').filter(Boolean).slice(0,40).map(q=>{const v=q.split(',').map(x=>num(x,-3000,3000)),k=int(v[0],0,22),b={k,team:v[1]?1:0,x:v[2],y:v[3],t:v[4]/20,l:v[5]/20,r:v[6],id:v[10]|0,by:S.F[int(v[9],0,9)]||S.F[0]};if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}if(k===16){b.x2=v[6];b.y2=v[7];b.r=v[8]}return b});{const v=String(g.h||'').split(',').map(x=>num(x,-1000,1000));S.core={on:v[0]?1:0,t:v[1]/10||0,p:v[2]/100||0,n:[v[3]|0,v[4]|0]}}
+ S.ents=String(g.u||'').split(';').filter(Boolean).slice(0,40).map(q=>{const v=q.split(',').map(x=>num(x,-3000,3000)),k=int(v[0],0,60),b={k,team:v[1]?1:0,x:v[2],y:v[3],t:v[4]/20,l:v[5]/20,r:v[6],id:v[10]|0,by:S.F[int(v[9],0,9)]||S.F[0]};if(k>=40){b.fx=1;b.f=v[7];if(k===44){b.x2=v[6];b.y2=v[7];b.c=v[8]}else if(k===40){b.vx=v[6];b.vy=0;b.r=0}else if(k===45){b.last=v[8]>>8&1;b.p1=v[8]>>4&15;b.p2=v[8]&15}}else if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}if(k===16){b.x2=v[6];b.y2=v[7];b.r=v[8]}return b});{const v=String(g.h||'').split(',').map(x=>num(x,-1000,1000));S.core={on:v[0]?1:0,t:v[1]/10||0,p:v[2]/100||0,n:[v[3]|0,v[4]|0]}}
  // เหตุการณ์ใหม่: ตัวเลขดาเมจ สกิล การล้ม
  const E=String(g.e||'').split(';').filter(Boolean),n=int(g.n,0,1e9),first=n-E.length;if(lastE<0)lastE=Math.max(first,n-3);E.slice(0,60).forEach((x,i)=>{if(first+i<lastE)return;const v=x.split(',').map(Number);if(v[0]===4){if(v[1]>=0&&v[1]<3)Game.coreSay(v[1]|0,v[2]?1:0);return}const a=S.F[v[1]],b=S.F[v[v[0]===1?5:2]];if(!a)return;if(v[0]===1&&b&&[0,1,3,4,5].includes(v[3]))Game.num(a,num(v[2],0,99999),v[3],!!v[4],b);else if(v[0]===2&&v[2]>=0&&v[2]<6){if(!(a===S.me&&(v[2]<2||v[2]===5)&&S.me.ctl))Game.tell(a,v[2]|0)}else if(v[0]===3&&b)Game.killed(b,a,!!v[3],int(v[4],0,99))});lastE=Math.max(lastE,n)
  if(S.me)fix(F[N.slot],t);if(S.phase==='end'&&!N.fin){N.fin=true;S.hook.end()}if(S.phase!=='end')N.fin=false}
@@ -710,7 +718,7 @@ function step(dt){const t=now(),rt=t-off-Math.max(90,gap*1.6);let a=null,b=null;
 function act(k){if(N.role!=='guest'||!N.on)return;inp[{jump:4,drop:5,s0:6,s1:7,s2:9,dash:10}[k]]++;if(k[0]==='s'){S.me.pred=S.me.pred||[0,0,0];S.me.pred[+k[1]]=now()+700}}
 function guestTick(){const I=S.input;inp[1]=I.dir;inp[2]=I.down?1:0;inp[3]=I.atk?1:0;const s=inp.slice(1).join();if(s!==lastI){lastI=s;inp[0]++;acks.push({n:inp[0],t:now()});put({i:inp.slice()})}}
 function bot(v){if(N.role==='host')S.me.ctl=v?null:S.input;else{inp[8]=v?1:0;S.me.ctl=v?null:S.input;hist=[]}S.bot=v}
-function tick(dt){if(N.role==='guest'){if(gone&&now()-gone>6000){leave('เจ้าของห้องออกไปแล้ว');return}N.stall=N.on&&S.phase!=='end'&&now()-lastR>2500;if(N.slot<0&&now()-joinT>8000){leave('เข้าห้องไม่สำเร็จ ห้องอาจเต็ม');return}if(N.on)guestTick()}else if(N.role==='host'){if((N.hp=(N.hp||0)+dt)>1){N.hp=0;hostPeers()}if(N.on)hostTick(dt)}}
+function tick(dt){if(N.role==='guest'){if(gone&&now()-gone>25000){leave('เจ้าของห้องออกไปแล้ว');return}N.stall=N.on&&S.phase!=='end'&&now()-lastR>2500;if(N.slot<0&&now()-joinT>8000){leave('เข้าห้องไม่สำเร็จ ห้องอาจเต็ม');return}if(N.on)guestTick()}else if(N.role==='host'){if((N.hp=(N.hp||0)+dt)>1){N.hp=0;hostPeers()}if(N.on)hostTick(dt)}}
 function over(){if(N.role==='host'&&N.room.st==='play'){N.room.st='end';pub()}}
 function lobby(){N.on=false;S.remote=false;if(N.role==='host'){N.room.st='lobby';put({g:null});pub()}else put({i:null})}
 return Object.assign(N,{init,rooms,open,join,leave,ask,start,balance,begin,step,tick,act,bot,over,lobby,nameOf,setNick(v){N.nick=clean(v);put({n:N.nick||null});return N.nick},myId:()=>my||mine(),size(){return JSON.stringify(N.last||{}).length},peers})
@@ -929,8 +937,8 @@ Net.nick=typeof sv.nick==='string'?sv.nick.slice(0,12):'';$('#nk').value=Net.nic
 $('#fr').onclick=()=>{audio();beep('go',.4);show('room')};$('#rb_').onclick=()=>{beep('tick',.4);if(Net.role)Net.leave();else show('team')}
 let note='';const say=t=>{note=t;drawRoom()}
 function slotHtml(r,i,mineP){const x=r.sl[i],you=x.p&&x.p===mineP;return`<button class="sr t${i/5|0} ${you?'me':''}" data-s="${i}" ${x.p?'disabled':''} aria-label="${x.p?'':'ย้ายมาช่องนี้ '}${HERO[x.h].name}">${fc(x.h)}<span><b class="n">${HERO[x.h].name}</b><small data-p="${i}"></small></span>${ic(HERO[x.h].role)}</button>`}
-function drawRoom(){const b=$('#fr');b.disabled=Net.state==='off'||team.length<5;tx(b.querySelector('span'),'เล่นกับเพื่อน');if(scr!=='room')return;const r=Net.room,inr=!!r&&Net.role,me_=Net.myId();$('#rl_').hidden=!!inr;$('#rm').hidden=!inr;$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host'
- if(!inr){const L=Net.rooms(),ok=Net.state==='ok';tx($('#rst'),note||(Net.state==='off'?'เชื่อมต่อเซิร์ฟเวอร์ห้องไม่ได้ ลองใหม่อีกครั้ง':Net.state==='ok'?(L.length?'เลือกห้องที่จะเข้า หรือสร้างใหม่':'ยังไม่มีห้อง กดสร้างห้องแล้วรอเพื่อนเข้ามา'):'กำลังเชื่อมต่อ…'));$('#mk').disabled=!ok;const n=Math.max(0,Net.peers().length-1);$('#inv').hidden=L.length>0;tx($('#onl'),ok?(n?'เพื่อนที่เปิดหน้านี้อยู่ '+n+' คน':'ยังไม่มีเพื่อนเปิดหน้านี้'):'')
+function drawRoom(){const b=$('#fr');b.disabled=Net.state==='off'||team.length<5;tx(b.querySelector('span'),'เล่นกับเพื่อน');if(scr!=='room')return;const r=Net.room,inr=!!r&&Net.role,me_=Net.myId();$('#rl_').hidden=!!inr;$('#rm').hidden=!inr;$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host';{const v=$('#ivb');if(v)v.hidden=Net.role!=='host'}
+ if(!inr){const L=Net.rooms(),ok=Net.state==='ok';tx($('#rst'),note||(Net.state==='off'?'เชื่อมต่อเซิร์ฟเวอร์ห้องไม่ได้ ลองใหม่อีกครั้ง':Net.state==='ok'?(L.length?'เลือกห้องที่จะเข้า หรือสร้างใหม่':'ยังไม่มีห้อง กดสร้างห้องแล้วรอเพื่อนเข้ามา'):'กำลังเชื่อมต่อ…'));if(Net.jc&&!note)tx($('#rst'),Net.state==='ok'?'กำลังหาห้องของเพื่อน… ให้เพื่อนเปิดหน้าห้องค้างไว้':'กำลังเชื่อมต่อ…');$('#mk').disabled=!ok;const n=Math.max(0,Net.peers().length-1);$('#inv').hidden=L.length>0;tx($('#onl'),ok?(n?'เพื่อนที่เปิดหน้านี้อยู่ '+n+' คน':'ยังไม่มีเพื่อนเปิดหน้านี้'):'')
   const K=$('#rls');K.replaceChildren(...L.map(x=>{const e=document.createElement('button');e.className='bx rj';const h=x.r.sl.filter(s=>s.p).length,a=document.createElement('span'),c=document.createElement('small');a.textContent='ห้องของ '+x.name;c.textContent=(x.r.st==='lobby'?'รอเริ่ม':'กำลังสู้')+' · '+h+'/10 คน';e.append(a,c);e.disabled=h>=10||!ok;e.onclick=()=>{beep('go',.5);note='';Net.join(x.p);drawRoom()};return e}));return}
  const sig=JSON.stringify(r.sl)+me_+Net.role;if(drawRoom.k!==sig){drawRoom.k=sig;const foc=document.activeElement?.dataset?.s;for(const t of[0,1])$('#rt'+t).innerHTML=[0,1,2,3,4].map(i=>slotHtml(r,t*5+i,me_)).join('');const my=r.sl.find(x=>x.p===me_)?.h;$('#rh_').innerHTML=ORD.map(h=>{const o=r.sl.find(x=>x.h===h),tk=o&&o.p&&o.p!==me_;return`<button data-h="${h}" class="${h===my?'on':''}" ${tk?'disabled':''} aria-label="${HERO[h].name}">${fc(h)}</button>`}).join('');if(foc)$(`.sr[data-s="${foc}"]`)?.focus()}
  for(const e of $$('#rm small[data-p]')){const x=r.sl[+e.dataset.p];tx(e,x.p?(x.p===me_?'คุณ · ':'')+Net.nameOf(x.p):'AI');e.classList.toggle('h',!!x.p)}
@@ -962,6 +970,14 @@ setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hi
 
 
 ;(()=>{const st=document.createElement('style');st.textContent=`#ba .mgr{position:absolute;inset:calc(-24*var(--u));border-radius:50%;-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 89%);mask:radial-gradient(closest-side,#0000 88%,#000 89%);pointer-events:none}#ba.rel .ic{opacity:.4;filter:grayscale(1)}#ba.big{border-color:#ff5a3c;box-shadow:0 0 calc(34*var(--u)) #ff7a3c}`;document.head.append(st);const k=document.querySelector('#kh');if(k)k.innerHTML+='<br>ตีปกติ ใกล้ 4 ครั้ง ไกล 3 ครั้ง · ครั้งสุดท้ายแรงพิเศษ แล้วต้องรอเติม'})();
+
+;(()=>{const st=document.createElement('style');st.textContent=`#ivb{left:calc(1673*var(--u));top:calc(36*var(--u));width:calc(620*var(--u));height:calc(116*var(--u));font-size:calc(42*var(--u));position:absolute}#ivb[hidden]{display:none}@media(max-aspect-ratio:1/1){#ivb{left:calc(230*var(--u));top:calc(1900*var(--u))}}#ivl{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif;color:#fff3d6}#ivl div{background:#1d1640;border:3px solid #6b5aa8;border-radius:20px;padding:22px;width:min(560px,90vw);display:grid;gap:12px;text-align:center}#ivl input{font:16px monospace;padding:12px;border-radius:10px;border:2px solid #6b5aa8;background:#0f0a26;color:#fff;width:100%;box-sizing:border-box}#ivl button{font:inherit;padding:10px;border-radius:10px;background:#ffcf5c;color:#1b1436;border:0;cursor:pointer}`;document.head.append(st)
+ const b=document.createElement('button');b.id='ivb';b.className='bt';b.hidden=true;b.textContent='ส่งลิงก์ชวนเพื่อน';$('#rm').append(b)
+ const box=u=>{const d=document.createElement('div');d.id='ivl';d.innerHTML='<div><b>ลิงก์ชวนเพื่อน</b><input readonly><button>ปิด</button></div>';const i=d.querySelector('input');i.value=u;d.querySelector('button').onclick=()=>d.remove();document.body.append(d);i.focus();i.select()}
+ let tm=0;const done=()=>{b.textContent='คัดลอกลิงก์แล้ว';clearTimeout(tm);tm=setTimeout(()=>b.textContent='ส่งลิงก์ชวนเพื่อน',2500)}
+ b.onclick=async()=>{beep('tick',.4);const u=Net.link();if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'HOURFALL PvP',text:'มาเล่น HOURFALL PvP ด้วยกัน',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);done()}catch(e){box(u)}}
+ $('#inv').innerHTML='<b>ชวนเพื่อน</b><span>1. กด “สร้างห้อง”</span><span>2. กด “ส่งลิงก์ชวนเพื่อน” แล้วส่งให้เพื่อน</span><span>3. เพื่อนเปิดลิงก์ จะเข้าห้องของคุณเอง</span>'
+ if(Net.jc){let n=0;const iv=setInterval(()=>{if(scr==='team'||++n>100){clearInterval(iv);show('room')}},100)}})();
 
 // ======== ผจญภัยร่วมทีม: มอนสเตอร์ (ภาพพิกเซลชุดเดียวกับโหมดผจญภัย) ========
 let MB=[],BB=[]

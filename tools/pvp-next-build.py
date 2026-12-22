@@ -163,7 +163,46 @@ e=s.rstrip();assert e.endswith("}");s=e[:-1]+"""
 }
 """
 
+# ---------- ห้องเพื่อน: ลิงก์เชิญ เข้าห้องเอง ต่อใหม่เมื่อหลุด และส่งเอฟเฟกต์สกิลใหม่ให้ครบ ----------
+rep("CL.use('room')","CL.use('room','pvp-next')")
+rep("u:S.ents.slice(-34).map(b=>[","u:S.ents.slice(-34).map(b=>b.k>=40?[b.k,b.team,b.x|0,b.y|0,b.t*20|0,Math.ceil(b.l*20),(b.k===44?b.x2:b.k===40?b.vx:b.r)|0,(b.k===44?b.y2:b.f)|0,b.k===45?(b.last?256:0)+(b.p1??0)*16+(b.p2??3):b.c?1:0,b.by.i,b.id].join():[")
+rep("k=int(v[0],0,22),b={","k=int(v[0],0,60),b={")
+rep("if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}","if(k>=40){b.fx=1;b.f=v[7];if(k===44){b.x2=v[6];b.y2=v[7];b.c=v[8]}else if(k===40){b.vx=v[6];b.vy=0;b.r=0}else if(k===45){b.last=v[8]>>8&1;b.p1=v[8]>>4&15;b.p2=v[8]&15}}else if(Game.PR(b)){b.vx=v[6];b.vy=v[7]}")
+rep(">3350)e.shift()",">12000)e.shift()")
+rep("(f.fo&&!f.fo.dd||f.fe>0?2048:0)","(f.fo&&!f.fo.dd||f.fe>0||f.ss||f.sq?2048:0)")
+rep("k:int(r.k,0,1e9)||0,sl}}","k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}")
+rep("put({r:{v:1,st:r.st,","put({r:{v:1,c:N.code,e:N.ep,st:r.st,")
+rep("function open(){my=mine();if(!my)return;","""const JC=(()=>{try{const c=new URLSearchParams(location.search).get('room')||'';return/^[a-z0-9]{4,12}$/.test(c)?c:''}catch(e){return''}})()
+N.jc=JC;N.code=(()=>{let c='';try{c=sessionStorage.getItem('hf-room')||''}catch(e){}if(!/^[a-z0-9]{6}$/.test(c)){c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');try{sessionStorage.setItem('hf-room',c)}catch(e){}}return c})()
+N.link=()=>location.origin+location.pathname+'?room='+N.code
+const byCode=c=>{let b=null,m=-1;for(const p of peers()){if(p.sameTab||p.kind!=='viewer')continue;const r=readRoom(p);if(r&&r.c===c&&r.e>m){m=r.e;b=p.peer}}return b}
+function auto(){if(!N.jc||N.role||N.state!=='ok')return;const p=byCode(N.jc);if(p){N.jc='';join(p)}}
+// ต่อใหม่ได้หมายเลขใหม่: เจ้าของห้องประกาศห้องเดิม เพื่อนขอช่องเดิมคืน
+function again(){const id=mine();if(!id||id===my||!N.role)return;const old=my;my=id;if(N.role==='host'){N.host=id;N.ep=Date.now();for(const x of N.room.sl)if(x.p===old)x.p=id;for(const x of N.room.sl)if(x.p&&x.p!==id&&seen[x.p])seen[x.p].t=now();pub()}else reask(old)}
+function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0},i:inp})}
+function open(){my=mine();if(!my)return;N.jc='';N.ep=Date.now();""")
+rep("s.q=q.w.q;apply(","s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(")
+rep("if(c)put({n:N.nick||null});draw()}","if(c){put({n:N.nick||null});again()}draw()}")
+rep("if(!r){if(!gone)gone=now();return}","if(!r){if(!gone)gone=now();return}")
+rep("function guestPeers(){const q=peer(N.host)","function guestPeers(){const nh=N.room?.c&&byCode(N.room.c);if(nh&&nh!==N.host){N.host=nh;reask();return}const q=peer(N.host)")
+rep("if(s>=0)N.slot=s\n","if(s>=0){if(N.on&&s!==N.slot)done.play=0;N.slot=s}\n")
+rep("now()-gone>6000){leave(","now()-gone>25000){leave(")
+rep("if(q||t-(seen[p]?.t||0)>4000)","if(q&&t-(seen[p]?.t||0)>3000||t-(seen[p]?.t||0)>8000)")
+rep("if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();","auto();if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();")
+rep("$('#mk').disabled=!ok;","if(Net.jc&&!note)tx($('#rst'),Net.state==='ok'?'กำลังหาห้องของเพื่อน… ให้เพื่อนเปิดหน้าห้องค้างไว้':'กำลังเชื่อมต่อ…');$('#mk').disabled=!ok;")
+rep("$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host'","$('#rstart').hidden=$('#rbal').hidden=Net.role!=='host';{const v=$('#ivb');if(v)v.hidden=Net.role!=='host'}")
+e=s.rstrip();assert e.endswith("}");s=e[:-1]+"""
+;(()=>{const st=document.createElement('style');st.textContent=`#ivb{left:calc(1673*var(--u));top:calc(36*var(--u));width:calc(620*var(--u));height:calc(116*var(--u));font-size:calc(42*var(--u));position:absolute}#ivb[hidden]{display:none}@media(max-aspect-ratio:1/1){#ivb{left:calc(230*var(--u));top:calc(1900*var(--u))}}#ivl{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0b0820cc;font-family:Mitr,sans-serif;color:#fff3d6}#ivl div{background:#1d1640;border:3px solid #6b5aa8;border-radius:20px;padding:22px;width:min(560px,90vw);display:grid;gap:12px;text-align:center}#ivl input{font:16px monospace;padding:12px;border-radius:10px;border:2px solid #6b5aa8;background:#0f0a26;color:#fff;width:100%;box-sizing:border-box}#ivl button{font:inherit;padding:10px;border-radius:10px;background:#ffcf5c;color:#1b1436;border:0;cursor:pointer}`;document.head.append(st)
+ const b=document.createElement('button');b.id='ivb';b.className='bt';b.hidden=true;b.textContent='ส่งลิงก์ชวนเพื่อน';$('#rm').append(b)
+ const box=u=>{const d=document.createElement('div');d.id='ivl';d.innerHTML='<div><b>ลิงก์ชวนเพื่อน</b><input readonly><button>ปิด</button></div>';const i=d.querySelector('input');i.value=u;d.querySelector('button').onclick=()=>d.remove();document.body.append(d);i.focus();i.select()}
+ let tm=0;const done=()=>{b.textContent='คัดลอกลิงก์แล้ว';clearTimeout(tm);tm=setTimeout(()=>b.textContent='ส่งลิงก์ชวนเพื่อน',2500)}
+ b.onclick=async()=>{beep('tick',.4);const u=Net.link();if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'HOURFALL PvP',text:'มาเล่น HOURFALL PvP ด้วยกัน',url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u);done()}catch(e){box(u)}}
+ $('#inv').innerHTML='<b>ชวนเพื่อน</b><span>1. กด “สร้างห้อง”</span><span>2. กด “ส่งลิงก์ชวนเพื่อน” แล้วส่งให้เพื่อน</span><span>3. เพื่อนเปิดลิงก์ จะเข้าห้องของคุณเอง</span>'
+ if(Net.jc){let n=0;const iv=setInterval(()=>{if(scr==='team'||++n>100){clearInterval(iv);show('room')}},100)}})();
+}
+"""
+
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222w')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222x')
 open(G+'pvp-next.html','w').write(h)
 print('ok')
