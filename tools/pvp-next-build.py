@@ -137,7 +137,33 @@ setInterval(()=>{if(!TRY.on)return;if(scr!=='hud'){if(scr!=='hud'&&$('#tryp').hi
 """
 e=s.rstrip();assert e.endswith('}');s=e[:-1]+TRYJS+'\n}\n'
 
+# ---------- พลังเข็มนาฬิกา: ตีปกติมีจำนวนครั้ง ใกล้ 4 ไกล 3 ครั้งสุดท้ายแรงพิเศษ แล้วต้องเติม ----------
+rep("function control(f){","const MAG=f=>f.mob!=null?0:front(f)?4:3,RELOAD=f=>front(f)?.7:1,LAST=f=>front(f)?LASTM:LASTR,LASTM=2,LASTR=2\nfunction ammo(f,dt){const m=MAG(f);if(!m)return;f.mg??=m;f.mi=(f.mi||0)+dt;if(f.rl>0){f.rl-=dt;if(f.rl<=0){f.rl=0;f.mg=m;if(f===S.me)snd('tick',.45)}}else if(f.mg<m&&f.mi>1.5){f.mg=m;if(f===S.me)snd('tick',.3)}}\nfunction control(f){")
+rep("if(I.atk&&f.acd<=0){const o=aim(","if(I.atk&&f.acd<=0&&!(f.rl>0)){const o=aim(")
+rep("if(f.hst>0)f.at.d*=.7;if(f.s>=0&&front(f))f.vx=f.f*60;","if(f.hst>0)f.at.d*=.7;const mm=MAG(f);if(mm){f.mg=(f.mg??mm)-1;f.mi=0;if(f.mg<=0){f.mg=0;f.at.last=1;f.rl=f.rm=f.at.d+RELOAD(f)*(f.hst>0?.55:1);if(f===S.me)snd('heavy',.3)}}if(f.s>=0&&front(f))f.vx=f.f*60;")
+rep("if(inR&&f.acd<=0&&o.inv<=0){attack(f,o);return}","if(inR&&f.acd<=0&&!(f.rl>0)&&o.inv<=0){attack(f,o);return}")
+rep("hurt(A.o,f.d.atk*f.d.bw*1.1/h*(A.n===1?stealthHit(f):1),f,{})","hurt(A.o,f.d.atk*f.d.bw*1.1/h*(A.last?LAST(f):1)*(A.n===1?stealthHit(f):1),f,A.last&&A.n===h&&front(f)?{kb:220}:{})")
+rep("r:f.d.role===0?80:70,f:f.f","r:(f.d.role===0?80:70)*(A.last?1.35:1),f:f.f")
+rep("function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;","function use(f,i,o){const s=SKo(f,i);f.cd[i]=s.cd;if(f.rl>0)f.rl=Math.max(.05,f.rl-.5);else if(f.mg<MAG(f))f.mg++;")
+rep("for(const k of['inv','br','buff','acd','imm'])f[k]-=dt;","for(const k of['inv','br','buff','acd','imm'])f[k]-=dt;ammo(f,dt);")
+rep("f.dead=0;f.hp=f.full;f.inv=1.5;","f.dead=0;f.hp=f.full;f.inv=1.5;f.mg=undefined;f.rl=0;")
+rep("return{num,tell,","return{MAG,ammo,num,tell,")
+# ห้องเพื่อน: ส่งจำนวนครั้งและเวลาเติมไปด้วย
+rep("f.tp,f.lk?f.lk.o.i:-1].join()","f.tp,f.lk?f.lk.o.i:-1,f.mg??9,Math.max(0,Math.ceil((f.rl||0)*20))].join()")
+rep("ack tp lk'.split(' ')","ack tp lk mg rl'.split(' ')")
+rep("tp:[0,1e6],lk:[-1,9]}","tp:[0,1e6],lk:[-1,9],mg:[0,9],rl:[0,60]}")
+rep("f.lk=p.lk>=0&&S.F[p.lk]?","if(!pred||f.mi>.6){const w=pred?late:p,m=Game.MAG(f);f.mg=Math.min(m,w.mg);f.rl=w.rl/20;f.rm=Math.max(f.rl,f.rl>0?f.rm||0:0)}f.lk=p.lk>=0&&S.F[p.lk]?")
+rep("if(S.phase!=='fight')return;f.acd-=dt;","if(S.phase!=='fight')return;f.acd-=dt;Game.ammo(f,dt);")
+# หน้าจอ: วงรอบปุ่มตี และวงเติมที่เท้าของทุกคน
+rep(" {const b=$('#bd'),c=Math.max(0,m.dc);"," {const b=$('#ba'),n=Game.MAG(m),r=m.rl>0,q=r?1-m.rl/(m.rm||1):0,k=r?'r'+(q*40|0):(m.mg??n)+'/'+n;let w=b.querySelector('.mgr');if(!w){w=document.createElement('i');w.className='mgr';b.append(w)}if(w.k!==k){w.k=k;const G=360/n,left=m.mg??n;w.style.background=r?`conic-gradient(#5fe9ff ${q*360}deg,#1b1436 0)`:'conic-gradient('+Array.from({length:n},(_,i)=>`#0000 ${i*G}deg ${i*G+7}deg,${i<left?left===1?'#ff5a3c':'#ffcf5c':'#3a2f66'} ${i*G+7}deg ${(i+1)*G-7}deg,#0000 ${(i+1)*G-7}deg ${(i+1)*G}deg`).join()+')'}b.classList.toggle('rel',r);b.classList.toggle('big',!r&&(m.mg??n)===1)}\n {const b=$('#bd'),c=Math.max(0,m.dc);")
+rep("  status(f)\n","  status(f)\n  if(f.rl>0&&!f.dead&&f.mob==null&&!(f.hide>0&&f.team!==S.me?.team)){const y=floor(f),q=1-f.rl/(f.rm||1);g.lineWidth=5;g.strokeStyle='#1b1436';g.beginPath();g.ellipse(f.x,y,33,10,0,0,7);g.stroke();g.lineWidth=3;g.strokeStyle='#5fe9ff';g.beginPath();g.ellipse(f.x,y,33,10,0,-Math.PI/2,-Math.PI/2+Math.PI*2*q);g.stroke()}\n")
+
+e=s.rstrip();assert e.endswith("}");s=e[:-1]+"""
+;(()=>{const st=document.createElement('style');st.textContent=`#ba .mgr{position:absolute;inset:calc(-24*var(--u));border-radius:50%;-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 89%);mask:radial-gradient(closest-side,#0000 88%,#000 89%);pointer-events:none}#ba.rel .ic{opacity:.4;filter:grayscale(1)}#ba.big{border-color:#ff5a3c;box-shadow:0 0 calc(34*var(--u)) #ff7a3c}`;document.head.append(st);const k=document.querySelector('#kh');if(k)k.innerHTML+='<br>ตีปกติ ใกล้ 4 ครั้ง ไกล 3 ครั้ง · ครั้งสุดท้ายแรงพิเศษ แล้วต้องรอเติม'})();
+}
+"""
+
 open(G+'pvp-next.js','w').write(s)
-h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222v')
+h=open(G+'pvp.html').read().replace('pvp.js?v=20261221b','pvp-next.js?v=20261222w')
 open(G+'pvp-next.html','w').write(h)
 print('ok')
