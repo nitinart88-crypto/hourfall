@@ -19,3 +19,5 @@ def sheet(f,o,x0,x1,y0,y1,fig):
 sheet('cb29b137-image.png','G',58,556,2,617,1150)
 sheet('7d349f0d-image.png','J',107,510,33,623,930)
 Image.open(U+'387e25d7-image.png').convert('RGB').save(P+'k4.webp',quality=94,method=6);Image.open(U+'6b953c95-image.png').convert('RGB').save(P+'k5.webp',quality=94,method=6)
+sheet('e18b1a4d-image.png','Z',83,526,9,627,1150) # ผู้คลายเข็มไม่มีหน้ากาก
+for a,b in(('45e55776','k6'),('a4ce05b8','k7')):Image.open(U+a+'-image.png').convert('RGB').save(P+b+'.webp',quality=95,method=6) # หน้ากากหลุด

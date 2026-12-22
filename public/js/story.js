@@ -187,7 +187,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     $('bg').style.backgroundImage = $('bg2').style.backgroundImage = ''; $('bg').dataset.u = ''
     $('name').innerHTML = `<b>${Math.floor((n - 1) / 30) + 1}-${(n - 1) % 30 + 1}</b>${nm}${o.tag ? ' · ' + o.tag : ''}`
     if (!host.open) host.showModal(); document.documentElement.classList.add('vnOpen')
-    const key = p && o.key
+    const key = p ? o.key : o.pre
     // รอภาพฉากไม่เกิน 6 วินาที เน็ตช้าก็ยังเล่นต่อได้
     await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
     if (!key || 0 < key[1]) setBg(b)
@@ -196,7 +196,8 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
   }
   function line() {
     const q = L[at]; if (!q) return done()
-    const key = phase && STORY[I][3]?.key, inKey = key && at >= key[1]
+    const key = STORY[I][3]?.[phase ? 'key' : 'pre'], inKey = key && at >= key[1] && !(at >= key[4])
+    if (!inKey && $('stage').classList.contains('key')) { $('stage').classList.remove('key'); setBg(STORY[I][1]) }
     if (inKey && !$('stage').classList.contains('key')) { setBg(key[0]); $('stage').classList.add('key'); left = right = ''; $('wl').className = $('wr').className = $('wc').className = 'who none' }
     $('stage').classList.toggle('multi', !!(inKey && key[3])); if (inKey && key[3]) setBg(key[3].filter(q => at >= q[0]).pop()[1]) // ฉากจบหลายภาพ: [เริ่มที่บรรทัด, ภาพ]
     let [c, t, m] = q; c = who(c); const full = !$('stage').classList.contains('short'), talk = CAST[c], B = $('box')
