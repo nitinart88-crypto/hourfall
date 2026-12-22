@@ -1,15 +1,15 @@
 // สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 3 โหมด (garden/coop.html, garden/pvp.html, garden/adventure.html?v=20261223g)
 // เปิดเป็นชั้นเต็มจอทับเมือง ไม่แตะเซฟเดิมของเกม ตั้งชื่อแมพและโหมดได้ที่ GARDEN
 const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
-  { key: 'coop', file: 'garden/coop.html?v=20261223e', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เลือกฮีโร่ จัดสกิล 3 อย่าง แล้วลุยคนเดียวหรือกับเพื่อนสูงสุด 5 คน' },
-  { key: 'pvp', file: 'garden/pvp.html?v=20261223e', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'บังคับเองพร้อม 3 สกิล สู้กับ AI หรือเปิดห้องเล่นกับเพื่อน' },
-  { key: 'adventure', file: 'garden/adventure.html?v=20261223g', icon: 'map', title: 'ตามรอยเวลา', sub: 'ผจญภัยเดี่ยว', text: 'บังคับ Kiran วิ่ง กระโดด ตีมอนสเตอร์ 8 ด่าน แล้วท้าบอส' }] }
+  { key: 'coop', file: 'garden/coop.html?v=20261223e', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เล่นได้ 1–5 คน' },
+  { key: 'pvp', file: 'garden/pvp.html?v=20261223e', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'สู้กับ AI หรือเพื่อน' },
+  { key: 'adventure', file: 'garden/adventure.html?v=20261223g', icon: 'map', title: 'ตามรอยเวลา', sub: 'ผจญภัยเดี่ยว', text: '8 ด่านพร้อมบอส' }] }
 {
   let resume = false, opener = null, cityWas = false, direct = false
   const box = document.createElement('div')
   box.id = 'garden'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', GARDEN.name)
-  box.innerHTML = `<header><button class=gdBack>‹ กลับเมือง</button><h1><img src="garden/img/kit/map.png" alt="">${GARDEN.name}</h1></header>
-    <div class=gdModes>${GARDEN.modes.map(m => `<button class="gdCard ${m.key}" data-mode=${m.key}><img src="garden/img/kit/${m.icon}.png" alt=""><span><b>${m.title}</b><i>${m.sub}</i><small>${m.text}</small></span><em>เข้าเล่น</em></button>`).join('')}</div>`
+  box.innerHTML = `<i class="gdS l"></i><i class="gdS r"></i><header><i class=bl></i><i class=br></i><i class=bc></i><button class=gdBack aria-label="กลับเมือง"></button><h1>${GARDEN.name}</h1></header>
+    <div class=gdModes>${GARDEN.modes.map(m => `<button class="gdCard ${m.key}" data-mode=${m.key}><b>${m.title}</b><small>${m.sub} · ${m.text}</small><em>เข้าเล่น</em></button>`).join('')}</div>`
   document.body.append(box)
   let play = null
   const back = () => { try { play?.contentWindow?.gdClose?.() } catch {} play?.remove(); play = null; box.classList.remove('playing'); if (direct) { direct = false; return close() } box.querySelector('.gdCard')?.focus() }
