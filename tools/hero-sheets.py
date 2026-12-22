@@ -27,5 +27,5 @@ def sheet(f,o,kind,fig,face):
     print(o,S.size,(x0,x1,y0,y1));return round(w/H*1394),F
 def key_art(f,o):Image.open(U+f+'-image.png').convert('RGB').save(P+o+'.webp',quality=95,method=6)
 if __name__=='__main__':
-    R={'V':sheet('79622812','V','g',1150,(372,105)),'Y':sheet('a7c2a431','Y','b',1150,(330,175)),'H':sheet('f9fcab78','H','m',1090,(318,180)),'B':sheet('200cb299','B','g',1150,(400,135)),'E':sheet('1625d883','E','m',1150,(385,175))}
+    R={'I':sheet('a1d5a307','I','g',1150,(322,160)),'V':sheet('79622812','V','g',1150,(372,105)),'Y':sheet('a7c2a431','Y','b',1150,(330,175)),'H':sheet('f9fcab78','H','m',1090,(318,180)),'B':sheet('200cb299','B','g',1150,(400,135)),'E':sheet('1625d883','E','m',1150,(385,175))}
     key_art('77660807','k8');key_art('8e5685f9','k9');json.dump(R,open('/tmp/hs.json','w'));print(R)

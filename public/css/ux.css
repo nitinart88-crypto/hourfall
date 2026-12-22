@@ -1124,7 +1124,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 
 /* หน้าเลือกด่าน Story · js/adventure.js story · ภาพ assets/story/map.webp · --u = 1 พิกเซลของภาพ, --ox/--oy = มุมของส่วนที่ตัดมาแสดง */
 #trip #hfp.sm{--bg:url(../assets/story/map.webp?v=3);--u:calc(100cqw/1672);--ox:0;--oy:0;aspect-ratio:1672/941;background:var(--bg) 0 0/100% 100% no-repeat;font-family:"Noto Sans Thai",Sarabun,"IBM Plex Sans Thai",Tahoma,sans-serif}
-#hfp.sm .smTop{display:none}#hfp.sm :is(.smHead,.smMap,.smSide){position:absolute;inset:0;margin:0;pointer-events:none}#hfp.sm button{pointer-events:auto;min-height:0}
+#hfp.sm .smTop{display:none}#hfp.sm :is(.smHead,.smMap,.smSide){position:absolute;inset:0;margin:0;pointer-events:none;height:auto}#hfp.sm .smMap::before{display:none}#hfp.sm button{pointer-events:auto;min-height:0}
 #hfp.sm [style*="--x"]{position:absolute;left:calc((var(--x) - var(--ox))*var(--u));top:calc((var(--y) - var(--oy))*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
 #hfp.sm .smT{width:auto;height:auto;margin:0;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.3;letter-spacing:0;text-transform:none;font-size:calc(24*var(--u));font-weight:700;color:#fff;text-shadow:0 calc(2*var(--u)) calc(4*var(--u)) #020a2c}#hfp.sm .smT.l{transform:translateY(-50%)}
 #hfp.sm .num{font-family:Georgia,serif;font-size:calc(25*var(--u));color:#fff3d2}#hfp.sm h1.smT{font-size:calc(31*var(--u));color:#ffedc0}#hfp.sm h2.smT{font-size:calc(33*var(--u));color:#ffe9b0;overflow:visible}
