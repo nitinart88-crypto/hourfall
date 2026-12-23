@@ -74,7 +74,7 @@ function runBridge(wave) {
   // โบนัสทีม: ฮีลและโล่แรงขึ้น
   heroes.forEach(h => { for (const q of [7, 8]) h.v[q] = (100 + h.v[q]) * setup.syn.heal - 100 })
   const level = bridgeLevel(raid), squads = bridgeSquads(raid, level)
-  bridge = { setup, raid, power, heroes, foes: [], level, squads, next: 0, lastSpawn: -99, cam: 0, time: 0, fx: [], shots: [], end: null, era: setup.era, p: setup.timePower, eraDone: [false, false, false], last: performance.now(), syn: setup.syn, tsk: { ...H.bSkills[setup.tsk], k: setup.tsk, charge: H.bSkills[setup.tsk].need / 2, until: 0 },
+  bridge = { setup, raid, power, heroes, foes: [], level, squads, next: 0, lastSpawn: -99, cam: 0, time: 0, fx: [], shots: [], vfx: {}, end: null, era: setup.era, p: setup.timePower, eraDone: [false, false, false], last: performance.now(), syn: setup.syn, tsk: { ...H.bSkills[setup.tsk], k: setup.tsk, charge: H.bSkills[setup.tsk].need / 2, until: 0 },
     // สะพานเป็นเวลาจริง: 1 รอบของสกิล = 5 วินาที (กติกากลางใน js/skillset.js)
     team: heroes, L: BR_ROUND, get T() { return this.time }, get early() { return this.time < 6 }, rnd: Math.random,
     el: (u, f) => u ? bridgeEdge(bridge, u, f) : 1, say: (u, t, c, type, crit) => bridgeSay(bridge, u, t, c, type, crit),
@@ -86,6 +86,33 @@ function runBridge(wave) {
 <div id=bridgeCards></div><footer><b id=bridgeReport>เดินข้ามสะพาน…</b><small id=bridgeStock>${setup.bag}</small></footer><div id=bridgeActions class=row></div></section>`)
   bridgeCards()
   requestAnimationFrame(bridgeFrame)
+}
+
+// ---------- ฮีโร่โมเดลชุดเดียวกับ Story Mode (js/story-models.js) ----------
+// เป็นภาพอย่างเดียว: จังหวะดาเมจและค่าต่อสู้ยังมาจาก h.anim / b.shots เหมือนเดิม · ถ้าโมเดลยังโหลดไม่เสร็จใช้ภาพพิกเซลเดิมไปก่อน
+const nmOk = h => h.i < 15 && typeof SM !== 'undefined' && SM.ok(h.i)
+const vx = u => u.foe || !nmOk(u) ? u.x : u.x - u.pos * 26 // ตำแหน่งที่วาด: เว้นห่างกว่าตำแหน่งในกติกา เพราะโมเดลตัวกว้างกว่า
+const NM_FPS = 105 // ความเร็วท่า (เฟรมต่อวินาที) ใกล้เคียง Story Mode
+// เริ่มท่า A ให้เฟรมที่โดนครั้งแรกตรงกับ hit วินาทีหลังเริ่ม แล้วปล่อยให้ท่าเล่นต่อจนจบจังหวะ
+function nmAct(b, h, A, hit) {
+  const M = SM.act(h.i, A), H = M.hits, f0 = H.length ? H[0][0] : Math.round(M.len * .5)
+  h.vis = { A, at: b.time, from: Math.max(0, f0 - hit * NM_FPS), end: Math.min(M.len, (H.length ? H[H.length - 1][0] : f0) + 40) }
+}
+const nmFrame = (h, T) => h.vis.from + (T - h.vis.at) * NM_FPS
+function nmHero(g, b, h, x, y, T, walking) {
+  const z = SM.sz(h.i), v = h.vis, t = v ? nmFrame(h, T) : 0
+  if (!alive(h)) { h.deadT ??= T; const d = (T - h.deadT) * 60; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (120 - d) / 30)); SM.body(g, h.i, 'Death', d, x, y, z); g.restore(); return }
+  h.deadT = null
+  if (v && t < v.end) {
+    const p = SM.at(h.i, v.A, t), ox = x - p[1] * z, oy = y - 378 * z, M = SM.act(h.i, v.A)
+    SM.layer(g, h.i, v.A, t, ox, oy, z, 'Back'); SM.body(g, h.i, v.A, t, x, y, z)
+    h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }
+    return
+  }
+  h.vis = null
+  const e = (T - (h.hit ?? -9)) * 90
+  if (e < 36) SM.body(g, h.i, 'Hit', e, x, y, z)
+  else SM.body(g, h.i, walking ? h.running ? 'Run' : 'Walk' : 'Idle', T * 60 + h.pos * 17, x, y, z)
 }
 
 const bridgeLive = b => b === bridge && panel.open && view === 'bridge' && !!$('bridgeStage')
@@ -122,7 +149,7 @@ function heroHit(b, f, h, raw) {
   if (!h.hp && h.i === 14 && !h.saved) { h.saved = true; h.hp = Math.round(h.full * .25 * h.passAmp); pop2(b, h, 'พลิกชะตา', '#c7a1ff') }
   if (up && !h.hp) sfxPlay('hero_down', { gap: 0 })
 }
-function pop2(b, u, text, color, big = false) { b.fx.push({ x: u.x, y: u.y - (u.boss ? 190 : 92), text, color, at: b.time, big }) }
+function pop2(b, u, text, color, big = false) { b.fx.push({ x: vx(u), y: u.y - (u.boss ? 190 : 92), text, color, at: b.time, big }) }
 function heal(b, u, amount, ward = false) {
   if (!alive(u)) return
   const q = Math.round(amount)
@@ -166,7 +193,7 @@ function bridgeStep(b, dt) {
     const engaged = target && dist < 420
     const spot = lead ? lead.x - n * (engaged && h.melee ? 16 : 62) : h.x
     // walk with the party; run to catch up or to charge in as a melee hero (with footsteps)
-    const running = (n > 0 && h.x < spot - 40) || (engaged && h.melee && dist > h.range)
+    const running = h.running = (n > 0 && h.x < spot - 40) || (engaged && h.melee && dist > h.range)
     if (dist > h.range && (n === 0 || h.x < spot - 4)) {
       const step = (running ? 130 : 64) * dt
       h.x += step; h.stride = (h.stride || 0) + step
@@ -186,8 +213,9 @@ function bridgeStep(b, dt) {
     if (target && dist <= h.range && h.wait <= 0) {
       h.wait = h.every
       h.anim = { at: b.time, len: .55, key: h.key, target, skill: false }
+      if (nmOk(h)) { nmAct(b, h, 'Attack', .33); if (!h.melee) ShotFX.launch(b.vfx, affinity[h.i] ?? 4, vx(h) + 30, h.y - 62, target.x - (target.boss ? 34 : 12), target.y - (target.boss ? 95 : 46), 330 / bridgeSpeed) }
       sfxBy(h); sfxPlay(attackSound(h.key), { vol: .8, pan: panAt(b, h.x) })
-      b.shots.push({ from: h, to: target, at: b.time, len: .55, key: h.key, sound: impactSound(h.key), hit: () => { if (alive(target)) BR.strike(b, h, target, BR.basicRate(h) * (.92 + Math.random() * .16), BR.mainStat(h), {}); target.guard = false; BR.drones(b, h, alive(target) ? target : null) } })
+      b.shots.push({ from: h, to: target, at: b.time, len: .55, key: h.key, nm: nmOk(h), sound: impactSound(h.key), hit: () => { if (alive(target)) BR.strike(b, h, target, BR.basicRate(h) * (.92 + Math.random() * .16), BR.mainStat(h), {}); target.guard = false; BR.drones(b, h, alive(target) ? target : null) } })
     }
   })
   // monsters: run in from afar, walk the last stretch, fight the nearest hero, use their special skill every few attacks
@@ -249,10 +277,13 @@ function monsterHit(b, f, victims, special, info) {
 function castSkill(b, h, j, list) {
   const v = h.skills[j], target = list[0]
   h.anim = { at: b.time, len: .9, key: v.fx, target, skill: true, j }
+  const nm = nmOk(h)
+  if (nm) nmAct(b, h, h.acts[j] || 'Skill1', .54)
   sfxBy(h); sfxPlay('cast', { vol: .7, pan: panAt(b, h.x) })
-  b.fx.push({ x: h.x, y: h.y - 120, text: v.name, color: v.color, at: b.time, big: true })
+  b.fx.push({ x: vx(h), y: h.y - 120, text: v.name, color: v.color, at: b.time, big: true })
   $('bridgeReport').textContent = heroName(h.i) + ' · ' + v.name + ' · ' + v.note
-  b.shots.push({ from: h, to: target || h, at: b.time, len: .9, key: v.fx, skill: true, sound: skillSounds[v.type] || 'sk_hit', support: v.support, targets: list, hit: () => {
+  b.shots.push({ from: h, to: target || h, at: b.time, len: .9, key: v.fx, nm, skill: true, sound: skillSounds[v.type] || 'sk_hit', support: v.support, targets: list, hit: () => {
+    if (nm) { const key = HeroFX.pick(v.type, affinity[h.i], normal29(h.i), h.i, v.slot); if (key && !(h.i === 0 && v.type === 'hit')) HeroFX.play(b.vfx, key, list.filter(x => x && x.hp > 0).map(x => ({ foe: x.foe, boss: x.boss, x: vx(x), y: x.y })), x => !!x.boss) }
     if (v.support) BR.support(b, h, v)
     else { const n = v.e.hits || 1; for (let k = 0; k < n; k++) BR.attack(b, h, v, list, { k, n }) }
     if (h.again) { h.again = 0; h.wait = 0; h.cd = h.cd.map((c, q) => q === j ? c : Math.max(0, c - 4)) } // เล่นต่อ = พร้อมโจมตีทันที
@@ -289,9 +320,9 @@ function bridgeDraw(b, now) {
   } else { g.fillStyle = '#8fc6ff'; g.fillRect(0, 0, 960, 450) }
   const sx = x => x - b.cam
   const T = b.time + (b.end ? (now - b.endAt) / 1000 : 0) // ตัวสุดท้ายล้มจนจบท่าแม้ศึกจบแล้ว
-  const units = [...b.heroes, ...b.foes].filter(u => alive(u) || (u.foe && MM.ok(u.i) ? T - (u.hit || 0) < 1.15 : b.time - (u.hit || 0) < .4)).sort((x, y) => x.y - y.y)
+  const units = [...b.heroes, ...b.foes].filter(u => alive(u) || (!u.foe && nmOk(u) ? T - (u.deadT ?? T) < 2 : u.foe && MM.ok(u.i) ? T - (u.hit || 0) < 1.15 : b.time - (u.hit || 0) < .4)).sort((x, y) => x.y - y.y)
   for (const u of units) {
-    const x = sx(u.x), y = u.y
+    const x = sx(vx(u)), y = u.y
     if (x < -120 || x > 1100) continue
     // ground shadow
     g.fillStyle = '#27142f55'; g.beginPath(); g.ellipse(x + 4, y + 2, u.boss ? 70 : 32, u.boss ? 13 : 8, 0, 0, Math.PI * 2); g.fill()
@@ -308,6 +339,10 @@ function bridgeDraw(b, now) {
       g.filter = 'none'; g.globalAlpha = 1
       if (u.elite && alive(u)) { g.font = 'bold 12px system-ui'; g.fillStyle = '#ff8f7a'; g.textAlign = 'center'; g.fillText('หัวหน้า', x, y - h - 22) }
       if (u.stop && u.stopUntil > b.time) { g.font = '22px system-ui'; g.fillStyle = u.stop === 'stun' ? '#ffff47' : '#9ff4ff'; g.textAlign = 'center'; g.fillText(u.stop === 'stun' ? '★' : u.stop === 'sleep' ? '💤' : '❄', x, y - h - 4) }
+    } else if (nmOk(u)) {
+      u.over = null
+      nmHero(g, b, u, x, y, T, !b.end && b.foes.filter(alive).every(f => f.x - u.x > u.range))
+      if (alive(u) && u.shield > 0) { const q = SM.box(u.i); g.strokeStyle = '#91ebffaa'; g.lineWidth = 2; g.beginPath(); g.ellipse(x + (q[0] + q[2] / 2) * .5, y - SM.top(u.i) / 2, 42, SM.top(u.i) / 2 + 12, 0, 0, Math.PI * 2); g.stroke() }
     } else {
       const sc = snap(1.55 * (heroFit[u.i] || 1)), a = u.anim
       // V3.6 Normal heroes: smooth 24–60 fps clips with their own effects
@@ -326,10 +361,13 @@ function bridgeDraw(b, now) {
       if (u.shield > 0) { g.strokeStyle = '#91ebffaa'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 38, 34, 46, 0, 0, Math.PI * 2); g.stroke() }
     }
     if (alive(u) && u.boss) bossBar(g, u)
-    else if (alive(u)) hpBar(g, x, y - (u.foe ? (u.elite ? 140 : 112) : 124), u.foe ? 64 : 56, u)
+    else if (alive(u)) hpBar(g, x, y - (u.foe ? (u.elite ? 140 : 112) : nmOk(u) ? SM.top(u.i) + 16 : 124), u.foe ? 64 : 56, u)
   }
   // swings, projectiles and skill effects
+  for (const u of b.heroes) if (alive(u) && nmOk(u) && u.vis) u.over?.()
+  g.save(); g.translate(-b.cam, 0); ShotFX.draw(g, b.vfx, now); HeroFX.draw(g, b.vfx, now, bridgeSpeed); g.restore()
   for (const s of b.shots) {
+    if (s.nm) continue
     const p = Math.min(1, (b.time - s.at) / s.len), f = s.from, to = s.to
     const fx = sx(f.x), fy = f.y - (f.boss ? 95 : 46)
     const size = f.boss ? 1.3 : s.skill ? 1.2 : .9
@@ -343,7 +381,7 @@ function bridgeDraw(b, now) {
     const p = (b.time - x.at) / 1.1
     g.globalAlpha = Math.min(1, (1 - p) * 3)
     g.font = 'bold ' + (x.big ? 20 : 17) + 'px system-ui'
-    g.lineWidth = 4; g.strokeStyle = '#15172ae0'; g.strokeText(x.text, sx(x.x), x.y - p * 34); g.fillStyle = x.color; g.fillText(x.text, sx(x.x), x.y - p * 34)
+    g.lineWidth = 4; g.strokeStyle = '#15172ae0'; const w = g.measureText(x.text).width / 2 + 8, X = Math.max(w, sx(x.x)); g.strokeText(x.text, X, x.y - p * 34); g.fillStyle = x.color; g.fillText(x.text, X, x.y - p * 34)
   }
   g.globalAlpha = 1
   const left = b.foes.filter(alive).length
