@@ -7,7 +7,7 @@ b=np.concatenate([im[:12].reshape(-1,3),im[:,:12].reshape(-1,3),im[:,-12:].resha
 sm=cv2.GaussianBlur(im,(0,0),.8);dist=np.abs(sm-bg).max(2);near=(dist<13)&(np.ptp(sm,axis=2)<14)
 q,n=nd.label(near);ed=set(np.r_[q[0],q[-1],q[:,0],q[:,-1]])-{0};z=nd.sum(near,q,range(1,n+1));dv=nd.mean(dist,q,range(1,n+1))
 hole=[i+1 for i in range(n) if i+1 not in ed and z[i]>18 and dv[i]<9];print('holes',[(int(z[i-1]),tuple(int(c) for c in nd.center_of_mass(q==i))) for i in hole])
-M=~np.isin(q,list(ed)+hole);l,k=nd.label(M);s=nd.sum(M,l,range(1,k+1));M=np.isin(l,[i+1 for i,v in enumerate(s) if v>400])
+M=~np.isin(q,list(ed)+hole);l,k=nd.label(M);s=nd.sum(M,l,range(1,k+1));M=np.isin(l,[i+1 for i,v in enumerate(s) if v>150])
 U=3;Mu=cv2.resize(cv2.GaussianBlur(M.astype(np.float32),(0,0),1.1),None,fx=U,fy=U,interpolation=cv2.INTER_CUBIC)>.7;a=cv2.resize(Mu.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
 core=nd.binary_erosion(M,iterations=3);ix=nd.distance_transform_edt(~core,return_distances=False,return_indices=True);F=im[ix[0],ix[1]]
 ring=M&~core;w=np.clip(1-np.abs(im-bg).max(2)/70,0,1)*ring;w[a<.98]=np.maximum(w[a<.98],.8);w=w[...,None];c=im*(1-w)+F*w
