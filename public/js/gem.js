@@ -59,7 +59,7 @@ const Gem = (() => {
 <section aria-label="ส่วนผสม">${r.map(x => row(...x)).join('')}<button class="gold mk" onclick="Gem.make()" ${can ? '' : 'disabled'}>${can ? 'หลอมอัญมณี' : 'ของยังไม่ครบ'}</button><div class=msg role=status>${said}</div></section>`
   }
   // ภาพยืนชุดใหม่ (tools/hero-stand.py) · ตัวที่ยังไม่มีใช้ภาพเดิม
-  const STAND = ['kiran'], stand = h => { const n = heroName(h).toLowerCase(); return STAND.includes(n) ? `assets/heroes/stand/${n}.webp?v=1` : `assets/heroes/art-${String(h + 1).padStart(2, '0')}-${n}.webp` }
+  const STAND = ['kiran', 'mava'], stand = h => { const n = heroName(h).toLowerCase(); return STAND.includes(n) ? `assets/heroes/stand/${n}.webp?v=1` : `assets/heroes/art-${String(h + 1).padStart(2, '0')}-${n}.webp` }
   function wear_() {
     const g = data(), s = H.st(), own = playableIds.filter(x => s.owned.includes(x)); if (!own.includes(hero)) hero = own[0]
     const E = Gear.worn(hero), it = E[sl], a = live(hero), T = {}
@@ -68,7 +68,7 @@ const Gem = (() => {
     const L = Object.keys(g.b).map(x => x.split('-').map(Number)).filter(x => K[x[0]] && cnt(...x) > 0).sort((x, y) => y[1] - x[1] || x[0] - y[0])
     const none = '<i class=tl></i>'.repeat(L.length < 9 ? 9 - L.length : (3 - L.length % 3) % 3)
     return `<aside><div class=hs>${own.map(h => `<button aria-pressed="${h === hero}" onclick="Gem.hero(${h})" aria-label="${heroName(h)}"><i style="background-position:${h % 5 * 25}% ${Math.floor(h / 5) * 50}%"></i></button>`).join('')}</div><dl aria-label="โบนัสรวม">${K.map((x, i) => `<dt>${x.s}</dt><dd class="${T[i] ? 'up' : ''}">+${T[i] || 0}%</dd>`).join('')}</dl><p class=efx>${a >= 0 ? K[E[a].gem[0]].fx : 'ฝังระดับ 3 เพื่อรับเอฟเฟกต์ ทำงานได้ฮีโร่ละ 1 เม็ด'}</p></aside>
-<div class="cen doll"><i class=sh></i><img src="${stand(hero)}" alt="${heroName(hero)}">${[0, 1, 2, 3, 4, 5].map(cell).join('')}</div>
+<div class="cen doll"><i class=sh></i><img class="${heroName(hero).toLowerCase()}" src="${stand(hero)}" alt="${heroName(hero)}">${[0, 1, 2, 3, 4, 5].map(cell).join('')}</div>
 <section><h3>${it ? Gear.name(it) : Gear.SLOT[sl]}</h3>${it ? `<div class="nd ${ok(it) ? 'y' : ''}">${ok(it) ? `${pic(...it.gem)}<span><b>${K[it.gem[0]].n}</b><small>ระดับ ${it.gem[1]}</small></span><button onclick="Gem.take()" aria-label="ถอด เสีย ${$n(FEE[it.gem[1]])} เหรียญ">ถอด ${GOLD}${$n(FEE[it.gem[1]])}</button>` : '<span><b>ช่องว่าง</b><small>แตะอัญมณีด้านล่างเพื่อฝัง</small></span>'}</div>` : '<div class=nd><span><b>ยังไม่ได้สวมอุปกรณ์</b><small>ต้องสวมก่อนจึงฝังได้</small></span></div>'}<div class=gb>${it ? L.map(([k, l]) => `<button class=tl onclick="Gem.put(${k},${l})" title="${name(k, l)} · ${desc(k, l)}" aria-label="ฝัง${name(k, l)} มี ${cnt(k, l)} เม็ด">${pic(k, l)}<em>×${cnt(k, l)}</em><small>${K[k].s} ${val(k, l)}%</small></button>`).join('') + none : ''}</div>${it ? '' : `<button class=gold onclick="Gear.open(${hero},${sl},'Gem.open()')">ไปเลือกอุปกรณ์</button>`}<div class=msg role=status>${said || (it && !L.length ? 'ยังไม่มีอัญมณี ไปทำที่หน้าหลอม' : '')}</div></section>`
   }
   function draw() {
