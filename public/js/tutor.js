@@ -10,7 +10,7 @@ const Tutor = (() => {
     { const r = $('rotate'); if (r && r.offsetWidth && getComputedStyle(r).display !== 'none') return 'login' }
     if (Story.open()) return 'vn'
     if (!world.hidden) return 'build'
-    if (panel.open) { if (q('#war')) return 'war'; if (q('#ngp')) return 'gear'; if (q('#rdp')) return 'raid'; if (q('#fgp')) return 'plus'; const f = q('#hfp'); if (f) return (f.className.match(/p-([a-z]+)/g) || ['p-x']).pop().slice(2); return 'panel' }
+    if (panel.open) { if (q('#war')) return 'war'; if (q('#ngp')) return 'gear'; if (q('#rdp')) return 'raid'; if (q('#fgp')) return 'plus'; if (q('#gmp')) return 'gem'; const f = q('#hfp'); if (f) return (f.className.match(/p-([a-z]+)/g) || ['p-x']).pop().slice(2); return 'panel' }
     return $('gallery').hidden ? 'city' : 'gallery'
   }
   const onMap = n => () => page() === 'story' && clear() >= n
@@ -198,6 +198,9 @@ const Tutor = (() => {
       { by: 'M', at: () => [...document.querySelectorAll('#hfp button')].find(b => /เริ่มฟาร์ม/.test(b.textContent)), opt: 1, say: 'ทีมสู้เองทั้งหมด กดเริ่มแล้วดูได้เลย' }] })
     first({ id: 'v-raid', at: 30, t: 'Raid Boss', d: 'บอสประจำวันและเซตอุปกรณ์', page: 'raid', when: () => page() === 'raid', open: () => Raid.open(), steps: [
       { by: 'M', at: '#rdp .act button', say: 'ชนะได้วันละ 3 ครั้ง แพ้ไม่เสียสิทธิ์ ชนะแล้วได้ชิ้นส่วนเซตและเปิดบอสตัวถัดไป' }] })
+    first({ id: 'v-gem', at: 4, t: 'อัญมณีกาลเวลา', d: 'แร่จากเนื้อเรื่อง + กลีบเวลาจากสวน', page: 'gem', when: () => page() === 'gem', open: () => Gem.open('make'), steps: [
+      { by: 'M', at: '#gmp.make section', opt: 1, say: 'แร่หลอมจากของที่มอนสเตอร์ดรอป ส่วนกลีบเวลาได้จากสวนเวลาลอยฟ้าทุกโหมด' },
+      { by: 'M', at: '#gmp nav', say: 'ทำเสร็จแล้วฝังในอุปกรณ์ ระดับ 3 มีเอฟเฟกต์พิเศษ ใส่ได้ตัวละ 1 เม็ด' }] })
     first({ id: 'v-plus', at: 30, t: 'โรงตีบวก', d: 'เพิ่มค่าอุปกรณ์ด้วยแร่', page: 'plus', when: () => page() === 'plus', open: () => Raid.forge(), steps: [
       { by: 'M', at: '#fgp .bag', say: 'เลือกชิ้นที่ใส่อยู่ก่อน' },
       { by: 'M', at: '#fgp .hit', say: 'ตีบวกใช้แร่กับเหรียญ พลาดแล้วของไม่หาย และครั้งหน้ามีโอกาสมากขึ้น' }] })

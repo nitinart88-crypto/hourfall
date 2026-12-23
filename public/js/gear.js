@@ -88,7 +88,7 @@ const Gear = (() => {
   const raidPiece = (set, sl) => add(roll(set, RK + sl, conRoll(data(), .12)))
   function add(t) {
     const g = data(); g.items.unshift(t); g.cnt[t.con]++
-    if (g.items.length > MAX) { const j = g.items.findLastIndex(x => !x.lock && who(x.id) < 0); if (j > 0) g.items.splice(j, 1) }
+    if (g.items.length > MAX) { const j = g.items.findLastIndex(x => !x.lock && !x.gem && who(x.id) < 0); if (j > 0) g.items.splice(j, 1) }
     return t
   }
   // เรียกตอนชนะด่านเนื้อเรื่อง (js/adventure.js finish) · first = ผ่านครั้งแรก
@@ -105,8 +105,14 @@ const Gear = (() => {
     return out.items.length || out.stone ? out : null
   }
 
+  // เกรด S-D: ผลรวมออปชันเทียบช่วงที่สุ่มได้ของชนิดนั้น (บวกเต็ม 3 ค่า = 100% · ลบหนักสุด = 0%) · CRI/SPD นับสองเท่าเพราะค่าสุ่มถูกหารครึ่ง
+  function grade(t) {
+    const D = K[t.k], S = D.raid ? RV : D.ch === 1 ? SET[t.z] : { p: [2 + D.ch + t.z, 4 + D.ch + t.z], q: [2, 3 + (t.z > 0)] }
+    const v = t.op.reduce((a, [s, x]) => a + x * (s === 'CRI' || s === 'SPD' ? 2 : 1), 0), lo = S.p[0] * 1.5 - 2 * S.q[1], hi = 3 * S.p[1], r = (v - lo) / (hi - lo)
+    return r >= .9 ? 'S' : r >= .7 ? 'A' : r >= .45 ? 'B' : r >= .2 ? 'C' : 'D'
+  }
   // ---------- ภาพ ----------
-  const pic = (t, cls = '') => { const k = K[t.k]; return `<i class="ngi c${t.con} ${k.raid ? 'rs' : ''} ${cls}" role=img aria-label="${name(t)} ${CON[t.con]}${t.lv ? ' +' + t.lv : ''}"><b class=s${k.sh} style="background-position:${k.c * 20}% ${t.z * 50}%"></b>${t.lv ? `<s class=lv>+${t.lv}</s>` : ''}</i>` }
+  const pic = (t, cls = '') => { const k = K[t.k]; return `<i class="ngi c${t.con} ${k.raid ? 'rs' : ''} ${cls}" role=img aria-label="${name(t)} ${CON[t.con]}${t.lv ? ' +' + t.lv : ''}"><b class=s${k.sh} style="background-position:${k.c * 20}% ${t.z * 50}%"></b>${t.lv ? `<s class=lv>+${t.lv}</s>` : ''}<u class="gr ${grade(t)}">${grade(t)}</u>${window.Gem?.ok(t) ? Gem.pic(...t.gem) : ''}</i>` }
   const badge = (z, cls = '') => `<i class="rbadge ${cls}" role=img aria-label="ตราเซต${RSET[z].n}" style="background-position:${z * 50}% 0"></i>`
   const ico = (k, cls = '') => `<i class="ngx ${cls}" style="background-position:${k * 20}% 0"></i>`
   const stone = ico(5, 'big')
@@ -115,7 +121,7 @@ const Gear = (() => {
   const sum = l => { const t = {}; for (const s of ST) t[s] = 0; for (const x of l) if (x) for (const [s, v] of all(x)) t[s] += v; return t }
   const cls = v => v > 0 ? 'up' : 'dn'
   const weight = i => { const k = frame().kitQuiet(i, 0)?.values || [], mg = (k[15] || 0) > (k[0] || 0), r = H.heroRole(i), w = { ATK: mg ? .1 : 3, MATK: mg ? 3 : .1, DEF: 1, MDEF: 1, HP: 1.2, SPD: 1.6, CRI: 1.8 }; if (r === 'แทงก์') Object.assign(w, { DEF: 3, MDEF: 2, HP: 2.6, CRI: .8 }); if (r === 'ฮีล' || r === 'ซัพพอร์ต') Object.assign(w, { SPD: 2.6, HP: 1.8, CRI: 1 }); return w }
-  const score = (t, w) => all(t).reduce((a, [s, v]) => a + v * w[s], 0)
+  const score = (t, w) => all(t).reduce((a, [s, v]) => a + v * w[s], 0) + (window.Gem?.ok(t) ? 4 * t.gem[1] : 0)
   function open(i = cur, q = -1, from) {
     if (!open_()) { pop('soon', 'อุปกรณ์', `<div class=soon><b>🔒 เปิดที่ด่าน 1-5</b><p>ของที่เก็บได้ตอนนี้รออยู่ในกระเป๋าแล้ว ${data().items.length} ชิ้น · ถึงหุบผาธาราแล้วจะสวมได้</p><button class=gold onclick="H.map(0)">ไปเนื้อเรื่อง</button></div>`); return }
     const own = playableIds.filter(x => H.st().owned.includes(x)); cur = own.includes(i) ? i : own[0]
@@ -129,7 +135,7 @@ const Gear = (() => {
     const trash = g.items.filter(t => t.con === 0 && !t.lock && who(t.id) < 0 && !t.lv), keep = document.querySelector('#ngp .bag')?.scrollTop || 0
     const cell = t => { const w = who(t.id); return `<button class="${t.id === sel ? 'on' : ''}" data-id="${t.id}" onclick="Gear.pick(${t.id})" title="${name(t)} · ${line(t)}">${pic(t)}${ico(t.con, 'bd')}${t.lock ? '<u class=lk>🔒</u>' : ''}${w >= 0 ? `<em>${heroName(w)}</em>` : ''}</button>` }
     const t = sum(E), has = [...new Set(g.items.map(slot))], sb = setOf(E)
-    pop('gear', 'อุปกรณ์', `<div id=ngp><header><button class=sq onclick="${back || 'home()'}" aria-label="ย้อนกลับ">❮</button><h2>อุปกรณ์</h2><span title="ได้จากบอส 1-10 1-20 1-30 · ลบค่าติดลบได้ 1 ค่า">${ico(5)}หินชำระ <b>${g.stone}</b></span><span title="ดรอปครบ ${PITY} ชิ้นโดยไม่ได้บริสุทธิ์ ชิ้นที่ ${PITY} เป็นบริสุทธิ์แน่นอน">${ico(2)}การันตีบริสุทธิ์ <b>${g.pity}/${PITY}</b></span><span title="แร่ตีบวก เล็ก · กลาง · ใหญ่ ได้จากสะพานนิรันดร์">💠 แร่ <b>${g.ore.join(' · ')}</b></span><button class=hb onclick="Raid.forge(${sel || 0})"><i class="icn icp" style="--u:url(/assets/ui/lob/forge.webp?v=1);width:1.2em"></i> ตีบวก</button><button class=hb onclick="Raid.open()">⚔ Raid Boss</button></header>
+    pop('gear', 'อุปกรณ์', `<div id=ngp><header><button class=sq onclick="${back || 'home()'}" aria-label="ย้อนกลับ">❮</button><h2>อุปกรณ์</h2><span title="ได้จากบอส 1-10 1-20 1-30 · ลบค่าติดลบได้ 1 ค่า">${ico(5)}หินชำระ <b>${g.stone}</b></span><span title="ดรอปครบ ${PITY} ชิ้นโดยไม่ได้บริสุทธิ์ ชิ้นที่ ${PITY} เป็นบริสุทธิ์แน่นอน">${ico(2)}การันตีบริสุทธิ์ <b>${g.pity}/${PITY}</b></span><span title="แร่ตีบวก เล็ก · กลาง · ใหญ่ ได้จากสะพานนิรันดร์">💠 แร่ <b>${g.ore.join(' · ')}</b></span><button class=hb onclick="Raid.forge(${sel || 0})"><i class="icn icp" style="--u:url(/assets/ui/lob/forge.webp?v=1);width:1.2em"></i> ตีบวก</button><button class=hb onclick="Raid.open()">⚔ Raid Boss</button><button class=hb onclick="Gem.open('wear', ${cur}, ${it ? slot(it) : 0})">อัญมณี</button></header>
 <section class="pn bg"><nav>${[['all', 'ทั้งหมด'], ...SLOT.map((n, q) => [String(q), n]).filter(([q]) => has.includes(+q) || E[+q]), ['r', 'ชุดเซต'], ['2', 'บริสุทธิ์']].map(([k, v]) => `<button aria-pressed="${flt === k}" onclick="Gear.filter('${k}')">${v}</button>`).join('')}<button class=r onclick="Gear.trash()" ${trash.length ? '' : 'disabled'}>${armed === 'all' ? `ยืนยันย่อย ${trash.length} ชิ้น` : `ย่อยของร้าว (${trash.length})`}</button></nav><div class=bag>${L.map(cell).join('') || `<p>${g.items.length ? 'ไม่มีของแบบนี้' : 'ยังไม่มีของ ชนะด่านเนื้อเรื่องมีโอกาสดรอป 50%'}</p>`}</div><small>${g.items.length}/${MAX} ชิ้น · เนื้อเรื่องบทที่ 1 ดรอปอาวุธและเสื้อเกราะ · บทที่ 2 ดรอปเสื้อเกราะ หมวก รองเท้า · ชุดเซตทุกช่องได้จาก Raid Boss ${g.conv ? `· ของเก่าจากสะพาน ${g.conv} ชิ้นแปลงเป็นแร่ตีบวกแล้ว` : ''}</small></section>
 <section class="pn dt">${it ? detail(it, E) : '<h3>รายละเอียด</h3><p>แตะไอเทมเพื่อดูค่าบวกและลบ</p>'}<div class=msg role=status>${said}</div></section>
 <section class="pn hr"><h3>${heroName(cur)}</h3><div class=hs>${own.map(h => `<button data-h="${h}" aria-pressed="${h === cur}" onclick="Gear.hero(${h})" aria-label="${heroName(h)}" style="background-image:url(assets/story/faces.webp?v=2);background-size:500% 300%;background-position:${h % 5 * 25}% ${Math.floor(h / 5) * 50}%"></button>`).join('')}</div>
@@ -140,24 +146,24 @@ const Gear = (() => {
   function detail(it, E) {
     const w = who(it.id), old = E[slot(it)], g = data(); let cmp = ''
     if (old && old !== it) { const a = sum([it]), b = sum([old]), d = ST.map(s => [s, a[s] - b[s]]).filter(x => x[1]); cmp = `<p class=cmp>เทียบกับ ${name(old)} ที่ ${heroName(cur)} สวมอยู่: ${d.map(([s, v]) => `<span class=${cls(v)}>${s} ${sg(v)}</span>`).join(' · ') || 'เท่ากัน'}</p>` }
-    return `<div class=hd>${pic(it, 'lg')}<div><h3 class=k${it.con}>${name(it)}${it.lv ? ' +' + it.lv : ''}</h3><small>${ico(it.con)}${CON[it.con]}${it.c ? ' · ชำระแล้ว' : ''} · ${SLOT[slot(it)]}<br>${tier(it)}</small></div></div>
+    return `<div class=hd>${pic(it, 'lg')}<div><h3 class=k${it.con}>${name(it)}${it.lv ? ' +' + it.lv : ''}</h3><small>${ico(it.con)}${CON[it.con]}${it.c ? ' · ชำระแล้ว' : ''} · ${SLOT[slot(it)]} · เกรด ${grade(it)}<br>${tier(it)}</small></div></div>
 <ul><li>${ico(3)}${it.main[0]} <small>ค่าหลัก${it.lv ? ' (ตีบวก)' : ''}</small><b class=up>+${all(it)[0][1]}%</b></li>${all(it).slice(1).map(([s, v], i) => `<li>${ico(v > 0 ? 3 : 4)}${s}${v < 0 ? `<button class=ps onclick="Gear.purify(${i})" ${g.stone ? '' : 'disabled'} title="ใช้หินชำระ 1 ก้อน">${ico(5)}ชำระออก</button>` : ''}<b class=${cls(v)}>${sg(v)}%</b></li>`).join('')}</ul>${cmp}
-${K[it.k].raid ? `<p class=sset>${badge(it.z)}เซต${RSET[it.z].n} · ${RSET[it.z].b.map((b, j) => (j + 1) * 2 + ' ชิ้น ' + b[2] + ' +' + b[1] + '%').join(' · ')}</p>` : ''}<div class=ac><button class="gold wr" onclick="Gear.wear()">${w === cur ? 'ถอดออก' : 'ให้ ' + heroName(cur) + ' สวม'}</button><button onclick="Raid.forge(${it.id})"><i class="icn icp" style="--u:url(/assets/ui/lob/forge.webp?v=1);width:1.2em"></i> ตีบวก${it.lv ? ' (+' + it.lv + ')' : ''}</button><button onclick="Gear.lock()">${it.lock ? 'ปลดล็อก' : 'ล็อก'}</button><button onclick="Gear.scrap()" ${it.lock || w >= 0 ? 'disabled' : ''}>ย่อย</button></div>`
+${K[it.k].raid ? `<p class=sset>${badge(it.z)}เซต${RSET[it.z].n} · ${RSET[it.z].b.map((b, j) => (j + 1) * 2 + ' ชิ้น ' + b[2] + ' +' + b[1] + '%').join(' · ')}</p>` : ''}<p class=gso>${Gem.ok(it) ? Gem.pic(...it.gem) + `<span>${Gem.name(...it.gem)}<br>${Gem.desc(...it.gem)}</span>` : '<i></i><span>ช่องอัญมณีว่าง</span>'}${w >= 0 ? `<button onclick="Gem.open('wear', ${w}, ${slot(it)})">${Gem.ok(it) ? 'เปลี่ยน' : 'ฝัง'}</button>` : ''}</p><div class=ac><button class="gold wr" onclick="Gear.wear()">${w === cur ? 'ถอดออก' : 'ให้ ' + heroName(cur) + ' สวม'}</button><button onclick="Raid.forge(${it.id})"><i class="icn icp" style="--u:url(/assets/ui/lob/forge.webp?v=1);width:1.2em"></i> ตีบวก${it.lv ? ' (+' + it.lv + ')' : ''}</button><button onclick="Gear.lock()">${it.lock ? 'ปลดล็อก' : 'ล็อก'}</button><button onclick="Gear.scrap()" ${it.lock || w >= 0 ? 'disabled' : ''}>ย่อย</button></div>`
   }
   const done = (m, snd = 'ui_click') => { said = m; armed = ''; H.save(); sfxPlay(snd); try { frame().render?.() } catch {} draw() }
   const put = (h, q, id) => { const w = H.st().nw; for (const k in w) w[k] = w[k].map(x => x === id ? 0 : x); w[h] = w[h] || [0, 0, 0, 0, 0, 0]; w[h][q] = id }
   // เซตที่สวม: [[set, จำนวน]] · โบนัสเป็นค่าของ js/studio.js
   const setOf = E => { const c = [0, 0, 0]; for (const t of E) if (t && K[t.k].raid) c[t.z]++; return c.map((n, z) => [z, n]).filter(x => x[1] > 0) }
-  const bonus = i => setOf(worn(i)).flatMap(([z, n]) => RSET[z].b.filter((_, j) => n >= (j + 1) * 2).map(b => [b[0], b[1]]))
+  const bonus = i => [...setOf(worn(i)).flatMap(([z, n]) => RSET[z].b.filter((_, j) => n >= (j + 1) * 2).map(b => [b[0], b[1]])), ...(window.Gem ? Gem.bonus(i) : [])]
   function bestOn(h) { const w = weight(h); let n = 0; for (const q of [0, 1, 2, 3, 4, 5]) { const l = data().items.filter(t => slot(t) === q && (who(t.id) < 0 || who(t.id) === h)).sort((a, b) => score(b, w) - score(a, w)); if (l[0] && who(l[0].id) !== h) { put(h, q, l[0].id); n++ } } return n }
   return {
-    data, worn, stats, drop, pic, stone, name, line, open, isOpen: open_, roll, add, count: () => data().items.length, SET, K, RSET, SLOT, CON, badge, raidPiece, bonus, setOf, tier, all, by, who, slot, ico, save: () => H.save(), redraw: () => document.querySelector('#ngp') && draw(), wornAll: worn,
+    data, worn, stats, grade, drop, pic, stone, name, line, open, isOpen: open_, roll, add, count: () => data().items.length, SET, K, RSET, SLOT, CON, badge, raidPiece, bonus, setOf, tier, all, by, who, slot, ico, save: () => H.save(), redraw: () => document.querySelector('#ngp') && draw(), wornAll: worn,
     pick(id) { sel = id; said = ''; armed = ''; draw() }, filter(k) { flt = k; armed = ''; draw() }, hero(h) { cur = h; said = ''; draw() },
     slotTap(q) { flt = String(q); draw() },
     wear() { const t = by(sel); if (!t) return; if (who(sel) === cur) { H.st().nw[cur][slot(t)] = 0; return done('ถอดแล้ว', 'equip') } put(cur, slot(t), t.id); done(`✓ ${heroName(cur)} สวม ${name(t)} แล้ว`, 'equip') },
     lock() { const t = by(sel); if (t) { t.lock = !t.lock; done(t.lock ? 'ล็อกแล้ว ของชิ้นนี้จะไม่ถูกย่อย' : 'ปลดล็อกแล้ว') } },
-    scrap() { const t = by(sel), g = data(); if (!t || t.lock || who(t.id) >= 0) return; const v = [1, 1, 3][t.con]; g.ore[0] += t.lv | 0; g.items = g.items.filter(x => x !== t); sel = 0; H.addStones(v); done(`ย่อย ${name(t)} แล้ว · หินสุ่มออปชัน +${v}`, 'forge') },
-    trash() { const g = data(), l = g.items.filter(t => t.con === 0 && !t.lock && who(t.id) < 0); if (!l.length) return; if (armed !== 'all') { armed = 'all'; return draw() } g.items = g.items.filter(t => !l.includes(t)); if (!by(sel)) sel = 0; H.addStones(l.length); done(`ย่อย ${l.length} ชิ้น · หินสุ่มออปชัน +${l.length}`, 'forge') },
+    scrap() { const t = by(sel), g = data(); if (!t || t.lock || who(t.id) >= 0) return; const v = [1, 1, 3][t.con]; g.ore[0] += t.lv | 0; Gem.free(t); g.items = g.items.filter(x => x !== t); sel = 0; H.addStones(v); done(`ย่อย ${name(t)} แล้ว · หินสุ่มออปชัน +${v}`, 'forge') },
+    trash() { const g = data(), l = g.items.filter(t => t.con === 0 && !t.lock && who(t.id) < 0); if (!l.length) return; if (armed !== 'all') { armed = 'all'; return draw() } l.forEach(Gem.free); g.items = g.items.filter(t => !l.includes(t)); if (!by(sel)) sel = 0; H.addStones(l.length); done(`ย่อย ${l.length} ชิ้น · หินสุ่มออปชัน +${l.length}`, 'forge') },
     purify(i) { const t = by(sel), g = data(); if (!t || !g.stone || !(t.op[i]?.[1] < 0)) return; g.stone--; const [s, v] = t.op.splice(i, 1)[0]; t.c = 1; done(`ลบ ${s} ${sg(v)}% ออกแล้ว`, 'levelup') },
     best() { const n = bestOn(cur); done(n ? `✓ ${heroName(cur)} สวมใหม่ ${n} ชิ้น` : 'สวมชิ้นที่เหมาะที่สุดอยู่แล้ว', 'equip') },
     bestTeam(list) { let n = 0; for (const h of list) n += bestOn(h); H.save(); return n },

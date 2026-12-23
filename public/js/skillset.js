@@ -177,7 +177,12 @@ function factor(a,u,f,st,multi){return a.el(u,f)*(u.innate?u.innate(u,f,a):1)*ar
 const critK=(a,u)=>[Math.min(100,(u.v[4]||0)+val(a,u,'crit')),((u.v[5]||150)+val(a,u,'critd'))/100]
 // ดาเมจ 1 ครั้งใส่ศัตรู
 function hurtFoe(a,u,f,raw,color,type,crit){let d=Math.max(1,Math.round(raw));if(f.hp<=0)return 0;f.hp=Math.max(0,f.hp-d);a.say(f,d,color,type,crit);return d}
-function strike(a,u,f,rate,st,o={}){if(!u.foe&&has(a,u,'hblind')&&a.rnd()*100<val(a,u,'hblind')){a.say(f,'พลาด','#dfe3ee','');return 0}let [cp,cm]=critK(a,u),crit=o.force||a.rnd()*100<cp,d=stat(a,u,st)*rate/100*factor(a,u,f,st,o.multi)*(crit?cm:1)*(o.k||1),n=hurtFoe(a,u,f,d,o.color,o.type,crit);if(u.v[11]&&n)restore(a,u,n*u.v[11]/100,u,true);return n}
+function strike(a,u,f,rate,st,o={}){if(!u.foe&&has(a,u,'hblind')&&a.rnd()*100<val(a,u,'hblind')){a.say(f,'พลาด','#dfe3ee','');return 0}let [cp,cm]=critK(a,u),crit=o.force||a.rnd()*100<cp,d=stat(a,u,st)*rate/100*factor(a,u,f,st,o.multi)*(crit?cm:1)*(o.k||1),n=hurtFoe(a,u,f,d,o.color,o.type,crit);if(u.gem>=0&&n)gemHit(a,u,f,d,crit);if(u.v[11]&&n)restore(a,u,n*u.v[11]/100,u,true);return n}
+// อัญมณีระดับ 3 (js/gem.js): 0 ไฟทุกครั้งที่ 4 · 5 คริลดคูลดาวน์ · 1 ฟื้นเมื่อ HP ต่ำ (takeHit) · 2 สกิลเพิ่ม SPD · 4 สกิลติดไฟ (gemSkill) · 3 สะท้อนเป็นค่า v[21]
+function gemHit(a,u,f,d,crit){if(u.gem===0){u.gn=(u.gn||0)+1;if(u.gn%4===0&&live(f))hurtFoe(a,u,f,d*.25,'#ff8a3c','burn')}
+ else if(u.gem===5&&crit&&!(u.gt>a.T)&&u.cd.some(c=>c>0)){u.gt=a.T+a.L*.999;{let q=a.L>1?.6:2;u.cd=u.cd.map(c=>Math.max(0,c-q));a.say(u,'CD −'+q+' วิ','#d9a8ff','')}}}
+function gemSkill(a,u,hit){if(u.gem===2){add(a,u,'spd',15,1)}
+ else if(u.gem===4&&hit)for(let [f,sum] of hit)if(live(f)&&sum>0){let d=Math.max(1,Math.round(sum*.06)),o=f.dots?.find(x=>x.kind==='burn');f.dots??=[];if(o){o.dmg=Math.max(o.dmg,d);o.left=Math.max(o.left,3)}else f.dots.push({kind:'burn',dmg:d,left:3})}}
 function restore(a,h,val0,src,quiet){if(!live(h))return 0;if(h.foe&&has(a,h,'wound')){a.say(h,'ฟื้นไม่ได้','#c9a0ff','');return 0}
  let q=Math.round(val0*(quiet?1:1+(src?.v?.[7]||0)/100)*(1+val(a,h,'healup')/100)),get=Math.min(q,h.full-h.hp);h.hp+=get;if(get>0)a.say(h,'+'+get,'#81ffac',quiet?'':'heal')
  let over=q-get;if(!quiet&&over>0&&src?.v?.[23])guard(a,h,over*src.v[23]/100);return get}
@@ -200,10 +205,10 @@ function attack(a,u,s,list,part){let last=!part||part.k===part.n-1,cut=part?part
    if(e.ifShield&&u.shield>0)k*=1+s.w/100;if(e.ifLow&&u.hp<u.full/2)k*=1+s.w/100;if(e.ifAil&&ail(a,f))k*=1+s.w/100;if(e.ifPoison&&poisoned(f))k*=1+s.w/100
    if(e.wake&&f.stop==='sleep'){k*=2;if(last){f.stop=null;f.safe=a.T}}
    if(e.ifBurn&&burning(f))force=true
-   let n=strike(a,u,f,s.r/cut,s.st,{multi:s.multi,k,force,color:s.color,type:s.type==='burn'?'':s.type});sum+=n
+   let n=strike(a,u,f,s.r/cut,s.st,{multi:s.multi,k,force,color:s.color,type:s.type==='burn'?'':s.type});sum+=n;if(u.gem===4){if(!part||part.k===0&&!(u.gm?.has(f)))(u.gm??=new Map()).set(f,0);u.gm?.set(f,(u.gm.get(f)||0)+n)}
    if(e.drain)restore(a,u,n*s.w/100,u,true);if(e.give)restore(a,weak(a.team),n*s.w/100,u)}
   if(last){f.guard=false;afflict(a,u,f,s)}}
- if(last)finishSkill(a,u,s,list)
+ if(last){finishSkill(a,u,s,list);if(u.gem>=0){gemSkill(a,u,u.gm);u.gm=null}}
  return sum}
 // ผลข้างเคียงของผู้ใช้หลังจบท่า
 function finishSkill(a,u,s,list){let e=s.e,B=1+(u.v[22]||0)/100
@@ -226,6 +231,7 @@ function support(a,u,s){let L=allies(a,u,s),e=s.e,B=1+(u.v[22]||0)/100,amount=st
   if(e.mirror){add(a,h,'mirror',Math.round(amount*B),2);a.say(h,'กระจก','#9fd8ff','ward')}
   if(e.cdTeam&&h!==u)h.cd=h.cd.map(c=>Math.max(0,c-e.cdTeam))
   if(e.baton&&h!==u)a.baton?a.baton(h):h.done?h.done=false:h.again=1}
+ if(u.gem===2)gemSkill(a,u)
  if(e.taunt)a.taunt={u,until:a.T+a.L,front:e.taunt==='f'}
  if(e.again)u.again=1
  if(e.cdSelf)u.cd=u.cd.map((c,q)=>q===s.q?c:Math.max(0,c-e.cdSelf))}
@@ -242,6 +248,7 @@ function takeHit(a,f,h,raw){
  if(h.v[21]&&live(f))hurtFoe(a,h,f,raw*h.v[21]/100,'#d5dcea','')
  if(had&&!h.shield&&h.boom){let b=h.boom;h.boom=0;a.say(h,'ระเบิดผลึก!','#e3a6ff','');row(a,true).forEach(x=>hurtFoe(a,h,x,b,'#e3a6ff','wave'))}
  if(!h.hp){let b=val(a,h,'bond');if(b){h.buffs=h.buffs.filter(x=>x.k!=='bond');h.hp=Math.round(h.full*b/100);a.say(h,'ปมผูกพัน','#ffe08a','revive')}}
+ if(h.gem===1&&!h.gu&&live(h)&&h.hp<h.full*.3){h.gu=1;restore(a,h,h.full*.12,null)}
  return d}
 // สถานะที่มอนสเตอร์ใส่ฮีโร่ (ท่าพิเศษ): เลือดไหล, คูลดาวน์ช้า
 function foeAfflict(a,f,h,kind,c){if(!live(h))return false;if(has(a,h,'ward')){h.buffs=h.buffs.filter(b=>b.k!=='ward');a.say(h,'กันสถานะ','#b9ffd9','ward');return false}
