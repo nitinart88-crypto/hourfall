@@ -78,6 +78,8 @@ function area(x1,x2,y1,y2,n,fn){let a=foes().filter(m=>!m.die&&m.x+(m.boss?50:20
 const ATK=[{d:.3,h:.1,m:1,r:74,n:3},{d:.3,h:.1,m:1.15,r:80,n:3},{d:.46,h:.2,m:1.75,r:98,n:5}]
 function attack(){if(P.at||P.hurt>0||P.dead||P.rope)return;const c=P.ct>0?(P.combo+1)%3:0;P.combo=c;P.at={k:'a',c,t:0,d:ATK[c].d,done:0};if(key.l!==key.r)P.f=key.r?1:-1
  fx.push({k:'arc',c,f:P.f,t:0,l:ATK[c].d*.95,ox:P.x,oy:P.y});if(P.s>=0)P.vx=P.f*(c===2?190:95);else if(P.vy>0)P.vy=-60;snd(c===2?'slash':'punch',.4,1+c*.08)}
+// สไลด์: พุ่งสั้น ๆ หลบดาเมจได้ช่วงต้น ยกเลิกท่าตีธรรมดาได้
+const SLIDE=1.1;function slide(){if(P.sl>0||P.dead||P.rope||P.hurt>0||(P.at&&P.at.k!=='a'))return false;if(key.l!==key.r)P.f=key.r?1:-1;P.sl=SLIDE;P.at={k:'sl',t:0,d:.24,done:1};P.inv=Math.max(P.inv,.26);if(P.s<0)P.vy=Math.min(P.vy,0);snd('go',.3,1.2);burst(P.x-P.f*10,P.y-6,8,['#fff','#bfefff'],90);return true}
 function skill(i){const k=SK[i];if(P.cd[i]>0||P.dead||P.rope||P.hurt>0||(P.at&&P.at.k!=='a'))return false;if(P.mp<k.mp){if(!auto)log('MP ไม่พอ');return false}
  P.mp-=k.mp;P.cd[i]=k.cd;const pw=k.m*(1+.18*(S.sk[i]-1));if(key.l!==key.r)P.f=key.r?1:-1
  if(i===0){P.at={k:'s1',t:0,d:.5,pw,done:0};snd('cast',.5)}
@@ -121,15 +123,16 @@ function player(dt){
   if(A.k==='s1'&&!A.done&&A.t>.18){A.done=1;shots.push({k:'needle',x:P.x+P.f*24,y:P.y-30,vx:P.f*430,t:0,l:.62,pw:A.pw,hs:new Map});snd('slash',.5)}
   if(A.k==='s2'){P.vx=P.f*640;P.vy=0;if((A.g=(A.g||0)-dt)<=0){A.g=.028;ghosts.push({x:P.x,y:P.y,f:P.f,fr:59,t:0})}area(P.x-34,P.x+34,P.y-74,P.y+12,12,m=>{if(!A.hs.has(m)){A.hs.add(m);hurtMon(m,A.pw*.5,60);hurtMon(m,A.pw*.5,60,0,{i:1});shake=3}})}
   if(A.k==='s3'&&A.done<5&&A.t>.45+A.done*.11){const i=A.done++;area(P.x-235,P.x+235,P.y-230,P.y+150,14,m=>hurtMon(m,A.pw,i===4?200:0,0,{i}));shake=7;snd('heavy',.5,.8+i*.07);if(i===4)flash=.35}
-  if(A.t>=A.d){if(A.k==='s2')P.vx=P.f*120;if(A.k==='a')P.ct=.4;P.at=null}}
- const busy=P.at&&(P.s>=0||P.at.k!=='a')
+  if(A.t>=A.d){if(A.k==='s2'||A.k==='sl')P.vx=P.f*120;if(A.k==='a')P.ct=.4;P.at=null}}
+ if(A&&A.k==='sl'){P.vx=P.f*560;if(P.s<0)P.vy=Math.min(P.vy,0);if((A.g=(A.g||0)-dt)<=0){A.g=.04;ghosts.push({x:P.x,y:P.y,f:P.f,fr:59,t:0})}}P.sl=Math.max(0,(P.sl||0)-dt)
+ const fast=A&&P.at===A&&(A.k==='s2'?640:A.k==='sl'?560:0),busy=P.at&&(P.s>=0||P.at.k!=='a')
  // เชือก
  if(!P.rope&&!P.at&&!P.dead&&P.hurt<=0&&(key.u||key.d)){const r=ropes.find(r=>Math.abs(r.x-P.x)<14&&(key.u?P.y>r.top+6&&P.y-30<=r.bot+30:P.s===r.a));if(r&&!(key.d&&P.s>=0&&P.s!==r.a)){P.rope=r;P.x=r.x;P.vx=P.vy=0;P.s=-1;P.jumps=0;if(key.d)P.y=r.top+12}}
  if(P.rope){const r=P.rope,v=key.d-key.u;P.y+=v*125*dt;P.ph=(P.ph||0)+Math.abs(v)*dt;if(P.y<=r.top+2){P.y=r.top;P.rope=null;land(r.a)}else if(P.y>=r.bot+4){const y=sy(r.b,P.x);P.y=y;P.rope=null;land(r.b)}return}
- if(P.s>=0){const max=busy?0:dir*172;P.vx+=(max-P.vx)*Math.min(1,dt*(busy?7:dir?13:16));if(A&&A.k==='s2')P.vx=P.f*640
+ if(P.s>=0){const max=busy?0:dir*172;P.vx+=(max-P.vx)*Math.min(1,dt*(busy?7:dir?13:16));if(fast)P.vx=P.f*fast
   P.x=clamp(P.x+P.vx*dt,14,W-14);if(!inX(P.s,P.x,-6)){P.s=-1;P.coy=.09;P.jumps=1;P.vy=0}else P.y=sy(P.s,P.x)}
- else{if(!(A&&A.k==='s2')){P.vx+=(dir*172-P.vx)*Math.min(1,dt*(P.hurt>0?1:6));P.vy=Math.min(520,P.vy+(P.vy<0&&!key.j&&P.jumps<2&&!auto?1500:1000)*dt)}
-  if(A&&A.k==='s2')P.vx=P.f*640;const oy=P.y,ox=P.x;P.x=clamp(P.x+P.vx*dt,14,W-14);P.y+=P.vy*dt
+ else{if(!fast){P.vx+=(dir*172-P.vx)*Math.min(1,dt*(P.hurt>0?1:6));P.vy=Math.min(520,P.vy+(P.vy<0&&!key.j&&P.jumps<2&&!auto?1500:1000)*dt)}
+  if(fast)P.vx=P.f*fast;const oy=P.y,ox=P.x;P.x=clamp(P.x+P.vx*dt,14,W-14);P.y+=P.vy*dt
   if(P.vy>=0){let b=-1,by=1e9;surf.forEach((s,i)=>{if(s.ground||i===P.drop||!inX(i,P.x,-4))return;if(oy<=s.y+.5&&P.y>=s.y&&s.y<by){b=i;by=s.y}});const g=groundY(P.x);if(P.y>=g&&g<by){b=0;by=g}if(b>=0){P.y=by;land(b)}}}
  if(dir&&!P.at)P.f=dir
  if(P.s>=0&&Math.abs(P.vx)>90&&!P.at){P.stp=(P.stp||0)-dt;if(P.stp<=0){P.stp=.21;snd(Math.random()<.5?'step1':'step2',.13)}}
@@ -191,7 +194,7 @@ const TNT=document.createElement('canvas');TNT.width=TNT.height=256
 function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;const K=.31,sX=fr%10*256,sY=(fr/10|0)*256;g.save();g.translate(x,y);g.scale(f*sx,sy);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
  if(im.of){const c=TNT.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,256,256);c.drawImage(im.of,sX,sY,256,256,0,0,256,256);c.globalCompositeOperation='source-in';c.fillStyle=im.c;c.fillRect(0,0,256,256);g.drawImage(TNT,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,sX,sY,256,256,-120*K,-240*K,256*K,256*K);g.restore();g.imageSmoothingEnabled=false}
 function frame(){const A=P.at,q=(a,n,t)=>a+Math.min(n-1,Math.floor(n*t))
- if(P.dead)return 76;if(P.rope)return Math.floor((P.ph||0)*5)&1?75:62;if(A){const t=A.t/A.d;if(A.k==='a')return A.c===2?q(57,8,t):A.c===1?q(40,6,t):q(24,7,t);if(A.k==='s1')return q(36,11,t);if(A.k==='s2')return 59;return q(50,24,t)}
+ if(P.dead)return 76;if(P.rope)return Math.floor((P.ph||0)*5)&1?75:62;if(A){const t=A.t/A.d;if(A.k==='a')return A.c===2?q(57,8,t):A.c===1?q(40,6,t):q(24,7,t);if(A.k==='s1')return q(36,11,t);if(A.k==='s2'||A.k==='sl')return 59;return q(50,24,t)}
  if(P.hurt>0)return 76;if(P.s<0)return P.vy<-120?74:P.vy<60?75:76;if(Math.abs(P.vx)>30)return 14+Math.floor(P.t*13)%8;return Math.floor(P.t*6)%6}
 function star(x,y,r,n,a,c){g.fillStyle=c;g.beginPath();for(let i=0;i<n*2;i++){const q=a+i*Math.PI/n,R=i%2?r*.34:r;g.lineTo(x+Math.cos(q)*R,y+Math.sin(q)*R)}g.closePath();g.fill()}
 function cres(r,w,a0,a1,c){g.fillStyle=c;g.beginPath();const n=18;for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}for(let i=n;i>=0;i--){const t=i/n,a=lerp(a0,a1,t),R=r-w*Math.sin(Math.pow(t,1.5)*Math.PI*.98);g.lineTo(Math.cos(a)*R,Math.sin(a)*R)}g.fill()}
@@ -261,6 +264,7 @@ function ui(){txt('#lv','Lv.'+S.lv);txt('#pow',fmt(power()));txt('#gold',fmt(S.g
  const b=(s,v,m)=>{$(s+' i').style.width=clamp(v/m,0,1)*100+'%';txt(s+' em',fmt(v)+'/'+fmt(m))};b('#hpb',P.hp,mhp());b('#mpb',P.mp,mmp());$('#exp i').style.width=S.exp/need()*100+'%'
  txt('#p1 span',''+S.p[0]);txt('#p2 span',''+S.p[1])
  SK.forEach((k,i)=>{const e=$('#s'+(i+1));e.querySelector('i').style.setProperty('--p',1-P.cd[i]/k.cd);const v=P.cd[i]>0?''+Math.ceil(P.cd[i]):'';const t=e.querySelector('b');if(t.textContent!==v)t.textContent=v;e.classList.toggle('wait',!!v)})
+ $('#slide').classList.toggle('wait',P.sl>0)
  $('#tChar').classList.toggle('dot',[0,1,2].some(i=>S.gold>=cost(i)));$('#tSkill').classList.toggle('dot',S.sp>0)
  const q=QUEST[S.q];if(q){const v=q[1](),d=v>=q[2];txt('#qt',d?'ภารกิจสำเร็จ':'ภารกิจ '+(S.q+1));txt('#qd',d?'แตะเพื่อรับเพชร 20':q[0]+' '+Math.min(v,q[2])+'/'+q[2]);$('#quest').classList.toggle('done',d)}else $('#quest').hidden=true}
 $('#quest').onclick=()=>{const q=QUEST[S.q];if(q&&q[1]()>=q[2]){S.q++;S.gem+=20;S.p[0]+=3;S.p[1]+=3;snd('finish',.4);log('รับเพชร 20 และยาอย่างละ 3 ขวด');ui();save()}}
@@ -269,7 +273,7 @@ const ico=i=>$('#s'+(i+1)+' img').outerHTML
 function panel(v){view=v;let h='';if(v==='char'){const R=[['พลังโจมตี',fmt(atk()),'+5','--x:2;--y:1'],['HP สูงสุด',fmt(mhp()),'+60','--x:1;--y:1'],['โอกาสคริติคอล',(crit()*100).toFixed(1)+'%','+1.5%','--x:6;--y:1']]
  txt('#dt','ตัวละคร');h=`<div id="hero"><img src="../assets/heroes/art-01-kiran.webp" alt=""><div><h2>Kiran</h2><p>ระดับ Rare · เลเวล ${S.lv}</p><p>พลังรวม ${fmt(power())}</p><p>EXP ${fmt(S.exp)} / ${fmt(need())}</p><p>ทอง ${fmt(S.gold)}</p></div></div>`+R.map((r,i)=>{const m=i===2&&S.up[2]>=30;return`<div class="row"><i class="ic" style="${r[3]}"></i><div><b>${r[0]} ${r[1]}</b><small>ครั้งถัดไป ${r[2]} · อัปแล้ว ${S.up[i]} ครั้ง</small></div><button class="buy" data-u="${i}" ${m||S.gold<cost(i)?'disabled':''}>${m?'เต็มแล้ว':'อัปเกรด<br>'+fmt(cost(i))+' ทอง'}</button></div>`}).join('')}
  if(v==='skill'){txt('#dt','สกิล · เหลือ '+S.sp+' แต้ม');h=SK.map((k,i)=>`<div class="row">${ico(i)}<div><b>${k.n} Lv.${S.sk[i]}</b><small>${k.d}<br>ดาเมจ ${Math.round(k.m*(1+.18*(S.sk[i]-1))*100)}%${i===1?'':' ต่อครั้ง'} · MP ${k.mp} · คูลดาวน์ ${k.cd} วิ</small></div><button class="buy" data-s="${i}" ${S.sp<1||S.sk[i]>=10?'disabled':''}>${S.sk[i]>=10?'เต็มแล้ว':'อัปสกิล<br>1 แต้ม'}</button></div>`).join('')}
- if(v==='help'){txt('#dt','วิธีเล่น');const tc=document.documentElement.classList.contains('touch');h=(tc?`<dl><dt>วงกลมซ้าย</dt><dd>เดิน · ดันขึ้นหรือลงเพื่อปีนเชือก</dd><dt>ลูกศรเขียว</dt><dd>กระโดด แตะซ้ำกลางอากาศเพื่อกระโดดสองชั้น</dd><dt>ดาบ</dt><dd>โจมตี กดค้างเพื่อต่อคอมโบ</dd><dt>ดันลง + กระโดด</dt><dd>ลงจากแพลตฟอร์ม</dd><dt>เล่นออโต้</dt><dd>ให้ Kiran สู้เอง</dd></dl>`:`<dl><dt>← →</dt><dd>เดิน วิ่ง (หรือ A D)</dd><dt>เว้นวรรค</dt><dd>กระโดด กดซ้ำกลางอากาศเพื่อกระโดดสองชั้น</dd><dt>↑ ↓</dt><dd>ปีนเชือก · ↓ + กระโดด เพื่อลงจากแพลตฟอร์ม</dd><dt>Z หรือ J</dt><dd>โจมตี กดค้างเพื่อต่อคอมโบ 3 จังหวะ</dd><dt>1 2 3</dt><dd>${SK.map(k=>k.n).join(' · ')}</dd><dt>Q E</dt><dd>ดื่มยาเลือด · ยามานา</dd><dt>F</dt><dd>เปิดหรือปิดเล่นออโต้</dd></dl>`)+`<p style="font-size:14.5px">เกมบันทึกเองในเบราว์เซอร์เครื่องนี้ ความคืบหน้าโหมดนี้แยกจากโหมดอื่น</p><button class="buy" id="reset" style="background:#c93a55;box-shadow:0 3px 0 #8a2238">เริ่มเล่นใหม่ตั้งแต่ต้น</button>`}
+ if(v==='help'){txt('#dt','วิธีเล่น');const tc=document.documentElement.classList.contains('touch');h=(tc?`<dl><dt>วงกลมซ้าย</dt><dd>เดิน · ดันขึ้นหรือลงเพื่อปีนเชือก</dd><dt>ลูกศรเขียว</dt><dd>กระโดด แตะซ้ำกลางอากาศเพื่อกระโดดสองชั้น</dd><dt>ดาบ</dt><dd>โจมตี กดค้างเพื่อต่อคอมโบ</dd><dt>รองเท้าปีก</dt><dd>สไลด์หลบไปข้างหน้า</dd><dt>ดันลง + กระโดด</dt><dd>ลงจากแพลตฟอร์ม</dd><dt>เล่นออโต้</dt><dd>ให้ Kiran สู้เอง</dd></dl>`:`<dl><dt>← →</dt><dd>เดิน วิ่ง</dd><dt>Space</dt><dd>กระโดด กดซ้ำกลางอากาศเพื่อกระโดดสองชั้น</dd><dt>↑ ↓</dt><dd>ปีนเชือก · กด ↓ ค้าง + Space เพื่อโดดลงจากเนิน</dd><dt>Z</dt><dd>โจมตี กดค้างเพื่อต่อคอมโบ 3 จังหวะ</dd><dt>X</dt><dd>สไลด์ พุ่งหลบไปข้างหน้า</dd><dt>A S D</dt><dd>${SK.map(k=>k.n).join(' · ')}</dd><dt>Q E</dt><dd>ดื่มยาเลือด · ยามานา</dd><dt>F</dt><dd>เปิดหรือปิดเล่นออโต้</dd></dl>`)+`<p style="font-size:14.5px">เกมบันทึกเองในเบราว์เซอร์เครื่องนี้ ความคืบหน้าโหมดนี้แยกจากโหมดอื่น</p><button class="buy" id="reset" style="background:#c93a55;box-shadow:0 3px 0 #8a2238">เริ่มเล่นใหม่ตั้งแต่ต้น</button>`}
  $('#db').innerHTML=h;if(!dlg.open)dlg.showModal();paused=true;Object.keys(key).forEach(k=>key[k]=0)}
 $('#db').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.u){const i=+b.dataset.u,c=cost(i);if(S.gold>=c){S.gold-=c;S.up[i]++;if(i===1)P.hp+=60;snd('finish',.3,1.3)}}if(b.dataset.s){const i=+b.dataset.s;if(S.sp>0){S.sp--;S.sk[i]++;snd('cast',.4)}}
  if(b.id==='reset'){if(b.dataset.ok){S=fresh();P.hp=mhp();P.mp=mmp();P.x=260;P.y=700;P.s=0;P.rope=null;P.at=null;P.vx=P.vy=0;boss=null;mons=[];drops=[];shots=[];fill();save();ui();$('#quest').hidden=false;dlg.close()}else{b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบข้อมูลเดิม'}return}
@@ -279,19 +283,19 @@ $('#tChar').onclick=()=>panel('char');$('#tSkill').onclick=()=>panel('skill');$(
 $('#snd').onclick=()=>{mute=!mute;$('#snd').classList.toggle('off',mute);bgm()}
 const leave=()=>{save();$('#bgm').pause();parent.postMessage('garden:exit',location.origin)};if(parent===window)$('#exit').hidden=true;else{$('#exit').onclick=leave;$('#leave').onclick=leave}
 const setAuto=v=>{auto=v;plan=null;T=null;Object.keys(key).forEach(k=>key[k]=0);$('#auto').classList.toggle('on',v);$('#auto').setAttribute('aria-pressed',v);txt('#auto span',v?'ออโต้ เปิด':'เล่นออโต้')};$('#auto').onclick=()=>setAuto(!auto)
-const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',AltLeft:'j',KeyX:'j',KeyZ:'a',KeyJ:'a'}
-addEventListener('keydown',e=>{if(!run||dlg.open)return;const k=KM[e.code];if(k){e.preventDefault();if(auto)setAuto(false);if(!key[k]){key[k]=1;if(k==='j')jump();if(k==='a')attack()}return}if(e.repeat)return
- const i=['Digit1','Digit2','Digit3'].indexOf(e.code);if(i>=0)skill(i);if(e.code==='KeyQ')potion(0);if(e.code==='KeyE')potion(1);if(e.code==='KeyF')setAuto(!auto)})
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'j',KeyZ:'a'}
+addEventListener('keydown',e=>{if(!run||dlg.open||e.ctrlKey||e.metaKey)return;const k=KM[e.code];if(k){e.preventDefault();if(auto)setAuto(false);if(!key[k]){key[k]=1;if(k==='j')jump();if(k==='a')attack()}return}if(e.repeat)return
+ const i={KeyA:0,KeyS:1,KeyD:2,Digit1:0,Digit2:1,Digit3:2}[e.code];if(i>=0)skill(i);if(e.code==='KeyX'){man();slide()}if(e.code==='KeyQ')potion(0);if(e.code==='KeyE')potion(1);if(e.code==='KeyF')setAuto(!auto)})
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=0})
 addEventListener('blur',()=>{if(!auto)Object.keys(key).forEach(k=>key[k]=0)})
 const hold=(s,dn,up)=>{const e=$(s);e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch(x){}e.classList.add('dn');dn()});for(const t of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(t,()=>{e.classList.remove('dn');up&&up()})}
 const man=()=>{if(auto)setAuto(false)}
-hold('#jump',()=>{man();key.j=1;jump()},()=>key.j=0);hold('#hit',()=>{man();key.a=1;attack()},()=>key.a=0);[0,1,2].forEach(i=>hold('#s'+(i+1),()=>skill(i)));hold('#p1',()=>potion(0));hold('#p2',()=>potion(1))
+hold('#jump',()=>{man();key.j=1;jump()},()=>key.j=0);hold('#slide',()=>{man();slide()});hold('#hit',()=>{man();key.a=1;attack()},()=>key.a=0);[0,1,2].forEach(i=>hold('#s'+(i+1),()=>skill(i)));hold('#p1',()=>potion(0));hold('#p2',()=>potion(1))
 const pad=$('#pad'),nub=$('#pad i');let pid=null
 const pm=e=>{if(e.pointerId!==pid)return;const r=pad.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/R,y=(e.clientY-r.top-R)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}nub.style.transform=`translate(${x*R*.55}px,${y*R*.55}px)`;key.l=x<-.28?1:0;key.r=x>.28?1:0;key.u=y<-.5?1:0;key.d=y>.5?1:0}
 pad.addEventListener('pointerdown',e=>{man();pid=e.pointerId;try{pad.setPointerCapture(pid)}catch(x){}pm(e)});pad.addEventListener('pointermove',pm);for(const t of['pointerup','pointercancel'])pad.addEventListener(t,()=>{pid=null;nub.style.transform='';if(!auto)key.l=key.r=key.u=key.d=0})
-const touch=()=>{document.documentElement.classList.add('touch');$('#hint').textContent='วงกลมซ้ายเดิน · ปุ่มขวาโจมตีและกระโดด'}
-$('#hint').textContent='← → เดิน · เว้นวรรค กระโดด · Z โจมตี · 1 2 3 สกิล · F ออโต้';if(matchMedia('(pointer:coarse)').matches)touch();else addEventListener('touchstart',touch,{once:true})
+const touch=()=>{document.documentElement.classList.add('touch');$('#hint').textContent='วงกลมซ้ายเดิน · ปุ่มขวาโจมตี กระโดด และสไลด์'}
+$('#hint').textContent='← → เดิน · Space กระโดด · Z โจมตี · X สไลด์ · A S D สกิล · F ออโต้';if(matchMedia('(pointer:coarse)').matches)touch();else addEventListener('touchstart',touch,{once:true})
 document.addEventListener('contextmenu',e=>e.preventDefault())
 document.addEventListener('visibilitychange',()=>{bgm2();last=performance.now()});const bgm2=()=>{if(run)bgm()}
 for(const s of['#me','#stage','#top','#mid','#pots','#act','#log','#exp'])$(s).style.visibility='hidden'
