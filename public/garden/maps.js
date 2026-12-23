@@ -153,6 +153,6 @@ function panel(k){pn=k;mz.hidden=!k;mz.replaceChildren();if(!k)return;const el=(
   for(const o of L.slice(0,20)){const r=el('div','r');r.innerHTML=fc(o.h);r.append(el('b','','Lv.'+o.l+' '+o.n));r.append(mate(o)?el('em','','ในปาร์ตี้'):btn('ชวน',()=>{if(party()>=4)return;if(!P.c)setParty(Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join(''));put({v:[o.id,P.c,++seq]});panel('');Game.ban('ส่งคำชวนแล้ว','รอ '+o.n+' ตอบรับ',-1)}));mz.append(r)}if(P.c)mz.append(btn('ออกจากปาร์ตี้',()=>{setParty('');panel('')}))}
  if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +10% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
 $('#m4').onclick=out;addEventListener('pagehide',part);window.gdClose=part
-S.hook.boot=world
+S.hook.boot=world;if(S.ready)world()
 window.MAPS={M,D,go,out,get gh(){return gh},get net(){return net},get ch(){return ch},get lv(){return lv},set lv(v){lv=v},gates,world,spawn,panel}
 }
