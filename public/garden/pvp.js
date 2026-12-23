@@ -755,7 +755,7 @@ S.hook.ban=(a,b,t)=>{const d=document.createElement('div');d.className=t<0?'':'k
 S.hook.end=()=>{Net.over();beep('finish',.8);S.hook.ban('หมดเวลา!','',-1);hud();clear();setTimeout(()=>{if(scr==='hud')result()},1500)}
 
 // ---- 05 ผล ----
-function result(){const{w,mvp,tie}=Game.result(),H=f=>f.heal>=1?`<span class="hl">${fmt(f.heal)}</span>`:'<span>0</span>'
+function result(){const{w,mvp,tie}=Game.result();window.gardenWin?.('pvp',S.me&&S.me.team===w?'win':'lose');const H=f=>f.heal>=1?`<span class="hl">${fmt(f.heal)}</span>`:'<span>0</span>'
  const L=$('#rl');L.className='pan w'+w;L.innerHTML=`<h2>${TN[w]}ชนะ!</h2><div class="rd">${fc(mvp.h)}</div><div class="mv"><span class="n">MVP</span></div><div class="w n">${mvp.d.name}</div><div class="s n"><i>${S.score[0]}</i>:<i>${S.score[1]}</i></div>${tie?'<div class="t">คะแนนเท่ากัน ตัดสินด้วย HP ที่เหลือ</div>':''}`
  $('#rr').innerHTML=`<div class="rw">${['ผู้เล่น','สังหาร','ตาย','ช่วยฆ่า','ดาเมจ','ฮีล+โล่'].map(t=>`<span>${t}</span>`).join('')}</div>`+S.F.map(f=>`<div class="rw n a${f.team} ${f===mvp?'mvp':''}"><span class="q">${fc(f.h)}${f.d.name}${f===S.me?'<small>คุณ</small>':f.nick?'<small class="o"></small>':''}</span><span>${f.k}</span><span>${f.de}</span><span>${f.a}</span><span>${fmt(f.dmg)}</span>${H(f)}</div>`).join('');{const q=$$('#rr .rw');S.F.forEach((f,i)=>{const e=q[i+1].querySelector('small.o');if(e)e.textContent=f.nick})}tx($('#rh'),Net.role?'ออกจากห้อง':'กลับหน้าหลัก');tx($('#ra'),Net.role?'กลับห้อง':'เล่นอีกครั้ง');show('res')}
 $('#ra').onclick=()=>{beep('go',.5);if(Net.role){Net.lobby();show('room')}else show('find')};$('#rh').onclick=()=>{beep('tick',.5);if(Net.role)Net.leave();else show('team')}

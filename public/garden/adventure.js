@@ -71,7 +71,7 @@ function kill(m){m.die=.001;m.vy=-150;if(m.boss)return winBoss(m)
  S.kills++;S.qk++;const e=Math.round(9*Math.pow(1.3,S.stage)*rnd(.9,1.1)),g=Math.round(7*Math.pow(1.35,S.stage)*rnd(.8,1.3));gain(e);log('ได้ EXP +'+e)
  for(let i=0;i<3;i++)drops.push({k:0,v:g/3,x:m.x,y:m.y-20,vx:rnd(-70,70),vy:rnd(-230,-150),t:0})
  const r=Math.random();if(r<.05)drops.push({k:1,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0});else if(r<.13)drops.push({k:r<.1?2:3,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0})
- burst(m.x,m.y-24,10,['#fff','#bfe9ff','#ffd3e6'],90);if(S.kills===NEED&&!boss){msg('บอสพร้อมแล้ว!','กดปุ่มท้าบอสด้านบน');snd('go',.6)}ui()}
+ burst(m.x,m.y-24,10,['#fff','#bfe9ff','#ffd3e6'],90);if(S.kills===NEED&&!boss){window.gardenWin?.('solo','stage');msg('บอสพร้อมแล้ว!','กดปุ่มท้าบอสด้านบน');snd('go',.6)}ui()}
 function gain(e){S.exp+=e;let up=0;while(S.exp>=need()){S.exp-=need();S.lv++;S.sp++;up=1}if(up){P.hp=mhp();P.mp=mmp();fx.push({k:'lv',t:0,l:1.3});msg('เลเวล '+S.lv,'ได้แต้มสกิล 1 แต้ม');snd('finish',.45)}}
 const foes=()=>boss&&!boss.die?[...mons,boss]:mons
 function area(x1,x2,y1,y2,n,fn){let a=foes().filter(m=>!m.die&&m.x+(m.boss?50:20)>x1&&m.x-(m.boss?50:20)<x2&&m.y>y1&&m.y-m.h<y2).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,n);a.forEach(fn);return a.length}
@@ -93,7 +93,7 @@ function startBoss(){if(boss||P.dead)return;if(S.kills<NEED){msg('ยังท�
  mons=[];drops.forEach(d=>d.t=9);const i=stg()[2],hp=Math.round(3600*Math.pow(1.5,S.stage));boss={boss:1,k:i,x:1240,y:700,s:0,f:-1,hp,max:hp,h:128,t:0,hit:0,ang:0,cd:2,act:null,left:75,in:1,die:0}
  P.x=940;P.y=groundY(940);P.s=0;P.rope=null;P.vx=0;P.f=1;P.hp=mhp();P.mp=mmp();snd('roar',.8);shake=8;msg(BOSS[i],'บอสด่าน '+(S.stage+1));ui()}
 function endBoss(){boss=null;shots=[];S.kills=Math.min(S.kills,NEED);fill();ui()}
-function winBoss(b){b.die=.001;shake=14;stop=.25;flash=.6;snd('finish',.7);shots=[];for(let i=0;i<26;i++)drops.push({k:i%9===8?1:0,v:i%9===8?3:14*Math.pow(1.35,S.stage),x:b.x+rnd(-30,30),y:b.y-60,vx:rnd(-190,190),vy:rnd(-380,-180),t:0});gain(Math.round(90*Math.pow(1.3,S.stage)));S.won=Math.max(S.won,S.stage+1);S.kills=0
+function winBoss(b){b.die=.001;shake=14;stop=.25;flash=.6;snd('finish',.7);shots=[];for(let i=0;i<26;i++)drops.push({k:i%9===8?1:0,v:i%9===8?3:14*Math.pow(1.35,S.stage),x:b.x+rnd(-30,30),y:b.y-60,vx:rnd(-190,190),vy:rnd(-380,-180),t:0});gain(Math.round(90*Math.pow(1.3,S.stage)));S.won=Math.max(S.won,S.stage+1);S.kills=0;window.gardenWin?.('solo','boss')
  const last=S.stage===7;if(!last)S.stage++;msg(last?'ผ่านครบ 8 ด่านแล้ว!':'ชนะบอส!',last?'เล่นด่านสุดท้ายซ้ำได้เรื่อย ๆ':'ไปต่อ: '+stg()[0]);save()}
 function bossAI(b,dt){b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.in=Math.max(0,b.in-dt);if(b.die){b.die+=dt;if(b.die>2.2)endBoss();return}b.left-=dt;if(b.left<=0){msg('หมดเวลา','อัปพลังแล้วลองท้าใหม่');endBoss();return}
  if(b.fz>0){b.fz-=dt;return}const pw=26*Math.pow(1.31,S.stage),rage=b.hp<b.max*.45

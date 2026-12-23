@@ -193,7 +193,7 @@ function coSetup(party,me,sk){const B=[0,1,2,3,4].map(i=>party[i%party.length]);
 function coNet(sl,n){coSetup(sl.slice(0,n).map(x=>x.h),-1,null);sl.slice(0,n).forEach((x,i)=>{if(x.sk)S.F[i].sk=x.sk})}
 function monShape(f,k,boss,hp,atk){const fly=!boss&&MFLY.has(k),tp=boss?BOSST[k]??6:fly?2:0;f.h=tp;f.mob=k;f.boss=!!boss;f.d={...HERO[tp],name:boss?BNAME[k]:MNAME[k],hp,atk,pas:['','',''],r:boss?96:fly?230:52,as:boss?1.1:fly?1.5:1.25,hits:1,rg:fly?'r':'m',role:boss?0:1}}
 const stageBan=i=>{const T=STAGE[i];ban('ด่าน '+(i+1)+' · '+T[0],T[3]>=0?'บอส '+BNAME[T[3]]:'ล้มมอนสเตอร์ '+T[2]+' ตัว',-1);snd('go',.6)}
-const clearBan=i=>{ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
+const clearBan=i=>{window.gardenWin?.('coop',STAGE[i][3]>=0?'boss':'stage');ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
 function monDie(o){burst(o.x,o.y-30,o.boss?60:22,['#c79bff','#fff','#ffd05c'],o.boss?320:180);ring(o.x,o.y-30,o.boss?180:70,'#c79bff',.5);snd(o.boss?'down':'light',.5);S.shake=Math.max(S.shake,o.boss?10:2);if(o.boss)ban(o.d.name+' พ่ายแพ้!','',0)}
 // เครื่องเพื่อน: รับสถานะด่านจากเจ้าของห้อง
 function coRecv(v){const c=S.co;if(!c)return;if(v[0]!==c.st){c.st=v[0];stageBan(c.st)}if(v[2]>0&&!(c.clr>0))clearBan(c.st);c.clr=v[2];c.kills=v[1];c.boss=v[3]>=0?S.F[v[3]]||null:null;c.won=v[4];c.lost=v[5]}

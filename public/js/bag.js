@@ -34,7 +34,7 @@ function bagItemsAll() {
   mat('eternal', 'gem', 'หินนิรันดร์', inv.eternal, '<img src="'+itemArt(119)+'" alt="">', 'เสริมหินกาลเวลาทุกสายที่มีอีกสูงสุด 5 ขั้น', [['ไปห้องนาฬิกา', 'H.boxes()']])
   // Monster drops and smelted ores (Forge)
   Object.entries(inv.stock || {}).forEach(([k, c]) => {
-    if (/^m\d$/.test(k)) { const q = +k.slice(1); mat('ore' + k, 'drop', H.oreName(q), c, H.icoOre(q), 'หลอมจากวัตถุดิบมอนสเตอร์ที่โรงตีเหล็ก · การใช้งานจะเพิ่มภายหลัง', [['ไปโรงตีเหล็ก', 'H.smelt(' + q + ')']]) }
+    if (/^m\d$/.test(k)) { const q = +k.slice(1); mat('ore' + k, 'drop', H.oreName(q), c, H.icoOre(q), 'หลอมจากวัตถุดิบมอนสเตอร์ที่โรงตีเหล็ก · ใช้กับกลีบเวลาจากสวนเวลาลอยฟ้าเพื่อทำอัญมณี', [['ทำอัญมณี', 'Gem.kind(' + q + ');Gem.open(\'make\')'], ['ไปโรงตีเหล็ก', 'H.smelt(' + q + ')']]) }
     else { const n = +k; mat('drop' + k, 'drop', H.dropName(n), c, H.icoDrop(n), 'ดรอปจาก' + H.monsters[n - 1] + ' · ใช้หลอมแร่ที่โรงตีเหล็ก', [['ดูในสมุดมอนสเตอร์', 'H.book(' + (n - 1) + ')'], ['ไปโรงตีเหล็ก', 'H.smelt()']]) }
   })
   for (const [k, n] of Object.entries(inv.chests)) {
