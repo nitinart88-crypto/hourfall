@@ -188,12 +188,14 @@ function coSetup(party,me,sk){const B=[0,1,2,3,4].map(i=>party[i%party.length]);
  const tpl=S.F.find(f=>f.team===1);S.F=S.F.filter(f=>f.team===0)
  for(let j=0;j<10;j++){const f={...tpl,j,i:5+j,team:1,dots:[],by:{},hist:[],swh:[],cd:[1e9,1e9,1e9],dead:1e9,mob:null,hp:1,full:1};S.F.push(f)}
  S.F.forEach((f,i)=>f.i=i);for(const f of S.F)if(f.team===0){f.lv=3;f.rv=0;f.down=0}
- if(S.me&&sk)S.me.sk=sk;S.len=1e9;S.co={st:0,kills:0,sp:1.5,spawned:0,clr:0,boss:null,won:0,lost:0,n:party.length};coStage(0)}
+ if(S.me&&sk)S.me.sk=sk;if(me>=0)for(const f of S.F)if(f.team===0)gearUp(f,GG.stat(f.h));S.len=1e9;S.co={st:0,kills:0,sp:1.5,spawned:0,clr:0,boss:null,won:0,lost:0,n:party.length};coStage(0)}
+// ใส่อุปกรณ์สวนให้ฮีโร่ทีมเรา (gear.js) · g = ค่ารวมที่ตรวจเพดานแล้ว
+function gearUp(f,g){if(!g||f.mob!=null)return;f.g=g;f.full=Math.round(f.d.hp*(1+g.hp/100)+g.hf);f.hp=f.full}
 // ศึกออนไลน์: ช่องเรียงตามห้อง (ผู้เล่นก่อน แล้ว AI) ทุกเครื่องได้ลำดับตัวละครตรงกัน
-function coNet(sl,n){coSetup(sl.slice(0,n).map(x=>x.h),-1,null);sl.slice(0,n).forEach((x,i)=>{if(x.sk)S.F[i].sk=x.sk})}
+function coNet(sl,n){coSetup(sl.slice(0,n).map(x=>x.h),-1,null);sl.slice(0,n).forEach((x,i)=>{if(x.sk)S.F[i].sk=x.sk;gearUp(S.F[i],GG.read(x.e))})}
 function monShape(f,k,boss,hp,atk){const fly=!boss&&MFLY.has(k),tp=boss?BOSST[k]??6:fly?2:0;f.h=tp;f.mob=k;f.boss=!!boss;f.d={...HERO[tp],name:boss?BNAME[k]:MNAME[k],hp,atk,pas:['','',''],r:boss?96:fly?230:52,as:boss?1.1:fly?1.5:1.25,hits:1,rg:fly?'r':'m',role:boss?0:1}}
 const stageBan=i=>{const T=STAGE[i];ban('ด่าน '+(i+1)+' · '+T[0],T[3]>=0?'บอส '+BNAME[T[3]]:'ล้มมอนสเตอร์ '+T[2]+' ตัว',-1);snd('go',.6)}
-const clearBan=i=>{window.gardenWin?.('coop',STAGE[i][3]>=0?'boss':'stage');ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
+const clearBan=i=>{window.gardenWin?.('coop',STAGE[i][3]>=0?'boss':'stage');{const b=STAGE[i][3]>=0;GG.dust(b?8:3);if(b||Math.random()<.4)GG.drop(i/STAGE.length,b)};ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
 function monDie(o){burst(o.x,o.y-30,o.boss?60:22,['#c79bff','#fff','#ffd05c'],o.boss?320:180);ring(o.x,o.y-30,o.boss?180:70,'#c79bff',.5);snd(o.boss?'down':'light',.5);S.shake=Math.max(S.shake,o.boss?10:2);if(o.boss)ban(o.d.name+' พ่ายแพ้!','',0)}
 // เครื่องเพื่อน: รับสถานะด่านจากเจ้าของห้อง
 function coRecv(v){const c=S.co;if(!c)return;if(v[0]!==c.st){c.st=v[0];stageBan(c.st)}if(v[2]>0&&!(c.clr>0))clearBan(c.st);c.clr=v[2];c.kills=v[1];c.boss=v[3]>=0?S.F[v[3]]||null:null;c.won=v[4];c.lost=v[5]}
@@ -241,7 +243,8 @@ function shield(o,v,by){if(o.dead)return;const a=Math.min(o.full*.4-o.sh,v);if(a
 function heal(o,v,by){if(o.dead)return;if(pa(by)==='sen')v*=1.2;const q=Math.min(v,o.full-o.hp);o.hp+=q;by.heal+=q;if(q>6)num(o,q,4,0,by)}
 const weak=f=>pals(f).reduce((a,b)=>a.hp/a.full<b.hp/b.full?a:b)
 function hurt(o,v,by,opt={}){if(o.dead||o.inv>0)return 0;const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
- if(!opt.dot){if(o.br>0)v*=RULE.br*(c==='kir'?1.2:1);if(c==='vey'&&o.fz>0)v*=1.3;if(c==='rou'&&o.hp<o.full*.5)v*=1.25;if(c==='tev'&&S.time-by.born<10)v*=1.25;if(c==='sil'&&o.dots.some(d=>d.p))v*=1.25;if(by.buff>0)v*=1.3;if(c==='ore'&&opt.area)v*=1.15;v*=.9+R()*.2;if(R()<RULE.crit){v*=1.5;crit=true}}
+ if(!opt.dot){if(o.br>0)v*=RULE.br*(c==='kir'?1.2:1);if(c==='vey'&&o.fz>0)v*=1.3;if(c==='rou'&&o.hp<o.full*.5)v*=1.25;if(c==='tev'&&S.time-by.born<10)v*=1.25;if(c==='sil'&&o.dots.some(d=>d.p))v*=1.25;if(by.buff>0)v*=1.3;if(c==='ore'&&opt.area)v*=1.15;v*=.9+R()*.2;if(R()<RULE.crit+(by.g?by.g.cr/100:0)){v*=1.5+(by.g?by.g.cd/100:0);crit=true}}
+ if(by.g&&o.mob!=null)v*=1+by.g.atk/100;if(o.g)v*=GG.cut(o.g)
  if(pa(o)==='bro')v*=.88;if(o.bell)v*=.65;if(o.cn>0){o.cs+=v*.6;v*=.4}if(o.th>0&&!opt.dot&&!opt.ln&&by!==o)hurt(by,v*.35,o,{dot:1,ln:1});if(by.dead&&!opt.dot)return 0;if(o.dm&&by.team!==o.team)o.dm.v+=v;if(!opt.ln){const l=S.F.find(p=>p.lk&&p.lk.o===o&&!p.dead&&p!==o);if(l){hurt(l,v*.25,by,{ln:1,dot:1});v*=.75;if(o.dead)return 0}}let q=v;if(o.sh>0){const s=Math.min(o.sh,q);o.sh-=s;q-=s}o.hp-=q;by.dmg+=v;o.by[by.h]=S.time
  num(o,v,opt.dot?3:by.team,crit,by);if(!opt.dot&&opt.kb&&o.s>=0)o.vx=(Math.sign(o.x-by.x)||by.f)*opt.kb
  if(o.hp<=0)die(o,by);return v}
@@ -661,9 +664,9 @@ const draw=()=>A()?.drawRoom?.()
 // ---- ห้อง ----
 const skOk=k=>Array.isArray(k)&&k.length===3&&k.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&SKILL[x[0]]&&[0,1,2].includes(x[1]))&&new Set(k.map(x=>x[0]*3+x[1])).size===3?k.map(x=>[x[0],x[1]]):null
 N.sk=null
-const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==5)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null,sk:skOk(x[2])})}return{st:['lobby','play','end'].includes(r.st)?r.st:'lobby',n:int(r.n,3,5)||3,k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}
+const readRoom=p=>{const r=pr(p).r;if(!r||r.v!==1||!Array.isArray(r.sl)||r.sl.length!==5)return null;const u=new Set,sl=[];for(const x of r.sl){const h=Array.isArray(x)?x[0]:-1;if(!Number.isInteger(h)||!HERO[h]||u.has(h))return null;u.add(h);sl.push({h,p:typeof x[1]==='string'?x[1].slice(0,40):null,sk:skOk(x[2]),e:GG.read(x[3])?x[3]:null})}return{st:['lobby','play','end'].includes(r.st)?r.st:'lobby',n:int(r.n,3,5)||3,k:int(r.k,0,1e9)||0,c:typeof r.c==='string'&&/^[a-z0-9]{4,12}$/.test(r.c)?r.c:'',e:int(r.e,0,1e15)||0,sl}}
 const rooms=()=>peers().filter(p=>!p.sameTab&&p.kind==='viewer').map(p=>({p:p.peer,name:nameOf(p),r:readRoom(p)})).filter(x=>x.r).slice(0,4)
-const pub=()=>{const r=N.room;put({r:{v:1,c:N.code,e:N.ep,st:r.st,k:r.k,n:r.n,sl:r.sl.map(s=>[s.h,s.p||0,s.sk||0])}});draw()}
+const pub=()=>{const r=N.room;put({r:{v:1,c:N.code,e:N.ep,st:r.st,k:r.k,n:r.n,sl:r.sl.map(s=>[s.h,s.p||0,s.sk||0,s.e||0])}});draw()}
 const mine=()=>peers().find(p=>p.sameTab)?.peer||null
 const JC=(()=>{try{const c=new URLSearchParams(location.search).get('room')||'';return/^[a-z0-9]{4,12}$/.test(c)?c:''}catch(e){return''}})()
 N.jc=JC;N.code=(()=>{let c='';try{c=sessionStorage.getItem('hf-room')||''}catch(e){}if(!/^[a-z0-9]{6}$/.test(c)){c=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');try{sessionStorage.setItem('hf-room',c)}catch(e){}}return c})()
@@ -672,15 +675,15 @@ const byCode=c=>{let b=null,m=-1;for(const p of peers()){if(p.sameTab||p.kind!==
 function auto(){if(!N.jc||N.role||N.state!=='ok')return;const p=byCode(N.jc);if(p){N.jc='';join(p)}}
 // ต่อใหม่ได้หมายเลขใหม่: เจ้าของห้องประกาศห้องเดิม เพื่อนขอช่องเดิมคืน
 function again(){const id=mine();if(!id||id===my||!N.role)return;const old=my;my=id;if(N.role==='host'){N.host=id;N.ep=Date.now();for(const x of N.room.sl)if(x.p===old)x.p=id;for(const x of N.room.sl)if(x.p&&x.p!==id&&seen[x.p])seen[x.p].t=now();pub()}else reask(old)}
-function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0,k:N.sk||0},i:inp})}
+function reask(old){const h=N.room.sl[N.slot]?.h??A().me(),s=N.slot;if(N.on){N.on=false;S.remote=false;S.phase='idle'}done.play=0;N.slot=-1;joinT=now();gone=0;put({r:null,g:null,to:N.host,w:{q:++wq,s,h,o:old||0,k:N.sk||0,e:GG.pack(h)},i:inp})}
 function open(){my=mine();if(!my)return;N.jc='';N.ep=Date.now();N.role='host';N.host=my;N.slot=0;seen={};const me=A().me(),o=HERO.map((_,h)=>h).filter(h=>h!==me).sort(()=>Math.random()-.5);N.room={st:'lobby',k:0,n:A().size(),sl:[me,...o.slice(0,4)].map(h=>({h,p:null,sk:null}))};N.room.sl[N.slot].p=my;put({to:null,w:null,i:null});pub()}
-function join(p){my=mine();const q=peer(p),r=q&&readRoom(q);if(!my||!r)return;N.role='guest';N.host=p;N.room=r;N.slot=-1;inp=[0,0,0,0,0,0,0,0,0,0,0];lastI='';gone=0;joinT=now();put({r:null,g:null,to:p,w:{q:++wq,s:-1,h:A().me(),k:N.sk||0},i:inp});draw()}
+function join(p){my=mine();const q=peer(p),r=q&&readRoom(q);if(!my||!r)return;N.role='guest';N.host=p;N.room=r;N.slot=-1;inp=[0,0,0,0,0,0,0,0,0,0,0];lastI='';gone=0;joinT=now();put({r:null,g:null,to:p,w:{q:++wq,s:-1,h:A().me(),k:N.sk||0,e:GG.pack(A().me())},i:inp});draw()}
 function leave(msg){const was=N.role,fight=N.on;N.role='';N.on=false;N.room=null;N.host=null;N.slot=-1;S.remote=false;put({r:null,g:null,to:null,w:null,i:null});if(was)A().netLeft(fight,msg)}
 // เลือกช่องหรือฮีโร่ (s=-1 คือไม่เปลี่ยนช่อง)
-function ask(h){if(N.role==='host'){apply(my,-1,h,N.sk);pub()}else if(N.role==='guest')put({w:{q:++wq,s:-1,h,k:N.sk||0}})}
+function ask(h){if(N.role==='host'){apply(my,-1,h,N.sk,GG.pack(h));pub()}else if(N.role==='guest')put({w:{q:++wq,s:-1,h,k:N.sk||0,e:GG.pack(h)}})}
 function setSize(n){if(N.role!=='host'||N.room.st!=='lobby')return;N.room.n=Math.max(n,N.room.sl.filter(x=>x.p).length);pub()}
-function apply(p,s,h,k){const L=N.room.sl;let c=L.findIndex(x=>x.p===p);if(c<0){c=L.findIndex((x,i)=>!x.p&&(!N.on||i<N.room.n));if(c<0)return;L[c].p=p;if(N.on)hook(S.F[c],p);else L[c].sk=null}
- if(N.room.st!=='lobby')return;L[c].sk=skOk(k);N.room.n=Math.max(N.room.n,L.filter(x=>x.p).length);if(p===my)N.slot=c
+function apply(p,s,h,k,e){const L=N.room.sl;let c=L.findIndex(x=>x.p===p);if(c<0){c=L.findIndex((x,i)=>!x.p&&(!N.on||i<N.room.n));if(c<0)return;L[c].p=p;if(N.on)hook(S.F[c],p);else L[c].sk=null}
+ if(N.room.st!=='lobby')return;L[c].sk=skOk(k);L[c].e=GG.read(e)?e.map(Number):null;N.room.n=Math.max(N.room.n,L.filter(x=>x.p).length);if(p===my)N.slot=c
  if(Number.isInteger(h)&&HERO[h]&&L[c].h!==h){const j=L.findIndex(x=>x.h===h);if(j>=0){if(L[j].p)return;L[j].h=L[c].h}L[c].h=h}
 }
 function free(i){const L=N.room.sl;L[i].p=null;if(N.room.st==='lobby')L[i].sk=null;if(N.on){const f=S.F[i];f.ctl=null;f.net=null;f.nick=''}}
@@ -689,7 +692,7 @@ function change(c){if(U){const ids=c.peers.map(p=>p.by).filter(b=>b&&!(b in name
  auto();if(N.role==='host')hostPeers();else if(N.role==='guest')guestPeers();if(c.joined.length||c.left.length||!N.on)draw()}
 function hostPeers(){const L=N.room.sl,P=peers(),t=now();let d=false
  for(const p of P){const q=pr(p);if(p.sameTab||p.kind!=='viewer'||q.to!==my)continue;const s=seen[p.peer]||(seen[p.peer]={q:-1});s.t=t
-  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(p.peer,q.w.s,q.w.h,q.w.k);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
+  if(q.w&&Number.isInteger(q.w.q)&&q.w.q!==s.q){s.q=q.w.q;{const o=q.w.o,z=typeof o==='string'&&o!==my?L.findIndex(x=>x.p===o):-1;if(z>=0){const c=L.findIndex(x=>x.p===p.peer);if(c>=0&&c!==z)free(c);L[z].p=p.peer;if(N.on)hook(S.F[z],p.peer)}}apply(p.peer,q.w.s,q.w.h,q.w.k,q.w.e);d=true}const i=L.findIndex(x=>x.p===p.peer);if(N.on&&i>=0)feed(S.F[i],q.i)}
  for(let i=0;i<5;i++){const p=L[i].p;if(!p||p===my)continue;const q=peer(p);if(q&&pr(q).to===my)continue;if(q&&t-(seen[p]?.t||0)>3000||t-(seen[p]?.t||0)>8000){free(i);delete seen[p];d=true}}
  if(d)pub()}
 function guestPeers(){const nh=N.room?.c&&byCode(N.room.c);if(nh&&nh!==N.host){N.host=nh;reask();return}const q=peer(N.host),r=q&&readRoom(q);if(!r){if(!gone)gone=now();return}gone=0;const o=N.room;N.room=r;const s=r.sl.findIndex(x=>x.p===my);if(s>=0){if(N.on&&s!==N.slot)done.play=0;N.slot=s}
@@ -702,7 +705,7 @@ function guestPeers(){const nh=N.room?.c&&byCode(N.room.c);if(nh&&nh!==N.host){N
 function balance(){if(N.role!=='host'||N.room.st!=='lobby')return;const L=N.room.sl,q=L.map(x=>x.p?x.h:null),[a,b]=Game.even(q.slice(0,5),q.slice(5));[...a,...b].forEach((h,i)=>L[i].h=h);pub()}
 function start(){const r=N.room;if(N.role!=='host'||r.st!=='lobby')return;r.sl=[...r.sl.filter(x=>x.p),...r.sl.filter(x=>!x.p)];N.slot=r.sl.findIndex(x=>x.p===my);r.k++;begin();A().netFight()}
 function hook(f,p){f.ctl={dir:0,down:false,atk:false};f.net={p,c:null,ack:0,q:[]};f.nick=nameOf(p)}
-function begin(){const r=N.room;r.st='play';N.on=true;evs=[];evN=0;Game.coNet(r.sl,r.n);r.sl.forEach((x,i)=>{const f=S.F[i];if(x.p===my){S.me=f;f.ctl=S.input;f.cd=[.5,1,1.5];f.nick=nameOf(my)}else if(x.p)hook(f,x.p)});S.phase='count';pub();hostPeers()}
+function begin(){const r=N.room;r.st='play';N.on=true;evs=[];evN=0;r.sl.forEach(x=>{if(!x.p||x.p===my)x.e=GG.pack(x.h)});Game.coNet(r.sl,r.n);r.sl.forEach((x,i)=>{const f=S.F[i];if(x.p===my){S.me=f;f.ctl=S.input;f.cd=[.5,1,1.5];f.nick=nameOf(my)}else if(x.p)hook(f,x.p)});S.phase='count';pub();hostPeers()}
 // ปุ่มของเพื่อน: [ลำดับ, ทิศ, ลง, ตี, นับกระโดด, นับลงแท่น, นับสกิล1, นับสกิล2, ให้ AI เล่น]
 function feed(f,i){const n=f.net;if(!n||!Array.isArray(i)||i.length<11)return;i=i.slice(0,11).map(v=>Number.isFinite(v)?v|0:0);if(i[8]){f.ctl=null}else if(!f.ctl)f.ctl={dir:0,down:false,atk:false};if(f.ctl){f.ctl.dir=Math.sign(i[1]);f.ctl.down=!!i[2];f.ctl.atk=!!i[3]}
  if(n.c&&f.ctl){const d=k=>Math.min(2,Math.max(0,i[k]-n.c[k]));for(let k=d(5);k>0;k=0)Game.jumpMe(f,true);for(let k=d(4);k>0;k--)Game.jumpMe(f,false);[6,7,9,10].forEach((x,k)=>{if(d(x))n.q.push([k,now()+350])})}n.c=i;n.ack=i[0]}
@@ -1043,11 +1046,13 @@ function drawMon(f,fy){const B=f.boss,b=B?BB[f.mob]:MB[f.mob],im=B?IM.b:IM.m,fly
 
 // ======== ผจญภัยร่วมทีม: หน้าเลือกฮีโร่ ดราฟสกิล และผลลัพธ์ ========
 const CO={n:3,me:0,pool:[],pick:[]}
+// หน้าอุปกรณ์สวน: ค่าพื้นฐานของฮีโร่ในโหมดนี้
+const coGear=done=>{beep('tick',.4);GG.open(CO.me,{snd:n=>beep(n==='finish'?'finish':'tick',.4),base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:RULE_CR*100,cd:150}),done})},RULE_CR=.12
 function coShow(step){CO.step=step;const b=$('#co .cb')
  if(step==='hero'){b.innerHTML=`<h2>เลือกฮีโร่ของคุณ <button class="nhi">ดูข้อมูล ${HERO[CO.me].name}</button></h2><div class="cg">${ORD.map(h=>`<button class="ch ${h===CO.me?'on':''}" data-h="${h}">${fc(h)}<b>${HERO[h].name}</b></button>`).join('')}</div>
-  <div class="cn"><span>ขนาดทีม</span>${[3,4,5].map(n=>`<button class="cz ${n===CO.n?'on':''}" data-n="${n}">${n} คน</button>`).join('')}</div><div class="cbt"><button class="bt s cfr">เล่นกับเพื่อน</button><button class="bt cgo">เล่นกับ AI</button></div>`
+  <div class="cn"><span>ขนาดทีม</span>${[3,4,5].map(n=>`<button class="cz ${n===CO.n?'on':''}" data-n="${n}">${n} คน</button>`).join('')}</div><div class="cbt"><button class="bt s cge">อุปกรณ์</button><button class="bt s cfr">เล่นกับเพื่อน</button><button class="bt cgo">เล่นกับ AI</button></div>`
   b.querySelector('.nhi').onclick=()=>{beep('tick',.4);heroInfo(CO.me,{draft:1,cur:()=>CO.me,use:h=>{CO.me=h;coShow('hero')}})}
-  b.querySelector('.cfr').onclick=()=>{beep('go',.4);audio();CO.note='';coShow(Net.role?'room':'net')}
+  b.querySelector('.cge').onclick=()=>coGear(()=>coShow('hero'));b.querySelector('.cfr').onclick=()=>{beep('go',.4);audio();CO.note='';coShow(Net.role?'room':'net')}
   b.querySelectorAll('.ch').forEach(e=>e.onclick=()=>{beep('tick',.4);CO.me=+e.dataset.h;coShow('hero')});b.querySelectorAll('.cz').forEach(e=>e.onclick=()=>{beep('tick',.4);CO.n=+e.dataset.n;coShow('hero')})
   b.querySelector('.cgo').onclick=()=>{beep('go',.5);const all=[];for(let h=0;h<15;h++)for(let i=0;i<3;i++)all.push([h,i]);CO.pool=shufl(all).slice(0,6);CO.pick=[];coShow('draft')}}
  if(step==='net')coNetUi(b);if(step==='room'){CO.sig='';coDraw()}
@@ -1070,7 +1075,7 @@ function coDraw(){if(CO.step==='net'&&Net.role){newPool();CO.pane='hero';CO.step
  const lob=r.st==='lobby',kn=['A','S','D'],ready=!!mine?.sk
  b.innerHTML=`<div class="nr"><div class="np"><div class="nq"><b class="nt">ทีมของเรา ${P.length}/${r.n}</b><input id="cn2" maxlength="12" placeholder="ใส่ชื่อของคุณ" aria-label="ชื่อที่เพื่อนเห็น" autocomplete="off"></div>${L.map((x,i)=>`<div class="ns ${x.p===id?'me':''} ${x.p?'':'ai'}">${fc(x.h)}<div><b>${HERO[x.h].name}</b><small data-i="${i}"></small></div><span class="nk">${x.sk?x.sk.map(([h,j])=>`<i class="si" style="--k:${h*3+j}"></i>`).join(''):x.p?'<em>กำลังเลือก</em>':''}</span></div>`).join('')}${host?`<div class="cn"><span>ขนาดทีม</span>${[3,4,5].map(n=>`<button class="cz ${n===r.n?'on':''}" data-n="${n}" ${n<P.length?'disabled':''}>${n}</button>`).join('')}</div>`:''}</div>
  <div class="nx">${!lob?'<h2>ห้องกำลังลุยด่านอยู่</h2><p class="ct">รอสักครู่</p>':ready?`<h2>พร้อมแล้ว!</h2><p class="ct">${host?'กด “เริ่มลุย” ได้เลย หรือรอเพื่อนให้ครบก่อน':'รอเจ้าของห้องกดเริ่ม'}</p><div class="nk big">${mine.sk.map(([h,j],i)=>`<div><i class="si" style="--k:${h*3+j}"></i><b>${kn[i]} · ${SKILL[h][j].n}</b></div>`).join('')}</div><button class="cz ned">เปลี่ยนฮีโร่หรือสกิล</button>`:CO.pane==='hero'?`<h2>1. เลือกฮีโร่ <button class="nhi">ดูข้อมูล ${HERO[CO.me].name}</button></h2><div class="cg g5">${ORD.map(h=>{const o=r.sl.find(x=>x.h===h&&x.p&&x.p!==id);return`<button class="ch ${h===CO.me?'on':''}" data-h="${h}" ${o?'disabled':''}>${fc(h)}<b>${HERO[h].name}</b></button>`}).join('')}</div>`:`<h2>2. เลือกสกิล 3 จาก 6</h2><div class="cd d2">${CO.pool.map(([h,i],k)=>{const sk=SKILL[h][i],p=CO.pick.indexOf(k);return`<button class="ck ${p>=0?'on':''}" data-k="${k}"><i class="si" style="--k:${h*3+i}"></i><b>${sk.n}</b><small>${HERO[h].name} · ${sk.t} · CD ${sk.cd} วิ</small><span>${sk.d}</span>${p>=0?`<kbd>${kn[p]}</kbd>`:''}</button>`}).join('')}</div>`}</div></div>
- <div class="cbt"><button class="bt s nlv">ออกจากห้อง</button>${host?'<button class="bt s niv">ส่งลิงก์ชวนเพื่อน</button>':''}${lob&&!ready?`<button class="bt nnx" ${CO.pane==='draft'&&CO.pick.length<3?'disabled':''}>${CO.pane==='hero'?'ต่อไป · ดราฟสกิล':'ยืนยันสกิล'}</button>`:''}${host&&lob&&ready?`<button class="bt nst2">เริ่มลุย (พร้อม ${rd}/${P.length})</button>`:''}</div>`
+ <div class="cbt"><button class="bt s nlv">ออกจากห้อง</button>${lob?'<button class="bt s ngr">อุปกรณ์</button>':''}${host?'<button class="bt s niv">ส่งลิงก์ชวนเพื่อน</button>':''}${lob&&!ready?`<button class="bt nnx" ${CO.pane==='draft'&&CO.pick.length<3?'disabled':''}>${CO.pane==='hero'?'ต่อไป · ดราฟสกิล':'ยืนยันสกิล'}</button>`:''}${host&&lob&&ready?`<button class="bt nst2">เริ่มลุย (พร้อม ${rd}/${P.length})</button>`:''}</div>`
  b.querySelectorAll('.ns small').forEach(e=>{const x=L[+e.dataset.i];e.textContent=x.p?(x.p===id?'คุณ · ':'')+Net.nameOf(x.p):'AI'})
  const on=(q,f)=>b.querySelectorAll(q).forEach(e=>e.onclick=()=>{beep('tick',.4);f(e)})
  {const k=b.querySelector('#cn2');k.value=Net.nick;k.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')k.blur()};k.onblur=()=>{Net.setNick(k.value);save();CO.sig='';setTimeout(coDraw)}}
@@ -1078,7 +1083,7 @@ function coDraw(){if(CO.step==='net'&&Net.role){newPool();CO.pane='hero';CO.step
  on('.np .cz',e=>Net.setSize(+e.dataset.n));on('.nx .ch',e=>{CO.me=+e.dataset.h;Net.ask(CO.me);coDraw()})
  on('.nx .ck',e=>{const k=+e.dataset.k,p=CO.pick.indexOf(k);if(p>=0)CO.pick.splice(p,1);else if(CO.pick.length<3)CO.pick.push(k);coDraw()})
  on('.nnx',()=>{if(CO.pane==='hero'){CO.pane='draft';coDraw();return}if(CO.pick.length<3)return;Net.sk=CO.pick.map(k=>CO.pool[k]);Net.ask(CO.me);coDraw()})
- on('.ned',()=>{Net.sk=null;CO.pane='hero';Net.ask(CO.me);coDraw()});on('.nlv',()=>Net.leave());on('.nst2',()=>{audio();Net.start()})
+ on('.ned',()=>{Net.sk=null;CO.pane='hero';Net.ask(CO.me);coDraw()});on('.nlv',()=>Net.leave());on('.ngr',()=>coGear(()=>{Net.ask(CO.me);CO.sig='';coDraw()}));on('.nst2',()=>{audio();Net.start()})
  on('.niv',async e=>{await $('#ivb').onclick();if(!matchMedia('(pointer:coarse)').matches&&!$('#ivl')){e.textContent='คัดลอกลิงก์แล้ว';setTimeout(()=>e.textContent='ส่งลิงก์ชวนเพื่อน',2500)}})}
 Object.assign(PVP,{drawRoom:coDraw,me:()=>CO.me,size:()=>CO.n,netVs(){},netFight(){menu(false);document.documentElement.classList.add('co');enter()},netLobby(){Net.lobby();newPool();CO.pane='hero';menu(false);S.phase='idle';show('co');coShow('room')},netLeft(f,msg){S.phase='idle';menu(false);Net.sk=null;CO.note=msg||'';show('co');coShow('net')}})
 const shufl=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])

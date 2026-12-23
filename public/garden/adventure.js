@@ -11,7 +11,9 @@ const SK=[{n:'เข็มผ่าเวลา',d:'ปล่อยเข็ม�
 const fresh=()=>({lv:1,exp:0,gold:0,gem:0,stage:0,kills:0,up:[0,0,0],sk:[1,1,1],sp:0,p:[10,10],q:0,qk:0,won:0})
 let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.up)S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const atk=()=>18+S.lv*4+S.up[0]*5,mhp=()=>420+S.lv*45+S.up[1]*60,mmp=()=>150+S.lv*10,crit=()=>.12+S.up[2]*.015,need=()=>Math.round(45*Math.pow(1.22,S.lv-1)),power=()=>atk()*12+mhp()*.8+crit()*900+(S.sk[0]+S.sk[1]+S.sk[2])*40
+// อุปกรณ์สวน (gear.js) คิดทับค่าพื้นฐาน
+let GR=GG.stat(0);const atk0=()=>18+S.lv*4+S.up[0]*5,mhp0=()=>420+S.lv*45+S.up[1]*60,crit0=()=>.12+S.up[2]*.015
+const atk=()=>atk0()*(1+GR.atk/100),mhp=()=>Math.round(mhp0()*(1+GR.hp/100)+GR.hf),mmp=()=>150+S.lv*10,crit=()=>crit0()+GR.cr/100,need=()=>Math.round(45*Math.pow(1.22,S.lv-1)),power=()=>atk()*12+mhp()*.8+crit()*900+(S.sk[0]+S.sk[1]+S.sk[2])*40
 
 // ---- โหลด ----
 const IM={};let AC=null,buf={},raw={},mute=false
@@ -63,13 +65,14 @@ let logN=[];function log(t){const d=document.createElement('div');d.textContent=
 const QUEST=[['ล้มมอนสเตอร์ 15 ตัว',()=>S.qk,15],['อัปพลังโจมตี 2 ครั้ง',()=>S.up[0],2],['ไปให้ถึงเลเวล 4',()=>S.lv,4],['ชนะบอสด่านแรก',()=>S.won,1],['อัปสกิลใดก็ได้ถึง Lv.3',()=>Math.max(...S.sk),3],['ไปให้ถึงด่าน 4',()=>S.stage+1,4],['ไปให้ถึงเลเวล 15',()=>S.lv,15],['ชนะบอสครบ 8 ด่าน',()=>S.won,8]]
 function num(x,y,v,c,crt){nums.push({x:x+rnd(-8,8),y,v:fmt(v),t:0,c,crt})}
 function burst(x,y,n,col,sp=130){for(let i=0;i<n;i++){const a=rnd(0,6.28),q=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-40,t:0,l:rnd(.25,.6),c:col[i%col.length],s:rnd(1.5,4)})}}
-function hurtMon(m,mul,kb=120,up=0,o={}){if(m.die)return;const c=Math.random()<crit(),v=Math.max(1,atk()*mul*rnd(.88,1.12)*(c?1.8:1));m.hp-=v;m.hit=.16;m.ang=6;if(!m.boss){m.kb=Math.sign(m.x-P.x||P.f)*kb;m.f=m.x<P.x?1:-1}
+function hurtMon(m,mul,kb=120,up=0,o={}){if(m.die)return;const c=Math.random()<crit(),v=Math.max(1,atk()*mul*rnd(.88,1.12)*(c?1.8+GR.cd/100:1));m.hp-=v;m.hit=.16;m.ang=6;if(!m.boss){m.kb=Math.sign(m.x-P.x||P.f)*kb;m.f=m.x<P.x?1:-1}
  const hy=m.y-m.h*.55;num(m.x,m.y-m.h-6-(o.i||0)*13,v,c?2:1,c);fx.push({k:'hit',x:m.x+rnd(-9,9),y:hy+rnd(-9,9),t:0,l:.22,a:rnd(0,6),s:c?1.45:1})
  burst(m.x,hy,5,['#fff6c9','#ffd05c','#ff8fd0']);snd(c?'heavy':'light',c?.5:.38)
  if(m.hp<=0)kill(m)}
 function kill(m){m.die=.001;m.vy=-150;if(m.boss)return winBoss(m)
  S.kills++;S.qk++;const e=Math.round(9*Math.pow(1.3,S.stage)*rnd(.9,1.1)),g=Math.round(7*Math.pow(1.35,S.stage)*rnd(.8,1.3));gain(e);log('ได้ EXP +'+e)
  for(let i=0;i<3;i++)drops.push({k:0,v:g/3,x:m.x,y:m.y-20,vx:rnd(-70,70),vy:rnd(-230,-150),t:0})
+ if(Math.random()<.025)GG.drop(S.stage/8);if(Math.random()<.1)GG.dust(1)
  const r=Math.random();if(r<.05)drops.push({k:1,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0});else if(r<.13)drops.push({k:r<.1?2:3,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0})
  burst(m.x,m.y-24,10,['#fff','#bfe9ff','#ffd3e6'],90);if(S.kills===NEED&&!boss){window.gardenWin?.('solo','stage');msg('บอสพร้อมแล้ว!','กดปุ่มท้าบอสด้านบน');snd('go',.6)}ui()}
 function gain(e){S.exp+=e;let up=0;while(S.exp>=need()){S.exp-=need();S.lv++;S.sp++;up=1}if(up){P.hp=mhp();P.mp=mmp();fx.push({k:'lv',t:0,l:1.3});msg('เลเวล '+S.lv,'ได้แต้มสกิล 1 แต้ม');snd('finish',.45)}}
@@ -86,7 +89,7 @@ function skill(i){const k=SK[i];if(P.cd[i]>0||P.dead||P.rope||P.hurt>0||(P.at&&P
  if(i===1){P.at={k:'s2',t:0,d:.3,pw,done:0,hs:new Set};P.inv=.45;P.vy=0;P.rope=null;snd('slash',.5,.85);fx.push({k:'line',x:P.x,y:P.y-30,f:P.f,t:0,l:.4})}
  if(i===2){P.at={k:'s3',t:0,d:1.05,pw,done:0};P.inv=1.2;freeze=1.9;snd('stun',.6);flash=.5;fx.push({k:'dial',x:P.x,y:P.y-34,t:0,l:1.15});foes().forEach(m=>{if(Math.hypot(m.x-P.x,m.y-P.y)<250)m.fz=m.boss?1:2})}
  return true}
-function hurtP(v,x){if(P.inv>0||P.dead)return;v=Math.round(v*rnd(.9,1.1));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);snd('mon',.45);shake=Math.max(shake,4)
+function hurtP(v,x){if(P.inv>0||P.dead)return;v=Math.max(1,Math.round(v*GG.cut(GR)*rnd(.9,1.1)));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);snd('mon',.45);shake=Math.max(shake,4)
  if(P.hp<=0){P.hp=0;P.dead=2.4;P.f=P.x<x?1:-1;snd('defeat',.6);msg('Kiran หมดแรง',boss?'กลับไปฝึกเพิ่มแล้วลองใหม่ได้':'กำลังลุกขึ้นใหม่');}}
 function potion(i){if(P.pcd[i]>0||S.p[i]<=0||P.dead)return;const full=i?P.mp>=mmp():P.hp>=mhp();if(full)return;S.p[i]--;P.pcd[i]=3;if(i)P.mp=Math.min(mmp(),P.mp+mmp()*.5);else{const v=mhp()*.4;P.hp=Math.min(mhp(),P.hp+v);num(P.x,P.y-74,v,4)}snd('heal',.55);burst(P.x,P.y-30,12,i?['#79e2ff','#fff']:['#9dffb0','#fff'],80);ui()}
 
@@ -95,7 +98,7 @@ function startBoss(){if(boss||P.dead)return;if(S.kills<NEED){msg('ยังท�
  mons=[];drops.forEach(d=>d.t=9);const i=stg()[2],hp=Math.round(3600*Math.pow(1.5,S.stage));boss={boss:1,k:i,x:1240,y:700,s:0,f:-1,hp,max:hp,h:128,t:0,hit:0,ang:0,cd:2,act:null,left:75,in:1,die:0}
  P.x=940;P.y=groundY(940);P.s=0;P.rope=null;P.vx=0;P.f=1;P.hp=mhp();P.mp=mmp();snd('roar',.8);shake=8;msg(BOSS[i],'บอสด่าน '+(S.stage+1));ui()}
 function endBoss(){boss=null;shots=[];S.kills=Math.min(S.kills,NEED);fill();ui()}
-function winBoss(b){b.die=.001;shake=14;stop=.25;flash=.6;snd('finish',.7);shots=[];for(let i=0;i<26;i++)drops.push({k:i%9===8?1:0,v:i%9===8?3:14*Math.pow(1.35,S.stage),x:b.x+rnd(-30,30),y:b.y-60,vx:rnd(-190,190),vy:rnd(-380,-180),t:0});gain(Math.round(90*Math.pow(1.3,S.stage)));S.won=Math.max(S.won,S.stage+1);S.kills=0;window.gardenWin?.('solo','boss')
+function winBoss(b){b.die=.001;shake=14;stop=.25;flash=.6;snd('finish',.7);shots=[];for(let i=0;i<26;i++)drops.push({k:i%9===8?1:0,v:i%9===8?3:14*Math.pow(1.35,S.stage),x:b.x+rnd(-30,30),y:b.y-60,vx:rnd(-190,190),vy:rnd(-380,-180),t:0});gain(Math.round(90*Math.pow(1.3,S.stage)));S.won=Math.max(S.won,S.stage+1);S.kills=0;window.gardenWin?.('solo','boss');GG.drop(S.stage/8,1);GG.dust(5)
  const last=S.stage===7;if(!last)S.stage++;msg(last?'ผ่านครบ 8 ด่านแล้ว!':'ชนะบอส!',last?'เล่นด่านสุดท้ายซ้ำได้เรื่อย ๆ':'ไปต่อ: '+stg()[0]);save()}
 function bossAI(b,dt){b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.in=Math.max(0,b.in-dt);if(b.die){b.die+=dt;if(b.die>2.2)endBoss();return}b.left-=dt;if(b.left<=0){msg('หมดเวลา','อัปพลังแล้วลองท้าใหม่');endBoss();return}
  if(b.fz>0){b.fz-=dt;return}const pw=26*Math.pow(1.31,S.stage),rage=b.hp<b.max*.45
@@ -264,7 +267,7 @@ function ui(){txt('#lv','Lv.'+S.lv);txt('#pow',fmt(power()));txt('#gold',fmt(S.g
  const b=(s,v,m)=>{$(s+' i').style.width=clamp(v/m,0,1)*100+'%';txt(s+' em',fmt(v)+'/'+fmt(m))};b('#hpb',P.hp,mhp());b('#mpb',P.mp,mmp());$('#exp i').style.width=S.exp/need()*100+'%'
  txt('#p1 span',''+S.p[0]);txt('#p2 span',''+S.p[1])
  SK.forEach((k,i)=>{const e=$('#s'+(i+1));e.querySelector('i').style.setProperty('--p',1-P.cd[i]/k.cd);const v=P.cd[i]>0?''+Math.ceil(P.cd[i]):'';const t=e.querySelector('b');if(t.textContent!==v)t.textContent=v;e.classList.toggle('wait',!!v)})
- $('#slide').classList.toggle('wait',P.sl>0)
+ $('#tGear').classList.toggle('dot',GG.fresh());$('#slide').classList.toggle('wait',P.sl>0)
  $('#tChar').classList.toggle('dot',[0,1,2].some(i=>S.gold>=cost(i)));$('#tSkill').classList.toggle('dot',S.sp>0)
  const q=QUEST[S.q];if(q){const v=q[1](),d=v>=q[2];txt('#qt',d?'ภารกิจสำเร็จ':'ภารกิจ '+(S.q+1));txt('#qd',d?'แตะเพื่อรับเพชร 20':q[0]+' '+Math.min(v,q[2])+'/'+q[2]);$('#quest').classList.toggle('done',d)}else $('#quest').hidden=true}
 $('#quest').onclick=()=>{const q=QUEST[S.q];if(q&&q[1]()>=q[2]){S.q++;S.gem+=20;S.p[0]+=3;S.p[1]+=3;snd('finish',.4);log('รับเพชร 20 และยาอย่างละ 3 ขวด');ui();save()}}
@@ -278,13 +281,14 @@ function panel(v){view=v;let h='';if(v==='char'){const R=[['พลังโจ�
 $('#db').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.u){const i=+b.dataset.u,c=cost(i);if(S.gold>=c){S.gold-=c;S.up[i]++;if(i===1)P.hp+=60;snd('finish',.3,1.3)}}if(b.dataset.s){const i=+b.dataset.s;if(S.sp>0){S.sp--;S.sk[i]++;snd('cast',.4)}}
  if(b.id==='reset'){if(b.dataset.ok){S=fresh();P.hp=mhp();P.mp=mmp();P.x=260;P.y=700;P.s=0;P.rope=null;P.at=null;P.vx=P.vy=0;boss=null;mons=[];drops=[];shots=[];fill();save();ui();$('#quest').hidden=false;dlg.close()}else{b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบข้อมูลเดิม'}return}
  ui();save();panel(view)}
-dlg.addEventListener('close',()=>{paused=!run});$('#dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+dlg.addEventListener('close',()=>{paused=!run||GG.isOpen});$('#dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+const openGear=()=>{paused=true;Object.keys(key).forEach(k=>key[k]=0);GG.open(0,{snd:n=>snd(n==='finish'?'finish':'ui',.35),base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),done(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());paused=!run;ui()}})};$('#tGear').onclick=openGear
 $('#tChar').onclick=()=>panel('char');$('#tSkill').onclick=()=>panel('skill');$('#menu').onclick=()=>panel('help');$('#go').onclick=startBoss
 $('#snd').onclick=()=>{mute=!mute;$('#snd').classList.toggle('off',mute);bgm()}
 const leave=()=>{save();$('#bgm').pause();parent.postMessage('garden:exit',location.origin)};if(parent===window)$('#exit').hidden=true;else{$('#exit').onclick=leave;$('#leave').onclick=leave}
 const setAuto=v=>{auto=v;plan=null;T=null;Object.keys(key).forEach(k=>key[k]=0);$('#auto').classList.toggle('on',v);$('#auto').setAttribute('aria-pressed',v);txt('#auto span',v?'ออโต้ เปิด':'เล่นออโต้')};$('#auto').onclick=()=>setAuto(!auto)
 const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',Space:'j',KeyZ:'a'}
-addEventListener('keydown',e=>{if(!run||dlg.open||e.ctrlKey||e.metaKey)return;const k=KM[e.code];if(k){e.preventDefault();if(auto)setAuto(false);if(!key[k]){key[k]=1;if(k==='j')jump();if(k==='a')attack()}return}if(e.repeat)return
+addEventListener('keydown',e=>{if(!run||dlg.open||GG.isOpen||e.ctrlKey||e.metaKey)return;const k=KM[e.code];if(k){e.preventDefault();if(auto)setAuto(false);if(!key[k]){key[k]=1;if(k==='j')jump();if(k==='a')attack()}return}if(e.repeat)return
  const i={KeyA:0,KeyS:1,KeyD:2,Digit1:0,Digit2:1,Digit3:2}[e.code];if(i>=0)skill(i);if(e.code==='KeyX'){man();slide()}if(e.code==='KeyQ')potion(0);if(e.code==='KeyE')potion(1);if(e.code==='KeyF')setAuto(!auto)})
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)key[k]=0})
 addEventListener('blur',()=>{if(!auto)Object.keys(key).forEach(k=>key[k]=0)})
