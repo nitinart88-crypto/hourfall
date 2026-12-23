@@ -36,7 +36,9 @@ const who=id=>{for(const h in D.wear)if(D.wear[h].includes(id))return+h;return-1
 // ---- เลเวลสวน: ใช้เลเวลเดียวกับผจญภัยเดี่ยว ทุกฮีโร่ได้ 5 แต้มต่อเลเวลไปลงเองแยกกัน ----
 const solo=()=>{try{const o=JSON.parse(localStorage.getItem(SOLO));return o&&o.up?o:null}catch(e){return null}},level=()=>Math.max(1,Math.min(300,solo()?.lv|0||1))
 const ap=h=>D.ap[h]??=[0,0,0,0],apMax=()=>level()*5,apLeft=h=>Math.max(0,apMax()-ap(h).reduce((a,b)=>a+b,0))
-function exp(n){const o=solo()||{lv:1,exp:0,gold:0,gem:0,stage:0,kills:0,up:[0,0,0],sk:[1,1,1],sp:0,p:[10,10],q:0,qk:0,won:0};let up=0;o.exp+=Math.round(n);const need=()=>Math.round(45*Math.pow(1.22,o.lv-1));while(o.exp>=need()){o.exp-=need();o.lv++;o.sp++;up++}try{localStorage.setItem(SOLO,JSON.stringify(o))}catch(e){}return up?o.lv:0}
+// EXP ที่มอนสเตอร์เลเวล L ให้ และ EXP ที่ต้องใช้ขึ้นเลเวล (เล่นถึง 150 ได้จริง)
+const mexp=l=>8+2*l+.06*l*l,need=l=>Math.round((6+2.6*l+.03*l*l)*mexp(l))
+function exp(n){const o=solo()||{lv:1,exp:0,gold:0,gem:0,stage:0,kills:0,up:[0,0,0],sk:[1,1,1],sp:0,p:[10,10],q:0,qk:0,won:0};let up=0;o.exp+=Math.round(n);while(o.lv<300&&o.exp>=need(o.lv)){o.exp-=need(o.lv);o.lv++;o.sp++;up++}try{localStorage.setItem(SOLO,JSON.stringify(o))}catch(e){}return up?o.lv:0}
 // ---- ไอเทม ----
 const val=(s,v)=>INTS.has(s)?Math.round(v):r1(v)
 function roll(k,g){const P=K[k].P,l=[];for(let i=0;i<3;i++){const q=i&&Math.random()<.7?Math.max(0,g-1):g,s=P[R(P.length)];l.push([s,ST[s].f[q]])}return{g,l}}
@@ -145,5 +147,5 @@ function click(e){const b=e.target.closest('button');if(!b||b.disabled)return;co
  draw()}
 load()
 {const s=document.createElement('style');s.id='ggcss';s.textContent=css;document.head.append(s)}
-return{open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
+return{open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,need,mexp,progress:()=>{const o=solo();return[o?.exp||0,need(level())]},level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
 })()

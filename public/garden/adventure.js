@@ -13,7 +13,7 @@ let S=fresh();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.up)S={..
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 // อุปกรณ์สวน (gear.js) คิดทับค่าพื้นฐาน
 let GR=GG.stat(0);const atk0=()=>18+S.lv*4+S.up[0]*5,mhp0=()=>420+S.lv*45+S.up[1]*60,crit0=()=>.12+S.up[2]*.015
-const atk=()=>atk0()*(1+GR.atk/100),mhp=()=>Math.round(mhp0()*(1+GR.hp/100)+GR.hf),mmp=()=>150+S.lv*10,crit=()=>crit0()+GR.cr/100,need=()=>Math.round(45*Math.pow(1.22,S.lv-1)),power=()=>atk()*12+mhp()*.8+crit()*900+(S.sk[0]+S.sk[1]+S.sk[2])*40
+const atk=()=>atk0()*(1+GR.atk/100),mhp=()=>Math.round(mhp0()*(1+GR.hp/100)+GR.hf),mmp=()=>150+S.lv*10,crit=()=>crit0()+GR.cr/100,need=()=>GG.need(S.lv),power=()=>atk()*12+mhp()*.8+crit()*900+(S.sk[0]+S.sk[1]+S.sk[2])*40
 
 // ---- โหลด ----
 const IM={};let AC=null,buf={},raw={},mute=false

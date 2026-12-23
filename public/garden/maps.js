@@ -1,0 +1,158 @@
+// แผนที่โลกสวนเวลาลอยฟ้า: แมพตามช่วงเลเวล เล่นเดี่ยวได้และเห็นผู้เล่นอื่นออนไลน์ในแมพเดียวกัน
+// ใช้ระบบต่อสู้และตัววาดของ coop.js (เปิดด้วย coop.html?map) · มอนสเตอร์เป็นของแต่ละเครื่อง คนอื่นเห็นท่าทางเรา
+// ห้องออนไลน์: map-<แมพ>-<แชนแนล> · presence: n ชื่อ h ฮีโร่ l เลเวล q ปาร์ตี้ m การเคลื่อนไหว c แชตสำเร็จรูป v คำชวน
+if(MAPM){const{S,Game,World,$,$$,tx,fc,si,artUrl,beep}=HFX,{W,surf,groundY,sy}=World,clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a),now=()=>performance.now()
+
+// ---- แมพ: พื้น [x,y] · แท่น [x,y,กว้าง] · pads แท่นสปริง · z มอนสเตอร์ตามโซนซ้ายไปขวา ----
+const G1=['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],G2=['#fff2a6','#e6d65a','#b0b83c','#6f8a36','#3f5a3a'],G3=['#c8ffb0','#6fe08a','#2fa878','#1a6f62','#12474c']
+const M=[
+{n:'ทุ่งซากุระแรกแย้ม',lo:1,hi:10,bg:'pvp/far.webp',z:[1,4,17],d:'ทุ่งหญ้าหน้าสวน ลมอ่อนและมอนสเตอร์ใจดี เหมาะกับการเริ่มต้น',far:'#c98fc4',haze:'#c58cc8',
+ tone:[['#ffc9b4','#a582c8',.66],['#ffcdb4','#bd8ccf',.62],['#ffd0b4','#d59ccb',.58],['#ffd3c4','#e79ad0',.9]],
+ map:{pads:[420,1560,2560],ground:[[0,700],[520,700],[620,650],[1120,650],[1220,700],[1900,700],[2010,650],[2420,650],[2520,700],[3000,700]],
+  surf:[[190,612,250],[560,560,250],[300,478,260],[640,430,260],[900,520,290],[960,385,280],[1270,600,260],[1240,455,300],[1600,560,270],[1520,425,260],[1820,470,260],[2060,545,280],[2120,400,270],[2440,590,250],[2400,455,260],[2690,560,240]],
+  look:{seed:5,grass:G1,tree:[1,1,0],big:[['house',760],['house',2200],['gear',1500]],gap:165,mix:['tree','tree','bush','lamp','fence','flower'],top:['tree','lamp','bush']}}},
+{n:'ลานหอระฆัง',lo:11,hi:20,bg:'../assets/vn/s05.webp',z:[7,8,0],d:'หมู่หอระฆังที่ยังตีบอกเวลา เสียงกังวานปลุกกระดิ่งและเต่าวิหารให้ตื่น',far:'#e9b48c',haze:'#d99a86',
+ tone:[['#ffe0b8','#b98aa8',.62],['#ffe2bc','#c990a4',.58],['#ffe6c4','#dba4a8',.5],['#fff0dc','#f0b4a8',.85]],
+ map:{pads:[250,1190,1930,2760],ground:[[0,650],[420,650],[520,700],[1000,700],[1090,650],[1330,650],[1430,700],[2050,700],[2150,650],[2560,650],[2650,700],[3000,700]],
+  surf:[[120,520,230],[420,585,230],[320,450,250],[640,560,240],[610,420,240],[900,590,220],[980,440,260],[1240,530,250],[1300,380,270],[1540,600,240],[1620,470,250],[1860,560,240],[1900,410,260],[2200,530,240],[2160,385,240],[2440,520,250],[2700,570,230],[2660,425,240]],
+  look:{seed:11,grass:G2,tree:[2,1],big:[['tower',620],['tower',1540],['tower',2380],['bell',1000],['bell',2020]],gap:190,mix:['tree','lamp','fence','bush','bell','flower'],top:['bell','lamp','bush']}}},
+{n:'ป่านกฮูกทอง',lo:21,hi:30,bg:'../assets/vn/s23.webp',z:[5,6,19],d:'ป่าลึกใต้แสงโคม ต้นนาฬิกาทองเป็นรังของนกฮูกที่ไม่เคยหลับ',far:'#3d6a58',haze:'#2f5f58',
+ tone:[['#d8ffd4','#5a9a98',.62],['#d8ffd4','#5fa69c',.6],['#f0ffd8','#86b8a0',.52],['#c8ffe0','#5fa694',.95]],
+ map:{pads:[600,1500,2380],ground:[[0,700],[330,700],[430,650],[760,650],[860,700],[1350,700],[1440,650],[1720,650],[1820,700],[2300,700],[2400,650],[2700,650],[2800,700],[3000,700]],
+  surf:[[80,590,300],[60,450,260],[420,520,330],[390,380,280],[860,565,300],[800,420,320],[1180,540,280],[1210,395,300],[1560,530,320],[1600,390,290],[1960,590,280],[1940,440,320],[2280,520,300],[2300,380,290],[2650,530,300],[2640,385,270]],
+  look:{seed:23,grass:G3,tree:[3,2],big:[['clockTree',900],['clockTree',2050],['clockTree',2860]],gap:150,mix:['tree','tree','tree','shroom','shroom','lamp','bush'],top:['shroom','shroom','tree','lamp']}}},
+...[['สะพานทับทิม','s15'],['วิหารน้ำตกเวลา','s22'],['เหมืองผลึกคราม','s09'],['หอสมุดต้องสาป','s25'],['ทะเลทรายนาฬิกาทราย','s42'],['ทะเลดาวกลับหัว','s36'],['ป้อมศิลาหลอม','s20'],['ป่าหมาป่าจันทรา','s28'],['นครกลไกร้าง','s44'],['หุบเหวคราส','s30'],['บัลลังก์อรุณ','s39'],['ใจกลางนาฬิกา','s50']].map(([n,b],i)=>({n,lo:31+i*10,hi:40+i*10,bg:'../assets/vn/'+b+'.webp',soon:1}))]
+const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=16,ELITE=40,QN=25
+
+// ---- เซฟของโหมดนี้ ----
+const KEY='hf-garden-map';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+D={m:M[D.m]&&!M[D.m].soon?D.m:0,h:HERO[D.h]?D.h:0,q:clamp(D.q|0,0,QN-1),e:clamp(D.e|0,0,ELITE-1),ch:clamp(D.ch|0,0,9)};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+let lv=GG.level(),sel=D.m,cur=-1,open=false;const can=i=>!M[i].soon&&lv>=M[i].lo
+const nick=()=>HFX.Net.nick||'ผู้เล่น'
+
+// ---- หน้าแผนที่โลก ----
+const st=document.createElement('style');st.textContent=`#wm{--m:min(100vw/1500,100dvh/860);font-size:calc(28*var(--m));color:#fff6e0}#wm::before{background-image:url(../assets/vn/s06.webp)!important}#wm::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f1a4a99,#0f1a4a66 40%,#0f1a4acc)}
+#wm>div{position:absolute;z-index:1;left:50%;top:50%;width:calc(1460*var(--m));height:calc(830*var(--m));transform:translate(-50%,-50%)}#wm>div>*{position:absolute}
+#wm h1{margin:0;left:calc(110*var(--m));top:calc(8*var(--m));font-size:calc(44*var(--m));line-height:1.6;color:#ffe9ad;text-shadow:0 2px 4px #0d0830}#wm .wx{left:0;top:0;width:calc(88*var(--m));height:calc(88*var(--m));border-radius:50%;background:#1b1436;border:calc(4*var(--m)) solid #ffcf5c;display:grid;place-items:center}#wm .wx .ic{--s:calc(62*var(--m))}
+#wm .wl{right:0;top:calc(12*var(--m));display:flex;gap:calc(14*var(--m));align-items:center}#wm .wl input{font:inherit;font-size:max(16px,calc(28*var(--m)));width:calc(300*var(--m));height:calc(64*var(--m));padding:0 calc(18*var(--m));border-radius:calc(16*var(--m));border:calc(3*var(--m)) solid #7f6bd0;background:#120d33;color:#fff}#wm .wo{height:calc(64*var(--m));padding:0 calc(20*var(--m));border-radius:calc(16*var(--m));border:calc(3*var(--m)) solid #7f6bd0;background:#1b1436;white-space:nowrap}#wm .wl b{padding:calc(8*var(--m)) calc(22*var(--m));border-radius:calc(16*var(--m));background:#1b1436;border:calc(3*var(--m)) solid #ffcf5c;color:#ffcf5c;white-space:nowrap}
+#wm .wg{left:0;top:calc(108*var(--m));width:calc(1010*var(--m));height:calc(590*var(--m));border-radius:calc(26*var(--m));background:#140f3ab8;border:calc(3*var(--m)) solid #7f6bd0}#wm .wg svg{position:absolute;inset:0;width:100%;height:100%}
+#wm .wn{position:absolute;width:calc(190*var(--m));margin-left:calc(-95*var(--m));display:grid;justify-items:center;text-align:center;line-height:1.2;font-size:calc(23*var(--m))}#wm .wn i{display:block;width:calc(104*var(--m));height:calc(104*var(--m));border-radius:50%;background:center/cover;border:calc(5*var(--m)) solid #6b5aa8;box-shadow:0 calc(5*var(--m)) calc(12*var(--m)) #0008;margin-bottom:calc(5*var(--m))}#wm .wn small{color:#c9bdf0;font-size:calc(21*var(--m))}#wm .wn.can i{border-color:#ffcf5c}#wm .wn.no i{filter:grayscale(.85) brightness(.55)}#wm .wn.no b{color:#a99bd0}#wm .wn.on i{border-color:#fff;box-shadow:0 0 0 calc(6*var(--m)) #ffb52e,0 0 calc(30*var(--m)) #ffb52e}#wm .wn b{font-weight:600;text-shadow:0 2px 3px #000}
+#wm .wd{right:0;top:calc(108*var(--m));width:calc(428*var(--m));height:calc(590*var(--m));border-radius:calc(26*var(--m));background:#140f3ae8;border:calc(3*var(--m)) solid #ffcf5c;overflow:hidden;display:flex;flex-direction:column}#wm .wd .wp{height:calc(200*var(--m));background:center/cover;flex:none}#wm .wd div.wt{padding:calc(12*var(--m)) calc(22*var(--m));display:grid;gap:calc(7*var(--m));align-content:start;flex:1}#wm .wd h2{margin:0;font-size:calc(36*var(--m));line-height:1.3;color:#ffe08a}#wm .wd p{margin:0;font-size:calc(24*var(--m));line-height:1.35;color:#ddd4f8}#wm .wd .wv{color:#7ff0c8;font-size:calc(27*var(--m))}#wm .wm_{display:flex;gap:calc(8*var(--m))}#wm .wm_ span{flex:1;display:grid;justify-items:center;font-size:calc(19*var(--m));line-height:1.15;text-align:center;color:#cfc4ea}#wm .wm_ canvas{width:calc(76*var(--m));height:calc(76*var(--m))}
+#wm .go{margin:0 calc(18*var(--m)) calc(16*var(--m));height:calc(84*var(--m));border-radius:calc(20*var(--m));background:linear-gradient(#ffd45a,#ff9d1c);color:#3a1c00;font-weight:600;font-size:calc(36*var(--m));flex:none}#wm .go:disabled{background:#4a3f7a;color:#b9addf;font-size:calc(27*var(--m))}
+#wm .wh{left:0;right:0;bottom:0;height:calc(116*var(--m));display:flex;gap:calc(8*var(--m));align-items:center}#wm .wh .hh{padding:0;border-radius:calc(16*var(--m));overflow:hidden;border:calc(4*var(--m)) solid #6b5aa8;background:#3a2c6c;flex:none;width:calc(74*var(--m));height:calc(82*var(--m));display:grid;place-items:center}#wm .wh .hh .fc{--s:calc(84*var(--m))}#wm .wh .hh.on{border-color:#ffcf5c;box-shadow:0 0 calc(16*var(--m)) #ffb52e}#wm .wh .wb{margin-left:auto;height:calc(82*var(--m));padding:0 calc(16*var(--m));border-radius:calc(18*var(--m));border:calc(3*var(--m)) solid #7f6bd0;background:#1b1436;white-space:nowrap;font-size:calc(26*var(--m))}#wm .wh .wb+.wb{margin-left:0}
+html.mp #sc,html.mp #core,html.mp #f0,html.mp #f1,html.mp #fd,html.mp #pg{display:none!important}
+#mi{left:calc(108*var(--u));top:calc(24*var(--u));height:calc(150*var(--u));min-width:calc(560*var(--u));padding:calc(14*var(--u)) calc(30*var(--u));border-radius:calc(26*var(--u));background:#1b1436d9;border:calc(3*var(--u)) solid #ffcf5c;line-height:1.3;text-align:left;pointer-events:auto}#mi b{display:block;font-size:calc(46*var(--u));font-weight:600;color:#ffe08a;white-space:nowrap}#mi span{font-size:calc(34*var(--u));color:#7ff0c8;white-space:nowrap}#mi span.off{color:#ffb0a0}
+#mq{left:50%;top:calc(24*var(--u));width:calc(620*var(--u));margin-left:calc(-310*var(--u));height:calc(92*var(--u));border-radius:calc(46*var(--u));background:#1b1436d9;border:calc(3*var(--u)) solid #7f6bd0;overflow:hidden;display:grid;place-items:center;font-size:calc(36*var(--u));white-space:nowrap}#mq i{position:absolute;left:0;top:0;bottom:0;background:#7a52d0aa}#mq span{position:relative}
+#me{left:0;right:0;bottom:0;height:calc(40*var(--u));background:#0f0a26e6;border-top:calc(3*var(--u)) solid #ffcf5c;font-size:calc(28*var(--u));line-height:calc(38*var(--u));text-align:center}#me i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#c8f05a,#6fb52a)}#me span{position:relative;text-shadow:0 0 4px #000,0 0 4px #000}html.mp #hp{bottom:calc(70*var(--u))}
+#ms{right:calc(107*var(--u));top:calc(340*var(--u));display:grid;gap:calc(16*var(--u));justify-items:end}#ms button{height:calc(84*var(--u));min-width:calc(180*var(--u));padding:0 calc(28*var(--u));border-radius:calc(42*var(--u));background:#1b1436d9;border:calc(3*var(--u)) solid #7f6bd0;font-size:calc(36*var(--u));white-space:nowrap}html.mp #hud .bx#mm{top:calc(196*var(--u))}
+#mg{left:50%;bottom:calc(230*var(--u));transform:translateX(-50%);height:calc(100*var(--u));padding:0 calc(44*var(--u));border-radius:calc(50*var(--u));background:linear-gradient(#5fe0ff,#2f86d8);color:#fff;border:calc(4*var(--u)) solid #fff;font-size:calc(42*var(--u));font-weight:600;white-space:nowrap;text-shadow:0 2px 3px #0d3a6a}#mg.no{background:#4a3f7a;border-color:#a99bd0}
+#mz{right:calc(420*var(--u));top:calc(340*var(--u));width:calc(620*var(--u));max-height:calc(480*var(--u));overflow:auto;padding:calc(20*var(--u));border-radius:calc(26*var(--u));background:#1b1436f2;border:calc(3*var(--u)) solid #ffcf5c;font-size:calc(35*var(--u));display:grid;gap:calc(12*var(--u));pointer-events:auto;z-index:3}#mz .g{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*var(--u))}#mz button{min-height:calc(76*var(--u));padding:0 calc(20*var(--u));border-radius:calc(18*var(--u));background:#352558;border:calc(2*var(--u)) solid #7f6bd0;white-space:nowrap}#mz p{margin:0;color:#cfc4ea;line-height:1.4}#mz .r{display:flex;align-items:center;gap:calc(14*var(--u))}#mz .r b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mz .r .fc{--s:calc(72*var(--u));border-radius:calc(14*var(--u))}#mz em{font-style:normal;color:#7ff0c8}
+@media(orientation:portrait){#wm{--m:min(100vw/1500,100dvh/860)}#mi{left:calc(24*var(--u));top:calc(24*var(--u))}#mq{top:calc(196*var(--u))}#ms{right:calc(24*var(--u));top:calc(500*var(--u))}#mz{right:calc(24*var(--u));top:calc(720*var(--u))}#mg{bottom:calc(720*var(--u))}}`
+document.head.append(st)
+const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidden=true;$('#co').before(wm)
+const NX=i=>{const r=i/5|0,c=r%2?4-i%5:i%5;return[108+c*199,18+r*192]}
+function world(){lv=GG.level();const P=M.map((_,i)=>{const[x,y]=NX(i);return`${i?'L':'M'}${x} ${y+56}`}).join('')
+ wm.innerHTML=`<div><button class="wx" aria-label="กลับ">${HFX.ic(5)}</button><h1>แผนที่สวนกาลเวลา</h1><div class="wl"><button class="wo">ด่านเดี่ยวเดิม</button><input id="wnk" maxlength="12" placeholder="ใส่ชื่อของคุณ" aria-label="ชื่อที่คนอื่นเห็น" autocomplete="off"><b>เลเวล ${lv}</b></div>
+ <div class="wg"><svg viewBox="0 0 1010 590" preserveAspectRatio="none" aria-hidden="true"><path d="${P}" fill="none" stroke="#ffcf5c" stroke-width="6" stroke-dasharray="4 16" stroke-linecap="round" opacity=".8"/></svg>${M.map((m,i)=>{const[x,y]=NX(i);return`<button class="wn ${can(i)?'can':'no'} ${i===sel?'on':''}" data-i="${i}" aria-pressed="${i===sel}" style="left:calc(${x}*var(--m));top:calc(${y}*var(--m))"><i style="background-image:url(${m.bg})"></i><b>${m.n}</b><small>เลเวล ${m.lo}-${m.hi}</small></button>`}).join('')}</div>
+ <div class="wd"></div><div class="wh">${HFX.ORD.map(h=>`<button class="hh ${h===D.h?'on':''}" data-h="${h}" aria-label="${HERO[h].name}" aria-pressed="${h===D.h}">${fc(h)}</button>`).join('')}<button class="wb wq">อุปกรณ์และสถานะ</button></div></div>`
+ const k=$('#wnk');k.value=HFX.Net.nick;k.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')k.blur()};k.onblur=()=>{k.value=HFX.Net.setNick(k.value);HFX.save()}
+ wm.querySelector('.wx').onclick=()=>{if(HFX.embed)parent.postMessage('garden:exit',location.origin);else history.back()}
+ wm.querySelector('.wo').onclick=()=>{location.href='adventure.html'}
+ wm.querySelectorAll('.wn').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;wm.querySelectorAll('.wn').forEach(q=>{q.classList.toggle('on',q===b);q.setAttribute('aria-pressed',q===b)});side()})
+ wm.querySelectorAll('.hh').forEach(b=>b.onclick=()=>{D.h=+b.dataset.h;save();wm.querySelectorAll('.hh').forEach(q=>{q.classList.toggle('on',q===b);q.setAttribute('aria-pressed',q===b)});side()})
+ wm.querySelector('.wq').onclick=()=>HFX.gear(D.h,world);side();HFX.show('wm')}
+const mobPic=(c,k)=>{const b=HFX.MB[k],g=c.getContext('2d');c.width=c.height=96;if(!b)return;const q=88/Math.max(b.w,b.h);g.drawImage(HFX.IM.m,b.sx,b.sy,b.w,b.h,48-b.w*q/2,92-b.h*q,b.w*q,b.h*q)}
+function side(){const m=M[sel],o=can(sel),d=wm.querySelector('.wd');d.innerHTML=`<div class="wp" style="background-image:url(${m.bg})"></div><div class="wt"><h2>${m.n}</h2><p class="wv">เลเวล ${m.lo}-${m.hi}</p>${m.soon?'<p>แมพนี้กำลังสร้างอยู่</p>':`<p>${m.d}</p><div class="wm_">${m.z.map((k,i)=>`<span><canvas data-k="${k}"></canvas>${Game.MNAME[k]}</span>`).join('')}</div>`}</div><button class="go" ${o?'':'disabled'}>${m.soon?'เร็วๆ นี้':o?'เข้าแมพกับ '+HERO[D.h].name:'ต้องถึงเลเวล '+m.lo+' ก่อน'}</button>`
+ d.querySelectorAll('canvas').forEach(c=>mobPic(c,+c.dataset.k));d.querySelector('.go').onclick=()=>{HFX.audio();beep('go',.5);go(sel)}}
+
+// ---- เข้าแมพ ----
+const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});let busy=false
+async function go(i,side_=0){if(busy||!can(i))return;busy=true;const L=$('#ld');L.hidden=false;tx(L.querySelector('span'),'กำลังเข้า '+M[i].n);await new Promise(r=>setTimeout(r,60))
+ try{if(cur!==i){const m=M[i];HFX.look(m,await img(m.bg));cur=i}
+  D.m=sel=i;save();lv=GG.level();S.mp=mp;Game.mapSetup(D.h,SLOTS);const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_?-1:1;me.inv=2;R_=S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
+  Game.ban(M[i].n,'เลเวล '+M[i].lo+'-'+M[i].hi,-1)}catch(e){console.error(e);world()}
+ L.hidden=true;busy=false}
+function out(){open=false;S.phase='idle';S.mp=null;S.co=null;document.documentElement.classList.remove('mp');part();$('#mn').hidden=true;world()}
+
+// ---- มอนสเตอร์: เกิดกระจายตามแท่น เลเวลไล่จากซ้ายไปขวา ----
+let R_=[],hp0=0,quiet=0
+function spawn(f,elite){const m=M[cur];let best=null,bd=-1;for(let n=0;n<12;n++){const s=Math.random()<.4?0:1+(Math.random()*(surf.length-1)|0),q=surf[s],x=s?q.x+30+Math.random()*(q.w-60):200+Math.random()*(W-400),y=sy(s,x);let d=Math.abs(x-S.me.x)+Math.abs(y-S.me.y);for(const o of S.F)if(o.mob!=null&&!o.dead)d=Math.min(d,(Math.abs(o.x-x)+Math.abs(o.y-y))*1.7);if(d>bd){bd=d;best=[s,x]}}
+ const[s,x]=best,z=clamp(x/W*3|0,0,2),l=clamp(m.lo+(x/W*10|0),m.lo,m.hi),L=elite?m.hi:l
+ Game.mapMon(f,{k:m.z[z],s,x,lv:L,elite,hp:Math.round(mobHP(L)*(elite?7:1)*vr(.95,1.05)),atk:Math.round(mobATK(L)*(elite?1.8:1))})
+ if(elite)Game.ban('จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
+const mp={
+ tick(dt){for(const r of R_)if(r.f.dead){r.t-=dt;if(r.t<=0){const e=D.e>=ELITE&&!S.F.some(f=>f.elite&&!f.dead);if(e){D.e=0;save()}spawn(r.f,e);r.t=vr(4,7)}}
+  const m=S.me;if(m.hp<hp0-1)quiet=0;else quiet+=dt;if(!m.dead&&quiet>4&&m.hp<m.full)m.hp=Math.min(m.full,m.hp+m.full*.03*dt);hp0=m.hp},
+ // มอนสเตอร์อยู่ใกล้หรือโดนตีจึงไล่เรา นอกนั้นเดินเล่นบนแท่นตัวเอง
+ calm(f,dt){const m=S.me,dx=m.x-f.x,dy=Math.abs(m.y-f.y);f.ag-=dt;if(m.dead||Math.abs(dx)>680)f.ag=0;else if(S.time-(f.by[m.h]??-99)<.3)f.ag=8;else if(Math.abs(dx)<(f.d.rg==='r'?230:180)&&dy<64&&(lv<f.ml+12||f.elite))f.ag=Math.max(f.ag,3)
+  if(f.ag>0){f.cq=0;return false}f.cq=(f.cq||0)+dt;f.tg=f.plan=null;if(f.cq>4)f.hp=Math.min(f.full,f.hp+f.full*.25*dt);if(f.s<0)return true
+  f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}const q=surf[f.s];if(f.x<Math.max(60,q.x+30))f.wd=1;else if(f.x>Math.min(W-60,q.x+q.w-30))f.wd=-1;f.dir=(f.wd||0)*.42;return true},
+ // เลเวลต่างกันมาก: ตีตัวสูงกว่าเบาลง ตัวสูงกว่าตีเราแรงขึ้น
+ mod(o,by){if(o.mob!=null){const d=o.ml-lv;return d>3?Math.max(.15,1-.07*(d-3)):1}const d=by.ml-lv;return d>0?1+.06*d:d<-10?.6:1},
+ kill(o){const d=lv-o.ml,g=GG.stat(S.me.h),n=party();let e=GG.mexp(o.ml)*(o.elite?12:1)*(d>12?.35:d>7?.7:1)*(1+g.exp/100)*(1+.1*n);give(e);S.nums.push({x:o.x,y:o.y-62,v:'EXP +'+Math.round(e),c:9,col:'#c8f05a',t:0,say:1,mine:1})
+  D.e++;D.q++;if(o.elite){GG.dust(6);GG.drop(clamp(cur*.2+.15,0,.95),1)}else{if(Math.random()<.02*(1+g.drop/100))GG.drop(clamp(cur*.2,0,.9),0);if(Math.random()<.12)GG.dust(1)}
+  if(D.q>=QN){D.q=0;const q=GG.mexp(Math.min(lv,M[cur].hi))*12;GG.dust(4);give(q);Game.ban('ภารกิจแมพสำเร็จ!','EXP +'+Math.round(q)+' · ผงเวลา +4',0);Game.snd('finish',.5)}save();const r=R_.find(r=>r.f===o);if(r)r.t=vr(3.5,6.5)},
+ down(){},
+ hud(){const m=M[cur],n=gh.size;tx($('#mi b'),m.n);const s=$('#mi span'),on=net==='ok';tx(s,on?`แชนแนล ${ch+1} · ผู้เล่น ${n+1} คน`:net==='wait'?'กำลังเชื่อมต่อ…':'ออฟไลน์ · เล่นต่อได้ตามปกติ');s.classList.toggle('off',net==='off');$('#mq i').style.width=D.q/QN*100+'%';tx($('#mq span'),`ภารกิจ ล้มมอนสเตอร์ ${D.q}/${QN}`)
+  const[e,nd]=GG.progress();$('#me i').style.width=Math.min(1,e/nd)*100+'%';tx($('#me span'),`เลเวล ${lv} · EXP ${HFX.fmt(e)} / ${HFX.fmt(nd)}`);tx($('#hp>b'),HERO[S.me.h].name);tx($('#ms .p'),P.c?`ปาร์ตี้ ${party()+1}/5`:'ปาร์ตี้');const g=gate(),b=$('#mg');b.hidden=!g;if(g){const o=can(g.to);b.classList.toggle('no',!o);tx(b,M[g.to].soon?M[g.to].n+' · เร็วๆ นี้':o?'ไป '+M[g.to].n+(matchMedia('(pointer:coarse)').matches?'':' (กดขึ้น)'):M[g.to].n+' ต้องเลเวล '+M[g.to].lo)}},
+ mini(mc,X,Y){for(const o of gh.values())if(o.x!==undefined){mc.beginPath();mc.arc(X(o.x),Y(o.y)-7,7,0,7);mc.fillStyle=mate(o)?'#7ff0c8':'#5fc8ff';mc.fill();mc.lineWidth=2.5;mc.strokeStyle='#fff';mc.stroke()}for(const g of gates()){mc.fillStyle='#5fe9ff';mc.fillRect(X(g.x)-4,Y(groundY(g.x))-22,8,20)}},
+ back(g,T){for(const q of gates()){const x=q.x,y=groundY(x),o=can(q.to),c=o?'#5fe0ff':'#a99bd0';g.save();g.translate(x,y);const L=g.createRadialGradient(0,-58,4,0,-58,86);L.addColorStop(0,c+'aa');L.addColorStop(1,c+'00');g.fillStyle=L;g.fillRect(-90,-150,180,180);g.fillStyle='#1b1436';g.beginPath();g.ellipse(0,-58,42,62,0,0,7);g.fill();g.fillStyle=o?'#2f6fd8':'#4a3f7a';g.beginPath();g.ellipse(0,-58,33,53,0,0,7);g.fill();g.lineWidth=4;for(let i=0;i<3;i++){const a=(HFX.calm?0:T*2.2)+i*2.1;g.strokeStyle=i%2?'#ffffffcc':c;g.beginPath();g.ellipse(0,-58,10+i*8,18+i*12,a*.3,a,a+2.4);g.stroke()}g.strokeStyle='#ffcf5c';g.lineWidth=6;g.beginPath();g.ellipse(0,-58,38,58,0,0,7);g.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillStyle='#fff6e0';g.fillRect(Math.cos(a)*38-2,-58+Math.sin(a)*58-2,4,4)}
+   g.font='600 15px Mitr';g.textAlign='center';g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#1b1436';const t=M[q.to].n;g.strokeText(t,0,-128);g.fillStyle=o?'#e8fbff':'#cfc4ea';g.fillText(t,0,-128);g.restore()}},
+ ghosts(g,u,T){const w=now();for(const o of gh.values()){place(o,w);if(o.x===undefined)continue;const y=o.s>=0?o.y+1:groundY(o.x);g.fillStyle=mate(o)?'#7ff0c855':'#5fc8ff44';g.strokeStyle=mate(o)?'#7ff0c8':'#5fc8ff';g.lineWidth=2;g.beginPath();g.ellipse(o.x,y,24,6,0,0,7);g.fill();g.stroke();g.globalAlpha=o.dead?.35:.94;HFX.sprite(HFX.IM['h'+o.h],HFX.frm(o),o.x,o.y,o.f);const A=o.at;if(A&&!o.dead){g.save();g.globalAlpha=.6;try{retroFX(g,o.h,A.m===5?3:A.m,Math.min(1,A.t/A.d),o.x,o.y,o.x+o.f*(HERO[o.h].rg==='m'?48:150),o.y-34,.34,o.f<0,true)}catch(e){}g.restore()}g.globalAlpha=1}},
+ tag(g,f,x,top){if(!f.elite&&Math.abs(f.x-S.me.x)>300&&!(f.hp<f.full))return;const d=f.ml-lv;g.font=(f.elite?'600 14':'11.5')+'px Mitr';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#1b1436';const t='Lv.'+f.ml+' '+f.d.name;g.strokeText(t,x,top-5);g.fillStyle=f.elite?'#ffcf5c':d>3?'#ff8a8a':d<-7?'#b9b0d8':'#fff';g.fillText(t,x,top-5)},
+ plates(g,u,cx,VW,VH,T){g.textAlign='center';g.lineJoin='round';for(const o of gh.values()){if(o.x===undefined||o.x<cx-60||o.x>cx+VW+60)continue;const y=o.y-84;g.font=`${12.5*u}px "Lilita One",Mitr`;const t=`Lv.${o.l} ${o.n}`;g.lineWidth=4.5*u;g.strokeStyle='#1b1436';g.strokeText(t,o.x,y);g.fillStyle=mate(o)?'#7ff0c8':'#bfe8ff';g.fillText(t,o.x,y);if(o.say&&o.sayT>now())bubble(g,o.x,y-16*u,SAY[o.say-1],u)}if(myT>now()&&S.me)bubble(g,S.me.x,S.me.y-116,SAY[my-1],u)}}
+const bubble=(g,x,y,t,u)=>{g.font=`600 ${13*u}px Mitr`;const w=g.measureText(t).width+20*u,h=24*u;g.fillStyle='#fff';g.strokeStyle='#1b1436';g.lineWidth=2.5*u;g.beginPath();g.roundRect(x-w/2,y-h,w,h,9*u);g.fill();g.stroke();g.beginPath();g.moveTo(x-5*u,y-1);g.lineTo(x,y+7*u);g.lineTo(x+5*u,y-1);g.fill();g.fillStyle='#2a1f4e';g.fillText(t,x,y-h*.3)}
+function give(e){const u=GG.exp(e);if(u){lv=u;GG.close?.();const h=S.me.h,p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(h));S.me.hp=S.me.full*Math.max(p,.6);Game.ban('เลเวล '+u+'!',M.some(m=>m.lo===u&&!m.soon)?'เปิดแมพใหม่แล้ว':'ได้แต้มสถานะ 5',0);Game.snd('finish',.5);VFX&&Game.burst(S.me.x,S.me.y-30,30,['#ffe27a','#fff','#c8f05a'],240);put({l:lv})}}
+
+// ---- ประตูไปแมพข้าง ๆ ----
+const gates=()=>[...(cur>0?[{x:70,to:cur-1,b:1}]:[]),...(cur<M.length-1?[{x:W-70,to:cur+1,b:0}]:[])],gate=()=>S.me&&!S.me.dead&&S.me.s===0?gates().find(g=>Math.abs(S.me.x-g.x)<60):null
+function pass(){const g=open&&gate();if(!g)return;if(can(g.to)){beep('go',.5);go(g.to,g.b)}else beep('tick',.4)}
+addEventListener('keydown',e=>{if(!open||HFX.scr!=='hud'||e.repeat)return;if(e.code==='ArrowUp'){e.preventDefault();pass()}if(e.code==='Enter'){e.preventDefault();panel(pn==='chat'?'':'chat')}})
+
+// ---- ออนไลน์ ----
+const SAY=['สวัสดี!','ไปด้วยกันไหม','ช่วยด้วย!','ขอบคุณนะ','เก่งมาก!','รอแป๊บนึง','ทางนี้!','ฮ่าๆๆ'],MAXP=18
+let room=null,net='off',ch=0,auto_=true,tried=0,connT=0,gh=new Map(),my=0,myT=0,seq=1+(Math.random()*1e6|0),lastS='',lastT=0,actN=0,actA=null
+const P={c:'',inv:null,no:{}};try{const c=sessionStorage.getItem('hf-party');if(/^[a-z0-9]{6}$/.test(c))P.c=c}catch(e){}
+const setParty=c=>{P.c=c;try{c?sessionStorage.setItem('hf-party',c):sessionStorage.removeItem('hf-party')}catch(e){}put({q:c||null});if(pn)panel(pn)}
+const mate=o=>!!P.c&&o.q===P.c,party=()=>{let n=0;for(const o of gh.values())if(mate(o))n++;return Math.min(4,n)}
+const put=o=>{if(room)room.presence(o).catch?.(()=>{})}
+const int=(v,a,b)=>Number.isFinite(v)?clamp(Math.round(v),a,b):a
+function part(){if(room){room.close();room=null}gh.clear();net='off'}
+function join(c){part();ch=c??D.ch;auto_=c===undefined;connect()}
+function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('map-'+(cur+1)+'-'+(ch+1))
+ r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;D.ch=ch;save();put({n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,q:P.c||null,m:pose(),c:null,v:null})}else if(net==='ok'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
+function hop(){room&&room.close();ch=(ch+1)%10;connect()}
+function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false
+ for(const p of L){if(p.sameTab)continue;const q=p.presence;if(!q||typeof q!=='object'||!Array.isArray(q.m)||seen.size>=24)continue;seen.add(p.peer);let o=gh.get(p.peer);if(!o){o={id:p.peer,b:[],t:Math.random()*5,f:1,vx:0,vy:0,s:0,at:null,cs:Array.isArray(q.c)?q.c[1]:0,vs:Array.isArray(q.v)?q.v[2]:0};gh.set(p.peer,o);fresh=true}
+  o.h=HERO[q.h]?q.h:0;o.l=int(q.l,1,300);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
+  if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0});if(o.b.length>8)o.b.shift()}
+  if(Array.isArray(q.c)&&q.c[1]!==o.cs){o.cs=q.c[1];const k=int(q.c[0],0,SAY.length);if(k){o.say=k;o.sayT=now()+3500}}
+  if(Array.isArray(q.v)&&q.v[2]!==o.vs){o.vs=q.v[2];if(q.v[0]===room.me()&&/^[a-z0-9]{6}$/.test(q.v[1])&&q.v[1]!==P.c&&!(P.no[p.peer]>now())){P.inv={id:p.peer,n:o.n,c:q.v[1]};beep('go',.4);panel('inv')}}}
+ for(const k of gh.keys())if(!seen.has(k))gh.delete(k);if(fresh)lastS=''}
+// ตำแหน่งคนอื่น: เล่นย้อนหลัง 0.2 วิแล้วไล่ระหว่างจุดที่ได้รับ
+function place(o,w){const dt=Math.min(.1,(w-(o.w||w))/1000);o.w=w;o.t+=dt;const B=o.b;if(!B.length)return;const T=w-200;let a=B[0],b=null;for(const q of B)if(q.T<=T)a=q;else{b=q;break}
+ let x,y;if(b&&b!==a&&T>=a.T&&Math.hypot(b.x-a.x,b.y-a.y)<420){const gap=Math.min(b.T-a.T,450),k=clamp(1-(b.T-T)/gap,0,1);x=a.x+(b.x-a.x)*k;y=a.y+(b.y-a.y)*k}else{const e=clamp((T-a.T)/1000,0,.45);x=a.x+a.vx*e;y=a.s<0?Math.min(a.y+a.vy*e+500*e*e,groundY(a.x)):a.y}
+ x=clamp(x,16,W-16);if(a.s>=0&&(!b||b.s===a.s)&&surf[a.s])y=sy(a.s,x);if(o.x===undefined||Math.hypot(o.x-x,o.y-y)>300){o.x=x;o.y=y}else{const k=1-Math.pow(.0001,dt);o.x+=(x-o.x)*k;o.y+=(y-o.y)*k}
+ o.s=a.s;o.vx=a.vx;o.vy=a.vy;o.f=a.f;o.dead=a.d;if(a.k!==o.k){if(o.k!==undefined&&a.a>1)o.at={m:a.a,t:0,d:a.a===2?(HERO[o.h].rg==='m'?.44:.56):.62,i:a.a-3};o.k=a.k}if(o.at){o.at.t+=dt;if(o.at.t>=o.at.d)o.at=null}}
+function pose(){const m=S.me;if(!m)return[150,700,0,0,0,1,0,0,0];return[m.x|0,m.y|0,m.s,Math.abs(m.vx)<12?0:m.vx|0,m.s<0?m.vy|0:0,m.f>0?1:0,m.at?m.at.m:0,actN,m.dead?1:0]}
+// ส่งเมื่อท่าทางเปลี่ยน ยืนนิ่งไม่ส่ง และไม่ส่งเลยถ้าไม่มีคนอื่นในแมพ (ประหยัดโควตาเซิร์ฟเวอร์)
+function send(){if(!open)return;const t=now();if(net==='wait'&&t-connT>6000){if(auto_&&tried<2){tried++;hop()}else{net='off'}}if(net!=='ok'||!S.me)return;const m=S.me;if(m.at&&m.at!==actA)actN++;actA=m.at;if(!gh.size){lastS='';return}
+ const p=pose(),sig=[p[2],Math.sign(p[3]),p[5],actN,p[8]].join(),mv=p[3]||p[2]<0,gap=sig!==lastS?90:mv?p[2]<0?130:260:1e9;if(t-lastT<gap)return;lastT=t;lastS=sig;put({m:p})}
+setInterval(send,45)
+
+// ---- ปุ่มและแผงในแมพ ----
+const add=(t,id,h)=>{const e=document.createElement(t);e.id=id;e.innerHTML=h;$('#hud').append(e);return e}
+add('button','mi','<b></b><span></span>').onclick=()=>panel(pn==='ch'?'':'ch');add('div','mq','<i></i><span></span>');add('div','me','<i></i><span></span>');add('div','ms','<button class="c">แชต</button><button class="p">ปาร์ตี้</button><button class="g">อุปกรณ์</button>')
+add('button','mg','').onclick=pass;const mz=add('div','mz','');mz.hidden=true;for(const e of['mi','mq','me','ms','mg','mz'])$('#'+e).classList.add('mpo')
+{const s=document.createElement('style');s.textContent='html:not(.mp) .mpo{display:none!important}';document.head.append(s)}
+let pn='';$('#ms .c').onclick=()=>panel(pn==='chat'?'':'chat');$('#ms .p').onclick=()=>panel(pn==='party'?'':'party');$('#ms .g').onclick=()=>{HFX.clear();S.phase='pause';HFX.gear(S.me.h,()=>{S.phase='fight';lv=GG.level();const p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(S.me.h));S.me.hp=S.me.full*p})}
+function panel(k){pn=k;mz.hidden=!k;mz.replaceChildren();if(!k)return;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},btn=(x,f)=>{const b=el('button','',x);b.onclick=()=>{beep('tick',.4);f()};return b}
+ if(k==='chat'){const g=el('div','g');SAY.forEach((t,i)=>g.append(btn(t,()=>{my=i+1;myT=now()+3500;put({c:[i+1,++seq]});panel('')})));mz.append(g)}
+ if(k==='ch'){mz.append(el('p','','เลือกแชนแนล (เพื่อนต้องอยู่แชนแนลเดียวกันจึงเห็นกัน)'));const g=el('div','g');for(let i=0;i<6;i++)g.append(btn('แชนแนล '+(i+1)+(i===ch?' ✓':''),()=>{tried=0;join(i);panel('')}));mz.append(g,btn('กลับหน้าแผนที่',out))}
+ if(k==='party'){mz.append(el('p','',P.c?'อยู่ปาร์ตี้แล้ว · EXP +10% ต่อเพื่อน 1 คนในแมพ':'ชวนคนในแมพมาปาร์ตี้ · EXP +10% ต่อเพื่อน 1 คน'));const L=[...gh.values()].filter(o=>o.x!==undefined);if(!L.length)mz.append(el('p','','ตอนนี้ยังไม่มีผู้เล่นอื่นในแชนแนลนี้'))
+  for(const o of L.slice(0,20)){const r=el('div','r');r.innerHTML=fc(o.h);r.append(el('b','','Lv.'+o.l+' '+o.n));r.append(mate(o)?el('em','','ในปาร์ตี้'):btn('ชวน',()=>{if(party()>=4)return;if(!P.c)setParty(Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join(''));put({v:[o.id,P.c,++seq]});panel('');Game.ban('ส่งคำชวนแล้ว','รอ '+o.n+' ตอบรับ',-1)}));mz.append(r)}if(P.c)mz.append(btn('ออกจากปาร์ตี้',()=>{setParty('');panel('')}))}
+ if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +10% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
+$('#m4').onclick=out;addEventListener('pagehide',part);window.gdClose=part
+S.hook.boot=world
+window.MAPS={M,D,go,out,get gh(){return gh},get net(){return net},get ch(){return ch},get lv(){return lv},set lv(v){lv=v},gates,world,spawn,panel}
+}

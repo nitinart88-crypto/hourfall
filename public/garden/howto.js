@@ -1,9 +1,11 @@
 // วิธีเล่นแบบสั้น ขึ้นครั้งแรกที่เข้า PvP และร่วมทีม · ดูซ้ำด้วยปุ่ม ?
 (() => {
   try { if (localStorage.getItem('hf-next') === '0') return } catch {}
-  const coop = /coop/.test(location.pathname), key = 'hf-how-' + (coop ? 'coop' : 'pvp'), touch = matchMedia('(pointer:coarse)').matches
+  const map = /[?&]map\b/.test(location.search), coop = /coop/.test(location.pathname), key = 'hf-how-' + (map ? 'map' : coop ? 'coop' : 'pvp'), touch = matchMedia('(pointer:coarse)').matches
   const ctl = touch ? 'จอยซ้ายเดิน · ปุ่มขวาโจมตี กระโดด สไลด์ และใช้สกิล · ดันจอยลงค้างแล้วกดกระโดดเพื่อลงจากเนิน' : 'ลูกศรเดิน · Space กระโดด · Z โจมตี · X สไลด์ · A S D สกิล · กดลงค้าง + Space โดดลงจากเนิน'
-  const L = coop
+  const L = map
+    ? [['ล่ามอนสเตอร์เก็บเลเวล', 'ยิ่งไปทางขวามอนสเตอร์ยิ่งเก่ง ครบ 25 ตัวได้รางวัลภารกิจ'], ['เจอผู้เล่นอื่นในแมพ', 'แชตและชวนปาร์ตี้ได้ อยู่ด้วยกันได้ EXP เพิ่ม'], ['ปุ่มบังคับ', ctl + (touch ? ' · แตะปุ่มที่ประตูเพื่อเปลี่ยนแมพ' : ' · กดขึ้นที่ประตูเพื่อเปลี่ยนแมพ')]]
+    : coop
     ? [['ผ่านให้ครบ 10 ด่าน', 'ล้มมอนสเตอร์ให้หมดเพื่อไปด่านต่อไป'], ['แต่ละคนมี 3 ชีวิต', 'หมดแล้วเพื่อนช่วยชุบได้ โดยยืนข้างกัน 3 วินาที'], ['ปุ่มบังคับ', ctl]]
     : [['ทำคะแนนให้มากกว่า', 'ล้มคู่ต่อสู้ได้ 1 คะแนน หมดเวลาใครมากกว่าชนะ'], ['ยึดหัวใจเวลา +2', 'แท่นกลางแผนที่เปิดเป็นช่วง ยืนคนเดียวบนแท่นเพื่อยึด'], ['ปุ่มบังคับ', ctl]]
   const css = document.createElement('style')
@@ -21,4 +23,5 @@
   setInterval(() => { q.hidden = !on(); q.style.display = on() ? '' : 'none' }, 400)
   let seen = false; try { seen = !!localStorage.getItem(key) } catch {}
   if (!seen) el.hidden = false
+  if (map) setInterval(() => { const h = document.getElementById('hud'); if (h && !h.hidden) q.style.display = 'none' }, 200)
 })()
