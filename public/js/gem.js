@@ -37,11 +37,8 @@ const Gem = (() => {
     return { p, c, today: g.gp, cap: CAP, full: g.gp >= CAP }
   }
 
-  // ---------- ภาพชั่วคราว (รอภาพจริง) ----------
-  function pic(k, l, cls = '') {
-    const [a, b, c] = K[k].c, i = 'gm' + gid++, P = l === 1 ? { o: '50,16 72,46 50,86 28,46', f: ['50,16 72,46 50,46', '50,16 50,46 28,46', '28,46 50,46 50,86', '50,46 72,46 50,86'] } : { o: '50,14 81,32 81,68 50,86 19,68 19,32', f: ['50,14 81,32 63,42 50,34', '50,14 50,34 37,42 19,32', '19,32 37,42 37,58 19,68', '81,32 81,68 63,58 63,42', '19,68 37,58 50,66 50,86', '81,68 50,86 50,66 63,58'] }, O = [.33, 0, .2, .25, .34, .4]
-    return `<svg class="gmi ${cls}" viewBox="0 0 100 100" role="img" aria-label="${name(k, l)}"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${l === 3 ? `<circle cx="50" cy="50" r="44" fill="#1a1244" stroke="#8a5312" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="#ffd57a" stroke-width="5"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(j => `<path d="M50 3v8" stroke="#fff1c2" stroke-width="${j % 3 ? 2 : 4}" transform="rotate(${j * 30} 50 50)"/>`).join('')}` : ''}<g transform="${l === 3 ? 'translate(12 12) scale(.76)' : ''}"><polygon points="${P.o}" fill="url(#${i})" stroke="#160d36" stroke-width="5" stroke-linejoin="round"/>${P.f.map((p, j) => `<polygon points="${p}" fill="${j === (l === 1 ? 1 : 1) ? '#fff' : c}" opacity="${j === 1 ? .32 : O[j]}"/>`).join('')}<path d="M${l === 1 ? '42 38l6-10' : '30 38l14-9'}" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></svg>`
-  }
+  // ---------- ภาพ: assets/gear/gems-s.webp (ไอคอน) และ gems.webp (ภาพใหญ่ในหน้าหลอม) · 6 ชนิด x 3 ระดับ ----------
+  const pic = (k, l, cls = '') => `<i class="gmi ${cls}" role=img aria-label="${name(k, l)}" style="background-position:${k * 20}% ${(l - 1) * 50}%"></i>`
   const PET = '<svg class=gmr viewBox="0 0 48 48" aria-hidden="true"><path d="M24 45C7 34 5 15 17 5l7 6 7-6c12 10 10 29-7 40z" fill="#ff9fc8" stroke="#8a2f62" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 41V18M24 28l-6-5M24 28l6-5" stroke="#fff0f7" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'
   const COR = '<svg class=gmr viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#17426a" stroke="#ffd57a" stroke-width="4"/><circle cx="24" cy="24" r="12" fill="#6ff0ff"/><path d="M24 15v9l6 5" stroke="#0b2c4d" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>'
   const GOLD = '<i class="icn icp" style="--u:url(/assets/ui/lob/gold.webp?v=1);width:1.3em"></i>'
