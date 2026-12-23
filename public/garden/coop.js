@@ -195,7 +195,7 @@ function gearUp(f,g){if(!g||f.mob!=null)return;f.g=g;f.full=Math.round(f.d.hp*(1
 function coNet(sl,n){coSetup(sl.slice(0,n).map(x=>x.h),-1,null);sl.slice(0,n).forEach((x,i)=>{if(x.sk)S.F[i].sk=x.sk;gearUp(S.F[i],GG.read(x.e))})}
 function monShape(f,k,boss,hp,atk){const fly=!boss&&MFLY.has(k),tp=boss?BOSST[k]??6:fly?2:0;f.h=tp;f.mob=k;f.boss=!!boss;f.d={...HERO[tp],name:boss?BNAME[k]:MNAME[k],hp,atk,pas:['','',''],r:boss?96:fly?230:52,as:boss?1.1:fly?1.5:1.25,hits:1,rg:fly?'r':'m',role:boss?0:1}}
 const stageBan=i=>{const T=STAGE[i];ban('ด่าน '+(i+1)+' · '+T[0],T[3]>=0?'บอส '+BNAME[T[3]]:'ล้มมอนสเตอร์ '+T[2]+' ตัว',-1);snd('go',.6)}
-const clearBan=i=>{window.gardenWin?.('coop',STAGE[i][3]>=0?'boss':'stage');{const b=STAGE[i][3]>=0;GG.dust(b?8:3);if(b||Math.random()<.4)GG.drop(i/STAGE.length,b)};ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
+const clearBan=i=>{window.gardenWin?.('coop',STAGE[i][3]>=0?'boss':'stage');{const b=STAGE[i][3]>=0;const u=GG.exp((b?260:120)*Math.pow(1.25,i)*(1+(S.me?GG.stat(S.me.h).exp:0)/100));if(u)setTimeout(()=>ban('เลเวลสวน '+u,'ได้แต้มสถานะ 5',0),1400);GG.dust(b?8:3);if(b||Math.random()<.4*(1+(S.me?GG.stat(S.me.h).drop:0)/100))GG.drop(i/STAGE.length,b)};ban('ผ่านด่าน '+(i+1)+'!',i>=STAGE.length-1?'':'ด่านต่อไปกำลังมา · ฟื้น HP',0);snd('finish',.6)}
 function monDie(o){burst(o.x,o.y-30,o.boss?60:22,['#c79bff','#fff','#ffd05c'],o.boss?320:180);ring(o.x,o.y-30,o.boss?180:70,'#c79bff',.5);snd(o.boss?'down':'light',.5);S.shake=Math.max(S.shake,o.boss?10:2);if(o.boss)ban(o.d.name+' พ่ายแพ้!','',0)}
 // เครื่องเพื่อน: รับสถานะด่านจากเจ้าของห้อง
 function coRecv(v){const c=S.co;if(!c)return;if(v[0]!==c.st){c.st=v[0];stageBan(c.st)}if(v[2]>0&&!(c.clr>0))clearBan(c.st);c.clr=v[2];c.kills=v[1];c.boss=v[3]>=0?S.F[v[3]]||null:null;c.won=v[4];c.lost=v[5]}
@@ -244,7 +244,7 @@ function heal(o,v,by){if(o.dead)return;if(pa(by)==='sen')v*=1.2;const q=Math.min
 const weak=f=>pals(f).reduce((a,b)=>a.hp/a.full<b.hp/b.full?a:b)
 function hurt(o,v,by,opt={}){if(o.dead||o.inv>0)return 0;const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
  if(!opt.dot){if(o.br>0)v*=RULE.br*(c==='kir'?1.2:1);if(c==='vey'&&o.fz>0)v*=1.3;if(c==='rou'&&o.hp<o.full*.5)v*=1.25;if(c==='tev'&&S.time-by.born<10)v*=1.25;if(c==='sil'&&o.dots.some(d=>d.p))v*=1.25;if(by.buff>0)v*=1.3;if(c==='ore'&&opt.area)v*=1.15;v*=.9+R()*.2;if(R()<RULE.crit+(by.g?by.g.cr/100:0)){v*=1.5+(by.g?by.g.cd/100:0);crit=true}}
- if(by.g&&o.mob!=null)v*=1+by.g.atk/100;if(o.g)v*=GG.cut(o.g)
+ if(by.g&&o.mob!=null){v*=(1+by.g.atk/100)*GG.hit(by.g,o.boss);if(by.g.ls&&!by.dead)by.hp=Math.min(by.full,by.hp+Math.min(v*by.g.ls/100,by.full*.03))}if(o.g)v*=GG.cut(o.g)
  if(pa(o)==='bro')v*=.88;if(o.bell)v*=.65;if(o.cn>0){o.cs+=v*.6;v*=.4}if(o.th>0&&!opt.dot&&!opt.ln&&by!==o)hurt(by,v*.35,o,{dot:1,ln:1});if(by.dead&&!opt.dot)return 0;if(o.dm&&by.team!==o.team)o.dm.v+=v;if(!opt.ln){const l=S.F.find(p=>p.lk&&p.lk.o===o&&!p.dead&&p!==o);if(l){hurt(l,v*.25,by,{ln:1,dot:1});v*=.75;if(o.dead)return 0}}let q=v;if(o.sh>0){const s=Math.min(o.sh,q);o.sh-=s;q-=s}o.hp-=q;by.dmg+=v;o.by[by.h]=S.time
  num(o,v,opt.dot?3:by.team,crit,by);if(!opt.dot&&opt.kb&&o.s>=0)o.vx=(Math.sign(o.x-by.x)||by.f)*opt.kb
  if(o.hp<=0)die(o,by);return v}

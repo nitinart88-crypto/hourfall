@@ -65,17 +65,17 @@ let logN=[];function log(t){const d=document.createElement('div');d.textContent=
 const QUEST=[['ล้มมอนสเตอร์ 15 ตัว',()=>S.qk,15],['อัปพลังโจมตี 2 ครั้ง',()=>S.up[0],2],['ไปให้ถึงเลเวล 4',()=>S.lv,4],['ชนะบอสด่านแรก',()=>S.won,1],['อัปสกิลใดก็ได้ถึง Lv.3',()=>Math.max(...S.sk),3],['ไปให้ถึงด่าน 4',()=>S.stage+1,4],['ไปให้ถึงเลเวล 15',()=>S.lv,15],['ชนะบอสครบ 8 ด่าน',()=>S.won,8]]
 function num(x,y,v,c,crt){nums.push({x:x+rnd(-8,8),y,v:fmt(v),t:0,c,crt})}
 function burst(x,y,n,col,sp=130){for(let i=0;i<n;i++){const a=rnd(0,6.28),q=rnd(.3,1)*sp;parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q-40,t:0,l:rnd(.25,.6),c:col[i%col.length],s:rnd(1.5,4)})}}
-function hurtMon(m,mul,kb=120,up=0,o={}){if(m.die)return;const c=Math.random()<crit(),v=Math.max(1,atk()*mul*rnd(.88,1.12)*(c?1.8+GR.cd/100:1));m.hp-=v;m.hit=.16;m.ang=6;if(!m.boss){m.kb=Math.sign(m.x-P.x||P.f)*kb;m.f=m.x<P.x?1:-1}
+function hurtMon(m,mul,kb=120,up=0,o={}){if(m.die)return;const c=Math.random()<crit(),v=Math.max(1,atk()*mul*rnd(.88,1.12)*(c?1.8+GR.cd/100:1)*GG.hit(GR,m.boss));m.hp-=v;if(GR.ls&&!P.dead)P.hp=Math.min(mhp(),P.hp+Math.min(v*GR.ls/100,mhp()*.03));m.hit=.16;m.ang=6;if(!m.boss){m.kb=Math.sign(m.x-P.x||P.f)*kb;m.f=m.x<P.x?1:-1}
  const hy=m.y-m.h*.55;num(m.x,m.y-m.h-6-(o.i||0)*13,v,c?2:1,c);fx.push({k:'hit',x:m.x+rnd(-9,9),y:hy+rnd(-9,9),t:0,l:.22,a:rnd(0,6),s:c?1.45:1})
  burst(m.x,hy,5,['#fff6c9','#ffd05c','#ff8fd0']);snd(c?'heavy':'light',c?.5:.38)
  if(m.hp<=0)kill(m)}
 function kill(m){m.die=.001;m.vy=-150;if(m.boss)return winBoss(m)
  S.kills++;S.qk++;const e=Math.round(9*Math.pow(1.3,S.stage)*rnd(.9,1.1)),g=Math.round(7*Math.pow(1.35,S.stage)*rnd(.8,1.3));gain(e);log('ได้ EXP +'+e)
  for(let i=0;i<3;i++)drops.push({k:0,v:g/3,x:m.x,y:m.y-20,vx:rnd(-70,70),vy:rnd(-230,-150),t:0})
- if(Math.random()<.025)GG.drop(S.stage/8);if(Math.random()<.1)GG.dust(1)
+ if(Math.random()<.025*(1+GR.drop/100))GG.drop(S.stage/8);if(Math.random()<.1)GG.dust(1)
  const r=Math.random();if(r<.05)drops.push({k:1,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0});else if(r<.13)drops.push({k:r<.1?2:3,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0})
  burst(m.x,m.y-24,10,['#fff','#bfe9ff','#ffd3e6'],90);if(S.kills===NEED&&!boss){window.gardenWin?.('solo','stage');msg('บอสพร้อมแล้ว!','กดปุ่มท้าบอสด้านบน');snd('go',.6)}ui()}
-function gain(e){S.exp+=e;let up=0;while(S.exp>=need()){S.exp-=need();S.lv++;S.sp++;up=1}if(up){P.hp=mhp();P.mp=mmp();fx.push({k:'lv',t:0,l:1.3});msg('เลเวล '+S.lv,'ได้แต้มสกิล 1 แต้ม');snd('finish',.45)}}
+function gain(e){e=Math.round(e*(1+GR.exp/100));S.exp+=e;let up=0;while(S.exp>=need()){S.exp-=need();S.lv++;S.sp++;up=1}if(up){save();P.hp=mhp();P.mp=mmp();fx.push({k:'lv',t:0,l:1.3});msg('เลเวล '+S.lv,'ได้แต้มสกิล 1 · แต้มสถานะ 5');snd('finish',.45)}}
 const foes=()=>boss&&!boss.die?[...mons,boss]:mons
 function area(x1,x2,y1,y2,n,fn){let a=foes().filter(m=>!m.die&&m.x+(m.boss?50:20)>x1&&m.x-(m.boss?50:20)<x2&&m.y>y1&&m.y-m.h<y2).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,n);a.forEach(fn);return a.length}
 const ATK=[{d:.3,h:.1,m:1,r:74,n:3},{d:.3,h:.1,m:1.15,r:80,n:3},{d:.46,h:.2,m:1.75,r:98,n:5}]
@@ -182,7 +182,7 @@ function update(dt){time+=dt;flash=Math.max(0,flash-dt*1.6);freeze=Math.max(0,fr
  for(const a of[fx,parts,ghosts,nums])for(const o of a)o.t+=dt
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt}
  fx=fx.filter(f=>f.t<f.l);parts=parts.filter(p=>p.t<p.l);ghosts=ghosts.filter(g=>g.t<.3);nums=nums.filter(n=>n.t<.95)
- for(const d of drops){d.t+=dt;if(d.t>.75){const dx=P.x-d.x,dy=P.y-26-d.y,q=Math.hypot(dx,dy),v=Math.min(q,(160+d.t*330)*dt);if(q<16){d.off=1;if(d.k===0)S.gold+=Math.max(1,Math.round(d.v));else if(d.k===1){S.gem+=d.v;log('ได้เพชร +'+d.v)}else{S.p[d.k-2]=Math.min(99,S.p[d.k-2]+1);log(d.k===2?'ได้ยาเลือด +1':'ได้ยามานา +1')}snd('tick',.22,d.k?1.5:1.1)}else{d.x+=dx/q*v;d.y+=dy/q*v}}else{const oy=d.y;d.vy+=620*dt;d.x=clamp(d.x+d.vx*dt,5,W-5);d.y+=d.vy*dt;let f=groundY(d.x);surf.forEach((s,i)=>{if(!s.ground&&inX(i,d.x)&&oy<=s.y+1&&s.y<f&&d.y>=s.y)f=s.y});if(d.y>f){d.y=f;d.vy*=-.4;d.vx*=.6}}}
+ for(const d of drops){d.t+=dt;if(d.t>.75){const dx=P.x-d.x,dy=P.y-26-d.y,q=Math.hypot(dx,dy),v=Math.min(q,(160+d.t*330)*dt);if(q<16){d.off=1;if(d.k===0)S.gold+=Math.max(1,Math.round(d.v*(1+GR.gold/100)));else if(d.k===1){S.gem+=d.v;log('ได้เพชร +'+d.v)}else{S.p[d.k-2]=Math.min(99,S.p[d.k-2]+1);log(d.k===2?'ได้ยาเลือด +1':'ได้ยามานา +1')}snd('tick',.22,d.k?1.5:1.1)}else{d.x+=dx/q*v;d.y+=dy/q*v}}else{const oy=d.y;d.vy+=620*dt;d.x=clamp(d.x+d.vx*dt,5,W-5);d.y+=d.vy*dt;let f=groundY(d.x);surf.forEach((s,i)=>{if(!s.ground&&inX(i,d.x)&&oy<=s.y+1&&s.y<f&&d.y>=s.y)f=s.y});if(d.y>f){d.y=f;d.vy*=-.4;d.vx*=.6}}}
  drops=drops.filter(d=>!d.off)
 }
 
@@ -282,7 +282,7 @@ $('#db').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
  if(b.id==='reset'){if(b.dataset.ok){S=fresh();P.hp=mhp();P.mp=mmp();P.x=260;P.y=700;P.s=0;P.rope=null;P.at=null;P.vx=P.vy=0;boss=null;mons=[];drops=[];shots=[];fill();save();ui();$('#quest').hidden=false;dlg.close()}else{b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบข้อมูลเดิม'}return}
  ui();save();panel(view)}
 dlg.addEventListener('close',()=>{paused=!run||GG.isOpen});$('#dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
-const openGear=()=>{paused=true;Object.keys(key).forEach(k=>key[k]=0);GG.open(0,{snd:n=>snd(n==='finish'?'finish':'ui',.35),base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),done(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());paused=!run;ui()}})};$('#tGear').onclick=openGear
+const openGear=()=>{save();paused=true;Object.keys(key).forEach(k=>key[k]=0);GG.open(0,{snd:n=>snd(n==='finish'?'finish':'ui',.35),base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),done(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());paused=!run;ui()}})};$('#tGear').onclick=openGear
 $('#tChar').onclick=()=>panel('char');$('#tSkill').onclick=()=>panel('skill');$('#menu').onclick=()=>panel('help');$('#go').onclick=startBoss
 $('#snd').onclick=()=>{mute=!mute;$('#snd').classList.toggle('off',mute);bgm()}
 const leave=()=>{save();$('#bgm').pause();parent.postMessage('garden:exit',location.origin)};if(parent===window)$('#exit').hidden=true;else{$('#exit').onclick=leave;$('#leave').onclick=leave}
