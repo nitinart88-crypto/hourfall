@@ -59,7 +59,7 @@ const Gem = (() => {
 <section aria-label="ส่วนผสม">${r.map(x => row(...x)).join('')}<button class="gold mk" onclick="Gem.make()" ${can ? '' : 'disabled'}>${can ? 'หลอมอัญมณี' : 'ของยังไม่ครบ'}</button><div class=msg role=status>${said}</div></section>`
   }
   // ภาพยืนชุดใหม่ (tools/hero-stand.py) · ตัวที่ยังไม่มีใช้ภาพเดิม
-  const STAND = ['kiran', 'mava', 'oren', 'lumi', 'tev', 'veyra'], stand = h => { const n = heroName(h).toLowerCase(); return STAND.includes(n) ? `assets/heroes/stand/${n}.webp?v=1` : `assets/heroes/art-${String(h + 1).padStart(2, '0')}-${n}.webp` }
+  const STAND = ['kiran', 'mava', 'oren', 'lumi', 'tev', 'veyra', 'bron', 'nima'], stand = h => { const n = heroName(h).toLowerCase(); return STAND.includes(n) ? `assets/heroes/stand/${n}.webp?v=1` : `assets/heroes/art-${String(h + 1).padStart(2, '0')}-${n}.webp` }
   function wear_() {
     const g = data(), s = H.st(), own = playableIds.filter(x => s.owned.includes(x)); if (!own.includes(hero)) hero = own[0]
     const E = Gear.worn(hero), it = E[sl], a = live(hero), T = {}
