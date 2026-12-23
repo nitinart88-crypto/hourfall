@@ -12,7 +12,7 @@ const Gem = (() => {
     { n: 'ปฐพี', s: 'DEF', j: 1, c: ['#f0ffb0', '#8cc42e', '#3c5c14'], fx: 'สะท้อนดาเมจที่โดน 25% กลับใส่ศัตรู' },
     { n: 'สุริยัน', s: 'MATK', j: 15, c: ['#fff6c4', '#ffbe26', '#a85a08'], fx: 'สกิลโจมตีทำให้ศัตรูติดไฟ 3 รอบ รวม 18% ของดาเมจสกิล' },
     { n: 'รัตติกาล', s: 'CRI', j: 4, c: ['#f0d2ff', '#a044f0', '#3d1380'], fx: 'ติดคริแล้วลดคูลดาวน์สกิล 2 วิ รอบละ 1 ครั้ง (สะพาน 0.6 วิ)' }]
-  let tab = 'make', kind = 0, lv = 1, hero = 0, sl = 0, said = '', fx = 0, back = '', gid = 0
+  let tab = 'make', kind = 0, lv = 1, hero = 0, sl = 0, said = '', fx = 0, back = '', pre = null
   const $n = n => Math.round(n).toLocaleString('en-US'), val = (k, l) => VAL[l] / (k === 2 || k === 5 ? 2 : 1)
   const desc = (k, l) => `${K[k].s} +${val(k, l)}%${l === 3 ? ' · ' + K[k].fx : ''}`, name = (k, l) => `${K[k].n} ระดับ ${l}`
 
@@ -44,31 +44,36 @@ const Gem = (() => {
   const GOLD = '<i class="icn icp" style="--u:url(/assets/ui/lob/gold.webp?v=1);width:1.3em"></i>'
 
   // ---------- หน้าอัญมณี ----------
-  const row = (p, t, d, h, w, go) => `<div class="nd ${h >= w ? 'y' : 'n'}">${p}<span><b>${t}</b><small>${d}</small></span><em>${h}/${w}</em>${h < w ? `<button onclick="${go[1]}">${go[0]}</button>` : ''}</div>`
+  // ฉากและกรอบทั้งหมดเป็นภาพ assets/gem/ (tools/gem-ui.py) · ตัวหนังสือ ไอคอน และสถานะวางทับตามพิกัดใน css/gem.css
+  const $k = n => n < 1e4 ? $n(n) : n < 1e6 ? Math.floor(n / 1e3) + 'K' : (Math.floor(n / 1e5) / 10) + 'M'
+  const row = (p, t, d, h, w, go) => `<${h < w ? `button onclick="${go[1]}"` : 'div'} class="nd ${h >= w ? 'y' : 'n'}" title="${d}">${p}<span><b>${t}</b><small><em>${$k(h)}/${w}</em>${h < w ? `<u>${go[0]} ›</u>` : `<q>${d}</q>`}</small></span><i class=ck>${h >= w ? '✓' : 'ขาด'}</i></${h < w ? 'button' : 'div'}>`
   function make_() {
     const g = data(), s = H.st(), k = kind, l = lv, r = []
-    if (l === 1) r.push([H.icoOre(k), H.oreName(k), 'หลอมจากวัตถุดิบในเนื้อเรื่อง', s.stock['m' + k] | 0, 1, ['ไปหลอมแร่', `H.smelt(${k})`]])
-    else r.push([pic(k, l - 1), name(k, l - 1), 'รวม 2 เม็ดเป็นเม็ดเดียว', cnt(k, l - 1), 2, [`ทำระดับ ${l - 1}`, `Gem.lv(${l - 1})`]])
-    r.push([PET, 'กลีบเวลา', `สวนเวลาลอยฟ้าทุกโหมด · วันนี้ได้แล้ว ${g.gp}/${CAP}`, g.p, COST[l], ['ไปสวนเวลา', 'openGarden()']])
-    if (l === 3) r.push([COR, 'แก่นเวลา', 'บอสด่าน 5 และ 10 ในผจญภัยร่วมทีม', g.c, 1, ['ไปร่วมทีม', "openGarden('coop')"]])
+    if (l === 1) r.push([H.icoOre(k), H.oreName(k), 'จากเนื้อเรื่อง', s.stock['m' + k] | 0, 1, ['หลอมแร่', `H.smelt(${k})`]])
+    else r.push([pic(k, l - 1), name(k, l - 1), 'รวม 2 เม็ด', cnt(k, l - 1), 2, [`ทำระดับ ${l - 1}`, `Gem.lv(${l - 1})`]])
+    r.push([PET, 'กลีบเวลา', `วันนี้ ${g.gp}/${CAP}`, g.p, COST[l], ['ไปสวน', 'openGarden()']])
+    if (l === 3) r.push([COR, 'แก่นเวลา', 'บอสร่วมทีม', g.c, 1, ['ไปร่วมทีม', "openGarden('coop')"]])
     const can = r.every(x => x[3] >= x[4])
-    return `<aside class=pn><h3>เลือกชนิด</h3><div class=kd>${K.map((x, i) => `<button aria-pressed="${i === k}" onclick="Gem.kind(${i})">${pic(i, 2)}<span><b>${x.n}</b><small>เพิ่ม ${x.s}</small></span><em>${[1, 2, 3].map(j => cnt(i, j)).reduce((a, b) => a + b)}</em></button>`).join('')}</div></aside>
-<div class=cen><h3>อัญมณี${name(k, l)}</h3><div class="big ${fx ? 'pop' : ''}">${pic(k, l)}</div><div class=lvs>${[1, 2, 3].map(j => `<button aria-pressed="${j === l}" onclick="Gem.lv(${j})">ระดับ ${j}${cnt(k, j) ? ` ×${cnt(k, j)}` : ''}</button>`).join('')}</div><p>${desc(k, l)}</p></div>
-<section class=pn><h3>ส่วนผสม</h3>${r.map(x => row(...x)).join('')}<button class="gold mk" onclick="Gem.make()" ${can ? '' : 'disabled'}>${can ? 'หลอมอัญมณี' : 'ของยังไม่ครบ'}</button><div class=msg role=status>${said}</div></section>`
+    return `<aside class=kd aria-label="เลือกชนิด">${K.map((x, i) => `<button aria-pressed="${i === k}" onclick="Gem.kind(${i})">${pic(i, 2)}<span><b>${x.n}</b><small>เพิ่ม ${x.s}</small></span><em>${[1, 2, 3].map(j => cnt(i, j)).reduce((a, b) => a + b)}</em></button>`).join('')}</aside>
+<div class=cen><h3>${name(k, l)}</h3><div class="big ${fx ? 'pop' : ''}">${pic(k, l)}</div><div class=lvs>${[1, 2, 3].map(j => `<button aria-pressed="${j === l}" onclick="Gem.lv(${j})">ระดับ ${j}${cnt(k, j) ? ` ×${cnt(k, j)}` : ''}</button>`).join('')}</div><p>${desc(k, l).replace(' · ', '<br>')}</p></div>
+<section aria-label="ส่วนผสม">${r.map(x => row(...x)).join('')}<button class="gold mk" onclick="Gem.make()" ${can ? '' : 'disabled'}>${can ? 'หลอมอัญมณี' : 'ของยังไม่ครบ'}</button><div class=msg role=status>${said}</div></section>`
   }
   function wear_() {
     const g = data(), s = H.st(), own = playableIds.filter(x => s.owned.includes(x)); if (!own.includes(hero)) hero = own[0]
     const E = Gear.worn(hero), it = E[sl], a = live(hero), T = {}
     for (const t of E) if (ok(t)) T[t.gem[0]] = (T[t.gem[0]] || 0) + val(...t.gem)
-    const cell = q => { const t = E[q]; return `<button class="${q === sl ? 'on' : ''}" onclick="Gem.slot(${q})">${t ? Gear.pic(t) : '<i class=em>+</i>'}<small>${Gear.SLOT[q]}</small></button>` }
+    const cell = q => { const t = E[q]; return `<button class="${q === sl ? 'on' : ''}" onclick="Gem.slot(${q})" style="--x:${q < 3 ? 484 : 983};--y:${186 + q % 3 * 193.5}">${t ? Gear.pic(t) : '<i class=em>+</i>'}<small>${Gear.SLOT[q]}</small></button>` }
     const L = Object.keys(g.b).map(x => x.split('-').map(Number)).filter(x => K[x[0]] && cnt(...x) > 0).sort((x, y) => y[1] - x[1] || x[0] - y[0])
-    return `<aside class=pn><h3>เลือกฮีโร่</h3><div class=hs>${own.map(h => `<button aria-pressed="${h === hero}" onclick="Gem.hero(${h})" aria-label="${heroName(h)}" style="background-position:${h % 5 * 25}% ${Math.floor(h / 5) * 50}%"></button>`).join('')}</div><h3>โบนัสรวม</h3><dl>${K.map((x, i) => `<dt>${x.s}</dt><dd class="${T[i] ? 'up' : ''}">+${T[i] || 0}%</dd>`).join('')}</dl><p class=efx>${a >= 0 ? `<b>เอฟเฟกต์ที่ทำงาน</b>${K[E[a].gem[0]].fx}` : 'ฝังระดับ 3 เพื่อรับเอฟเฟกต์ ทำงานได้ฮีโร่ละ 1 เม็ด'}</p></aside>
-<div class="cen doll"><div>${[0, 1, 2].map(cell).join('')}</div><img src="assets/heroes/art-${String(hero + 1).padStart(2, '0')}-${heroName(hero).toLowerCase()}.webp" alt="${heroName(hero)}"><div>${[3, 4, 5].map(cell).join('')}</div></div>
-<section class=pn>${it ? `<h3>${Gear.name(it)}</h3>${ok(it) ? `<div class="nd y">${pic(...it.gem)}<span><b>${name(...it.gem)}</b><small>${desc(...it.gem)}</small></span><button onclick="Gem.take()">ถอด ${GOLD}${$n(FEE[it.gem[1]])}</button></div>` : '<p>ช่องว่าง แตะอัญมณีเพื่อฝัง</p>'}<div class=gb>${L.map(([k, l]) => `<button onclick="Gem.put(${k},${l})" title="${desc(k, l)}">${pic(k, l)}<small>${K[k].s} ระดับ ${l}<br>×${cnt(k, l)}</small></button>`).join('') || '<p>ยังไม่มีอัญมณี</p>'}</div>` : `<h3>${Gear.SLOT[sl]}</h3><p>ช่องนี้ยังไม่ได้สวมอุปกรณ์ ต้องสวมก่อนจึงฝังได้</p><button class=gold onclick="Gear.open(${hero},${sl},'Gem.open()')">ไปเลือกอุปกรณ์</button>`}<div class=msg role=status>${said}</div></section>`
+    const none = '<i class=tl></i>'.repeat(L.length < 9 ? 9 - L.length : (3 - L.length % 3) % 3)
+    return `<aside><div class=hs>${own.map(h => `<button aria-pressed="${h === hero}" onclick="Gem.hero(${h})" aria-label="${heroName(h)}"><i style="background-position:${h % 5 * 25}% ${Math.floor(h / 5) * 50}%"></i></button>`).join('')}</div><dl aria-label="โบนัสรวม">${K.map((x, i) => `<dt>${x.s}</dt><dd class="${T[i] ? 'up' : ''}">+${T[i] || 0}%</dd>`).join('')}</dl><p class=efx>${a >= 0 ? K[E[a].gem[0]].fx : 'ฝังระดับ 3 เพื่อรับเอฟเฟกต์ ทำงานได้ฮีโร่ละ 1 เม็ด'}</p></aside>
+<div class="cen doll"><img src="assets/heroes/art-${String(hero + 1).padStart(2, '0')}-${heroName(hero).toLowerCase()}.webp" alt="${heroName(hero)}">${[0, 1, 2, 3, 4, 5].map(cell).join('')}</div>
+<section><h3>${it ? Gear.name(it) : Gear.SLOT[sl]}</h3>${it ? `<div class="nd ${ok(it) ? 'y' : ''}">${ok(it) ? `${pic(...it.gem)}<span><b>${K[it.gem[0]].n}</b><small>ระดับ ${it.gem[1]}</small></span><button onclick="Gem.take()" aria-label="ถอด เสีย ${$n(FEE[it.gem[1]])} เหรียญ">ถอด ${GOLD}${$n(FEE[it.gem[1]])}</button>` : '<span><b>ช่องว่าง</b><small>แตะอัญมณีด้านล่างเพื่อฝัง</small></span>'}</div>` : '<div class=nd><span><b>ยังไม่ได้สวมอุปกรณ์</b><small>ต้องสวมก่อนจึงฝังได้</small></span></div>'}<div class=gb>${it ? L.map(([k, l]) => `<button class=tl onclick="Gem.put(${k},${l})" title="${name(k, l)} · ${desc(k, l)}" aria-label="ฝัง${name(k, l)} มี ${cnt(k, l)} เม็ด">${pic(k, l)}<em>×${cnt(k, l)}</em><small>${K[k].s} ${val(k, l)}%</small></button>`).join('') + none : ''}</div>${it ? '' : `<button class=gold onclick="Gear.open(${hero},${sl},'Gem.open()')">ไปเลือกอุปกรณ์</button>`}<div class=msg role=status>${said || (it && !L.length ? 'ยังไม่มีอัญมณี ไปทำที่หน้าหลอม' : '')}</div></section>`
   }
   function draw() {
     const g = data(), y = document.querySelector('#gmp .gb')?.scrollTop || 0
-    pop('gem', 'อัญมณีกาลเวลา', `<div id=gmp class="${tab}"><header><button class=sq onclick="Gem.back()" aria-label="ย้อนกลับ">❮</button><h2>อัญมณีกาลเวลา</h2><nav>${[['make', 'หลอม'], ['wear', 'ฝังในอุปกรณ์']].map(([k, t]) => `<button aria-pressed="${tab === k}" onclick="Gem.tab('${k}')">${t}</button>`).join('')}</nav><span title="กลีบเวลา">${PET}<b>${$n(g.p)}</b></span><span title="แก่นเวลา">${COR}<b>${$n(g.c)}</b></span><span title="เหรียญ">${GOLD}<b>${$n(coins)}</b></span></header>${tab === 'make' ? make_() : wear_()}</div>`)
+    const h = `<header><button class=sq onclick="Gem.back()" aria-label="ย้อนกลับ"></button><h2>อัญมณีกาลเวลา</h2><nav>${[['make', 'หลอม'], ['wear', 'ฝังในอุปกรณ์']].map(([k, t]) => `<button aria-pressed="${tab === k}" onclick="Gem.tab('${k}')">${t}</button>`).join('')}</nav><span title="กลีบเวลา">${PET}<b>${$k(g.p)}</b></span><span title="แก่นเวลา">${COR}<b>${$k(g.c)}</b></span><span title="เหรียญ ${$n(coins)}">${GOLD}<b>${$k(coins)}</b></span></header>${tab === 'make' ? make_() : wear_()}`, old = panel.open && document.querySelector('#gmp.' + tab + ' .stg')
+    if (old) old.innerHTML = h // หน้าเดิม: เปลี่ยนเฉพาะข้อมูล ไม่วาดฉากใหม่
+    else pop('gem', 'อัญมณีกาลเวลา', `<div id=gmp class="${tab}"><i class=gbar></i><div class=stg>${h}</div></div>`)
     const b = document.querySelector('#gmp .gb'); if (b) b.scrollTop = y; fx = 0
   }
   const say = (t, snd) => { said = t; H.save(); if (snd) sfxPlay(snd); try { frame().render?.() } catch {} draw() }
@@ -76,6 +81,7 @@ const Gem = (() => {
     data, earn, bonus, fxOf, pic, desc, name, K, ok, CAP, add: addg, isOpen: () => Gear.isOpen(),
     open(t, h, q, from) {
       if (!Gear.isOpen()) { Gear.open(); return }
+      if (!pre) pre = ['make', 'wear', 'tab-on', 'row-on', 'btn', 'btn-off'].map(n => { const m = new Image(); m.src = `assets/gem/${n}.webp?v=1`; return m }) // โหลดทั้งสองหน้าไว้ สลับแท็บแล้วไม่ต้องรอ
       if (from !== undefined) back = from; else if (document.querySelector('#hfp.p-forge')) back = `H.smelt(${kind})`; else if (document.querySelector('#ngp')) back = 'Gear.open(-1)'; else if (!document.querySelector('#gmp')) back = back && t === undefined ? back : 'home()'
       if (t) tab = t; if (h >= 0) hero = h; if (q >= 0) sl = q; said = ''; draw()
     },
@@ -85,7 +91,7 @@ const Gem = (() => {
       const g = data(), s = H.st(), k = kind, l = lv
       if (g.p < COST[l] || (l === 1 ? (s.stock['m' + k] | 0) < 1 : cnt(k, l - 1) < 2) || (l === 3 && g.c < 1)) return
       g.p -= COST[l]; if (l === 1) s.stock['m' + k]--; else addg(k, l - 1, -2); if (l === 3) g.c--
-      addg(k, l); fx = 1; say(`ได้${name(k, l)} แล้ว ไปฝังในอุปกรณ์ได้เลย`, 'forge')
+      addg(k, l); fx = 1; say(`ได้${name(k, l)} แล้ว`, 'forge')
     },
     put(k, l) {
       const E = Gear.worn(hero), it = E[sl]; if (!it || cnt(k, l) < 1) return
