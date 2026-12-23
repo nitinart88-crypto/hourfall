@@ -64,7 +64,7 @@ const Loading = (() => {
       ...(fresh ? ['assets/vn/s01.webp', 'assets/vn/K.webp', 'assets/vn/ui-dialogue.webp', 'assets/vn/ui-act.webp'] : [chMap()])], { min: 1800, max: 12000, scope: 'boot', label: fresh ? 'กำลังเปิดบทที่ 1 · วินาทีที่หายไป' : 'กำลังเข้าสู่นครเหนือเมฆ' })
   }
   // สะพานนิรันดร์: ทุกครั้งที่ผู้เล่นกดเข้า ขึ้นหน้าโหลดอย่างน้อย 1 วิ (ไประลอกต่อเองไม่ต้อง)
-  { const was = window.runBridge; if (was) { window.runBridge = (...a) => { if (window.runBridge.auto || was.auto) return was(...a); return run([lateImg.all(), 'assets/bg/battle-bridge.webp'], { min: 1000, max: 8000, scope: 'page', label: 'กำลังไปสะพานนิรันดร์…' }).then(ok => ok && was(...a)) } } }
+  { const was = window.runBridge; if (was) { window.runBridge = (...a) => { if (window.runBridge.auto || was.auto) return was(...a); return run([lateImg.all(), SM.need(H.bridgeTeam()), 'assets/bg/battle-bridge.webp'], { min: 1000, max: 8000, scope: 'page', label: 'กำลังไปสะพานนิรันดร์…' }).then(ok => ok && was(...a)) } } }
   // โหลดภาพหน้าโหลดไว้ตั้งแต่หน้าล็อกอิน
   setTimeout(() => ART.forEach(([k]) => img(`assets/loading/${k}.webp?v=1`)), 1200)
   return { run, boot, img, cancel, busy: scope => [...runs].some(q => q.scope === scope), get open() { return !el.hidden } }
