@@ -1,9 +1,9 @@
-// สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 3 โหมด (garden/coop.html, garden/pvp.html, garden/adventure.html?v=20261223g)
+// สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 3 โหมด (garden/coop.html, garden/pvp.html, garden/adventure.html?v=20261223h)
 // เปิดเป็นชั้นเต็มจอทับเมือง ไม่แตะเซฟเดิมของเกม ตั้งชื่อแมพและโหมดได้ที่ GARDEN
 const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
   { key: 'coop', file: 'garden/coop.html?v=20261223h', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เล่นได้ 1–5 คน' },
   { key: 'pvp', file: 'garden/pvp.html?v=20261223h', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'สู้กับ AI หรือเพื่อน' },
-  { key: 'adventure', file: 'garden/adventure.html?v=20261223g', icon: 'map', title: 'ตามรอยเวลา', sub: 'ผจญภัยเดี่ยว', text: '8 ด่านพร้อมบอส' }] }
+  { key: 'adventure', file: 'garden/adventure.html?v=20261223h', icon: 'map', title: 'ตามรอยเวลา', sub: 'ผจญภัยเดี่ยว', text: '8 ด่านพร้อมบอส' }] }
 {
   let resume = false, opener = null, cityWas = false, direct = false
   const box = document.createElement('div')
