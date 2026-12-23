@@ -2,5 +2,7 @@
   // เกม HOURFALL เป็นไฟล์เว็บล้วน · Cloudflare ส่งโฟลเดอร์ public ขึ้นเว็บ
   "name": "late-grass-d3ee",
   "compatibility_date": "2026-12-20",
+  // ลิงก์ทดลองของ branch อื่นที่ไม่ใช่ main
+  "previews": {},
   "assets": { "directory": "./public" }
 }
