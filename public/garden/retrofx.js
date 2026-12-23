@@ -4,10 +4,10 @@
 // The spell effects are drawn live by retroFX() so they reach the real target in battle.
 const retroFX = (() => {
   const { PI, sin, cos, max, min } = Math, T = 2 * PI
-  const elements = ['#ffed80', '#ffac5a', '#70ffbf', '#ffed80', '#70ffbf', '#68ceff', '#ffac5a', '#68ceff', '#d398ff', '#d398ff', '#ff7951', '#ffac5a', '#ff7951', '#70ffbf', '#d398ff']
-  const small = 'clock shield fold heal bolt snow shard snow blade wing sun shield gear leaf glass'.split(' ')
-  const big = 'clock bell fold heal bolt shard shard snow blade wing sun shield gear leaf glass'.split(' ')
-  const tints = '#ffd047 #ffcf58 #61dfff #67ffae #69faff #78ddff #cd7aff #9abaff #bd7bff #9efa6e #ff9138 #ffdb70 #ffb456 #9aff7e #5effe6'.split(' ')
+  const elements = ['#ffed80', '#ffac5a', '#70ffbf', '#ffed80', '#70ffbf', '#d0b0ff', '#ffac5a', '#68ceff', '#ff8fc8', '#d398ff', '#ff7951', '#ffac5a', '#ff7951', '#70ffbf', '#d398ff']
+  const small = 'clock shield fold heal wheel mirror shard snow ribbon wing sun shield gear leaf glass'.split(' ')
+  const big = 'clock bell fold heal wheel mirror shard snow ribbon wing sun shield gear leaf glass'.split(' ')
+  const tints = '#ffd047 #ffcf58 #61dfff #67ffae #6ff0e0 #c9a2ff #cd7aff #9abaff #ff7dbd #9efa6e #ff9138 #ffdb70 #ffb456 #9aff7e #5effe6'.split(' ')
   const casters = [2, 3, 5, 7, 9, 10, 13, 14]
   const cl = x => min(1, max(0, x)), ease = x => cl(x) ** 2 * (3 - 2 * cl(x)), pulse = (t, a, b, c, d) => ease((t - a) / (b - a)) * (1 - ease((t - c) / (d - c)))
   let g
@@ -31,6 +31,9 @@ const retroFX = (() => {
     else if (k === 'blade') { line([[-14, 16], [-6, -6], [16, -19], [8, 0], [-14, 16]], color, 4); line([[-15, 1], [1, 16]], '#ffe6c6', 3) }
     else if (k === 'gear') { circ(0, 0, 12, color, 5); for (let i = 0; i < 8; i++) { g.rotate(PI / 4); g.fillRect(-2, -19, 4, 6) } }
     else if (k === 'glass') { line([[-12, -17], [12, -17], [-12, 17], [12, 17], [-12, -17]], color, 3); star(0, 0, 7) }
+    else if (k === 'wheel') { for (let i = 0; i < 3; i++) { g.rotate(T / 3); g.fillStyle = '#ffb52e'; g.beginPath(); g.moveTo(5, -11); g.quadraticCurveTo(16, -23, 2, -20); g.quadraticCurveTo(-9, -17, -8, -8); g.fill() } g.fillStyle = '#fff6dc'; g.beginPath(); g.arc(0, 0, 11, 0, T); g.fill(); circ(0, 0, 11, '#ffc845', 4); line([[0, -7], [0, 0], [5, 2]], '#5a3a10', 2) }
+    else if (k === 'mirror') { line([[-9, -14], [6, -20], [14, 2], [-2, 19], [-9, -14]], color, 3); g.globalAlpha *= .45; g.fill(); g.globalAlpha /= .45; line([[-4, -8], [5, -12]], '#ffffff', 2); line([[-1, 2], [7, -2]], '#ffffff', 2) }
+    else if (k === 'ribbon') { for (const [w, c] of [[8, color], [2.5, '#fff0f8']]) { g.beginPath(); g.moveTo(-19, 10); g.bezierCurveTo(-8, -26, 4, 26, 19, -10); g.strokeStyle = c; g.lineWidth = w; g.stroke() } }
     else if (k === 'bolt') { line([[9, -18], [-9, 1], [7, 0], [-10, 19]], color, 5) }
     else if (k === 'bell') { line([[-16, 10], [-11, 2], [-9, -10], [0, -16], [9, -10], [11, 2], [16, 10], [-16, 10]], color, 3); circ(0, 13, 3, color, 3) }
     else if (k === 'shard') { line([[0, -25], [11, 1], [0, 17], [-11, 1], [0, -25], [0, 17]], color, 3) }
@@ -68,7 +71,7 @@ const retroFX = (() => {
           const a = j * T / count + 3 * t, r = (ult ? 100 : 69) * (1 + z * .71) * v; let bx = cx + r * cos(a), by = cy + r * sin(a)
           if (['leaf', 'heal', 'snow', 'wing'].includes(kind)) { bx = def ? x - 134 + (73 * j) % 268 : cx - 108 + (43 * j) % 216; by = cy - 125 + ((j * 53 + (kind === 'heal' ? -1 : 1) * t * 317 + 400) % 225) }
           if (kind === 'shard') { by = cy + 108 - 80 * v * (1 + .44 * sin(j)); bx = cx - 102 + 202 * j / count }
-          if (kind === 'bolt' || kind === 'fold') { bx = x + 50 + (j * 36 + t * 440) % (cx - x + 30); by = cy - 17 + 43 * sin(j * 4) }
+          if (kind === 'wheel' || kind === 'fold') { bx = x + 50 + (j * 36 + t * 440) % (cx - x + 30); by = cy - 17 + 43 * sin(j * 4) }
           if (kind === 'bell') circ(cx, cy, 20 + ((t * 220 + 30 * j) % 120), color, 1)
           sign(bx, by, .36 + .42 * v, kind, color, kind === 'heal' || kind === 'shield' || kind === 'shard' ? 0 : .62 * sin(j + t * 6))
         }
