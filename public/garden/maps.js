@@ -101,13 +101,15 @@ const mp={
  hit(){sp(5)},
  // เจ้าภาพ: ไล่คนที่ตีหรือเข้าใกล้ อยู่บนแท่นตัวเอง · เครื่องอื่นเดินตามเจ้าภาพ
  calm(f,dt){if(f.s<0)return true;const q=surf[f.s],lo=Math.max(60,q.x+24),hi=Math.min(W-60,q.x+q.w-24)
-  if(!host){const n=f.na;if(n){const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*70*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*.42}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
+  // สัญญาณเจ้าภาพขาดเกิน 0.45 วิ: เดินเล่นต่อเองไปก่อน จะได้ไม่ยืนนิ่ง
+  const walk=()=>{f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}if(f.x<lo)f.wd=1;else if(f.x>hi)f.wd=-1;f.dir=(f.wd||0)*.42;return true}
+  if(!host){const n=f.na;if(n&&now()-n.T>450)return walk();if(n){f.wd=n.d;const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*70*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*.42}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
   const P=S.F.filter(p=>p.mob==null&&!p.dead&&!(p.hide>0)),fly=f.d.rg==='r';f.ag-=dt;if(f.tk&&(!P.includes(f.tk)||Math.abs(f.tk.x-f.x)>680))f.tk=null
   if(!f.tk||f.ag<=0){f.tk=null;let b=1e9;for(const p of P){const a=Math.abs(p.x-f.x);if(a<(fly?230:180)&&Math.abs(p.y-f.y)<64&&a<b&&((p.lv_||lv)<f.ml+12||f.elite)){b=a;f.tk=p}}if(f.tk)f.ag=3}
   const o=f.tk;if(o){f.cq=0;const dx=o.x-f.x,a=Math.abs(dx),dy=Math.abs(o.y-f.y);if(a<f.d.r&&dy<(fly?150:46)){f.f=dx<0?-1:1;if(f.acd<=0&&!(o.inv>0)){Game.attack(f,o);f.ac=(f.ac||0)+1;f.tid=o.pup?o.pid:room?.me()||'';return true}}
    if(a>f.d.r*(fly?.7:.75))f.dir=Math.sign(dx)*.8;if(f.x<lo&&f.dir<0||f.x>hi&&f.dir>0)f.dir=0;return true}
   f.cq=(f.cq||0)+dt;if(f.cq>5&&f.hp<f.full){f.base-=Math.ceil(f.full*.25*dt);if(left(f)>f.full)f.base+=left(f)-f.full|0}
-  f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}if(f.x<lo)f.wd=1;else if(f.x>hi)f.wd=-1;f.dir=(f.wd||0)*.42;return true},
+  return walk()},
  // เลเวลต่างกันมาก: ตีตัวสูงกว่าเบาลง ตัวสูงกว่าตีเราแรงขึ้น
  mod(o,by){if(o.mob!=null){const d=o.ml-lv;return d>3?Math.max(.15,1-.07*(d-3)):1}const d=by.ml-lv;return d>0?1+.06*d:d<-10?.6:1},
  // ใครช่วยตีเกิน 10% ได้ EXP เต็ม · เพื่อนปาร์ตี้ที่อยู่ใกล้ได้ครึ่งหนึ่ง
@@ -143,10 +145,10 @@ const mate=o=>!!P.c&&o.q===P.c,party=()=>{let n=0;for(const o of gh.values())if(
 const put=o=>{if(room)room.presence(o).catch?.(()=>{})}
 const int=(v,a,b)=>Number.isFinite(v)?clamp(Math.round(v),a,b):a
 function part(){if(room){room.close();room=null}for(const o of gh.values())bye(o);gh.clear();if(S.mp)Game.pupSync([]);net='off';jt=0;live=false}
-// เจ้าภาพ = คนที่พร้อมและเข้ามาก่อนสุด · เงียบเกิน 3 วิถือว่าหลุด
+// เจ้าภาพ = คนที่พร้อมและเข้ามาก่อนสุด · เงียบเกิน 1.2 วิถือว่าหลุด
 const active=()=>open&&!document.hidden&&S.phase==='fight'&&HFX.scr==='hud'
 function isHost(w){if(net!=='ok'||!gh.size)return true;let b=jt?[jt,room.me()||'~']:null,id=jt?'me':'';for(const o of gh.values()){if(!o.w||o.bad)continue;if(!b||o.w<b[0]||o.w===b[0]&&o.id<b[1]){b=[o.w,o.id];id=o.id}}
- if(id!==hostId){hostId=id;hostT=w}if(id&&id!=='me'){const o=gh.get(id);if(o&&w-Math.max(hostT,o.bT||0)>3000){o.bad=1;return host}}return id==='me'||!id&&!jt&&host}
+ if(id!==hostId){hostId=id;hostT=w}if(id&&id!=='me'){const o=gh.get(id);if(o&&w-Math.max(hostT,o.bT||0)>1200){o.bad=1;return host}}return id==='me'||!id&&!jt&&host}
 // คนออก: ดาเมจที่เขาทำไว้ยังอยู่กับมอนสเตอร์
 function bye(o){for(const r of R_){const v=theirs(o,r.f);if(v)r.f.base+=v}}
 const packB=()=>R_.map(({f})=>[f.gen||0,f.mob??0,f.ml||1,(f.elite?1:0)|(f.dead?2:0),f.base|0,f.x|0,Math.max(0,f.s),f.dead?0:Math.sign(Math.abs(f.vx)<8?0:f.vx),f.f>0?1:-1,f.ac||0,f.tid||'']).join(';')
