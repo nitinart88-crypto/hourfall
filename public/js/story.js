@@ -189,7 +189,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     if (!host.open) host.showModal(); document.documentElement.classList.add('vnOpen')
     const key = p ? o.key : o.pre
     // รอภาพฉากไม่เกิน 6 วินาที เน็ตช้าก็ยังเล่นต่อได้
-    await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
+    await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...(p && o.bg || []).map(q => load(q[1])), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
     if (!key || 0 < key[1]) setBg(b)
     if (!p && I % 10 === 0) { const a = ACTS[I / 10]; $('act').innerHTML = `<div><small>${a[0]}</small><div class="ab"><h2>${a[1]}</h2></div></div>`; $('act').hidden = false; snd('tick', .6); busy = 1; await wait(2300); if (me !== token) return; $('act').hidden = true; busy = 0 }
     $('box').hidden = false; line()
@@ -198,6 +198,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     const q = L[at]; if (!q) return done()
     const key = STORY[I][3]?.[phase ? 'key' : 'pre'], inKey = key && at >= key[1] && !(at >= key[4])
     if (!inKey && $('stage').classList.contains('key')) { $('stage').classList.remove('key'); setBg(STORY[I][1]) }
+    if (!inKey && phase && STORY[I][3]?.bg) setBg(STORY[I][3].bg.filter(q => at >= q[0]).pop()?.[1] ?? STORY[I][1]) // เปลี่ยนฉากกลางบทจบ: bg:[[บรรทัด, ฉาก]]
     if (inKey && !$('stage').classList.contains('key')) { setBg(key[0]); $('stage').classList.add('key'); left = right = ''; $('wl').className = $('wr').className = $('wc').className = 'who none' }
     $('stage').classList.toggle('multi', !!(inKey && key[3])); if (inKey && key[3]) setBg(key[3].filter(q => at >= q[0]).pop()[1]) // ฉากจบหลายภาพ: [เริ่มที่บรรทัด, ภาพ]
     let [c, t, m] = q; c = who(c); const full = !$('stage').classList.contains('short'), talk = CAST[c], B = $('box')
