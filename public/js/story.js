@@ -161,7 +161,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 <div id="act" class="cover" hidden></div><div id="pop" class="cover" hidden></div><div id="log" class="cover" hidden></div></section>`
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
   const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp'
-  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WR' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
+  const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6, X: 8 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WRD' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
   const PLAN = { 'คู่หู': 1, 'หัวหอก': 2, 'คู่บุก': 3, 'สามประสาน': 4 }
   let I = 0, phase = 0, at = 0, L = [], hist = [], left = '', right = '', token = 0, busy = 0, typing = null, timer = 0, auto = false, skipWait = null, cb = null, replay = false, got = {}
   const snd = (n, v = .5) => { try { sfxPlay(n, { vol: v }) } catch {} }
@@ -231,10 +231,13 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
   const gate = (c, o, res) => `<h2>เข้าร่วมทีม</h2><div class="gate"><div class="lb"></div><div class="fr"></div><div class="hl${VN[c] ? '' : ' cd'}"><i style="background-image:url(${ART[c] || `assets/vn/${c}.webp?v=4`});${VN[c] ? `width:${(VN[c] * 1.015 / 10.14).toFixed(1)}%;left:50%;right:auto;translate:-50% 0;background-position:${ART[c] ? 'center top;background-size:100% auto' : '100% 0'}` : ''}"></i></div><div class="rb" style="color:${CAST[c][1]}">${CAST[c][0]}</div></div><div class="rs">${res === 'dupe' ? `<p class="dup">มี ${CAST[c][0]} อยู่แล้ว ได้ตัวซ้ำ ×1 ไว้อัปดาว</p>` : ''}${extra(o)}<br><button class="btn" data-go="end">ไปต่อ</button></div>`
   function pop_(h, join) { $('pop').innerHTML = `<div class="card${join ? ' join' : ''}">${h}</div>`; $('pop').hidden = false; $('pop').scrollTop = 0; $('pop').querySelector('button')?.focus({ preventScroll: true }) }
   function done() {
-    clearTimeout(timer); clearInterval(typing); typing = null; const o = STORY[I][3] || {}; at = L.length; $('box').hidden = true
+    clearTimeout(timer); clearInterval(typing); typing = null; let o = STORY[I][3] || {}; at = L.length; $('box').hidden = true
     if (replay) return !phase && o.after && H.st().clear[0] > I ? pop_('<h2>จบฉากก่อนสู้</h2><button class="btn" data-go="after">ดูฉากหลังชนะ</button><button class="btn q" data-go="end">ปิด</button>') : close()
     const late = !!o.after, mine = late === !!phase // ของรางวัลของด่านที่มีฉากหลังชนะ ให้หลังชนะ
     if (!mine) return close()
+    if (o.ask && !H.st().got?.[o.ask.id]) return pop_(`<h2>${o.ask.t}</h2><p>${o.ask.d}</p><div class="pick four">${[...o.ask.o].map(c => `<button data-a="${c}"><i style="background-image:url(assets/vn/${c}.webp?v=4);background-repeat:no-repeat;background-size:auto 210%;background-position:${(q => (50 * (q - .6) / (2 * q - .6)).toFixed(1))(VN[c] / 1394 * 1.05)}% 0"></i><span><b style="color:${CAST[c][1]}">${CAST[c][0]}</b></span></button>`).join('')}</div>`)
+    if (o.sus) { const s = H.st(), k = o.sus, w = STORY.find(q => q[3]?.ask?.id === k)?.[3].ask; if (w && s.got?.[k] === 1) { s.got[k] = 3; s.gem += w.gem; H.save() }
+      if (w && s.got?.[k]) o = { ...o, note: [o.note[0], (s.got[k] === 3 ? `คุณทายเงาปลอมถูก รับ ${w.gem} เพชร` : 'เงาปลอมหลอกคุณได้สำเร็จ ไว้แก้มือบทหน้า') + '<br>' + o.note[1]] } }
     if (o.choose && !H.st().got?.comp) { const R = { O: ['จอมเวท', 'โจมตีหมู่'], L: ['ฮีล', 'ฟื้น HP ให้ทั้งทีม'], T: ['ซัพพอร์ต', 'เร่งทีมให้ไว'] }
       return pop_(`<h2>เลือกเพื่อนร่วมทาง</h2><p>อีกสองคนจะอยู่ช่วยคนที่เพิ่งตื่นในเมือง</p><div class="pick">${[...'OLT'].map(c => `<button data-c="${c}"><i style="background-image:url(assets/vn/cards.webp);background-size:300% 100%;background-position:${'OLT'.indexOf(c) * 50}% 0"></i><span><b style="color:${CAST[c][1]}">${CAST[c][0]}</b><small>${R[c][0]}<br>${R[c][1]}</small></span></button>`).join('')}</div>`) }
     if (o.join) { const r = H.join(HERO[o.join]); if (r !== 'again') { snd('finish', .5); return pop_(gate(o.join, o, r), true) } }
@@ -246,8 +249,9 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     const s = H.st(), f = cb; cb = null; if (!replay) { s.seen[I + 1 + (phase ? 'b' : 'a')] = 1; H.save() } f?.()
   }
   $('pop').onclick = e => {
-    const c = e.target.closest('[data-c]')?.dataset.c, g = e.target.closest('[data-go]')?.dataset.go
+    const c = e.target.closest('[data-c]')?.dataset.c, a = e.target.closest('[data-a]')?.dataset.a, g = e.target.closest('[data-go]')?.dataset.go
     if (c) { const s = H.st(); s.comp = c; s.got = s.got || {}; s.got.comp = 1; const r = H.join(HERO[c]); snd('finish', .5); return pop_(gate(c, STORY[I][3], r === 'again' ? '' : r), true) }
+    if (a) { const s = H.st(), w = STORY[I][3].ask; s.got = s.got || {}; s.got[w.id] = a === w.ok ? 1 : 2; H.save(); snd('ui_confirm', .4); return close() }
     if (g === 'after') return show(I + 1, 1, null, true); if (g === 'end') { snd('ui_confirm', .4); close() }
   }
   $('bAuto').onclick = () => { auto = !auto; $('bAuto').setAttribute('aria-pressed', auto); clearTimeout(timer); if (auto && !typing && !busy && $('pop').hidden) timer = setTimeout(next, 700) }
