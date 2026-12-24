@@ -1,5 +1,5 @@
 // แผนที่โลกสวนเวลาลอยฟ้า: แมพตามช่วงเลเวล เล่นเดี่ยวได้และเห็นผู้เล่นอื่นออนไลน์ในแมพเดียวกัน
-// ใช้ระบบต่อสู้และตัววาดของ coop.js (เปิดด้วย coop.html?map) · มอนสเตอร์เป็นของแต่ละเครื่อง คนอื่นเห็นท่าทางเรา
+// ใช้ระบบต่อสู้และตัววาดของ coop.js (เปิดด้วย coop.html?map) · มอนสเตอร์ชุดเดียวกันทั้งแชนแนล: ผู้เล่นที่อยู่นานสุดเป็นคนเดินมอนสเตอร์ (เจ้าภาพ) หลุดแล้วคนถัดไปรับช่วง · ดาเมจทุกคนส่งยอดสะสมต่อมอนสเตอร์ จึงไม่หายและไม่นับซ้ำ
 // ห้องออนไลน์: map-<แมพ>-<แชนแนล> · presence: n ชื่อ h ฮีโร่ l เลเวล q ปาร์ตี้ m การเคลื่อนไหว c แชตสำเร็จรูป v คำชวน
 if(MAPM){const{S,Game,World,$,$$,tx,fc,si,artUrl,beep}=HFX,{W,surf,groundY,sy}=World,clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a),now=()=>performance.now()
 
@@ -81,33 +81,48 @@ async function go(i,side_=0){if(busy||!can(i))return;busy=true;const L=$('#ld');
 function out(){open=false;S.phase='idle';S.mp=null;S.co=null;document.documentElement.classList.remove('mp');part();$('#mn').hidden=true;world()}
 
 // ---- มอนสเตอร์: เกิดกระจายตามแท่น เลเวลไล่จากซ้ายไปขวา ----
-let R_=[],hp0=0,quiet=0
+let R_=[],hp0=0,quiet=0,MY=[],lastTick=0
+// ยอดดาเมจต่อมอนสเตอร์ตัวนี้ (ช่อง+รุ่น): ของเรา / ของเพื่อนแต่ละคน
+const mineOf=f=>MY[f.i]?.g===f.gen?MY[f.i].v:0,theirs=(o,f)=>{const q=o.d?.[f.i];return q&&q[0]===f.gen?q[1]:0},left=f=>{let h=f.full-f.base-mineOf(f);for(const o of gh.values())h-=theirs(o,f);return h}
+const bank=f=>{const d=Math.ceil(f.hx-f.hp);if(d>0){MY[f.i]=MY[f.i]?.g===f.gen?MY[f.i]:{g:f.gen,v:0};MY[f.i].v+=d;f.hx=f.hp;f.ag=8;f.tk=S.me;f.cq=0;dirty=true}}
+function put_(f,q){const E=q.elite;Game.mapMon(f,{k:q.k,s:q.s,x:q.x,lv:q.lv,elite:E,hp:Math.round(mobHP(q.lv)*(E?7:1)),atk:Math.round(mobATK(q.lv)*(E?1.8:1))});Object.assign(f,{gen:q.gen,base:q.base,hx:f.full,tk:null,cq:9,ac:0,na:null,zt:0});MY[f.i]=null;if(E)D.e=0}
 function spawn(f,elite){const m=M[cur];let best=null,bd=-1;for(let n=0;n<12;n++){const s=Math.random()<.4?0:1+(Math.random()*(surf.length-1)|0),q=surf[s],x=s?q.x+30+Math.random()*(q.w-60):200+Math.random()*(W-400),y=sy(s,x);let d=Math.abs(x-S.me.x)+Math.abs(y-S.me.y);for(const o of S.F)if(o.mob!=null&&!o.dead)d=Math.min(d,(Math.abs(o.x-x)+Math.abs(o.y-y))*1.7);if(d>bd){bd=d;best=[s,x]}}
  const[s,x]=best,z=clamp(x/W*3|0,0,2),l=clamp(m.lo+(x/W*10|0),m.lo,m.hi),L=elite?m.hi:l
- Game.mapMon(f,{k:m.z[z],s,x,lv:L,elite,hp:Math.round(mobHP(L)*(elite?7:1)*vr(.95,1.05)),atk:Math.round(mobATK(L)*(elite?1.8:1))})
+ put_(f,{gen:(f.gen||Math.random()*8000|0)%9999+1,k:m.z[z],lv:L,elite,base:0,s,x})
  if(elite)Game.ban('จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
 const mp={
- tick(dt){for(const r of R_)if(r.f.dead){r.t-=dt;if(r.t<=0){const e=D.e>=ELITE&&!S.F.some(f=>f.elite&&!f.dead);if(e){D.e=0;save()}spawn(r.f,e);r.t=vr(4,7)}}
+ tick(dt){const w=now();lastTick=w;host=isHost(w);
+  for(const o of gh.values())place(o,w);
+  for(const r of R_){const f=r.f;if(f.dead){if(host){r.t-=dt;if(r.t<=0){spawn(f,D.e>=ELITE&&!S.F.some(f=>f.elite&&!f.dead));r.t=vr(4,7)}}continue}
+   if(f.mob==null)continue;bank(f)
+   for(const o of gh.values()){const v=theirs(o,f),p=o.p_??={},q=p[f.i];if(q&&q[0]===f.gen){if(v>q[1]){S.nums.push({x:f.x+vr(-14,14),y:f.y-40,v:HFX.fmt(v-q[1]),c:0,t:0,mine:false});f.hit=.14;f.ag=8;f.tk=o.u;f.cq=0;q[1]=v}}else p[f.i]=[f.gen,v]}
+   const h=left(f);if(h<=0){Game.coKill(f,mineOf(f)>0?S.me:[...gh.values()].find(o=>theirs(o,f)>0)?.u||S.me);continue}f.hp=f.hx=Math.min(f.full,h)}
   const m=S.me;if(m.hp<hp0-1)quiet=0;else quiet+=dt;if(!m.dead&&quiet>4&&m.hp<m.full)m.hp=Math.min(m.full,m.hp+m.full*.03*dt);hp0=m.hp;if(m.dead)m.sp=spMax();else sp(3*dt)},
  hit(){sp(5)},
- // มอนสเตอร์อยู่ใกล้หรือโดนตีจึงไล่เรา นอกนั้นเดินเล่นบนแท่นตัวเอง
- calm(f,dt){const m=S.me,dx=m.x-f.x,dy=Math.abs(m.y-f.y);f.ag-=dt;if(m.dead||Math.abs(dx)>680)f.ag=0;else if(S.time-(f.by[m.h]??-99)<.3)f.ag=8;else if(Math.abs(dx)<(f.d.rg==='r'?230:180)&&dy<64&&(lv<f.ml+12||f.elite))f.ag=Math.max(f.ag,3)
-  if(f.ag>0){f.cq=0;return false}f.cq=(f.cq||0)+dt;f.tg=f.plan=null;if(f.cq>4)f.hp=Math.min(f.full,f.hp+f.full*.25*dt);if(f.s<0)return true
-  f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}const q=surf[f.s];if(f.x<Math.max(60,q.x+30))f.wd=1;else if(f.x>Math.min(W-60,q.x+q.w-30))f.wd=-1;f.dir=(f.wd||0)*.42;return true},
+ // เจ้าภาพ: ไล่คนที่ตีหรือเข้าใกล้ อยู่บนแท่นตัวเอง · เครื่องอื่นเดินตามเจ้าภาพ
+ calm(f,dt){if(f.s<0)return true;const q=surf[f.s],lo=Math.max(60,q.x+24),hi=Math.min(W-60,q.x+q.w-24)
+  if(!host){const n=f.na;if(n){const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*70*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*.42}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
+  const P=S.F.filter(p=>p.mob==null&&!p.dead&&!(p.hide>0)),fly=f.d.rg==='r';f.ag-=dt;if(f.tk&&(!P.includes(f.tk)||Math.abs(f.tk.x-f.x)>680))f.tk=null
+  if(!f.tk||f.ag<=0){f.tk=null;let b=1e9;for(const p of P){const a=Math.abs(p.x-f.x);if(a<(fly?230:180)&&Math.abs(p.y-f.y)<64&&a<b&&((p.lv_||lv)<f.ml+12||f.elite)){b=a;f.tk=p}}if(f.tk)f.ag=3}
+  const o=f.tk;if(o){f.cq=0;const dx=o.x-f.x,a=Math.abs(dx),dy=Math.abs(o.y-f.y);if(a<f.d.r&&dy<(fly?150:46)){f.f=dx<0?-1:1;if(f.acd<=0&&!(o.inv>0)){Game.attack(f,o);f.ac=(f.ac||0)+1;f.tid=o.pup?o.pid:room?.me()||'';return true}}
+   if(a>f.d.r*(fly?.7:.75))f.dir=Math.sign(dx)*.8;if(f.x<lo&&f.dir<0||f.x>hi&&f.dir>0)f.dir=0;return true}
+  f.cq=(f.cq||0)+dt;if(f.cq>5&&f.hp<f.full){f.base-=Math.ceil(f.full*.25*dt);if(left(f)>f.full)f.base+=left(f)-f.full|0}
+  f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}if(f.x<lo)f.wd=1;else if(f.x>hi)f.wd=-1;f.dir=(f.wd||0)*.42;return true},
  // เลเวลต่างกันมาก: ตีตัวสูงกว่าเบาลง ตัวสูงกว่าตีเราแรงขึ้น
  mod(o,by){if(o.mob!=null){const d=o.ml-lv;return d>3?Math.max(.15,1-.07*(d-3)):1}const d=by.ml-lv;return d>0?1+.06*d:d<-10?.6:1},
- kill(o){sp(8);const d=lv-o.ml,g=GG.stat(S.me.h),n=party();let e=GG.mexp(o.ml)*(o.elite?12:1)*(d>12?.35:d>7?.7:1)*(1+g.exp/100)*(1+.1*n);give(e);S.nums.push({x:o.x,y:o.y-62,v:'EXP +'+Math.round(e),c:9,col:'#c8f05a',t:0,say:1,mine:1})
-  D.e++;D.q++;if(o.elite){GG.dust(6);GG.drop(clamp(cur*.2+.15,0,.95),1)}else{if(Math.random()<.02*(1+g.drop/100))GG.drop(clamp(cur*.2,0,.9),0);if(Math.random()<.12)GG.dust(1)}
-  if(D.q>=QN){D.q=0;const q=GG.mexp(Math.min(lv,M[cur].hi))*12;GG.dust(4);give(q);Game.ban('ภารกิจแมพสำเร็จ!','EXP +'+Math.round(q)+' · ผงเวลา +4',0);Game.snd('finish',.5)}save();const r=R_.find(r=>r.f===o);if(r)r.t=vr(3.5,6.5)},
+ // ใครช่วยตีเกิน 10% ได้ EXP เต็ม · เพื่อนปาร์ตี้ที่อยู่ใกล้ได้ครึ่งหนึ่ง
+ kill(o){bank(o);dirty=true;const r=R_.find(r=>r.f===o);if(r)r.t=vr(3.5,6.5);const sh=mineOf(o)/o.full;let w=sh>=.1?1:sh*8;if(w<.5&&!S.me.dead&&Math.abs(o.x-S.me.x)<900&&[...gh.values()].some(p=>mate(p)&&theirs(p,o)>0))w=.5;if(w<=0)return;if(sh>0)sp(8);const d=lv-o.ml,g=GG.stat(S.me.h),n=party();let e=w*GG.mexp(o.ml)*(o.elite?12:1)*(d>12?.35:d>7?.7:1)*(1+g.exp/100)*(1+.1*n);give(e);S.nums.push({x:o.x,y:o.y-62,v:'EXP +'+Math.round(e),c:9,col:'#c8f05a',t:0,say:1,mine:1})
+  if(sh<=0){save();return}D.e++;D.q++;if(o.elite){GG.dust(6);GG.drop(clamp(cur*.2+.15,0,.95),1)}else{if(Math.random()<.02*(1+g.drop/100))GG.drop(clamp(cur*.2,0,.9),0);if(Math.random()<.12)GG.dust(1)}
+  if(D.q>=QN){D.q=0;const q=GG.mexp(Math.min(lv,M[cur].hi))*12;GG.dust(4);give(q);Game.ban('ภารกิจแมพสำเร็จ!','EXP +'+Math.round(q)+' · ผงเวลา +4',0);Game.snd('finish',.5)}save()},
  down(){},
  hud(){const m=M[cur],n=gh.size;tx($('#mi b'),m.n);const s=$('#mi span'),on=net==='ok';tx(s,on?`แชนแนล ${ch+1} · ผู้เล่น ${n+1} คน`:net==='wait'?'กำลังเชื่อมต่อ…':'ออฟไลน์ · เล่นต่อได้ตามปกติ');s.classList.toggle('off',net==='off');$('#mq i').style.width=D.q/QN*100+'%';tx($('#mq span'),`ภารกิจ ล้มมอนสเตอร์ ${D.q}/${QN}`)
   const[e,nd]=GG.progress();$('#me i').style.width=Math.min(1,e/nd)*100+'%';tx($('#me span'),`เลเวล ${lv} · EXP ${HFX.fmt(e)} / ${HFX.fmt(nd)}`);tx($('#hp>b'),HERO[S.me.h].name);{const v=S.me.sp,x=spMax();$('#msp i').style.width=v/x*100+'%';tx($('#msp span'),'SP '+(v|0)+' / '+x);for(let i=0;i<3;i++){const b=$('#b'+(i+1));tx(b.querySelector('.spc'),''+Game.SPC[S.me.h][i]);b.classList.toggle('nosp',v<Game.SPC[i]&&!(i===0&&S.me.wp))}}tx($('#ms .p'),P.c?`ปาร์ตี้ ${party()+1}/5`:'ปาร์ตี้');const g=gate(),b=$('#mg');b.hidden=!g;if(g){const o=can(g.to);b.classList.toggle('no',!o);tx(b,M[g.to].soon?M[g.to].n+' · เร็วๆ นี้':o?'ไป '+M[g.to].n+(matchMedia('(pointer:coarse)').matches?'':' (กดขึ้น)'):M[g.to].n+' ต้องเลเวล '+M[g.to].lo)}},
  mini(mc,X,Y){for(const o of gh.values())if(o.x!==undefined){mc.beginPath();mc.arc(X(o.x),Y(o.y)-7,7,0,7);mc.fillStyle=mate(o)?'#7ff0c8':'#5fc8ff';mc.fill();mc.lineWidth=2.5;mc.strokeStyle='#fff';mc.stroke()}for(const g of gates()){mc.fillStyle='#5fe9ff';mc.fillRect(X(g.x)-4,Y(groundY(g.x))-22,8,20)}},
  back(g,T){for(const q of gates()){const x=q.x,y=groundY(x),o=can(q.to),c=o?'#5fe0ff':'#a99bd0';g.save();g.translate(x,y);const L=g.createRadialGradient(0,-58,4,0,-58,86);L.addColorStop(0,c+'aa');L.addColorStop(1,c+'00');g.fillStyle=L;g.fillRect(-90,-150,180,180);g.fillStyle='#1b1436';g.beginPath();g.ellipse(0,-58,42,62,0,0,7);g.fill();g.fillStyle=o?'#2f6fd8':'#4a3f7a';g.beginPath();g.ellipse(0,-58,33,53,0,0,7);g.fill();g.lineWidth=4;for(let i=0;i<3;i++){const a=(HFX.calm?0:T*2.2)+i*2.1;g.strokeStyle=i%2?'#ffffffcc':c;g.beginPath();g.ellipse(0,-58,10+i*8,18+i*12,a*.3,a,a+2.4);g.stroke()}g.strokeStyle='#ffcf5c';g.lineWidth=6;g.beginPath();g.ellipse(0,-58,38,58,0,0,7);g.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillStyle='#fff6e0';g.fillRect(Math.cos(a)*38-2,-58+Math.sin(a)*58-2,4,4)}
    g.font='600 15px Mitr';g.textAlign='center';g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#1b1436';const t=M[q.to].n;g.strokeText(t,0,-128);g.fillStyle=o?'#e8fbff':'#cfc4ea';g.fillText(t,0,-128);g.restore()}},
- ghosts(g,u,T){const w=now();for(const o of gh.values()){place(o,w);if(o.x===undefined)continue;const y=o.s>=0?o.y+1:groundY(o.x);g.fillStyle=mate(o)?'#7ff0c855':'#5fc8ff44';g.strokeStyle=mate(o)?'#7ff0c8':'#5fc8ff';g.lineWidth=2;g.beginPath();g.ellipse(o.x,y,24,6,0,0,7);g.fill();g.stroke();g.globalAlpha=o.dead?.35:.94;HFX.sprite(HFX.IM['h'+o.h],HFX.frm(o),o.x,o.y,o.f);const A=o.at;if(A&&!o.dead){g.save();g.globalAlpha=.6;try{retroFX(g,o.h,A.m===5?3:A.m,Math.min(1,A.t/A.d),o.x,o.y,o.x+o.f*(HERO[o.h].rg==='m'?48:150),o.y-34,.34,o.f<0,true)}catch(e){}g.restore()}g.globalAlpha=1}},
+ ghosts(g,u,T){for(const o of gh.values()){const f=o.u;if(!f||o.x===undefined)continue;f.x=o.x;f.y=o.y;f.s=o.s;const y=o.s>=0?o.y+1:groundY(o.x);g.fillStyle=mate(o)?'#7ff0c855':'#5fc8ff44';g.strokeStyle=mate(o)?'#7ff0c8':'#5fc8ff';g.lineWidth=2;g.beginPath();g.ellipse(o.x,y,24,6,0,0,7);g.fill();g.stroke()}},
  tag(g,f,x,top){if(!f.elite&&Math.abs(f.x-S.me.x)>300&&!(f.hp<f.full))return;const d=f.ml-lv;g.font=(f.elite?'600 14':'11.5')+'px Mitr';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#1b1436';const t='Lv.'+f.ml+' '+f.d.name;g.strokeText(t,x,top-5);g.fillStyle=f.elite?'#ffcf5c':d>3?'#ff8a8a':d<-7?'#b9b0d8':'#fff';g.fillText(t,x,top-5)},
- plates(g,u,cx,VW,VH,T){g.textAlign='center';g.lineJoin='round';for(const o of gh.values()){if(o.x===undefined||o.x<cx-60||o.x>cx+VW+60)continue;const y=o.y-84;g.font=`${12.5*u}px "Lilita One",Mitr`;const t=`Lv.${o.l} ${o.n}`;g.lineWidth=4.5*u;g.strokeStyle='#1b1436';g.strokeText(t,o.x,y);g.fillStyle=mate(o)?'#7ff0c8':'#bfe8ff';g.fillText(t,o.x,y);if(o.say&&o.sayT>now())bubble(g,o.x,y-16*u,SAY[o.say-1],u)}if(myT>now()&&S.me)bubble(g,S.me.x,S.me.y-116,SAY[my-1],u)}}
+ plates(g,u,cx,VW,VH,T){g.textAlign='center';g.lineJoin='round';for(const o of gh.values()){if(o.x===undefined||o.x<cx-60||o.x>cx+VW+60)continue;const y=o.y-116;if(o.say&&o.sayT>now())bubble(g,o.x,y,SAY[o.say-1],u)}if(myT>now()&&S.me)bubble(g,S.me.x,S.me.y-116,SAY[my-1],u)}}
 const bubble=(g,x,y,t,u)=>{g.font=`600 ${13*u}px Mitr`;const w=g.measureText(t).width+20*u,h=24*u;g.fillStyle='#fff';g.strokeStyle='#1b1436';g.lineWidth=2.5*u;g.beginPath();g.roundRect(x-w/2,y-h,w,h,9*u);g.fill();g.stroke();g.beginPath();g.moveTo(x-5*u,y-1);g.lineTo(x,y+7*u);g.lineTo(x+5*u,y-1);g.fill();g.fillStyle='#2a1f4e';g.fillText(t,x,y-h*.3)}
 // SP: สูงสุด 100 + INT และอุปกรณ์ · ตีโดน +5 ล้มมอนสเตอร์ +8 ฟื้นเอง 3/วิ เลเวลอัพเต็ม
 const spMax=()=>100+(S.me.g?.sp||0),sp=v=>{const m=S.me;m.sp=clamp((m.sp||0)+v,0,spMax())}
@@ -120,33 +135,54 @@ addEventListener('keydown',e=>{if(!open||HFX.scr!=='hud'||e.repeat)return;if(e.c
 
 // ---- ออนไลน์ ----
 const SAY=['สวัสดี!','ไปด้วยกันไหม','ช่วยด้วย!','ขอบคุณนะ','เก่งมาก!','รอแป๊บนึง','ทางนี้!','ฮ่าๆๆ'],MAXP=18
+let host=true,hostId='',hostT=0,jt=0,dirty=false,lastB=0,lastD=0,live=false
 let room=null,net='off',ch=0,auto_=true,tried=0,connT=0,gh=new Map(),my=0,myT=0,seq=1+(Math.random()*1e6|0),lastS='',lastT=0,actN=0,actA=null
 const P={c:'',inv:null,no:{}};try{const c=sessionStorage.getItem('hf-party');if(/^[a-z0-9]{6}$/.test(c))P.c=c}catch(e){}
 const setParty=c=>{P.c=c;try{c?sessionStorage.setItem('hf-party',c):sessionStorage.removeItem('hf-party')}catch(e){}put({q:c||null});if(pn)panel(pn)}
 const mate=o=>!!P.c&&o.q===P.c,party=()=>{let n=0;for(const o of gh.values())if(mate(o))n++;return Math.min(4,n)}
 const put=o=>{if(room)room.presence(o).catch?.(()=>{})}
 const int=(v,a,b)=>Number.isFinite(v)?clamp(Math.round(v),a,b):a
-function part(){if(room){room.close();room=null}gh.clear();net='off'}
+function part(){if(room){room.close();room=null}for(const o of gh.values())bye(o);gh.clear();if(S.mp)Game.pupSync([]);net='off';jt=0;live=false}
+// เจ้าภาพ = คนที่พร้อมและเข้ามาก่อนสุด · เงียบเกิน 3 วิถือว่าหลุด
+const active=()=>open&&!document.hidden&&S.phase==='fight'&&HFX.scr==='hud'
+function isHost(w){if(net!=='ok'||!gh.size)return true;let b=jt?[jt,room.me()||'~']:null,id=jt?'me':'';for(const o of gh.values()){if(!o.w||o.bad)continue;if(!b||o.w<b[0]||o.w===b[0]&&o.id<b[1]){b=[o.w,o.id];id=o.id}}
+ if(id!==hostId){hostId=id;hostT=w}if(id&&id!=='me'){const o=gh.get(id);if(o&&w-Math.max(hostT,o.bT||0)>3000){o.bad=1;return host}}return id==='me'||!id&&!jt&&host}
+// คนออก: ดาเมจที่เขาทำไว้ยังอยู่กับมอนสเตอร์
+function bye(o){for(const r of R_){const v=theirs(o,r.f);if(v)r.f.base+=v}}
+const packB=()=>R_.map(({f})=>[f.gen||0,f.mob??0,f.ml||1,(f.elite?1:0)|(f.dead?2:0),f.base|0,f.x|0,Math.max(0,f.s),f.dead?0:Math.sign(Math.abs(f.vx)<8?0:f.vx),f.f>0?1:-1,f.ac||0,f.tid||'']).join(';')
+function readB(o,str){if(typeof str!=='string'||str.length>3000)return;o.b_=str;o.bT=now();o.bad=0;if(jt&&(isHost(now())||hostId!==o.id))return;const L=str.split(';');if(L.length!==R_.length)return
+ L.forEach((t,j)=>{const v=t.split(','),n=v.slice(0,10).map(Number);if(v.length!==11||n.some(x=>!Number.isFinite(x)))return;const f=R_[j].f,[gen,k,ml,fl,base,x,s,d,fc_,ac]=n;if(!M[cur].z.includes(k)||!surf[s])return;const X=clamp(x,16,W-16)
+  if(fl&2){if(f.gen===gen&&!f.dead&&f.mob!=null&&(f.zt=(f.zt||0)+1)>4){f.dead=1e9;f.at=null}else if(f.gen!==gen){f.gen=gen;f.dead=1e9}return}
+  if(f.gen!==gen||f.mob==null||f.dead&&left({...f,base})>0&&(f.zt=(f.zt||0)+1)>7){const keep=f.gen===gen?MY[f.i]:null;put_(f,{gen,k,lv:clamp(ml,1,M[cur].hi),elite:!!(fl&1),base,s,x:X});if(keep)MY[f.i]=keep;f.ac=ac}
+  if(f.dead)return;f.base=base;f.zt=0;f.na={x:X,s,d:Math.sign(d),f:fc_<0?-1:1,T:now()}
+  if(ac!==f.ac){f.ac=ac;const g=v[10]===room.me()?S.me:gh.get(v[10])?.u;if(g&&!g.dead&&!(f.st>0||f.fz>0))Game.attack(f,g)}})}
+// ปุ่มพัก แท็บถูกซ่อน หรือเครื่องค้าง: ส่งต่อหน้าที่เจ้าภาพให้คนอื่น
+function duty(t){const a=active();if(net!=='ok')return;if(a&&live&&jt&&t-lastTick>2500&&gh.size){jt=0;live=false}if(a===live&&(!a||jt))return;live=a;if(!a){jt=0;put({w:null});return}
+ const H=[...gh.values()].filter(o=>o.w&&!o.bad&&o.b_);jt=0;if(H.length){H.sort((a,b)=>a.w-b.w);readB(H[0],H[0].b_)}jt=Date.now();put({w:jt})}
+document.addEventListener('visibilitychange',()=>duty(now()))
 function join(c){part();ch=c??D.ch;auto_=c===undefined;connect()}
-function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('map-'+(cur+1)+'-'+(ch+1))
- r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;D.ch=ch;save();put({n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,q:P.c||null,m:pose(),c:null,v:null})}else if(net==='ok'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
-function hop(){room&&room.close();ch=(ch+1)%10;connect()}
-function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false
+function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapb-'+(cur+1)+'-'+(ch+1))
+ r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net==='ok'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
+function hop(){part();ch=(ch+1)%10;connect()}
+function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
  for(const p of L){if(p.sameTab)continue;const q=p.presence;if(!q||typeof q!=='object'||!Array.isArray(q.m)||seen.size>=24)continue;seen.add(p.peer);let o=gh.get(p.peer);if(!o){o={id:p.peer,b:[],t:Math.random()*5,f:1,vx:0,vy:0,s:0,at:null,cs:Array.isArray(q.c)?q.c[1]:0,vs:Array.isArray(q.v)?q.v[2]:0};gh.set(p.peer,o);fresh=true}
-  o.h=HERO[q.h]?q.h:0;o.l=int(q.l,1,300);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
-  if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0});if(o.b.length>8)o.b.shift()}
+  {const h=HERO[q.h]?q.h:0;if(!o.u||o.h!==h){o.u=Game.mkPup(h);o.u.pid=p.peer;re=true}o.h=h}o.l=int(q.l,1,300);o.u.lv_=o.l;o.w=Number.isFinite(q.w)&&q.w>0?q.w:0
+  if(q.d!==o.ld){o.ld=q.d;const d={};if(Array.isArray(q.d))for(const e of q.d.slice(0,SLOTS))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>0&&e[0]<=SLOTS&&Number.isFinite(e[1])&&e[2]>=0&&e[2]<1e7)d[e[0]]=[e[1],Math.round(e[2])];o.d=d}
+  if(q.b&&q.b!==o.b_)readB(o,q.b);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.u.nick=o.n;o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
+  if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0,hp:int(v[9]??100,0,100)});if(o.b.length>8)o.b.shift()}
   if(Array.isArray(q.c)&&q.c[1]!==o.cs){o.cs=q.c[1];const k=int(q.c[0],0,SAY.length);if(k){o.say=k;o.sayT=now()+3500}}
   if(Array.isArray(q.v)&&q.v[2]!==o.vs){o.vs=q.v[2];if(q.v[0]===room.me()&&/^[a-z0-9]{6}$/.test(q.v[1])&&q.v[1]!==P.c&&!(P.no[p.peer]>now())){P.inv={id:p.peer,n:o.n,c:q.v[1]};beep('go',.4);panel('inv')}}}
- for(const k of gh.keys())if(!seen.has(k))gh.delete(k);if(fresh)lastS=''}
+ for(const[k,o]of gh)if(!seen.has(k)){bye(o);gh.delete(k);re=true}if(re&&S.mp)Game.pupSync([...gh.values()].map(o=>o.u));if(fresh)lastS=''}
 // ตำแหน่งคนอื่น: เล่นย้อนหลัง 0.2 วิแล้วไล่ระหว่างจุดที่ได้รับ
-function place(o,w){const dt=Math.min(.1,(w-(o.w||w))/1000);o.w=w;o.t+=dt;const B=o.b;if(!B.length)return;const T=w-200;let a=B[0],b=null;for(const q of B)if(q.T<=T)a=q;else{b=q;break}
+function place(o,w){const dt=Math.min(.1,(w-(o.lt||w))/1000);o.lt=w;o.t+=dt;const B=o.b;if(!B.length)return;const T=w-200;let a=B[0],b=null;for(const q of B)if(q.T<=T)a=q;else{b=q;break}
  let x,y;if(b&&b!==a&&T>=a.T&&Math.hypot(b.x-a.x,b.y-a.y)<420){const gap=Math.min(b.T-a.T,450),k=clamp(1-(b.T-T)/gap,0,1);x=a.x+(b.x-a.x)*k;y=a.y+(b.y-a.y)*k}else{const e=clamp((T-a.T)/1000,0,.45);x=a.x+a.vx*e;y=a.s<0?Math.min(a.y+a.vy*e+500*e*e,groundY(a.x)):a.y}
  x=clamp(x,16,W-16);if(a.s>=0&&(!b||b.s===a.s)&&surf[a.s])y=sy(a.s,x);if(o.x===undefined||Math.hypot(o.x-x,o.y-y)>300){o.x=x;o.y=y}else{const k=1-Math.pow(.0001,dt);o.x+=(x-o.x)*k;o.y+=(y-o.y)*k}
- o.s=a.s;o.vx=a.vx;o.vy=a.vy;o.f=a.f;o.dead=a.d;if(a.k!==o.k){if(o.k!==undefined&&a.a>1)o.at={m:a.a,t:0,d:a.a===2?(HERO[o.h].rg==='m'?.44:.56):.62,i:a.a-3};o.k=a.k}if(o.at){o.at.t+=dt;if(o.at.t>=o.at.d)o.at=null}}
-function pose(){const m=S.me;if(!m)return[150,700,0,0,0,1,0,0,0];return[m.x|0,m.y|0,m.s,Math.abs(m.vx)<12?0:m.vx|0,m.s<0?m.vy|0:0,m.f>0?1:0,m.at?m.at.m:0,actN,m.dead?1:0]}
+ o.s=a.s;o.vx=a.vx;o.vy=a.vy;o.f=a.f;o.dead=a.d;const f=o.u;if(!f)return;if(o.dead)f.dead=1e9;else if(f.dead){f.dead=0;f.at=null}Object.assign(f,{x:o.x,y:o.y,s:o.s,ls:o.s<0?f.ls:o.s,vx:a.vx,vy:a.vy,jumps:o.s<0?1:0,st:0,fz:0});if(!f.at)f.f=a.f;f.hp=Math.max(1,f.full*a.hp/100);if(a.k!==o.k){if(o.k!==undefined&&a.a>1){f.f=a.f;Game.pupAct(f,a.a)}o.k=a.k}}
+function pose(){const m=S.me;if(!m)return[150,700,0,0,0,1,0,0,0,100];return[m.x|0,m.y|0,m.s,Math.abs(m.vx)<12?0:m.vx|0,m.s<0?m.vy|0:0,m.f>0?1:0,m.at?m.at.m:0,actN,m.dead?1:0,Math.ceil(m.hp/m.full*100)]}
 // ส่งเมื่อท่าทางเปลี่ยน ยืนนิ่งไม่ส่ง และไม่ส่งเลยถ้าไม่มีคนอื่นในแมพ (ประหยัดโควตาเซิร์ฟเวอร์)
-function send(){if(!open)return;const t=now();if(net==='wait'&&t-connT>6000){if(auto_&&tried<2){tried++;hop()}else{net='off'}}if(net!=='ok'||!S.me)return;const m=S.me;if(m.at&&m.at!==actA)actN++;actA=m.at;if(!gh.size){lastS='';return}
- const p=pose(),sig=[p[2],Math.sign(p[3]),p[5],actN,p[8]].join(),mv=p[3]||p[2]<0,gap=sig!==lastS?90:mv?p[2]<0?130:260:1e9;if(t-lastT<gap)return;lastT=t;lastS=sig;put({m:p})}
+function send(){if(!open)return;const t=now();if(net==='wait'&&t-connT>6000){if(auto_&&tried<2){tried++;hop()}else{net='off'}}if(net!=='ok'||!S.me)return;const m=S.me;if(m.at&&m.at!==actA)actN++;actA=m.at;duty(t);if(!gh.size){lastS='';return}
+ if(host&&jt&&t-lastB>200&&active()){lastB=t;put({b:packB()})}if(dirty&&t-lastD>90){dirty=false;lastD=t;const L=[];for(const{f}of R_){const v=mineOf(f);if(v)L.push([f.i,f.gen,v])}put({d:L.length?L:null})}
+ const p=pose(),sig=[p[2],Math.sign(p[3]),p[5],actN,p[8],Math.ceil(p[9]/10)].join(),mv=p[3]||p[2]<0,gap=sig!==lastS?90:mv?p[2]<0?130:260:1e9;if(t-lastT<gap)return;lastT=t;lastS=sig;put({m:p})}
 setInterval(send,45)
 
 // ---- ปุ่มและแผงในแมพ ----
@@ -164,5 +200,5 @@ function panel(k){pn=k;mz.hidden=!k;mz.replaceChildren();if(!k)return;const el=(
  if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +10% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
 $('#m4').onclick=out;addEventListener('pagehide',part);window.gdClose=part
 S.hook.boot=world;if(S.ready)world()
-window.MAPS={M,D,go,out,get gh(){return gh},get net(){return net},get ch(){return ch},get lv(){return lv},set lv(v){lv=v},gates,world,spawn,panel}
+window.MAPS={M,D,go,out,get gh(){return gh},get net(){return net},get ch(){return ch},get lv(){return lv},set lv(v){lv=v},gates,world,spawn,panel,left,mineOf,get host(){return host},get jt(){return jt}}
 }

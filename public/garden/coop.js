@@ -211,6 +211,10 @@ function coSetup(party,me,sk){const B=[0,1,2,3,4].map(i=>party[i%party.length]);
  S.F.forEach((f,i)=>f.i=i);for(const f of S.F)if(f.team===0){f.lv=3;f.rv=0;f.down=0}
  if(S.me&&sk)S.me.sk=sk;if(me>=0)for(const f of S.F)if(f.team===0)gearUp(f,GG.stat(f.h));S.len=1e9;S.co={st:0,kills:0,sp:1.5,spawned:0,clr:0,boss:null,won:0,lost:0,n:party.length};coStage(0)}
 function mapSetup(h,n){coSetup([h],h,null);const m=S.me,t=S.F[S.F.length-1];S.F=[m];m.i=0;for(let j=0;j<n;j++)S.F.push({...t,j:j%5,i:j+1,dots:[],by:{},hist:[],swh:[],cd:[1e9,1e9,1e9],dead:1e9,mob:null,hp:1,full:1});Object.assign(S.co,{n:1,boss:null});m.cd=[0,0,0];S.nosp=0;S.cnt=0;S.phase='fight'}
+// เพิ่ม/ลบผู้เล่นอื่นในสนาม
+function pupSync(L){S.F=S.F.filter(f=>!f.pup).concat(L);S.F.forEach((f,i)=>f.i=i)}
+function mkPup(h){const d=HERO[h],e=document.createElement('div');e.innerHTML='<u><i></i><s></s></u><em></em>';const f={...S.me,h,d,j:0,team:0,ctl:null,full:d.hp,hp:d.hp,sh:0,at:null,acd:0,cd:[0,0,0],st:0,fz:0,br:0,imm:0,dots:[],inv:0,hit:0,dead:0,tg:null,plan:null,buff:0,tick:0,tk2:0,by:{},born:S.time,res:false,k:0,de:0,a:0,dmg:0,heal:0,dir:0,slow:0,rt:0,rim:0,fe:0,hst:0,th:0,sw:0,swh:[],fl:null,dc:0,air:0,hide:0,fim:0,cn:0,cs:0,hist:[],fo:null,lk:null,wp:null,dm:null,bell:false,ss:null,sq:null,g:null,mg:undefined,rl:0,pup:1,el:e,e1:e.querySelector('i'),e2:e.querySelector('s'),em:e.querySelector('em')};return f}
+function pupAct(f,a){if(f.dead)return;f.at=null;if(a===2)attack(f,aim(f,...reach(f))||ghost(f));else if(a>2&&a<6){const s=SKo(f,a-3);use(f,a-3,s.self?null:aim(f,...s.r))}}
 // ปล่อยมอนสเตอร์ตามที่แมพกำหนด
 function mapMon(f,o){monShape(f,o.k,false,o.hp,o.atk);Object.assign(f,{full:o.hp,hp:o.hp,sh:0,dead:0,at:null,dots:[],st:0,fz:0,br:0,inv:.5,buff:0,slow:0,by:{},tg:null,plan:null,wp:null,fo:null,lk:null,dm:null,sw:0,hide:0,cn:0,fl:null,acd:.8+R(),cd:[1e9,1e9,1e9],res:false,ml:o.lv,elite:!!o.elite,x:o.x,y:sy(o.s,o.x),s:o.s,ls:o.s,vx:0,vy:0,jumps:0,f:R()<.5?1:-1,ag:0,wt:0,home:o.s});if(o.elite)f.d.name='จ่าฝูง '+f.d.name;born(f);ring(f.x,f.y-30,o.elite?120:44,o.elite?'#ffcf5c':'#c79bff',.5);return f}
 // ใส่อุปกรณ์สวนให้ฮีโร่ทีมเรา (gear.js) · g = ค่ารวมที่ตรวจเพดานแล้ว
@@ -266,7 +270,8 @@ const ring=(x,y,r,c,l,e)=>S.quiet||S.rings.push({x,y,t:0,l,c,r,e}),fmt=v=>Math.r
 function shield(o,v,by){if(o.dead)return;const a=Math.min(o.full*.4-o.sh,v);if(a>0){o.sh+=a;by.heal+=a;if(a>6)num(o,a,5,0,by)}}
 function heal(o,v,by){if(o.dead)return;if(pa(by)==='sen')v*=1.2;const q=Math.min(v,o.full-o.hp);o.hp+=q;by.heal+=q;if(q>6)num(o,q,4,0,by)}
 const weak=f=>pals(f).reduce((a,b)=>a.hp/a.full<b.hp/b.full?a:b)
-function hurt(o,v,by,opt={}){if(o.dead||o.inv>0)return 0;const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
+// ผู้เล่นอื่นในแมพ (pup) เล่นท่าซ้ำเพื่อให้เห็นเอฟเฟกต์เท่านั้น ดาเมจจริงมาจากเครื่องของเขาเอง
+function hurt(o,v,by,opt={}){if(o.dead||o.inv>0||o.pup||by.pup)return 0;const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
  if(!opt.dot){if(o.br>0)v*=RULE.br*(c==='kir'?1.2:1);if(c==='vey'&&o.fz>0)v*=1.3;if(c==='rou'&&o.hp<o.full*.5)v*=1.25;if(c==='tev'&&S.time-by.born<10)v*=1.25;if(c==='sil'&&o.dots.some(d=>d.p))v*=1.25;if(by.buff>0)v*=1.3;if(c==='ore'&&opt.area)v*=1.15;v*=.9+R()*.2;if(R()<RULE.crit+(by.g?by.g.cr/100:0)){v*=1.5+(by.g?by.g.cd/100:0);crit=true}}
  if(by.g&&o.mob!=null){v*=(1+by.g.atk/100)*GG.hit(by.g,o.boss);if(by.g.ls&&!by.dead)by.hp=Math.min(by.full,by.hp+Math.min(v*by.g.ls/100,by.full*.03))}if(o.g)v*=GG.cut(o.g);if(S.mp)v*=S.mp.mod(o,by)
  if(pa(o)==='bro')v*=.88;if(o.bell)v*=.65;if(o.cn>0){o.cs+=v*.6;v*=.4}if(o.th>0&&!opt.dot&&!opt.ln&&by!==o)hurt(by,v*.35,o,{dot:1,ln:1});if(by.dead&&!opt.dot)return 0;if(o.dm&&by.team!==o.team)o.dm.v+=v;if(!opt.ln){const l=S.F.find(p=>p.lk&&p.lk.o===o&&!p.dead&&p!==o);if(l){hurt(l,v*.25,by,{ln:1,dot:1});v*=.75;if(o.dead)return 0}}let q=v;if(o.sh>0){const s=Math.min(o.sh,q);o.sh-=s;q-=s}o.hp-=q;by.dmg+=v;o.by[by.h]=S.time
@@ -440,7 +445,7 @@ function aiSkill(f,i,o,E,P,ad,dy,low,hN,eng){const s=SKo(f,i),[rx,ry]=s.r,inr=!s
  case 114:go=inr&&ad>60&&(o.hp<o.full*.65||o.d.rg==='r'&&P.filter(p=>Math.hypot(p.x-f.x,p.y-f.y)<200).length>1||late);break
  default:go=inr}
  if(go)use(f,i,s.self?null:o);return go}
-function ai(f,dt){f.dir=0;if(f.at||S.mp&&f.mob!=null&&S.mp.calm(f,dt))return;const E=foes(f);if(S.co&&coAi(f,E))return;f.tT-=dt;if(f.s<0){nav(f,f.ls,f.x);return}if(!E.length){nav(f,0,f.team?W*.6:W*.4);return}
+function ai(f,dt){f.dir=0;if(f.pup||f.at||S.mp&&f.mob!=null&&S.mp.calm(f,dt))return;const E=foes(f);if(S.co&&coAi(f,E))return;f.tT-=dt;if(f.s<0){nav(f,f.ls,f.x);return}if(!E.length){nav(f,0,f.team?W*.6:W*.4);return}
  if(!f.tg||f.tg.dead||f.tT<=0){f.tT=.7+R()*.5;let b=1e9;const o=f.tg;f.tg=null;for(const e of E){if(e.hide>0&&E.length>1)continue;const c=cost(f,e)-(1-e.hp/e.full)*170+(e.inv>0?300:0)+(e===o?-70:0);if(c<b){b=c;f.tg=e}}}
  if(!f.tg)f.tg=E[0];const o=f.tg,dx=o.x-f.x,ad=Math.abs(dx),dy=Math.abs(o.y-f.y),P=pals(f),melee=front(f),H=f.d.role===3,inR=melee?ad<f.d.r&&dy<42:ad<f.d.r&&dy<150
  const low=P.reduce((a,b)=>Math.min(a,b.hp/b.full),1),hN=P.filter(p=>p.hp<p.full*.75).length,eng=P.filter(p=>S.time-Math.max(-9,...Object.values(p.by))<2).length
@@ -472,7 +477,7 @@ function step(dt){if(S.phase==='count'){S.cnt-=dt;const c=Math.ceil(S.cnt-.4);if
   f.tick+=dt;f.tk2+=dt;if(f.tick>=3){f.tick=0;const c=pa(f);if(c==='lum'){const w=weak(f);heal(w,w.full*.025,f)}if(c==='ash')pals(f).filter(front).forEach(p=>heal(p,p.full*.015,f));if(c==='nim')heal(f,f.full*.03,f)}if(f.tk2>=6){f.tk2=0;if(pa(f)==='pic'){const w=weak(f);shield(w,w.full*.04,f)}}
   const cc=f.st>0||f.fz>0;f.st-=dt;f.fz-=dt;f.dir=0;if(cc)f.at=null;else if(f.fo){fly(f,dt)}else if(f.fe>0){f.fe-=dt;f.at=null;f.dir=f.fd}else if(f.cn>0){}else if(f.sw>0&&!mine){const o=f.tg&&!f.tg.dead?f.tg:null;f.at=null;f.dir=o?(f.hp<f.full*.4?-1:1)*(Math.sign(o.x-f.x)||1):f.f}else if(mine)control(f);else ai(f,dt)
   const A=f.at;if(A){A.t+=dt;if(A.i<0){const h=f.d.hits;if(A.n<h&&A.t>=A.p*A.d+A.n*.06){if(A.n===0&&front(f)&&f.mob==null&&!S.quiet)add({k:43,fx:1,x:f.x+f.f*36,y:f.y-36,r:(f.d.role===0?80:70)*(A.last?1.35:1),f:f.f,by:f,team:f.team,l:.28});A.n++;if(!A.o.dead&&Math.abs(A.o.x-f.x)<f.d.r+70){hurt(A.o,f.d.atk*f.d.bw*1.1/h*(A.last?LAST(f):1)*(A.n===1?stealthHit(f):1),f,A.last&&A.n===h&&front(f)?{kb:220}:{});if(A.n===1){if(S.mp&&f===S.me)S.mp.hit();f.cd=f.cd.map((c,i)=>i===0&&f.wp?c:c-.35);if(f.hst>0){const z=foes(f).filter(e=>e!==A.o&&Math.hypot(e.x-A.o.x,e.y-A.o.y)<150)[0];if(z){fx(16,A.o.x,A.o.y-34,1,f,.2,z.x,z.y-34);hurt(z,M(f,42),f)}}}}}}else if(!A.done&&A.t>=A.p*A.d){A.done=1;cast(f,A)}if(A.t>=A.d)f.at=null}
-  phys(f,dt,cc,mine)}
+  if(!f.pup)phys(f,dt,cc,mine)}
  if(S.time>=L){S.time=L;S.phase='end';if(!S.quiet)S.hook.end?.()}}
 // เดิน ตก และลงพื้น (เครื่องเพื่อนใช้ตัวเดียวกันเพื่อขยับตัวเองทันที)
 function phys(f,dt,cc,mine){const ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(f.cn>0||f.rt>0?0:1),mv=cc?0:f.at?(mine?f.dir*sp*.55:0):f.dir*sp
@@ -493,7 +498,7 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 function even(A,B){const used=[...A,...B].filter(x=>x!==null),L=HERO.map((_,i)=>i).filter(i=>!used.includes(i));let best=null,bc=9;for(let k=0;k<500;k++){const q=shuf(L);let j=0;const a=A.map(x=>x===null?q[j++]:x),b=B.map(x=>x===null?q[j++]:x),n=r=>b.filter(x=>HERO[x].role===r).length,c=Math.abs(odds(a,b)-.5)+(n(0)?0:.02)+(n(3)?0:.02)+Math.random()*.025;if(c<bc){bc=c;best=[a,b]}}return best}
 const rival=A=>even(A,[null,null,null,null,null])[1]
 function sim(N,pick,dt=1/60){S.quiet=true;const o={log:[],w:[0,0],k:0,g:HERO.map(()=>0),v:HERO.map(()=>0)};for(let i=0;i<N;i++){const[A,B]=pick(i);setup(A,B,-1,i*7919+3);S.phase='fight';while(S.phase==='fight')step(dt);const r=result();o.w[r.w]++;if(o.log)o.log.push([A,B,r.w]);o.c=(o.c||0)+S.caps[0]+S.caps[1];o.k+=S.score[0]+S.score[1];S.F.forEach(f=>{o.g[f.h]++;o.v[f.h]+=f.team===r.w})}S.quiet=false;S.phase='idle';return o}
-return{mapSetup,mapMon,remap,dist,gearUp,coSetup,coNet,coRecv,monShape,monDie,revSay,STAGE,MNAME,BNAME,MAG,ammo,num,tell,killed,phys,control,ghost,snd,ban,S,setup,step,result,rival,sim,skill,dash,DASH,PR,jumpMe,burst,fmt,TC,EC,reach,aim,SKo,SPC,CORE,PAD,coreSay,odds,even}
+return{pupSync,mkPup,pupAct,attack,coKill,mapSetup,mapMon,remap,dist,gearUp,coSetup,coNet,coRecv,monShape,monDie,revSay,STAGE,MNAME,BNAME,MAG,ammo,num,tell,killed,phys,control,ghost,snd,ban,S,setup,step,result,rival,sim,skill,dash,DASH,PR,jumpMe,burst,fmt,TC,EC,reach,aim,SKo,SPC,CORE,PAD,coreSay,odds,even}
 })()
 
 // เอฟเฟกต์สกิล: วาดจากของที่อยู่ในสนามล้วน ๆ ไม่ยุ่งกับกติกา จึงเห็นเหมือนกันทุกเครื่องในห้องเพื่อน
@@ -541,7 +546,7 @@ const pillar=(h,x,y,w,H,l=.6,o={})=>fxa({k:'pillar',x,y,r:w,H,l,c:TH[h][0],c2:TH
 const gust=(x,y,x2,y2,l=.35,w=1,o={})=>fxa({k:'gust',x,y,x2,y2,l,w,c:TH[4][0],...o}),wheel=(x,y,x2,y2,l=.2,o={})=>fxa({k:'wheel',x,y,x2,y2,l,...o}),twist=(h,x,y,r,H,l=.8,o={})=>fxa({k:'twist',x,y,r,H,l,c:TH[h][0],c2:TH[h][1],...o}),web=(x,y,r,l=.5,o={})=>fxa({k:'web',x,y,r,l,sd:[...Array(8)].map(()=>vr(.55,1)),j:[...Array(8)].map((_,i)=>i*TAU/8+vr(-.3,.3)),...o}),band=(h,x,y,r,f,l=.35,o={})=>fxa({k:'band',x,y,r,f,l,c:TH[h][0],c2:TH[h][1],a0:vr(-.5,.5),...o})
 const dial=(x,y,r,l,o={})=>fxa({k:'dial',x,y,r,l,c:'#ffc23d',...o}),circle=(h,x,y,r,l,o={})=>fxa({k:'circle',x,y,r,l,c:TH[h][0],c2:TH[h][1],n:h,...o}),spikes=(h,x,y,r,l,o={})=>fxa({k:'spikes',x,y,r,l,c:TH[h][0],c2:TH[h][1],c3:TH[h][2],sd:[...Array(9)].map(()=>vr(.6,1)),...o}),crack=(h,x,y,r,l,o={})=>fxa({k:'crack',x,y,r,l,c:TH[h][0],sd:[...Array(8)].map(()=>vr(.5,1)),...o}),bloom=(h,x,y,r,l,o={})=>fxa({k:'bloom',x,y,r,l,c:TH[h][0],c2:TH[h][1],...o})
 function screen(c,a=.16){if(calm||q<.7||T-lastFlash<.9)return;lastFlash=T;flash={c,a,t:0}}
-const own=b=>b&&S.me&&b===S.me,gnd=(x,y)=>{let b=World.groundY(Math.max(1,Math.min(World.W-1,x)));for(const s of World.surf)if(!s.ground&&x>s.x&&x<s.x+s.w&&s.y>=y-6&&s.y<b)b=s.y;return b}
+const own=b=>b&&S.me&&(b===S.me||b.pup&&S.F.length<22),gnd=(x,y)=>{let b=World.groundY(Math.max(1,Math.min(World.W-1,x)));for(const s of World.surf)if(!s.ground&&x>s.x&&x<s.x+s.w&&s.y>=y-6&&s.y<b)b=s.y;return b}
 
 // ---- ระเบิดใหญ่ของแต่ละธาตุ ----
 const BOOM=[
