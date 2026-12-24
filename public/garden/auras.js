@@ -29,5 +29,5 @@ function back(g,o,id,x,y,f,K=.31,skill,vx=0){if(!(id>0)||!im.naturalWidth)return
  g.restore()}
 const spark=(q,b)=>q.fl.push({x:(Math.random()-.5)*300,y:Math.random()*(b?160:90),r:120+Math.random()*(b?260:150),z:6+Math.random()*7,v:Math.random(),t:0,l:.8+Math.random()*.7})
 function front(g,o,id,x,y,K=.31){const q=o.au;if(!(id>0)||!q||!im.naturalWidth)return;const w=id-1,A=g.globalAlpha,Y=Math.ceil(RY[w]/ST)*ST,h=CH-Y;g.save();setup(g,q,x,y,K);g.globalAlpha=A*.9;g.drawImage(im,w%3*CW,(w/3|0)*CH+Y,CW,h,-CW/2,Y-RY[w],CW,h);g.globalCompositeOperation='lighter';g.globalAlpha=A*(.16+.14*Math.sin(q.ph*1.4)+.25*q.gl);g.drawImage(im,w%3*CW,(w/3|0)*CH+Y,CW,h,-CW/2,Y-RY[w],CW,h);g.restore()}
-return{NAME,back,front,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}WG.onset?.()},code:()=>D.join(''),read:(c,h)=>typeof c==='string'&&/^[0-6]{45}$/.test(c)?+c[30+h]:0}
+return{NAME,back,front,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}WG.onset?.()},code:()=>D.join(''),read:(c,h)=>typeof c==='string'&&/^[0-6]{60}$/.test(c)?+c[30+h]:0}
 })()

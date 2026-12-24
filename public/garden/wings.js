@@ -23,5 +23,5 @@ function draw(g,o,id,h,fr,x,y,f,K=.31,kind,vx=0,vy=0,p=0){if(!(id>0)||!im.natura
  strip();if(q.gl>.05){const A=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=A*q.gl*(.28+.1*Math.sin(q.ph*2));strip();g.globalAlpha=A;g.globalCompositeOperation='source-over'}
  if(q.fl.length){const A=g.globalAlpha;q.fl=q.fl.filter(d=>(d.t+=dt)<d.l);for(const d of q.fl){const e=d.t/d.l;g.globalAlpha=A*(1-e);g.fillStyle=GLOW[w][d.v>.5?1:0];const X=-d.u*L-e*46,Y=-B[3]*.55*d.u-(d.v-.3)*70+e*e*40,R=9*(1-e*.5);g.beginPath();g.moveTo(X-R,Y);g.lineTo(X,Y-R*.6);g.lineTo(X+R,Y);g.lineTo(X,Y+R*.6);g.fill()}g.globalAlpha=A}
  g.restore()}
-return{NAME,BOX,im,draw,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}this.onset?.()},code:()=>D.join('')+GL.code()+AU.code(),read:(c,h)=>typeof c==='string'&&/^[0-6]{45}$/.test(c)?+c[h]:0}
+return{NAME,BOX,im,draw,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}this.onset?.()},code:()=>D.join('')+GL.code()+AU.code()+HT.code(),read:(c,h)=>typeof c==='string'&&/^[0-6]{60}$/.test(c)?+c[h]:0}
 })()
