@@ -5,6 +5,7 @@ sys.path.insert(0,'/home/claude/hourfall/tools');T=__import__('ch45-art');P,grad
 GA=((46,24,66),(212,128,86),(255,242,206));DU=((30,16,54),(168,84,104),(255,214,160));VI=((14,8,34),(86,56,140),(226,206,255));RE=((36,8,24),(158,46,70),(255,206,170));IN=((10,10,30),(66,60,120),(255,208,150))
 S={51:(1,1,GA,.62,1.03,.92),52:(2,0,GA,.55,1.,1.),53:(8,1,DU,.5,1.08,.85),54:(12,1,RE,.35,1.08,.85),55:(13,1,IN,.45,.95,1.05),56:(4,0,VI,.35,.9,1.15),57:(6,1,DU,.55,1.,1.),58:(11,1,IN,.4,.95,1.),59:(9,0,VI,.35,.95,1.05),60:(15,1,VI,.6,1.,1.)}
 for k,(s,fl,(lo,mi,hi),sat,ga,gm) in S.items():
+    if __import__('os').path.exists(f'/home/claude/hourfall/tools/src/ch6/s{k}.webp'):continue # มีภาพจริงแล้ว
     for d in('vn/','story/arena/'):
         im=Image.open(P+d+f's{s:02d}.webp').convert('RGB')
         if fl:im=im.transpose(Image.FLIP_LEFT_RIGHT)
