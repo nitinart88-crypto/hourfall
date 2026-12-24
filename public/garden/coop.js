@@ -283,8 +283,9 @@ function killed(o,by,fst,kl){if(S.quiet)return;ev(3,by.i,o.i,fst?1:0,kl);S.hook.
 const ghost=f=>({x:f.x+f.f*(front(f)?46:f.d.r*.8),y:f.y,dead:1,full:1,hp:0})
 const SKo=(f,i)=>f.sk?SKILL[f.sk[i][0]][f.sk[i][1]]:SKILL[f.h][i]
 // แผนที่โลก: สกิลไม่มีคูลดาวน์ ใช้ SP แทน (ต้นทุน A/S/D)
-const SPC=[15,25,40]
-function use(f,i,o){const s=SKo(f,i);if(S.mp&&f===S.me){f.cd[i]=0;f.sp-=SPC[i]}else f.cd[i]=s.cd;if(f.rl>0)f.rl=Math.max(.05,f.rl-.5);else if(f.mg<MAG(f))f.mg++;f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:f.h===9&&i===1?.95:.62,p:f.h===1&&i===2?.12:f.h===9&&i===1?.45:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
+// ปรับตามดาเมจจริงต่อครั้งของแต่ละสกิล ให้กดสกิลเดียวรัว ๆ ไม่คุ้มกว่าใช้สลับกัน (ค่ากลาง 15/25/40)
+const SPC=[[30,18,40],[15,18,30],[30,25,25],[15,20,28],[20,25,40],[28,20,28],[30,18,38],[26,22,28],[25,25,28],[30,26,28],[32,38,30],[10,20,32],[12,20,30],[30,22,28],[10,22,28]]
+function use(f,i,o){const s=SKo(f,i);if(S.mp&&f===S.me){f.cd[i]=0;f.sp-=SPC[f.h][i]}else f.cd[i]=s.cd;if(f.rl>0)f.rl=Math.max(.05,f.rl-.5);else if(f.mg<MAG(f))f.mg++;f.at={m:i+3,t:0,d:f.h===1&&i===2?1.25:f.h===9&&i===1?.95:.62,p:f.h===1&&i===2?.12:f.h===9&&i===1?.45:.4,i,o:s.self||!o?{x:f.x+f.f*(s.self?20:150),y:f.y,dead:1,full:1,hp:0}:o,g:o&&!o.dead?o:null,sup:!!s.self};if(!s.self&&o)f.f=o.x<f.x?-1:1;f.vx*=.3;tell(f,i===2?5:i)}
 // ---- ของที่อยู่ในสนาม: กระสุน พื้นที่ กับดัก ป้อม ----
 // k: 0 เข็ม 1 หอกน้ำแข็ง 2 ค้อนโซ่ 3 ผีเสื้อ 4 ใบไม้ · 5 ระฆัง 6 พายุ 7 ยันต์ 8 กำแพง 9 หมอก 10 สวน 11 อุกกาบาต 12 ไฟพื้น 13 โดรน 14 กล่อง 15 ฟองเวลา 16 แสงเส้น 17 วงระเบิด
 // 18 มีดสั้น 19 ลูกแก้ว 20 โล่ชิ่ง 21 ระเบิดกาว 22 ลม/ราก
@@ -321,7 +322,7 @@ const CAST0=[
 [(f,o)=>{if(!o.dead){o.dm={by:f,t:3,v:0};hurt(o,M(f,55),f)}},f=>{const h=f.hist[0]||{x:f.x,y:f.y,s:f.ls,hp:f.hp};fx(17,f.x,f.y-30,110,f,.45);for(const e of near(f,f.x,f.y-30,110))hurt(e,M(f,120),f,{area:1});const g=Math.max(0,Math.min(f.full,h.hp)-f.hp);blink(f,h.x,h.s,h.y);if(g>0){f.hp+=g;f.heal+=g;num(f,g,4,0,f)}heal(f,M(f,60),f);Object.assign(f,{dots:[],st:0,fz:0,br:0,slow:0,dm:null});f.hist=[]},(f,o)=>{if(o.dead)return;const a=[f.x,f.s,f.y];fx(16,f.x,f.y-34,4,f,.35,o.x,o.y-34);blink(f,o.x,o.s,o.y);blink(o,...a);o.at=null;o.fo=null;f.inv=Math.max(f.inv,.35);hurt(o,M(f,145),f)}]]
 
 const CAST=CAST0;for(const[h,i]of[[2,0],[5,2],[9,1],[10,1]]){const g=CAST[h][i];CAST[h][i]=(f,o)=>{g(f,o);if(S.quiet)return;const t=o&&!o.dead&&o.x!==undefined?o:ghost(f);add({k:41,x:t.x,y:t.y,r:h===10?70:60,by:f,team:f.team,l:.4})}}
-function cast(f,A){const s=SKo(f,A.i);if(s.q&&(!A.g||A.g.dead)){const o=aim(f,...s.r);if(!o){if(S.mp&&f===S.me)f.sp+=SPC[A.i];else f.cd[A.i]=1.5;return}A.g=o}(f.sk?CAST[f.sk[A.i][0]][f.sk[A.i][1]]:CAST[f.h][A.i])(f,A.g)}
+function cast(f,A){const s=SKo(f,A.i);if(s.q&&(!A.g||A.g.dead)){const o=aim(f,...s.r);if(!o){if(S.mp&&f===S.me)f.sp+=SPC[f.h][A.i];else f.cd[A.i]=1.5;return}A.g=o}(f.sk?CAST[f.sk[A.i][0]][f.sk[A.i][1]]:CAST[f.h][A.i])(f,A.g)}
 function rewarp(f){const w=f.wp;f.wp=null;f.cd[0]=w.cd;if(!w.e||w.e.dead)return;const b=w.e.f||1;fx(16,f.x,f.y-34,2,f,.3,w.e.x,w.e.y-34);blink(f,w.e.x-b*34,w.e.s,w.e.y);f.f=Math.sign(w.e.x-f.x)||1;hurt(w.e,M(f,105),f)}
 // ชนกำแพงน้ำแข็ง
 const walled=(f,x0,x1)=>{for(const b of S.ents)if(b.k===8&&b.team!==f.team&&b.l>b.t&&f.y>b.y-84&&f.y<b.y+20&&(x0-b.x)*(x1-b.x)<=0&&x0!==b.x)return b.x+(x0<b.x?-15:15);return null}
@@ -400,7 +401,7 @@ const onPad=f=>f.s===0&&PAD.some(x=>Math.abs(f.x-x)<18)
 // ---- ผู้เล่น ----
 function aim(f,r,dy){let b=1e9,o=null;for(const e of foes(f)){if(e.inv>0||e.hide>0)continue;const dx=e.x-f.x,a=Math.abs(dx),h=Math.abs(e.y-f.y);if(a>r||h>dy)continue;const c=a+h*.6+(dx*f.f<0&&a>20?110:0)+e.hp/e.full*30;if(c<b){b=c;o=e}}return o}
 const reach=(f,sk)=>front(f)?[f.d.r+(sk?45:12),46]:[f.d.r+(sk?10:0),150]
-function skill(i,f=S.me){if(!f||!f.ctl||S.phase!=='fight'||f.dead||f.st>0||f.fz>0||f.fo||f.cn>0)return false;if(i===0&&f.wp){if(!S.remote){f.at=null;rewarp(f)}return true}if(f.at&&f.at.m>2&&f.at.t<f.at.p*f.at.d||f.cd[i]>0||f.sw>0||f.fe>0)return false;if(S.mp&&f===S.me&&f.sp<SPC[i]){if(!(S.nosp>S.time)){S.nosp=S.time+.8;say(f,'SP ไม่พอ','#8fd0ff')}return false}const s=SKo(f,i),o=s.self?null:aim(f,...s.r);if(s.q&&!o){if(f===S.me&&!(S.far>S.time)){S.far=S.time+1;say(f,'ไม่มีเป้าในระยะ','#ffd9dd')}return false}if(!s.self&&!o&&f.ctl.dir)f.f=f.ctl.dir;use(f,i,o);return true}
+function skill(i,f=S.me){if(!f||!f.ctl||S.phase!=='fight'||f.dead||f.st>0||f.fz>0||f.fo||f.cn>0)return false;if(i===0&&f.wp){if(!S.remote){f.at=null;rewarp(f)}return true}if(f.at&&f.at.m>2&&f.at.t<f.at.p*f.at.d||f.cd[i]>0||f.sw>0||f.fe>0)return false;if(S.mp&&f===S.me&&f.sp<SPC[f.h][i]){if(!(S.nosp>S.time)){S.nosp=S.time+.8;say(f,'SP ไม่พอ','#8fd0ff')}return false}const s=SKo(f,i),o=s.self?null:aim(f,...s.r);if(s.q&&!o){if(f===S.me&&!(S.far>S.time)){S.far=S.time+1;say(f,'ไม่มีเป้าในระยะ','#ffd9dd')}return false}if(!s.self&&!o&&f.ctl.dir)f.f=f.ctl.dir;use(f,i,o);return true}
 function jumpMe(f=S.me,dn=f?.ctl?.down){if(!f||!f.ctl||S.phase!=='fight'||f.dead||f.st>0||f.fz>0||f.fo||f.cn>0||f.rt>0||f.fe>0)return;if(dn&&f.s>0){f.drop=f.s;f.s=-1;f.y+=2;f.vy=40;f.jumps=1;return}jump(f)}
 // พุ่งหลบ: ใช้ได้ทุกตัว ยกเลิกท่าโจมตีได้
 const DASH=2
