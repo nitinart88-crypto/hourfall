@@ -310,4 +310,8 @@ function loop(n){requestAnimationFrame(loop);let dt=Math.min(.1,(n-last)/1000);l
  if(!paused){if(stop>0)stop-=dt;else{acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60}}ut+=dt;if(ut>.1){ut=0;ui()}sv+=dt;if(sv>5){sv=0;save()}}else if(!run){time+=dt;P.t+=dt;mons.forEach(m=>mob(m,dt))}
  draw()}
 window.HF={P,S:()=>S,key,update,jump,skill,attack,startBoss,setAuto,draw,ui,edges,surf,set:o=>Object.assign(S,o),get boss(){return boss},get mons(){return mons},plan:()=>plan,T:()=>T}
+window.MMO_={mode:'adv',hero:()=>0,lv:()=>S.lv,nick:()=>'Kiran',sub:()=>'พลัง '+fmt(power()),name:()=>'Kiran',base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),live:()=>run&&!dlg.open&&!GG.isOpen,snd:n=>snd(n==='finish'?'finish':'ui',.35),menu:()=>panel('help'),prog:()=>[S.exp,GG.need(S.lv)],
+ apply(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());ui()},skills:()=>SK.map((k,i)=>({n:k.n,k:'ASD'[i],c:'Lv.'+S.sk[i]+' · '+k.mp+' MP',d:k.d,ic:document.querySelector('#s'+(i+1)+' .ki').outerHTML})),title:()=>['ด่าน '+(S.stage+1)+' '+stg()[0],'ผจญภัยเดี่ยว'],
+ mini(g,w,h){const a=w/W,b=h/(H+40);g.fillStyle='#7d6bb0';for(const q of surf)if(q.w)g.fillRect(q.x*a,sy(surf.indexOf(q),q.x+q.w/2)*b,q.w*a,5);g.fillStyle='#ff8c9e';for(const m of mons)g.fillRect(m.x*a-3,m.y*b-9,7,7);if(boss){g.fillStyle='#ff4d5e';g.fillRect(boss.x*a-7,boss.y*b-16,14,14)}g.fillStyle='#ffe27a';g.beginPath();g.arc(P.x*a,P.y*b-7,7,0,7);g.fill()}}
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>window.MMO?.log(/EXP/.test(n.textContent)?'x':/ได้/.test(n.textContent)?'i':'s',n.textContent)))).observe($('#log'),{childList:true})
 }

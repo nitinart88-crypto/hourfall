@@ -1132,6 +1132,8 @@ function coEnd(){Net.over();beep('finish',.8);hud();clear();const C=S.co;S.hook.
 S.hook.end=()=>{if(S.co)coEnd()}
 for(const b of $$('#co .home,#m4'))b.onclick=()=>{$('#mn').hidden=true;hold=false;if(Net.role){Net.leave();return}if(embed)parent.postMessage('garden:exit',location.origin);else{S.phase='idle';coShow('hero');show('co')}}
 coShow(Net.jc?'net':'hero')
+if(!MAPM)window.MMO_={mode:'co',lock:true,hero:()=>S.me?.h,lv:()=>GG.level(),nick:()=>Net.nick||'',name:h=>HERO[h].name,sub:h=>HERO[h].name,base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:12,cd:150}),live:()=>scr==='hud'&&!open_&&!!S.me,snd:k=>beep(k,.4),menu:()=>menu(true),
+ skills:()=>[0,1,2].map(i=>{const[h,j]=S.me.sk?.[i]||[S.me.h,i],k=SKILL[h][j];return{n:k.n,k:'ASD'[i],c:'คูลดาวน์ '+k.cd+' วิ',d:k.d,ic:si(h,j)}}),title:()=>['ผจญภัยร่วมทีม','ด่าน '+((S.co?.st||0)+1)+' / 10']}
 // ช่องต่อของโหมดแผนที่โลก (maps.js)
 if(MAPM)window.HFX={S,Game,World,Net,IM,ORD,RN,$,$$,tx,ic,fc,si,artUrl,sprite,frm,shape,star,show,beep,audio,enter,hud,clear,menu,save,heroInfo,calm,embed,fmt,get MB(){return MB},get scr(){return scr},get asp(){return asp},cam,
  gear(h,done){CO.me=h;coGear(done)},look(d,img){LOOK.far=d.far;LOOK.haze=d.haze;IM.far=img;World.set(d.map);Game.remap(d.map.pads);art=World.build();dusk(d.tone)}}

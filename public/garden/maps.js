@@ -172,7 +172,7 @@ function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return
   if(q.d!==o.ld){o.ld=q.d;const d={};if(Array.isArray(q.d))for(const e of q.d.slice(0,SLOTS))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>0&&e[0]<=SLOTS&&Number.isFinite(e[1])&&e[2]>=0&&e[2]<1e7)d[e[0]]=[e[1],Math.round(e[2])];o.d=d}
   if(q.b&&q.b!==o.b_)readB(o,q.b);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.u.nick=o.n;o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
   if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0,hp:int(v[9]??100,0,100)});if(o.b.length>8)o.b.shift()}
-  if(Array.isArray(q.c)&&q.c[1]!==o.cs){o.cs=q.c[1];const k=int(q.c[0],0,SAY.length);if(k){o.say=k;o.sayT=now()+3500}}
+  if(Array.isArray(q.c)&&q.c[1]!==o.cs){o.cs=q.c[1];const k=int(q.c[0],0,SAY.length);if(k){o.say=k;o.sayT=now()+3500;window.MMO?.log('c',(o.n||'เพื่อน')+': '+SAY[k-1])}}
   if(Array.isArray(q.v)&&q.v[2]!==o.vs){o.vs=q.v[2];if(q.v[0]===room.me()&&/^[a-z0-9]{6}$/.test(q.v[1])&&q.v[1]!==P.c&&!(P.no[p.peer]>now())){P.inv={id:p.peer,n:o.n,c:q.v[1]};beep('go',.4);panel('inv')}}}
  for(const[k,o]of gh)if(!seen.has(k)){bye(o);gh.delete(k);re=true}if(re&&S.mp)Game.pupSync([...gh.values()].map(o=>o.u));if(fresh)lastS=''}
 // ตำแหน่งคนอื่น: เล่นย้อนหลัง 0.2 วิแล้วไล่ระหว่างจุดที่ได้รับ
@@ -201,6 +201,11 @@ function panel(k){pn=k;mz.hidden=!k;mz.replaceChildren();if(!k)return;const el=(
   for(const o of L.slice(0,20)){const r=el('div','r');r.innerHTML=fc(o.h);r.append(el('b','','Lv.'+o.l+' '+o.n));r.append(mate(o)?el('em','','ในปาร์ตี้'):btn('ชวน',()=>{if(party()>=4)return;if(!P.c)setParty(newCode());put({v:[o.id,P.c,++seq]});panel('');Game.ban('ส่งคำชวนแล้ว','รอ '+o.n+' ตอบรับ',-1)}));mz.append(r)}if(P.c)mz.append(btn('ออกจากปาร์ตี้',()=>{setParty('');panel('')}))}
  if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +10% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
 $('#m4').onclick=out;addEventListener('pagehide',part);window.gdClose=part
+window.MMO_={mode:'map',hero:()=>S.me?.h,lv:()=>lv,nick:()=>HFX.Net.nick||'',base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:12,cd:150}),live:()=>open&&HFX.scr==='hud'&&$('#mn').hidden,snd:k=>beep(k,.4),menu:()=>HFX.menu(true),
+ apply(){lv=GG.level();const p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(S.me.h));S.me.hp=S.me.full*p},map(){out()},party(){panel(pn==='party'?'':'party')},
+ skills:()=>[0,1,2].map(i=>{const k=SKILL[S.me.h][i];return{n:k.n,k:'ASD'[i],c:Game.SPC[S.me.h][i]+' SP',d:k.d,ic:si(S.me.h,i)}}),
+ say:{list:SAY,send(i){my=i+1;myT=now()+3500;put({c:[i+1,++seq]})}},title:()=>[M[cur].n,net==='ok'?`แชนแนล ${ch+1} · ผู้เล่น ${gh.size+1} คน`:net==='wait'?'กำลังเชื่อมต่อ…':'ออฟไลน์ · เล่นต่อได้'],
+ quest:()=>({q:[['ล้มมอนสเตอร์',D.q,QN],['จ่าฝูงใกล้ปรากฏ',D.e,ELITE]],p:[...gh.values()].filter(mate).map(o=>[o.n,'Lv.'+o.l])})}
 S.hook.boot=world;if(S.ready)world()
 window.MAPS={M,D,go,out,get gh(){return gh},get net(){return net},get ch(){return ch},get lv(){return lv},set lv(v){lv=v},gates,world,spawn,panel,left,mineOf,get host(){return host},get jt(){return jt}}
 }

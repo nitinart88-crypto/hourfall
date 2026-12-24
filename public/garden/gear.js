@@ -147,5 +147,5 @@ function click(e){const b=e.target.closest('button');if(!b||b.disabled)return;co
  draw()}
 load()
 {const s=document.createElement('style');s.id='ggcss';s.textContent=css;document.head.append(s)}
-return{open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,need,mexp,progress:()=>{const o=solo();return[o?.exp||0,need(level())]},level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
+return{x:{SLOT,K,ST,M4,GC,GR,TC,N,MS,RC,name,main,flat,fv,pos,by,who,wear,ap,apLeft,calc,pow,cost,scrap,reroll,save,base:o=>{if(!el)opt=o}},open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,need,mexp,progress:()=>{const o=solo();return[o?.exp||0,need(level())]},level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
 })()
