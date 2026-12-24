@@ -603,10 +603,10 @@ const put=o=>R&&R.presence(o).catch(()=>{})
 async function init(){if(!CL?.use){N.state='off';draw();return}
  try{const[r,u]=await Promise.all([CL.use('room','pvp-next'),CL.use('user').catch(()=>null)]);if(shut)return;if(!r){N.state='off';draw();return}R=r;U=u
   const bad=()=>{if(N.state==='off')return;N.state='off';if(N.role)leave('การเชื่อมต่อห้องหลุด');draw()}
-  off_=[R.onPeers(change,bad),R.onConnection(c=>{N.state=c?'ok':N.state==='wait'?'wait':'lost';if(c){put({n:N.nick||null});again()}draw()},bad)]
+  off_=[R.onPeers(change,bad),R.onConnection(c=>{N.state=c?'ok':N.state==='wait'?'wait':'lost';if(c){put({n:N.nick||null,y:WG.code()});again()}draw()},bad)]
  }catch(e){N.state='off';draw()}}
 // ปิดหน้า PvP ที่ฝังในเกมหลัก: ช่องห้องเป็นของหน้าหลัก จึงต้องเลิกฟังและลบสถานะเอง
-let shut=false;function close(){if(shut)return;shut=true;for(const f of off_)try{f()}catch(e){}put({n:null,r:null,g:null,to:null,w:null,i:null});R=null}
+let shut=false;function close(){if(shut)return;shut=true;for(const f of off_)try{f()}catch(e){}put({n:null,y:null,r:null,g:null,to:null,w:null,i:null});R=null}
 addEventListener('pagehide',close);window.gdClose=close
 const draw=()=>A()?.drawRoom?.()
 
@@ -695,7 +695,7 @@ function bot(v){if(N.role==='host')S.me.ctl=v?null:S.input;else{inp[8]=v?1:0;S.m
 function tick(dt){if(N.role==='guest'){if(gone&&now()-gone>25000){leave('เจ้าของห้องออกไปแล้ว');return}N.stall=N.on&&S.phase!=='end'&&now()-lastR>2500;if(N.slot<0&&now()-joinT>8000){leave('เข้าห้องไม่สำเร็จ ห้องอาจเต็ม');return}if(N.on)guestTick()}else if(N.role==='host'){if((N.hp=(N.hp||0)+dt)>1){N.hp=0;hostPeers()}if(N.on)hostTick(dt)}}
 function over(){if(N.role==='host'&&N.room.st==='play'){N.room.st='end';pub()}}
 function lobby(){N.on=false;S.remote=false;if(N.role==='host'){N.room.st='lobby';put({g:null});pub()}else put({i:null})}
-return Object.assign(N,{init,rooms,open,join,leave,ask,start,balance,begin,step,tick,act,bot,over,lobby,nameOf,setNick(v){N.nick=clean(v);put({n:N.nick||null});return N.nick},myId:()=>my||mine(),size(){return JSON.stringify(N.last||{}).length},peers})
+return Object.assign(N,{init,rooms,open,join,leave,ask,start,balance,begin,step,tick,act,bot,over,lobby,nameOf,setNick(v){N.nick=clean(v);put({n:N.nick||null});return N.nick},myId:()=>my||mine(),wear(){put({y:WG.code()})},wingOf:(p,h)=>WG.read(pr(peer(p)).y,h),size(){return JSON.stringify(N.last||{}).length},peers})
 })()
 
 // หน้าจอ การควบคุม เสียง และการวาดภาพ
@@ -845,6 +845,9 @@ function ent(b){const{x,y,t,l,r}=b,c=TC[b.team],fade=Math.min(1,t*6,(l-t)*3+.05)
  else if(b.k===21){glo(x,y,24,'#ffa040',.5+.4*Math.sin(T*30));g.fillStyle='#1b1436';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#7be08a';g.beginPath();g.arc(x,y,9.5,0,7);g.fill();g.fillStyle='#e9ffe0';g.beginPath();g.arc(x-3,y-3,3,0,7);g.fill();g.strokeStyle='#ffcf5c';g.lineWidth=2.5;g.beginPath();g.moveTo(x+4,y-10);g.lineTo(x+9,y-16);g.stroke()}
  else if(b.k===22){const q=t/l,n=b.by&&b.by.h!==undefined?b.by.h:-1,root=n===13||n<0&&r<25;if(root){const h=44*Math.min(1,t*9)*(1-Math.max(0,q-.7)/.3);g.strokeStyle='#1b1436';g.lineWidth=9;for(let p=0;p<2;p++){for(const d of[-13,0,12]){g.beginPath();g.moveTo(x+d,y+2);g.quadraticCurveTo(x+d*1.8,y-h*.5,x+d*.4,y-h*(d?.75:1));g.stroke()}g.strokeStyle='#7ccf52';g.lineWidth=5}}else{for(let i=0;i<7;i++){const h=((i/7+t*1.6)%1);g.globalAlpha=(1-q)*(1-h);g.strokeStyle=i%2?'#eafff6':'#63dcb2';g.lineWidth=5;g.beginPath();g.ellipse(x,y-h*150,r*(.45+h*.5),8,0,T*10+i,T*10+i+4.2);g.stroke()}}}
  g.restore()}
+// ปีกแฟชั่น: ของเรา · ผู้เล่นในแมพ (f.wing) · เพื่อนในห้อง (ดูจากช่องที่นั่ง)
+function wingOn(f,fr){let id=0;if(f===S.me)id=WG.of(f.h);else if(f.pup)id=f.wing||0;else if(Net.on&&Net.room){if(!(f.wc>0)){f.wc=40;const p=Net.room.sl[f.i]?.p;f.wing=p&&p!==Net.myId()?Net.wingOf(p,f.h):0}f.wc--;id=f.wing}
+ if(id)WG.draw(g,f,id,f.h,fr,f.x,f.y,f.f,f.h===6?.3565:.31,undefined,f.vx,f.vy,f.at?f.at.t/f.at.d:0)}
 function swarm(f){g.globalAlpha=1;glo(f.x,f.y-32,46,'#a874ff',.5);for(let i=0;i<11;i++){const a=T*5+i*2.3,x=f.x+Math.cos(a)*(12+i*2.4),y=f.y-32+Math.sin(a*1.4)*(10+i*2),q=.3+.7*Math.abs(Math.sin(T*18+i));for(const s of[-1,1]){g.fillStyle='#1b1436';g.beginPath();g.ellipse(x+s*5*q,y,6*q+1,7,s*.5,0,7);g.fill();g.fillStyle=i%3?'#c79bff':'#f6ecff';g.beginPath();g.ellipse(x+s*5*q,y,4.500*q+.5,5.500,s*.5,0,7);g.fill()}}}
 // สถานะที่เห็นบนตัวละคร
 function status(f){if(f.rt>0){g.lineWidth=4;g.strokeStyle='#5fae3c';for(const d of[-14,0,14]){g.beginPath();g.moveTo(f.x+d,f.y+2);g.quadraticCurveTo(f.x+d*1.7,f.y-14,f.x+d*.3,f.y-24);g.stroke()}}if(f.fe>0){g.font='600 18px Mitr';g.textAlign='center';g.fillStyle='#c9b3ff';g.fillText('!!',f.x,f.y-70)}if(f.hst>0){for(let i=0;i<4;i++){const s=T*11+i*1.7,y=f.y-6-i*17;for(const[w,c]of[[4,'#5fe3d0'],[1.6,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.globalAlpha=.85;g.beginPath();g.ellipse(f.x,y,26-i*2,7,0,s,s+2.6);g.stroke()}}g.globalAlpha=1}if(f.th>0){g.fillStyle='#c77bff';for(let i=0;i<8;i++){const a=i*.785+T*.8,x=f.x+Math.cos(a)*33,y=f.y-30+Math.sin(a)*38;g.beginPath();g.moveTo(x+Math.cos(a)*11,y+Math.sin(a)*11);g.lineTo(x-Math.sin(a)*5,y+Math.cos(a)*5);g.lineTo(x+Math.sin(a)*5,y-Math.cos(a)*5);g.fill()}}
@@ -875,7 +878,7 @@ function draw(){const w=cv.width,h=cv.height;Z=w/VW;const sh=calm?0:S.shake,ov=V
  fxs(false);const ord=S.F.filter(f=>!f.dead).sort((a,b)=>(a===S.me)-(b===S.me)||(a.at?1:0)-(b.at?1:0))
  for(const f of ord){const k='h'+f.h,fr=frm(f);g.fillStyle=TC[f.team]+'55';g.strokeStyle=f===S.me?'#ffcf5c':TC[f.team];g.lineWidth=f===S.me?3:2;g.beginPath();g.ellipse(f.x,floor(f),27,7,0,0,7);g.fill();g.stroke();const gh=f.hide>0?f.team===S.me?.team?.45:.07:1;g.globalAlpha=gh*(f.inv>0?.55+.3*Math.sin(T*24):1);if(f.sw>0){swarm(f);g.globalAlpha=1;continue}if(f.fo?.dd||f.dd){for(let i=1;i<4;i++){g.globalAlpha=gh*(.34-i*.08);sprite(IM[k+'f'],fr,f.x-f.f*i*17,f.y,f.f)}g.globalAlpha=gh}if(gh<.1){sprite(IM[k],fr,f.x,f.y,f.f);g.globalAlpha=1;continue}
   if(f.buff>0){g.globalAlpha=.3;sprite(IM[k+'w'],fr,f.x,f.y,f.f,1.12,1.08);g.globalAlpha=1}
-  sprite(IM[k],fr,f.x,f.y,f.f);if(f.hit>.05){const q=g.globalAlpha;g.globalAlpha=q*.5;sprite(IM[k+'w'],fr,f.x,f.y,f.f);g.globalAlpha=q}if(f.fz>0){g.globalAlpha=.6;sprite(IM[k+'f'],fr,f.x,f.y,f.f);g.globalAlpha=.75;g.strokeStyle='#e9fdff';g.lineWidth=2;g.strokeRect(f.x-25,f.y-64,50,66);g.fillStyle='#8fe9ff44';g.fillRect(f.x-25,f.y-64,50,66)}g.globalAlpha=1
+  wingOn(f,fr);sprite(IM[k],fr,f.x,f.y,f.f);if(f.hit>.05){const q=g.globalAlpha;g.globalAlpha=q*.5;sprite(IM[k+'w'],fr,f.x,f.y,f.f);g.globalAlpha=q}if(f.fz>0){g.globalAlpha=.6;sprite(IM[k+'f'],fr,f.x,f.y,f.f);g.globalAlpha=.75;g.strokeStyle='#e9fdff';g.lineWidth=2;g.strokeRect(f.x-25,f.y-64,50,66);g.fillStyle='#8fe9ff44';g.fillRect(f.x-25,f.y-64,50,66)}g.globalAlpha=1
   if(f.st>0)for(let i=0;i<3;i++){const a=T*6+i*2.1;star(f.x+Math.cos(a)*20,f.y-70+Math.sin(a)*5,6,5,a,'#ffdf44')}
   if(f.sh>0){g.strokeStyle='#8feaff';g.globalAlpha=.35+.35*Math.min(1,f.sh/(f.full*.2));g.lineWidth=2.5;g.beginPath();g.ellipse(f.x,f.y-31,32,39,0,0,7);g.stroke();g.globalAlpha=1}
   status(f)
@@ -974,6 +977,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('#hinf')?.remove()})
 {const st=document.createElement('style');st.textContent=`#rhi{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));top:calc(12*var(--u));height:calc(64*var(--u));display:flex;align-items:center;gap:calc(8*var(--u));padding:0 calc(10*var(--u)) 0 calc(20*var(--u));border-radius:calc(20*var(--u));border:calc(3*var(--u)) solid #ffcf5c;background:#3a2a6a;color:#fff6e0;font-size:calc(30*var(--u));white-space:nowrap}#rhi span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}#rhi .si{--s:calc(46*var(--u))}#rhi b{background:#ffcf5c;color:#1b1436;border-radius:calc(14*var(--u));padding:calc(2*var(--u)) calc(18*var(--u));font-weight:600}
 #hinf{position:fixed;inset:0;z-index:65;display:grid;place-items:center;font-family:Mitr,sans-serif;color:#fff3d6}#hinf button{font:inherit;color:inherit;cursor:pointer}#hinf .hs_{display:flex}#hinf .hs_ button{flex:none;padding:0;overflow:hidden;background:#3a2c6c}#hinf .hs_ .tk{opacity:.4}#hinf kbd{display:inline-grid;place-items:center;color:#1b1436;font-family:Mitr;font-weight:700}#hinf .hd_{margin:0;color:#ffd9a0}`;document.head.append(st)
  const b=document.createElement('button');b.id='rhi';b.setAttribute('aria-label','ดูข้อมูลและสกิลของฮีโร่');$('#rhp p').replaceWith(b);const mine=()=>Net.room?.sl.find(x=>x.p===Net.myId())?.h??0;b.onclick=()=>{beep('tick',.4);heroInfo(mine(),{cur:mine,taken:h=>!!Net.room?.sl.some(x=>x.h===h&&x.p&&x.p!==Net.myId()),use:Net.room?.st==='lobby'?h=>{Net.ask(-1,h);drawRoom()}:null})}}
-window.MMO_={mode:'pvp',lock:true,hero:()=>S.me?.h,lv:()=>'-',nick:()=>Net.nick||'',name:h=>HERO[h].name,sub:h=>HERO[h].name,base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:12,cd:150}),live:()=>scr==='hud'&&!open_&&!!S.me,snd:k=>beep(k,.4),menu:()=>menu(true),xp:false,
+WG.onset=()=>Net.wear();window.MMO_={mode:'pvp',lock:true,hero:()=>S.me?.h,lv:()=>'-',nick:()=>Net.nick||'',name:h=>HERO[h].name,sub:h=>HERO[h].name,base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:12,cd:150}),sheet:h=>IM['h'+h],live:()=>scr==='hud'&&!open_&&!!S.me,snd:k=>beep(k,.4),menu:()=>menu(true),xp:false,
  skills:()=>[0,1,2].map(i=>{const[h,j]=S.me.sk?.[i]||[S.me.h,i],k=SKILL[h][j];return{n:k.n,k:'ASD'[i],c:'คูลดาวน์ '+k.cd+' วิ',d:k.d,ic:si(h,j)}}),title:()=>['ศึกชิงเวลา','PvP ทีมละ 5 คน']}
 }
