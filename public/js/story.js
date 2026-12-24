@@ -152,6 +152,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 .plan .pi{width:84px;height:84px;flex:none;background:url(assets/vn/plans.webp) 0 0/700% 100%;animation:pop .5s .9s cubic-bezier(.2,1.5,.4,1) backwards}
 .gate .hl i{background-size:200% 232%;background-position:0 0;inset:0 11%}.gate .hl.cd i{inset:0}
 #mon{background-image:url(assets/monsters/hd/mob.webp?v=5);background-size:800% 2000%;animation:idle 1s steps(7) infinite,pop .5s cubic-bezier(.2,1.5,.4,1)}@keyframes idle{from{background-position-x:0}to{background-position-x:100%}}
+#mon.still{width:min(66cqh,64cqw);background-repeat:no-repeat;background-position:50% 100%!important;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.2,1.5,.4,1),sbr 3s .5s ease-in-out infinite}@keyframes sbr{50%{transform:scaleY(1.022)}}
 #stage{position:fixed;inset:0}.dup{color:#b9c9f3;margin:6px 0 0}
 @media(max-height:480px){.plan .pi{width:60px;height:60px}}
 </style><section id="stage" class="short"><div id="bg2"></div><div id="bg"></div><div id="shade"></div><div id="flash"></div>
@@ -189,7 +190,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     if (!host.open) host.showModal(); document.documentElement.classList.add('vnOpen')
     const key = p ? o.key : o.pre
     // รอภาพฉากไม่เกิน 6 วินาที เน็ตช้าก็ยังเล่นต่อได้
-    await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...(p && o.bg || []).map(q => load(q[1])), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
+    await Promise.race([Promise.all([load(b), key && load(key[0]), ...(key?.[3] || []).map(q => load(q[1])), ...(p && o.bg || []).map(q => load(q[1])), ...L.map(q => CH3.STILL?.[q[2]]).filter(Boolean).map(q => { const m = new Image(); m.src = q[0]; return m.decode().catch(() => 0) }), ...[...people_(L)].map(c => o.full ? load(c) : 0)]), new Promise(r => setTimeout(r, 6000))]); if (me !== token) return
     if (!key || 0 < key[1]) setBg(b)
     if (!p && I % 10 === 0) { const a = ACTS[I / 10]; $('act').innerHTML = `<div><small>${a[0]}</small><div class="ab"><h2>${a[1]}</h2></div></div>`; $('act').hidden = false; snd('tick', .6); busy = 1; await wait(2300); if (me !== token) return; $('act').hidden = true; busy = 0 }
     $('box').hidden = false; line()
@@ -207,7 +208,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     B.className = c === '-' ? 'narr' : c === '*' ? 'act' : ''; $('sp').hidden = !talk; if (talk) { $('sp').textContent = talk[0]; $('sp').style.color = talk[1] }
     hist.push([talk ? talk[0] : '', talk ? talk[1] : '#b9c9f3', t])
     if (m === -1) { $('stage').classList.add('tilt'); $('flash').className = ''; void $('flash').offsetWidth; $('flash').className = 'go'; snd('sk_ward', .8) }
-    else if (typeof m === 'number') { $('mon').hidden = false; const c2 = m >= 25; $('mon').style.backgroundImage = c2 ? `url(assets/monsters/ch2/${m > 40 ? `mob${CH3.sheet(m)}.webp?v=1` : 'mob2.webp?v=3'})` : ''; $('mon').style.backgroundSize = c2 ? '800% 1600%' : ''; $('mon').style.backgroundPositionY = (c2 ? (m > 40 ? CH3.row(m) : m - 25) / 15 : m / 19) * 100 + '%'; snd('boss_roar', .45) } else if (talk) $('mon').hidden = true
+    else if (typeof m === 'number') { $('mon').hidden = false; const c2 = m >= 25; $('mon').style.backgroundImage = c2 ? `url(assets/monsters/ch2/${m > 40 ? `mob${CH3.sheet(m)}.webp?v=1` : 'mob2.webp?v=3'})` : ''; $('mon').style.backgroundSize = c2 ? '800% 1600%' : ''; $('mon').style.backgroundPositionY = (c2 ? (m > 40 ? CH3.row(m) : m - 25) / 15 : m / 19) * 100 + '%'; const q = CH3.STILL?.[m]; $('mon').classList.toggle('still', !!q); if (q) { $('mon').style.backgroundImage = `url(${q[0]})`; $('mon').style.backgroundSize = 'contain' } snd('boss_roar', .45) } else if (talk) $('mon').hidden = true
     const F = $('face'); F.hidden = full || !talk || NOPIC.includes(c); if (!full && F.hidden) B.classList.add('noface')
     if (!F.hidden) { const r = ROW.indexOf(c); if (r >= 0) { F.style.backgroundImage = 'url(assets/vn/faces.webp?v=4)'; F.style.backgroundSize = '400% 900%'; F.style.backgroundPosition = 'nshd'.indexOf(mood(m)) / 3 * 100 + '% ' + r / 8 * 100 + '%' } else { F.style.backgroundImage = `url(assets/vn/${c}.webp?v=4)`; F.style.backgroundSize = VN[c] ? '560% auto' : ''; F.style.backgroundPosition = VN[c] ? (f => Array.isArray(f) ? f[{ s: 1, t: 1, h: 2, x: 2, f: 2, d: 3 }[mood(m)] || 0] : f)(CH3.FACE[c]) : '' } }
     if (inKey) { if (talk && !key[2].includes(c)) { right = c; dress('wr', c, m); B.classList.add('right') } else $('wr').className = 'who none' }

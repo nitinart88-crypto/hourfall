@@ -16,7 +16,7 @@ a=np.asarray(m).astype(np.float32);b=np.asarray(g).astype(np.float32);yy,xx=np.m
 k=((X<1128)&(Y>78)&~((Y>858)&(X>18)&(X<945))&~((X>28)&(X<572)&(Y>98)&(Y<182))).astype(np.float32)
 for i,(x,y) in enumerate([[238,723],[444,723],[667,721],[905,713],[942,516],[736,507],[528,503],[321,490],[687,326],[971,320]]):
     e=((X-x)/(56 if i<9 else 62))**2+((Y-y)/(44 if i<9 else 50))**2;k*=np.clip((e-.9)*4,0,1)
-k=cv2.GaussianBlur(k,(0,0),1.2)[...,None];Image.fromarray((a*(1-k)+b*k).astype(np.uint8)).save(P+'story/map6.webp',quality=90,method=4)
+k=cv2.GaussianBlur(k,(0,0),1.2)[...,None];Image.fromarray((a*(1-k)+b*k).astype(np.uint8)).save(P+'story/map6.webp',quality=90,method=4) if not __import__('os').path.exists('/home/claude/hourfall/tools/src/ch6/map6.webp') else 0
 # Roux: ภาพเดียว 4 สีหน้า
 im=Image.open(P+'heroes/art-09-roux.webp').convert('RGBA').crop((0,0,581,640));al=np.asarray(im)[...,3].copy();im.putalpha(Image.fromarray((al*np.clip((640-np.arange(640))/40,0,1)[:,None]).astype(np.uint8)))
 c=Image.new('RGBA',(1162,1280));[c.paste(im,(x*581,y*640)) for x in(0,1) for y in(0,1)];c.save(P+'vn/X.webp',quality=92,method=4)

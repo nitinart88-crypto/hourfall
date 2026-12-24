@@ -56,7 +56,7 @@ const Loading = (() => {
   // ยกเลิกงานโหลดของหน้าที่ออกไปแล้ว
   const cancel = (...scopes) => { for (const q of [...runs]) if (scopes.includes(q.scope)) q.cancel() }
   // ตอนกดเข้าเกม: ภาพหน้าแรกที่จะเห็น เสียง ฟอนต์ และรูปไอเทม (ผู้เล่นใหม่โหลดฉาก 1-1 ด้วย)
-  const chMap = () => { let c = 1; try { c = Math.min(window.CH3 ? 6 : 2, Math.floor(H.st().clear[0] / 30) + 1) } catch {} return ['', 'assets/story/map.webp?v=3', 'assets/story/map2.webp?v=9', ...[3, 4, 5, 6].map(k => `assets/story/map${k}.webp?v=${k > 5 ? 1 : 2}`)][c] }
+  const chMap = () => { let c = 1; try { c = Math.min(window.CH3 ? 6 : 2, Math.floor(H.st().clear[0] / 30) + 1) } catch {} return ['', 'assets/story/map.webp?v=3', 'assets/story/map2.webp?v=9', ...[3, 4, 5, 6].map(k => `assets/story/map${k}.webp?v=2`)][c] }
   function boot() {
     let fresh = false; try { fresh = H.needsStarter() } catch {}
     return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', 'assets/bg/city-lobby-ui.webp?v=5', 'assets/monsters/cards.webp',

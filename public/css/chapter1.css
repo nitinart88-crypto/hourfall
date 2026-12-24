@@ -252,7 +252,7 @@ dialog:has(#rdp) #panelTop,dialog:has(#rdp) #tabbar,dialog:has(#fgp) #panelTop,d
 #trip #hfp.sm.ch3{--bg:url(../assets/story/map3.webp?v=2)}
 #trip #hfp.sm.ch4{--bg:url(../assets/story/map4.webp?v=2)}
 #trip #hfp.sm.ch5{--bg:url(../assets/story/map5.webp?v=2)}
-#trip #hfp.sm.ch6{--bg:url(../assets/story/map6.webp?v=1)}
+#trip #hfp.sm.ch6{--bg:url(../assets/story/map6.webp?v=2)}
 #trip #hfp.sm .smMap .smClock{width:max-content!important;height:auto!important;position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));translate:0 -50%;display:flex;flex-direction:column;align-items:flex-start;gap:calc(2*var(--u));padding:calc(7*var(--u)) calc(18*var(--u));border:1px solid #ffb06a;border-radius:calc(10*var(--u));background:#1a0c22e6;color:#ffe2b8;white-space:nowrap;line-height:1.35;z-index:3}#hfp.sm .smClock b{font-size:calc(24*var(--u));color:#ffbe73}#hfp.sm .smClock span{font-size:calc(17*var(--u))}
 
 #hfp.sm .smTile em.cnt,.smTile em.cnt{position:absolute;right:calc(5*var(--u));top:calc(4*var(--u));font-style:normal;font-weight:800;font-size:calc(17*var(--u));line-height:1;color:#fff;text-shadow:0 0 calc(3*var(--u)) #000,0 0 calc(3*var(--u)) #000,0 0 calc(2*var(--u)) #000;pointer-events:none}

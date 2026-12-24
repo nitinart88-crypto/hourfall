@@ -9,7 +9,7 @@ const C2=(()=>{
   const HD=!document.documentElement.classList.contains('phone')
   const BASE=25,of={},keys=Object.keys(C2_DATA).filter(k=>!/^B[12]/.test(k));keys.forEach((k,j)=>{const h=HD&&k.startsWith('BOSS-')&&C2_DATA['B2H-'+k.slice(-2)];of[BASE+j]={...C2_DATA[k],...(h||{}),key:k,no:k.slice(-2)}})
   for(const k of Object.keys(C2_DATA))if(k.startsWith(HD?'B1H-':'B1-'))of[20+(+k.slice(-2))-7]={...C2_DATA[k],key:k,no:k.slice(-2)}
-  if(window.CH3)CH3.M.forEach((q,j)=>{if(q[2]<20)return;const b1=q[2]<25&&C2_DATA['B1-'+String(q[2]-13).padStart(2,'0')];of[CH3.BASE+j]={...(b1||of[q[2]]),name:q[0],en:q[1],skill:q[7],skill2:q[8],title:q[9],tint:[q[4],q[5]],job:null}})
+  if(window.CH3)CH3.M.forEach((q,j)=>{if(q[2]<20)return;const b1=q[2]<25&&C2_DATA['B1-'+String(q[2]-13).padStart(2,'0')];of[CH3.BASE+j]={...(b1||of[q[2]]),name:q[0],en:q[1],skill:q[7],skill2:q[8],title:q[9],tint:[q[4],q[5]],job:null,still:CH3.STILL?.[CH3.BASE+j]}})
   const NAME={Idle:'idle',Walk:'run',Run:'run',Attack:'attack',Skill:'skill',Skill2:'skill2',Ultimate:'ultimate',Hit:'hit',Death:'death'}
   const RATE={Idle:60,Walk:60,Run:75,Hit:60,Death:84,Attack:96,Skill:96,Skill2:96,Ultimate:96}
   const Z=.46,REACH=350
@@ -20,7 +20,7 @@ const C2=(()=>{
   const at=(i,A,t)=>{const c=clip(i,A),n=c.s+frame(i,A,t),o=of[i].off[n]||[0,0];return [n,o[0],o[1]]}
   const span=i=>[0,act(i,'Attack').len]
   const sz=(i,k=1)=>Z*k
-  const top=(i,k=1)=>190*sz(i,k) // ความสูงเหนือเท้า (บวก) ใช้วางป้ายชื่อ
+  const top=(i,k=1)=>(of[i]?.still?of[i].still[1]+6:190)*sz(i,k) // ความสูงเหนือเท้า (บวก) ใช้วางป้ายชื่อ
   const reach=()=>REACH
   // ถอดรหัสภาพให้เสร็จก่อนใช้ (decode) ไม่ให้ค้างตอนวาดครั้งแรก
   function pic(src){const im=new Image();im.decoding='async';im.src=src;return im.decode().then(()=>im)}
@@ -29,19 +29,29 @@ const C2=(()=>{
   // เอฟเฟกต์แบ่งหลายแผ่น (สูงไม่เกิน 4096): แผ่น q = -fx, -fx1, ... แผ่นละ frows แถว · c[4] = เลขแผ่น
   const fxCells=m=>{let n=0;for(const c of Object.values(m.clips))for(const j of c.fx)n=Math.max(n,j+1);const [W,H]=m.fcell,R=m.frows||1e9;return Array.from({length:n},(_,j)=>{const r=Math.floor(j/m.fcols);return [j%m.fcols*W,(m.fy||0)+r%R*H,W,H,Math.floor(r/R)]})}
   const load=i=>{const m=of[i],P='assets/monsters/'+(m.dir||'ch2')+'/'+m.file,FP=m.comb?0:m.fp||1,BP=m.bp||1,V=/hd$/.test(m.dir||'')?'?v=1':'?v=6'
-    return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3])).then(b=>m.tint?CH3.tint(b,m.tint):b)
-      return Promise.all([Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
+    const only=m.still&&pic(m.still[0]);return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(m.still?[]:Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3])).then(b=>m.tint?CH3.tint(b,m.tint):b)
+      return Promise.all([m.still?only.then(b=>[b]):Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
   let used=[]
   // ภาพสำรองระหว่างโมเดลเต็ม (3-9 MB) ยังโหลดไม่เสร็จ: ตัดจากแผ่น mob2/mob3 ให้เห็นมอนสเตอร์เสมอ ไม่หายไปจากสนาม
   const SH={};const spare=i=>{if(i<25||of[i].img||tile[i]||window.H?.tiles?.[i])return;const f=i>40?'mob'+CH3.sheet(i)+'.webp?v=1':'mob2.webp?v=2';(SH[f]||=new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>{SH[f]=null;no()};m.src='assets/monsters/ch2/'+f})).then(m=>{if(of[i].img||H.tiles[i])return;const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(m,0,(i>40?CH3.row(i):i-25)*200,200,200,0,8,200,200);c.retro=c.hd=1;H.tiles[i]=c}).catch(()=>{})}
   const need=l=>{const now=[...new Set(l.filter(has))];now.forEach(spare);used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];for(const b of [...(m.bc||[]),...(m.fc||[])])b?.close?.();m.img=m.fx=m.bc=m.fc=null;m.job=null}return Promise.all(now.map(load))}
-  function body(g,i,A,t,x,y,z,flip,mv=0){const m=of[i];if(!m?.img)return;const p=at(i,A,t),c=m.cells[p[0]];if(!c)return
+  // บอสภาพนิ่ง: หายใจ ย่อ-พุ่งตามจังหวะตีของโมเดลต้นแบบ สั่นตอนโดนตี ล้มแล้วจางตอนแพ้ (ภาพหันซ้าย เท้าอยู่ที่ x,y)
+  function still(g,m,i,A,t,x,y,z,flip){const im=m.bc?.[0];if(!im)return;const c=clip(i,A),k=NAME[A]||'idle',f=Math.max(0,t)*c.fps/(RATE[A]||60),p=Math.min(1,f/c.n)
+    let dx=0,dy=0,r=0,sx=1,sy=1,a=1;const w=Math.sin(f/c.n*Math.PI*2),[,H,R]=m.still
+    if(k==='idle'){sy=1+.022*w;sx=1-.012*w}
+    else if(k==='run'){const s=Math.sin(f/c.n*Math.PI*8);r=.03*s;dy=-4*Math.abs(s);dx=0}
+    else if(k==='hit'){const q=Math.exp(-p*5);dx=(12+5*Math.sin(f*2.4))*q;r=.07*q;sx=1-.04*q}
+    else if(k==='death'){const q=Math.min(1,p*1.25);r=.16*q*q;dy=10*q*q;sy=1-.22*q*q;a=1-Math.max(0,(q-.45)/.55)}
+    else{const big=k==='ultimate'?1.5:k==='attack'?1.1:.85,e0=c.ev[0]??c.n*.4,u=f<e0?Math.sin(Math.min(1,f/e0)**1.6*Math.PI/2)*(f>e0-3?Math.max(0,(e0-f)/3):1):0;let h=0;for(const e of c.ev){const d=f-e;h=Math.max(h,d<0?Math.max(0,1+d/3):Math.exp(-d/5))}
+      dx=(14*u-34*h)*big;dy=-(k==='ultimate'?16:6)*u;r=(.07*u-.085*h)*big;sy=1+.05*u-.05*h;sx=1-.03*u+.05*h}
+    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(x,y);if(flip)g.scale(-1,1);g.globalAlpha*=a;g.translate(dx*z,dy*z);g.rotate(r);g.scale(sx*z,sy*z);g.drawImage(im,-H*R/2,-H,H*R,H);g.restore()}
+  function body(g,i,A,t,x,y,z,flip,mv=0){const m=of[i];if(!m?.img)return;if(m.still)return still(g,m,i,A,t,x,y,z,flip);const p=at(i,A,t),c=m.cells[p[0]];if(!c)return
     g.save();g.imageSmoothingEnabled=true;g.translate(x+p[1]*z*mv,y+p[2]*z*mv);if(flip)g.scale(-1,1)
     const u=(m.unit||1)*z,b=m.bc?.[p[0]];if(b)g.drawImage(b,(c[4]-m.anchor[0])*u,(c[5]-m.anchor[1])*u,c[2]*u,c[3]*u);g.restore()}
   function fx(g,i,t,ox,oy,z,A='Attack'){const m=of[i];if(!m?.fx)return;const c=clip(i,A),j=c.fx[frame(i,A,t)];if(j==null||j<0)return
     const b=m.fc?.[j],s=m.fxS*z,FW=m.fxW||304,FH=m.fxH||192;if(!b)return
     g.save();g.imageSmoothingEnabled=true;g.drawImage(b,ox-m.fxA[0]*s,oy-m.fxA[1]*s,FW*s,FH*s);g.restore()}
-  function tile(i){const m=of[i],k=m.cells[m.clips.idle.s],bm=m.bc?.[m.clips.idle.s];if(!bm)return;const c=document.createElement('canvas');c.width=c.height=256;const u=(m.unit||1)*256/(m.S*(m.unit||1)||256);c.getContext('2d').drawImage(bm,k[4]*u,k[5]*u,k[2]*u,k[3]*u);c.retro=c.hd=1;if(window.H?.tiles)H.tiles[i]=c;tile[i]=c}
+  function tile(i){const m=of[i];if(m.still){const b=m.bc?.[0];if(!b)return;const c=document.createElement('canvas'),k=Math.min(240/b.width,240/b.height);c.width=c.height=256;c.getContext('2d').drawImage(b,128-b.width*k/2,248-b.height*k,b.width*k,b.height*k);c.retro=c.hd=1;if(window.H?.tiles)H.tiles[i]=c;tile[i]=c;return}const k=m.cells[m.clips.idle.s],bm=m.bc?.[m.clips.idle.s];if(!bm)return;const c=document.createElement('canvas');c.width=c.height=256;const u=(m.unit||1)*256/(m.S*(m.unit||1)||256);c.getContext('2d').drawImage(bm,k[4]*u,k[5]*u,k[2]*u,k[3]*u);c.retro=c.hd=1;if(window.H?.tiles)H.tiles[i]=c;tile[i]=c}
   const info=i=>of[i]||(q=>q&&{name:q[0],skill:q[7],skill2:q[8],title:q[9],chance:30})(window.CH3?.M[i-CH3.BASE])
   return {BASE,has,ok,need,act,at,span,sz,top,body,fx,tile,reach,info,ids:Object.keys(of).map(Number)}
 })()
