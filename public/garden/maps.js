@@ -168,7 +168,7 @@ function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoo
 function hop(){part();ch=(ch+1)%10;connect()}
 function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
  for(const p of L){if(p.sameTab)continue;const q=p.presence;if(!q||typeof q!=='object'||!Array.isArray(q.m)||seen.size>=24)continue;seen.add(p.peer);let o=gh.get(p.peer);if(!o){o={id:p.peer,b:[],t:Math.random()*5,f:1,vx:0,vy:0,s:0,at:null,cs:Array.isArray(q.c)?q.c[1]:0,vs:Array.isArray(q.v)?q.v[2]:0};gh.set(p.peer,o);fresh=true}
-  {const h=HERO[q.h]?q.h:0;if(!o.u||o.h!==h){o.u=Game.mkPup(h);o.u.pid=p.peer;re=true}o.h=h}o.l=int(q.l,1,300);o.u.lv_=o.l;o.u.wing=WG.read(q.y,o.h);o.u.gls=GL.read(q.y,o.h);o.w=Number.isFinite(q.w)&&q.w>0?q.w:0
+  {const h=HERO[q.h]?q.h:0;if(!o.u||o.h!==h){o.u=Game.mkPup(h);o.u.pid=p.peer;re=true}o.h=h}o.l=int(q.l,1,300);o.u.lv_=o.l;o.u.wing=WG.read(q.y,o.h);o.u.gls=GL.read(q.y,o.h);o.u.aur=AU.read(q.y,o.h);o.w=Number.isFinite(q.w)&&q.w>0?q.w:0
   if(q.d!==o.ld){o.ld=q.d;const d={};if(Array.isArray(q.d))for(const e of q.d.slice(0,SLOTS))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>0&&e[0]<=SLOTS&&Number.isFinite(e[1])&&e[2]>=0&&e[2]<1e7)d[e[0]]=[e[1],Math.round(e[2])];o.d=d}
   if(q.b&&q.b!==o.b_)readB(o,q.b);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.u.nick=o.n;o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
   if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0,hp:int(v[9]??100,0,100)});if(o.b.length>8)o.b.shift()}

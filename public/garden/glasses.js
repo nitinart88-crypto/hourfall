@@ -12,5 +12,5 @@ function draw(g,id,h,fr,x,y,f,K=.31){if(!(id>0)||!im.naturalWidth||!T[h])return;
  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(x,y);g.scale(f*K,K);g.translate(-120,-240)
  g.save();g.translate(c[i],c[i+1]);g.rotate(c[i+2]*Math.PI/180);g.scale(SZ[h],SZ[h]);g.drawImage(im,w%3*297,(w/3|0)*99,B[0],B[1],-B[2],-B[3],B[0],B[1]);g.restore()
  const o=OV[h*80+fr];if(o&&ov.naturalWidth)g.drawImage(ov,o[0]%8*72+2,(o[0]/8|0)*48+2,68,44,o[1],o[2],68,44);g.restore()}
-return{NAME,draw,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}WG.onset?.()},code:()=>D.join(''),read:(c,h)=>typeof c==='string'&&/^[0-6]{30}$/.test(c)?+c[15+h]:0}
+return{NAME,draw,of:h=>D[h]||0,set(h,id){D[h]=id;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}WG.onset?.()},code:()=>D.join(''),read:(c,h)=>typeof c==='string'&&/^[0-6]{45}$/.test(c)?+c[15+h]:0}
 })()
