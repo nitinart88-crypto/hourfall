@@ -5,7 +5,10 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={68:dict(ax=[.533,.5,.686,.395,.708,.44,.47,.46],z=1.15,icon=(.47,.12,.38),green=1),
+CFG={84:dict(ax=[.478,.415,.507,.41,.54,.48,.51,.465],z=1,icon=(.3,.2,.5),foot={1:-16,5:-8},shift=(0,(1190,1010),(-76,-4)),
+  hold=([(235,205,385,415),(855,225,1035,430),(265,865,410,1075),(770,820,975,1050)],[(345,210,505,420),(845,185,985,400),(250,825,395,1040),(865,1045,1055,1165)])),
+ 86:dict(ax=[.443,.445,.52,.39,.52,.494,.44,.5],z=1.2,icon=(.33,.25,.5),foot={2:-26},ps={6:.82},tone=(188,7,5),hold=([],[(725,940,1010,1125)])),
+ 68:dict(ax=[.533,.5,.686,.395,.708,.44,.47,.46],z=1.15,icon=(.47,.12,.38),green=1),
  70:dict(ax=[.37,.36,.43,.40,.48,.5,.495,.39],z=1.08,icon=(.47,.19,.44),halo=1,ps={6:.8,3:.88},foot={1:-50,2:-14,3:-10,4:-40,5:-40,6:-8}),
  54:dict(ax=[.39,.364,.52,.49,.47,.507,.46,.4],z=1,icon=(.31,.3,.44),tone=(180,8,15),near=1,glow=1,foot={1:-22,5:10,6:-28}),
  52:dict(ax=[.5,.42,.54,.49,.63,.54,.48,.515],z=1.34,icon=(.505,.2,.36),tone=(185,10,4),hold=([(333,140,372,190),(803,165,850,218),(318,890,358,935),(1110,855,1160,900)],[(800,1090,840,1130),(845,1095,900,1165),(326,676,358,706),(836,206,872,300),(284,178,325,222),(860,160,890,192),(276,725,312,765)])),
@@ -56,6 +59,9 @@ for q,f in enumerate((m1,m2)):
         cr=E(cv2.erode(((r_>240)&(g_>222)&(r_-b_>=12)).astype(np.uint8),np.ones((2,2),np.uint8)),13);lv=(b_-r_>=9)&(mn_>200);lv|=E(lv,7)&(mn_>240)&(b_>=r_);lv=cv2.morphologyEx(lv.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));_,L1,s1,_=cv2.connectedComponentsWithStats(lv);lv=(lv>0)&(s1[L1][...,4]>=120)
         p=np.where((cr|lv)[...,None],np.dstack([a,np.full(a.shape[:2],255)]),p).astype(np.float32)
     if cfg.get('halo'):p=halo(im,p)
+    if cfg.get('shift',(9,))[0]==q: # ชิ้นที่ภาพต้นทางวาดหลุดจากตัว: เลื่อนกลับไปต่อหลังตัว
+        (sx,sy),(dx,dy)=cfg['shift'][1:];_,Ls=cv2.connectedComponents((p[...,3]>40).astype(np.uint8));m=cv2.dilate((Ls==Ls[sy,sx]).astype(np.uint8),np.ones((3,3),np.uint8))[...,None];assert Ls[sy,sx]
+        tl=np.roll(p*m,(dy,dx),(0,1));p=p*(1-m);p=p+tl*(1-p[...,3:]/255)
     al=(p[...,3]>40).astype(np.uint8);H,W=al.shape
     n,L,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(al,np.ones((3,3),np.uint8)))
     if cfg.get('near'): # ตัวล้ำเส้นแบ่งช่อง: เศษไปอยู่กับตัวที่ใกล้ที่สุด
