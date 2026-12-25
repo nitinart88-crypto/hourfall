@@ -5,7 +5,8 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={52:dict(ax=[.5,.42,.54,.49,.63,.54,.48,.515],z=1.34,icon=(.505,.2,.36),tone=(185,10,4),hold=([(333,140,372,190),(803,165,850,218),(318,890,358,935),(1110,855,1160,900)],[(800,1090,840,1130),(845,1095,900,1165),(326,676,358,706),(836,206,872,300),(284,178,325,222),(860,160,890,192),(276,725,312,765)])),
+CFG={54:dict(ax=[.39,.364,.52,.49,.47,.507,.46,.4],z=1,icon=(.31,.3,.44),tone=(180,8,15),near=1,glow=1,foot={1:-22,5:10,6:-28}),
+ 52:dict(ax=[.5,.42,.54,.49,.63,.54,.48,.515],z=1.34,icon=(.505,.2,.36),tone=(185,10,4),hold=([(333,140,372,190),(803,165,850,218),(318,890,358,935),(1110,855,1160,900)],[(800,1090,840,1130),(845,1095,900,1165),(326,676,358,706),(836,206,872,300),(284,178,325,222),(860,160,890,192),(276,725,312,765)])),
  56:dict(ax=[.494,.451,.561,.510,.541,.456,.528,.547],z=1.47,icon=(.52,.165,.36)),
  72:dict(ax=[.463,.467,.49,.435,.467,.55,.494,.47],z=1.08,icon=(.37,.215,.5),pale=1),
  88:dict(ax=[.484,.47,.55,.43,.502,.46,.548,.478],z=1.2,icon=(.51,.22,.5),hold=([(240,210,320,305),(862,208,945,308),(303,856,380,945),(885,795,970,885)],[(258,222,326,292),(866,290,940,360),(282,838,356,914),(866,758,908,780),(868,780,930,800),(870,800,943,935)]),foot={6:37},gut=1,solid=[(1,(906,800),(43,22),55)],tone=(212,7,12))} # pale = ขน/ผ้าขาวใกล้สีพื้นหลัง: ตัดเฉพาะสีพื้นเป๊ะ ๆ ไม่ลบโทนเทาขาว
@@ -37,8 +38,17 @@ for q,f in enumerate((m1,m2)):
     p*=1 if cfg.get('pale') else (1-cv2.GaussianBlur(cv2.dilate(t,np.ones((3,3),np.uint8)).astype(np.float32),(3,3),0))[...,None];
     for Q,c0,r0,an in cfg.get('solid',()): # กระจกสีเทาที่ใกล้สีพื้น: บังคับทึบ
         if Q==q:e=np.zeros(a.shape[:2],np.uint8);cv2.ellipse(e,c0,r0,an,0,360,1,-1);p=np.where(e[...,None]>0,np.dstack([a,np.full(a.shape[:2],255)]),p).astype(np.float32)
+    if cfg.get('glow'): # เขาเรืองแสงขาวอมฟ้า + จันทร์เสี้ยวสีครีม: ห้ามโดนตัด
+        r_,g_,b_=a[...,0],a[...,1],a[...,2];mn_=a.min(-1);E=lambda m,n:cv2.dilate(m.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)))>0
+        cr=E(cv2.erode(((r_>240)&(g_>222)&(r_-b_>=12)).astype(np.uint8),np.ones((2,2),np.uint8)),13);lv=(b_-r_>=9)&(mn_>200);lv|=E(lv,7)&(mn_>240)&(b_>=r_);lv=cv2.morphologyEx(lv.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));_,L1,s1,_=cv2.connectedComponentsWithStats(lv);lv=(lv>0)&(s1[L1][...,4]>=120)
+        p=np.where((cr|lv)[...,None],np.dstack([a,np.full(a.shape[:2],255)]),p).astype(np.float32)
     al=(p[...,3]>40).astype(np.uint8);H,W=al.shape
     n,L,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(al,np.ones((3,3),np.uint8)))
+    if cfg.get('near'): # ตัวล้ำเส้นแบ่งช่อง: เศษไปอยู่กับตัวที่ใกล้ที่สุด
+        bg4=[max((j for j in range(1,n) if (ce[j][0]>=W/2)==bool(c) and (ce[j][1]>=H/2)==bool(r)),key=lambda j:st[j,4]) for r in(0,1) for c in(0,1)]
+        D=[cv2.distanceTransform((L!=j).astype(np.uint8),cv2.DIST_L2,5) for j in bg4]
+        for j in range(1,n):
+            if j not in bg4:cx,cy=ce[j];b=min(range(4) if q==0 else ((0,1) if cy<H/2 else (2,3)),key=lambda v:D[v][int(cy),int(cx)]);ce[j]=((b%2)*W*.5+W*.25,(b//2)*H*.5+H*.25)
     for r in(0,1):
         for c in(0,1):
             big=max((j for j in range(1,n) if (ce[j][0]>=W/2)==bool(c) and (ce[j][1]>=H/2)==bool(r)),key=lambda j:st[j,4])
