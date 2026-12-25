@@ -23,7 +23,7 @@ window.CH3 = (() => {
   // ไอคอน icons3.webp และภาพในเนื้อเรื่อง mob3.webp ย้อมสีเดียวกับตอนสู้ไว้แล้ว
   // ชุดละ 16 ตัวต่อบท: icons3/mob3 = บท 3 · icons4/mob4 = บท 4 · icons5/mob5 = บท 5
   const sheet = i => 3 + Math.floor((i - BASE) / 16), row = i => (i - BASE) % 16
-  const ico = n => { const i = n - 1, k = row(i), q = M[i - BASE]; return `<i class="mcard ico" role=img aria-label="${q[0]}" title="${q[0]}" style="background:url(assets/monsters/ch2/icons${sheet(i)}.webp?v=11) ${k % 5 / 4 * 100}% ${(Math.floor(k / 5) / 3 * 100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>` }
+  const ico = n => { const i = n - 1, k = row(i), q = M[i - BASE]; return `<i class="mcard ico" role=img aria-label="${q[0]}" title="${q[0]}" style="background:url(assets/monsters/ch2/icons${sheet(i)}.webp?v=12) ${k % 5 / 4 * 100}% ${(Math.floor(k / 5) / 3 * 100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>` }
   // ย้อมสีเฟรมที่ตัดแล้ว: คงแสงเงาเดิม เปลี่ยนเฉพาะสี (ใช้ blend 'color' รองรับทุกเบราว์เซอร์)
   const tint = (im, [col, k]) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'color'; g.globalAlpha = k; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); im.close?.(); return createImageBitmap(c).then(b => { c.width = c.height = 0; return b }, () => c) } // คืนเป็น ImageBitmap เพื่อปิดคืนหน่วยความจำได้ตอนเลิกใช้
   const S = (name, bg, e) => [name, bg, e]

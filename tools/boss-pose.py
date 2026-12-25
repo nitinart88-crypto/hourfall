@@ -5,7 +5,11 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={83:dict(ax=[.40,.435,.54,.37,.44,.435,.42,.465],z=1.08,icon=(.42,.24,.42),ps={6:.95},green=1),
+CFG={87:dict(ax=[.495,.33,.6,.547,.63,.507,.495,.5],z=1.08,icon=(.385,.11,.36),foot={7:-25},ps={6:.95},tone=(205,7,9),
+  thread=([(385,325,472,420),(615,205,795,305),(495,825,625,925),(1115,890,1205,985)],[(660,70,945,345)])),
+ 99:dict(ax=[.478,.435,.6,.55,.54,.53,.54,.483],z=1.02,icon=(.27,.26,.46),nl=1,foot={5:22},ps={6:.9},tone=(203,6,22),hi=224,
+  hold=([(55,20,210,200),(608,110,745,280),(8,960,210,1045),(872,612,1040,745)],[(40,50,630,345),(670,178,785,350),(664,430,1018,540),(245,535,448,650),(675,955,875,1150)])),
+ 83:dict(ax=[.40,.435,.54,.37,.44,.435,.42,.465],z=1.08,icon=(.42,.24,.42),ps={6:.95},green=1),
  85:dict(ax=[.5,.483,.6,.53,.59,.55,.62,.56],z=1.1,icon=(.33,.26,.36),ps={6:.95},tone=(201,7,9)),
  69:dict(ax=[.46,.47,.48,.42,.526,.48,.478,.435],z=1,icon=(.3,.27,.5),nl=1,foot={1:-30},ps={6:.95},tone=(201,6,22),hi=226,
   hold=([(14,18,196,170),(585,192,752,316),(82,568,262,702),(850,662,1060,836)],[(28,262,166,426),(670,270,820,405),(105,645,275,770),(622,1018,776,1122),(710,515,808,546)])),
@@ -73,6 +77,10 @@ for q,f in enumerate((m1,m2)):
     if cfg.get('shift',(9,))[0]==q: # ชิ้นที่ภาพต้นทางวาดหลุดจากตัว: เลื่อนกลับไปต่อหลังตัว
         (sx,sy),(dx,dy)=cfg['shift'][1:];_,Ls=cv2.connectedComponents((p[...,3]>40).astype(np.uint8));m=cv2.dilate((Ls==Ls[sy,sx]).astype(np.uint8),np.ones((3,3),np.uint8))[...,None];assert Ls[sy,sx]
         tl=np.roll(p*m,(dy,dx),(0,1));p=p*(1-m);p=p+tl*(1-p[...,3:]/255)
+    if 'thread' in cfg: # เส้นด้ายเหลืองบาง ๆ บนพื้นเทา: ความโปร่ง = ความเหลือง
+        ye=(a[...,0]-a[...,2]).astype(np.float32);k=((ye-9)/55).clip(0,1);lt=a.min(-1)>120;col=np.dstack([k*255,k*206,k*96,k*255])
+        for x0,y0,x1,y1 in cfg['thread'][q]:p[y0:y1,x0:x1]=np.where(lt[y0:y1,x0:x1,None],col[y0:y1,x0:x1],p[y0:y1,x0:x1])
+        p=p.astype(np.float32)
     al=(p[...,3]>40).astype(np.uint8);H,W=al.shape
     n,L,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(al,np.ones((3,3),np.uint8)))
     if cfg.get('near'): # ตัวล้ำเส้นแบ่งช่อง: เศษไปอยู่กับตัวที่ใกล้ที่สุด
