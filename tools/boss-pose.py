@@ -5,7 +5,10 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={55:dict(ax=[.526,.53,.64,.515,.51,.55,.526,.53],z=1.13,icon=(.31,.44,.48),ps={6:.88},tone=(205,7,9),
+CFG={69:dict(ax=[.46,.47,.48,.42,.526,.48,.478,.435],z=1,icon=(.3,.27,.5),nl=1,foot={1:-30},ps={6:.95},tone=(201,6,22),hi=226,
+  hold=([(14,18,196,170),(585,192,752,316),(82,568,262,702),(850,662,1060,836)],[(28,262,166,426),(670,270,820,405),(105,645,275,770),(622,1018,776,1122),(710,515,808,546)])),
+ 71:dict(ax=[.478,.44,.574,.435,.486,.5,.47,.467],z=1.045,icon=(.32,.2,.42),foot={1:-25},ps={6:.95},green=1),
+ 55:dict(ax=[.526,.53,.64,.515,.51,.55,.526,.53],z=1.13,icon=(.31,.44,.48),ps={6:.88},tone=(205,7,9),
   hold=([(105,158,172,228),(703,230,768,295),(132,996,192,1056),(857,680,916,738)],[(103,222,165,282),(715,314,780,375),(120,696,180,756),(682,1090,738,1142)])),
  67:dict(ax=[.46,.46,.55,.435,.56,.515,.48,.44],z=1.12,icon=(.36,.22,.42),foot={0:8,1:-26,2:8,6:-28},ps={6:.88},green=1),
  51:dict(ax=[.42,.435,.46,.435,.55,.435,.478,.48],z=1.3,icon=(.38,.25,.68),foot={2:-20,4:-34},ps={6:.8},
@@ -55,7 +58,7 @@ for q,f in enumerate((m1,m2)):
     im=Image.open(f).convert('RGB')
     if cfg.get('gut') and q==0: # เส้นแบ่งช่องสีอ่อน -> สีพื้น
         z=np.asarray(im).copy();b=np.median(z[20:50,20:200].reshape(-1,3),0);z[:17]=z[-17:]=b;z[:,:17]=z[:,-17:]=b;z[616:639]=b;z[:,616:639]=b;im=Image.fromarray(z)
-    p=green(im) if cfg.get('green') else key2(im) if cfg.get('pale') else C.key(im,cfg['hold'][q] if 'hold' in cfg else ());a=np.asarray(im).astype(int);lo,pt,mn=cfg.get('tone',(165,16,9));t=((a.min(-1)>lo)&(a.min(-1)<(250 if lo>200 else 244))&(np.ptp(a,axis=-1)<=pt)).astype(np.uint8);_,L0,s0,_=cv2.connectedComponentsWithStats(t);t=((s0[L0][...,4]>=mn)&(t>0)).astype(np.uint8)
+    p=green(im) if cfg.get('green') else key2(im) if cfg.get('pale') else C.key(im,cfg['hold'][q] if 'hold' in cfg else (),light=not cfg.get('nl'));a=np.asarray(im).astype(int);lo,pt,mn=cfg.get('tone',(165,16,9));t=((a.min(-1)>lo)&(a.min(-1)<cfg.get('hi',250 if lo>200 else 244))&(np.ptp(a,axis=-1)<=pt)).astype(np.uint8);_,L0,s0,_=cv2.connectedComponentsWithStats(t);t=((s0[L0][...,4]>=mn)&(t>0)).astype(np.uint8)
     for x0,y0,x1,y1 in(cfg['hold'][q] if 'hold' in cfg else ()):t[y0:y1,x0:x1]=0 # เศษพื้นหลังในช่องปิด
     p*=1 if cfg.get('pale') or cfg.get('green') else (1-cv2.GaussianBlur(cv2.dilate(t,np.ones((3,3),np.uint8)).astype(np.float32),(3,3),0))[...,None];
     for Q,c0,r0,an in cfg.get('solid',()): # กระจกสีเทาที่ใกล้สีพื้น: บังคับทึบ
