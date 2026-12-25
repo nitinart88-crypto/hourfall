@@ -5,7 +5,9 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={54:dict(ax=[.39,.364,.52,.49,.47,.507,.46,.4],z=1,icon=(.31,.3,.44),tone=(180,8,15),near=1,glow=1,foot={1:-22,5:10,6:-28}),
+CFG={68:dict(ax=[.533,.5,.686,.395,.708,.44,.47,.46],z=1.15,icon=(.47,.12,.38),green=1),
+ 70:dict(ax=[.37,.36,.43,.40,.48,.5,.495,.39],z=1.08,icon=(.47,.19,.44),halo=1,ps={6:.8,3:.88},foot={1:-50,2:-14,3:-10,4:-40,5:-40,6:-8}),
+ 54:dict(ax=[.39,.364,.52,.49,.47,.507,.46,.4],z=1,icon=(.31,.3,.44),tone=(180,8,15),near=1,glow=1,foot={1:-22,5:10,6:-28}),
  52:dict(ax=[.5,.42,.54,.49,.63,.54,.48,.515],z=1.34,icon=(.505,.2,.36),tone=(185,10,4),hold=([(333,140,372,190),(803,165,850,218),(318,890,358,935),(1110,855,1160,900)],[(800,1090,840,1130),(845,1095,900,1165),(326,676,358,706),(836,206,872,300),(284,178,325,222),(860,160,890,192),(276,725,312,765)])),
  56:dict(ax=[.494,.451,.561,.510,.541,.456,.528,.547],z=1.47,icon=(.52,.165,.36)),
  72:dict(ax=[.463,.467,.49,.435,.467,.55,.494,.47],z=1.08,icon=(.37,.215,.5),pale=1),
@@ -29,19 +31,31 @@ def key2(im): # คีย์ขอบ 2 px: ค่าโปร่ง = ระย
     dk=np.abs(a-bg).max(-1).astype(np.float32) # ขอบวาดด้วยเส้นเข้ม: เทียบกับจุดต่างสุดรอบ ๆ
     mx=cv2.dilate(np.where(g,0,dk).astype(np.float32),np.ones((5,5),np.uint8));al=np.where(core>0,1,np.where(g,0,(dk/np.maximum(mx*.8,12)).clip(0,1)))
     e=al[...,None];c=np.where((e>.05)&(e<1),((a-(1-e)*bg)/np.maximum(e,.05)).clip(0,255),a);return np.dstack([c*e,al*255]).astype(np.float32)
+def green(im): # พื้นเขียว: ความโปร่ง = สัดส่วนเขียวที่เกินแดง/น้ำเงิน แล้วลบเขียวออกจากขอบ
+    a=np.asarray(im).astype(np.float32);bg=np.median(a[4:40,4:200].reshape(-1,3),0);k=((a[...,1]-np.maximum(a[...,0],a[...,2]))/(bg[1]-max(bg[0],bg[2]))).clip(0,1)
+    k=np.where(k>.93,1,np.where(k<.05,0,k));c=(a-k[...,None]*bg).clip(0,255);c[...,1]=np.minimum(c[...,1],np.maximum(c[...,0],c[...,2]));al=(1-k)*255
+    u=c/np.maximum(1-k,.05)[...,None];near=cv2.distanceTransform((k<.5).astype(np.uint8),cv2.DIST_L2,5)<16;lim=np.maximum(u[...,0],(u[...,0]+u[...,2])/2+8) # แสงเขียวสะท้อนบนผม/ผ้าใกล้ขอบ
+    u[...,1]=np.where(near,np.minimum(u[...,1],lim),u[...,1]);c=u*(1-k)[...,None]
+    return np.dstack([np.minimum(c,al[...,None]),al]).astype(np.float32)
+def halo(im,p): # แสงเรืองส้มบนพื้นเทา: แยกแสงออกจากพื้น ไม่ให้เหลือขอบเทา
+    a=np.asarray(im).astype(np.float32);bg=np.median(a[4:40,4:200].reshape(-1,3),0);g=np.abs(a-bg).max(-1)<=7;_,L=cv2.connectedComponents(g.astype(np.uint8),connectivity=4);n=np.bincount(L.ravel());n[0]=0;g=n[L]>40
+    z=(cv2.distanceTransform((~g).astype(np.uint8),cv2.DIST_L2,5)<16)&(a[...,0]>=bg[0]-8)&(a[...,1]>bg[1]*.6)
+    k=np.maximum((bg[2]-a[...,2])/120,(a[...,0]+a[...,1]-bg[0]-bg[1])/95);k=((k-.05)/.95).clip(0,1);c=np.minimum((a-(1-k[...,None])*bg).clip(0,255),k[...,None]*255)
+    return np.where(z[...,None],np.dstack([c,k*255]),p).astype(np.float32)
 for q,f in enumerate((m1,m2)):
     im=Image.open(f).convert('RGB')
     if cfg.get('gut') and q==0: # เส้นแบ่งช่องสีอ่อน -> สีพื้น
         z=np.asarray(im).copy();b=np.median(z[20:50,20:200].reshape(-1,3),0);z[:17]=z[-17:]=b;z[:,:17]=z[:,-17:]=b;z[616:639]=b;z[:,616:639]=b;im=Image.fromarray(z)
-    p=key2(im) if cfg.get('pale') else C.key(im,cfg['hold'][q] if 'hold' in cfg else ());a=np.asarray(im).astype(int);lo,pt,mn=cfg.get('tone',(165,16,9));t=((a.min(-1)>lo)&(a.min(-1)<(250 if lo>200 else 244))&(np.ptp(a,axis=-1)<=pt)).astype(np.uint8);_,L0,s0,_=cv2.connectedComponentsWithStats(t);t=((s0[L0][...,4]>=mn)&(t>0)).astype(np.uint8)
+    p=green(im) if cfg.get('green') else key2(im) if cfg.get('pale') else C.key(im,cfg['hold'][q] if 'hold' in cfg else ());a=np.asarray(im).astype(int);lo,pt,mn=cfg.get('tone',(165,16,9));t=((a.min(-1)>lo)&(a.min(-1)<(250 if lo>200 else 244))&(np.ptp(a,axis=-1)<=pt)).astype(np.uint8);_,L0,s0,_=cv2.connectedComponentsWithStats(t);t=((s0[L0][...,4]>=mn)&(t>0)).astype(np.uint8)
     for x0,y0,x1,y1 in(cfg['hold'][q] if 'hold' in cfg else ()):t[y0:y1,x0:x1]=0 # เศษพื้นหลังในช่องปิด
-    p*=1 if cfg.get('pale') else (1-cv2.GaussianBlur(cv2.dilate(t,np.ones((3,3),np.uint8)).astype(np.float32),(3,3),0))[...,None];
+    p*=1 if cfg.get('pale') or cfg.get('green') else (1-cv2.GaussianBlur(cv2.dilate(t,np.ones((3,3),np.uint8)).astype(np.float32),(3,3),0))[...,None];
     for Q,c0,r0,an in cfg.get('solid',()): # กระจกสีเทาที่ใกล้สีพื้น: บังคับทึบ
         if Q==q:e=np.zeros(a.shape[:2],np.uint8);cv2.ellipse(e,c0,r0,an,0,360,1,-1);p=np.where(e[...,None]>0,np.dstack([a,np.full(a.shape[:2],255)]),p).astype(np.float32)
     if cfg.get('glow'): # เขาเรืองแสงขาวอมฟ้า + จันทร์เสี้ยวสีครีม: ห้ามโดนตัด
         r_,g_,b_=a[...,0],a[...,1],a[...,2];mn_=a.min(-1);E=lambda m,n:cv2.dilate(m.astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)))>0
         cr=E(cv2.erode(((r_>240)&(g_>222)&(r_-b_>=12)).astype(np.uint8),np.ones((2,2),np.uint8)),13);lv=(b_-r_>=9)&(mn_>200);lv|=E(lv,7)&(mn_>240)&(b_>=r_);lv=cv2.morphologyEx(lv.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8));_,L1,s1,_=cv2.connectedComponentsWithStats(lv);lv=(lv>0)&(s1[L1][...,4]>=120)
         p=np.where((cr|lv)[...,None],np.dstack([a,np.full(a.shape[:2],255)]),p).astype(np.float32)
+    if cfg.get('halo'):p=halo(im,p)
     al=(p[...,3]>40).astype(np.uint8);H,W=al.shape
     n,L,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(al,np.ones((3,3),np.uint8)))
     if cfg.get('near'): # ตัวล้ำเส้นแบ่งช่อง: เศษไปอยู่กับตัวที่ใกล้ที่สุด
@@ -56,7 +70,7 @@ for q,f in enumerate((m1,m2)):
             for j in range(1,n): # ชิ้นหลัก + เศษที่ลอยใกล้ ๆ ในช่องเดียวกัน
                 if (ce[j][0]>=W/2)==bool(c) and (ce[j][1]>=H/2)==bool(r) and st[j,4]>14:keep[L==j]=1
             k=p*keep[...,None];ys=np.nonzero(k[...,3].max(1)>20)[0];xs=np.nonzero(k[...,3].max(0)>20)[0];x0,x1,y0,y1=xs[0],xs[-1]+1,ys[0],ys[-1]+1
-            cells.append((k[y0:y1,x0:x1],(c+cfg['ax'][q*4+r*2+c])*W/2-x0,y+h-1-y0-cfg.get('foot',{}).get(q*4+r*2+c,0),cfg['z'] if q else 1))
+            cells.append((k[y0:y1,x0:x1],(c+cfg['ax'][q*4+r*2+c])*W/2-x0,y+h-1-y0-cfg.get('foot',{}).get(q*4+r*2+c,0),(cfg['z'] if q else 1)*cfg.get('ps',{}).get(q*4+r*2+c,1)))
 out=[];X=Y=M=0;meta=[]
 for k,ax,ay,z in cells:
     h,w=k.shape[:2];im=C.out(k,round(w*z),round(h*z),45 if z>1 else 25)
