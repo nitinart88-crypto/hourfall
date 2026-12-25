@@ -5,7 +5,10 @@ from PIL import Image,ImageFilter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';P=R+'public/assets/monsters/'
 sp=importlib.util.spec_from_file_location('c',R+'tools/ch6-chars.py');C=importlib.util.module_from_spec(sp);sp.loader.exec_module(C)
 # ax = แกนตัว (สัดส่วนในช่อง 0-1) · z = ขยายแผ่น 2 ให้ตัวเท่าแผ่น 1 · icon = (กลาง x, กลาง y, กว้าง) ของการ์ด
-CFG={87:dict(ax=[.495,.33,.6,.547,.63,.507,.495,.5],z=1.08,icon=(.385,.11,.36),foot={7:-25},ps={6:.95},tone=(205,7,9),
+CFG={101:dict(ax=[.494,.467,.55,.467,.51,.515,.49,.515],z=1.12,icon=(.25,.21,.46),nl=1,ps={6:.88},tone=(208,6,10),hi=240,aura=(1,[(885,180,1065,262)],(120,195,255))),
+ 103:dict(ax=[.51,.467,.62,.57,.494,.515,.526,.467],z=1.04,icon=(.27,.35,.38),nl=1,foot={0:18,2:7,5:17,7:-20},ps={6:.92},tone=(186,6,10),hi=208,aura=(1,[(190,50,412,190),(680,430,865,545)],(255,120,45)),seed=[(0,264,473)],
+  hold=([(170,405,400,575),(630,125,890,195),(5,975,165,1190),(785,985,1030,1105)],[(210,70,400,172),(715,340,960,525),(45,615,285,675),(720,1125,1010,1180)])),
+ 87:dict(ax=[.495,.33,.6,.547,.63,.507,.495,.5],z=1.08,icon=(.385,.11,.36),foot={7:-25},ps={6:.95},tone=(205,7,9),
   thread=([(385,325,472,420),(615,205,795,305),(495,825,625,925),(1115,890,1205,985)],[(660,70,945,345)])),
  99:dict(ax=[.478,.435,.6,.55,.54,.53,.54,.483],z=1.02,icon=(.27,.26,.46),nl=1,foot={5:22},ps={6:.9},tone=(203,6,22),hi=224,
   hold=([(55,20,210,200),(608,110,745,280),(8,960,210,1045),(872,612,1040,745)],[(40,50,630,345),(670,178,785,350),(664,430,1018,540),(245,535,448,650),(675,955,875,1150)])),
@@ -81,6 +84,16 @@ for q,f in enumerate((m1,m2)):
         ye=(a[...,0]-a[...,2]).astype(np.float32);k=((ye-9)/55).clip(0,1);lt=a.min(-1)>120;col=np.dstack([k*255,k*206,k*96,k*255])
         for x0,y0,x1,y1 in cfg['thread'][q]:p[y0:y1,x0:x1]=np.where(lt[y0:y1,x0:x1,None],col[y0:y1,x0:x1],p[y0:y1,x0:x1])
         p=p.astype(np.float32)
+    bg0=np.median(a[4:40,4:200].reshape(-1,3),0) if ('aura' in cfg or 'seed' in cfg) else 0
+    if cfg.get('aura',(9,))[0]==q: # แสงเรืองรอบของร้อน/เวทบนพื้นเทา: ไหลจากพื้นหลังจนชนเส้นขอบ แล้วแยกเป็นสีแสงโปร่ง
+        df=np.abs(a-bg0).max(-1)
+        for x0,y0,x1,y1 in cfg['aura'][1]:
+            d=df[y0:y1,x0:x1];_,Lg=cv2.connectedComponents((d<78).astype(np.uint8),connectivity=4);ed=np.unique(np.concatenate([Lg[0],Lg[-1],Lg[:,0],Lg[:,-1]]));ed=ed[ed>0]
+            ed=[e for e in ed if (d[Lg==e]<8).sum()>60];m=np.isin(Lg,ed);k=((d-5)/110.).clip(0,.75);col=np.dstack([k*c for c in cfg['aura'][2]]+[k*255]);p[y0:y1,x0:x1]=np.where(m[...,None],col,p[y0:y1,x0:x1])
+    for Q,x,y in cfg.get('seed',()): # ช่องพื้นหลังปิดที่หลุดอยู่
+        if Q==q:
+            _,Lg=cv2.connectedComponents((np.abs(a-bg0).max(-1)<12).astype(np.uint8),connectivity=4);assert Lg[y,x];m=cv2.dilate((Lg==Lg[y,x]).astype(np.uint8),np.ones((3,3),np.uint8))>0;p[m]=0
+    p=p.astype(np.float32)
     al=(p[...,3]>40).astype(np.uint8);H,W=al.shape
     n,L,st,ce=cv2.connectedComponentsWithStats(cv2.dilate(al,np.ones((3,3),np.uint8)))
     if cfg.get('near'): # ตัวล้ำเส้นแบ่งช่อง: เศษไปอยู่กับตัวที่ใกล้ที่สุด
