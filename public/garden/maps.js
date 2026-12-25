@@ -51,12 +51,19 @@ function scene(g,t,cx,cy,VW,VH,Z){if(!tim)return;if(Math.abs(Z-tz)>.0005){tz=Z;t
   g.save();g.beginPath();g.rect(x,y-8,w,60);g.clip();for(let i=0;i*195*SS<w;i++)P('roof',x+i*195*SS,y-4,SS);g.restore()
   for(const e of[x,x+w]){g.fillStyle='#1b1436';g.beginPath();g.arc(e,y+9,12,0,7);g.fill();g.fillStyle='#e8a92e';g.beginPath();g.arc(e,y+9,10,0,7);g.fill();g.fillStyle='#fff0a8';g.beginPath();g.arc(e-1,y+7,6,0,7);g.fill();g.fillStyle='#b87414';g.beginPath();g.arc(e,y+9,3.5,0,7);g.fill()}}
 }
+// หลังคาที่ยืนได้ทุกชั้น [x,y,กว้าง,1=มีภาพอยู่แล้วไม่ต้องวาดแผ่นกระเบื้อง]
+const ROOF=[[1003,571,594,1],[1087,535,426,1],[1065,467,471,1],[1122,373,357,1],[1197,320,207,1], // ปราสาท: ชายคาและสันของแต่ละชั้น
+ [0,546,985,1],[1615,546,470,1],[2235,546,170,1],[2555,546,170,1],[2875,546,125,1], // สันกำแพง
+ ...PORT.flatMap(x=>[[x-114,495,230,1],[x-59,445,120,1]]), // ประตูเมือง
+ ...[560,1890,2320].flatMap(x=>[[x-41,525,82,1],[x-47,473,94,1],[x-40,446,80,1],[x-33,416,66,1]]), // เจดีย์
+ [158,584,164,1],[418,584,164,1],[1646,598,108,1], // ร้านค้าและกระดาน
+ [690,440,190],[1625,440,160]]
 // วาดด้วยโค้ดเดิม: ร้านค้า น้ำพุ กระดาน
 const PROP=[['stallA',240],['stallB',500],['fountain',800],['board',1700]]
 M.push({n:'เมืองอรุณกาล',town:1,lo:1,hi:300,bg:'town/thumb.webp',sky:'town/sky.webp',scene,z:[],d:'จุดนัดพบ ไม่มีมอนสเตอร์',far:'#3f9bf5',haze:'#d6e6ff',
  tone:[['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0]],
  map:{pads:[955,1878],ground:[[0,700],[1000,700],[2000,700],[3000,700]],
-  surf:[[1036,571,528,1],[1096,468,408,1],[1160,372,280,1],[0,546,985,1],[1640,546,400,1],[400,440,190],[1750,440,190]],
+  surf:ROOF,
   look:{seed:31,grass:['#fffbe6','#f6e2b0','#dcb97a','#a9825a','#6b4f44'],tree:[1],big:PROP,gap:9e9,mix:['lamp'],top:['lamp'],bare:1}},
  npc:[{k:8,x:350,n:'เต่าช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:610,n:'กระต่ายช่างแต่งตัว',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1795,n:'กริฟฟินหาเพื่อน',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:5,x:1960,n:'นกฮูกนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
 const TOWN=T,npcs=()=>M[cur]?.npc||[]
@@ -165,7 +172,7 @@ const mp={
  plates(g,u,cx,VW,VH,T){g.textAlign='center';g.lineJoin='round';for(const o of gh.values()){if(o.x===undefined||o.x<cx-60||o.x>cx+VW+60)continue;const y=o.y-116;if(o.say&&o.sayT>now())bubble(g,o.x,y,SAY[o.say-1],u)}if(myT>now()&&S.me)bubble(g,S.me.x,S.me.y-116,SAY[my-1],u)}}
 // ประตูเมือง: แสงวนหน้าปัดนาฬิกาในช่องประตู และป้ายชื่อแมพ
 function tgate(g,q,t){const o=can(q.to),c=o?'#5fe0ff':'#a99bd0',x=q.x+1,b=GY-FT,l=x+(131-185)*SS,w=104*SS,y=b-(395-177)*SS,h=117*SS,mx=l+w/2,my=y+h/2,k=HFX.calm?0:t;g.save();g.beginPath();g.rect(l,y,w,h);g.clip();g.fillStyle=o?'#123a8c':'#2a2150';g.fillRect(l,y,w,h);const L=g.createRadialGradient(mx,my,2,mx,my,h*.62);L.addColorStop(0,o?'#e8fdff':'#cfc4ea');L.addColorStop(.35,c+'cc');L.addColorStop(1,c+'00');g.fillStyle=L;g.fillRect(l,y,w,h);g.lineWidth=3.5;g.lineCap='round';for(let i=0;i<4;i++){const a=k*(1.8-i*.25)+i*1.7;g.strokeStyle=i%2?'#ffffffcc':c;g.beginPath();g.ellipse(mx,my,7+i*8,9+i*9,0,a,a+2.3);g.stroke()}g.fillStyle='#fff6e0';for(let i=0;i<12;i++){const a=i*Math.PI/6+k*.3;g.fillRect(mx+Math.cos(a)*27-1.5,my+Math.sin(a)*32-1.5,3,3)}g.restore()
- g.save();g.textAlign='center';g.lineJoin='round';const n=M[q.to].n,u='เลเวล '+M[q.to].lo+(o?'-'+M[q.to].hi:' ขึ้นไป');g.font='600 15px Mitr';const W_=Math.max(g.measureText(n).width,60)+30,Y=b-395*SS-14;g.fillStyle='#1b1436';g.beginPath();g.roundRect(x-W_/2-3,Y-39,W_+6,46,9);g.fill();g.fillStyle='#e8b23c';g.beginPath();g.roundRect(x-W_/2,Y-36,W_,40,7);g.fill();g.fillStyle=o?'#1f2c6c':'#3a315e';g.beginPath();g.roundRect(x-W_/2+3,Y-33,W_-6,34,5);g.fill();g.fillStyle=o?'#fff3c8':'#cfc4ea';g.fillText(n,x,Y-16);g.font='600 11.5px Mitr';g.fillStyle=o?'#8ff0ff':'#ffb0a0';g.fillText(u,x,Y-3);g.restore()}
+ g.save();if(S.me&&Math.abs(S.me.x-x)<115&&S.me.y<510)g.globalAlpha=.25;g.textAlign='center';g.lineJoin='round';const n=M[q.to].n,u='เลเวล '+M[q.to].lo+(o?'-'+M[q.to].hi:' ขึ้นไป');g.font='600 15px Mitr';const W_=Math.max(g.measureText(n).width,60)+30,Y=b-395*SS-14;g.fillStyle='#1b1436';g.beginPath();g.roundRect(x-W_/2-3,Y-39,W_+6,46,9);g.fill();g.fillStyle='#e8b23c';g.beginPath();g.roundRect(x-W_/2,Y-36,W_,40,7);g.fill();g.fillStyle=o?'#1f2c6c':'#3a315e';g.beginPath();g.roundRect(x-W_/2+3,Y-33,W_-6,34,5);g.fill();g.fillStyle=o?'#fff3c8':'#cfc4ea';g.fillText(n,x,Y-16);g.font='600 11.5px Mitr';g.fillStyle=o?'#8ff0ff':'#ffb0a0';g.fillText(u,x,Y-3);g.restore()}
 // ภาพเคลื่อนไหวในเมือง: ธงราว น้ำพุ และ NPC (หันหาผู้เล่นที่เดินมาใกล้)
 function town(g,t){const c=HFX.calm;g.save();HFX.props(g)
  for(const[a,b]of[[240,500],[500,800]]){const ya=groundY(a)-205,yb=groundY(b)-205,n=(b-a)/26|0,pt=q=>[a+(b-a)*q,ya+(yb-ya)*q+Math.sin(q*Math.PI)*46+(c?0:Math.sin(t*1.4+q*9)*1.6)];g.strokeStyle='#5b4a78';g.lineWidth=1.6;g.beginPath();for(let i=0;i<=n;i++)g.lineTo(...pt(i/n));g.stroke();for(let i=1;i<n;i++){const[x,y]=pt(i/n),s=c?0:Math.sin(t*3+i)*2;g.fillStyle=['#ff7fb0','#ffd45a','#5fd0e8','#a98af0','#8fe07a'][i%5];g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.lineTo(x+s,y+15);g.fill()}}
