@@ -25,47 +25,51 @@ const M=[
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const T=M.length,PORT=[2160,2480,2800],GY=700
 // ฉากเมือง: ชิ้นภาพใน town/atlas.webp [x,y,w,h] · FT = ระยะจากฐานอาคารถึงแนวเท้า
-const TA={palace:[0,0,1469,973],pave:[172,977,1349,56],gate:[0,1037,370,395],trees:[374,1037,378,442],cherry:[756,1037,208,141],pag:[968,1037,150,316],wall:[1122,1037,190,226],roof:[1316,1037,195,41]},FT=9,SS=.66,PS=.44,PX=1300
-let tim=null
+const TA={palace:[0,0,1469,973],pave:[172,977,1349,56],gate:[0,1037,370,395],trees:[374,1037,378,442],cherry:[756,1037,208,141],pag:[968,1037,150,316],wall:[1122,1037,190,226],roof:[1316,1037,195,41],
+ sh0:[0,0,571,540,1],sh1:[575,0,571,540,1],sh2:[0,544,571,540,1],sh3:[575,544,571,540,1],saku:[0,1088,343,321,1],tower:[347,1088,167,339,1],lant:[518,1088,200,318,1],lampp:[722,1088,214,336,1],lion:[940,1088,256,336,1],rail:[0,1431,323,200,1],fount:[327,1431,319,327,1],bench:[650,1431,332,192,1],flow:[986,1431,338,222,1],ban:[1328,1431,188,340,1]},FT=9,SS=.66,PS=.44,PX=1230,HS=.4
+let tim=null,tip=null
+// ร้าน [ภาพ,x] · ของตกแต่งหน้าลาน [ภาพ,x,ขนาด,กลับด้าน]
+const SHOP=[['sh0',190],['sh1',460],['sh2',1690],['sh3',1930]],FX=742,PROPS=[['lant',36,.3],['lampp',325,.42],['lant',606,.3],['rail',900,.32],['ban',PX-228,.4],['flow',PX-150,.27],['lion',PX-84,.27],['lion',PX+84,.27,1],['flow',PX+150,.27,1],['ban',PX+228,.4],['lampp',1560,.42,1],['lant',1810,.3],['ban',2321,.4],['ban',2641,.4],['bench',2966,.32]]
 // วาดชิ้นภาพ: ย่อภาพไว้ล่วงหน้าตามขนาดจอ แล้ววางตรงพิกเซลจอ เพื่อให้คมและไม่สั่น
 const tc=new Map;let tz=0,tn=0
-function piece(g,k,x,y,s,Z,fx){const[a,b,w,h]=TA[k],W=w*s,H=h*s;if(tn<8){g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(fx?x+W:x,y);if(fx)g.scale(-1,1);g.drawImage(tim,a,b,w,h,0,0,W+.8,H);g.restore();return}
- const id=k+(fx?1:0);let c=tc.get(id);if(!c){c=document.createElement('canvas');c.width=Math.ceil(W*Z)+1;c.height=Math.max(1,Math.round(H*Z));const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';if(fx){q.translate(c.width,0);q.scale(-1,1)}q.drawImage(tim,a,b,w,h,0,0,c.width,c.height);tc.set(id,c)}
+function piece(g,k,x,y,s,Z,fx){const[a,b,w,h,pr]=TA[k],im=pr?tip:tim,W=w*s,H=h*s;if(tn<8){g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(fx?x+W:x,y);if(fx)g.scale(-1,1);g.drawImage(im,a,b,w,h,0,0,W+.8,H);g.restore();return}
+ const id=k+(fx?1:0)+s;let c=tc.get(id);if(!c){c=document.createElement('canvas');c.width=Math.ceil(W*Z)+1;c.height=Math.max(1,Math.round(H*Z));const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';if(fx){q.translate(c.width,0);q.scale(-1,1)}q.drawImage(im,a,b,w,h,0,0,c.width,c.height);tc.set(id,c)}
  const m=g.getTransform();g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x*Z+m.e),Math.round(y*Z+m.f));g.restore()}
 function scene(g,t,cx,cy,VW,VH,Z){if(!tim)return;if(Math.abs(Z-tz)>.0005){tz=Z;tn=0;tc.clear()}else tn++
  const B=GY-FT,on=(x,w)=>x<cx+VW&&x+w>cx,P=(k,x,y,s,f)=>{const w=TA[k][2]*s;if(on(x,w))piece(g,k,x,y,s,Z,f)},st=(k,x,up,f)=>P(k,x-TA[k][2]*SS/2,B-TA[k][3]*SS-up,SS,f),WH=226*SS,WW=190*SS
  // ต้นไม้และเจดีย์หลังกำแพง
- st('pag',560,WH-10);st('pag',1890,WH-10,1);st('pag',2320,WH-10)
+ P('tower',325-167*.4,B-WH+10-339*.8,.8);st('pag',1810,WH-10,1);st('pag',2320,WH-10)
  st('trees',125,WH-12);st('trees',-125,WH-12,1);st('trees',W-125,WH-12,1);st('trees',W+125,WH-12)
- for(const[x,f]of[[270,0],[430,1],[700,0],[850,1],[1010,0],[1660,1],[1790,0],[2010,1],[2230,1],[2400,0],[2560,1],[2670,0]])st('cherry',x,WH-20,f)
+ for(const[x,f]of[[270,0],[430,1],[700,0],[865,1],[1600,1],[1720,0],[1945,1],[2230,1],[2400,0],[2560,1],[2670,0]])P('saku',x-343*.27,B-WH+50-321*.54,.54,f)
  for(let i=-3;i*WW<W+400;i++)P('wall',i*WW,B-WH,SS,i&1)
  // ปราสาท
  P('palace',PX-1469*PS/2,B-973*PS,PS)
  for(const x of PORT)st('gate',x+1,0)
+ for(const[k,x]of SHOP)P(k,x-571*HS/2,B-540*HS,HS)
+ P('saku',2990-343*.31,B-321*.62,.62)
  // พื้นลาน: แผ่นหินด้านบน ก้อนหินเรียงด้านล่าง
  const pw=1349*SS,ph=56*SS;for(let i=-1;i*pw<W+400;i++){P('pave',i*pw,B,SS)}
  const y0=B+ph-1,rh=18;for(let r=0;y0+r*rh<cy+VH;r++){const y=y0+r*rh;g.fillStyle='#2b2440';g.fillRect(cx,y,VW,rh+1);const o=r%2*22;for(let x=Math.floor((cx-o)/44)*44+o;x<cx+VW;x+=44){const n=((x*7+r*131)%5+5)%5;g.fillStyle=['#7d7894','#837e9b','#77728e','#807a97','#7a7591'][n];g.fillRect(x+1,y+1,42,rh-2);g.fillStyle='#a19cb8';g.fillRect(x+1,y+1,42,2);g.fillStyle='#5b5674';g.fillRect(x+1,y+rh-4,42,3)}}
  const G=g.createLinearGradient(0,y0,0,y0+170);G.addColorStop(0,'#1b143600');G.addColorStop(1,'#1b1436d0');g.fillStyle=G;g.fillRect(cx,y0,VW,Math.max(0,cy+VH-y0))
+ P('fount',FX-319*.31,B+4-327*.62,.62);for(const[k,x,q,f]of PROPS)P(k,x-TA[k][2]*q/2,B+4-TA[k][3]*q,q,f)
  // ทางเดินหลังคากระเบื้อง (หลังคาปราสาทเหยียบได้ ไม่ต้องวาดซ้ำ)
  for(const[x,y,w,p]of M[T].map.surf){if(p||!on(x-14,w+28))continue;g.fillStyle='#1b1436';g.fillRect(x-3,y+20,w+6,15);g.fillStyle='#b3262c';g.fillRect(x+2,y+22,w-4,10);g.fillStyle='#e8b23c';g.fillRect(x+2,y+29,w-4,3);for(let i=x+18;i<x+w-10;i+=40){g.fillStyle='#1f7f78';g.fillRect(i,y+22,14,6)}
   g.save();g.beginPath();g.rect(x,y-8,w,60);g.clip();for(let i=0;i*195*SS<w;i++)P('roof',x+i*195*SS,y-4,SS);g.restore()
   for(const e of[x,x+w]){g.fillStyle='#1b1436';g.beginPath();g.arc(e,y+9,12,0,7);g.fill();g.fillStyle='#e8a92e';g.beginPath();g.arc(e,y+9,10,0,7);g.fill();g.fillStyle='#fff0a8';g.beginPath();g.arc(e-1,y+7,6,0,7);g.fill();g.fillStyle='#b87414';g.beginPath();g.arc(e,y+9,3.5,0,7);g.fill()}}
 }
 // หลังคาที่ยืนได้ทุกชั้น [x,y,กว้าง,1=มีภาพอยู่แล้วไม่ต้องวาดแผ่นกระเบื้อง]
-const ROOF=[[1003,571,594,1],[1087,535,426,1],[1065,467,471,1],[1122,373,357,1],[1197,320,207,1], // ปราสาท: ชายคาและสันของแต่ละชั้น
- [0,546,985,1],[1615,546,470,1],[2235,546,170,1],[2555,546,170,1],[2875,546,125,1], // สันกำแพง
+const ROOF=[[PX-297,571,594,1],[PX-213,535,426,1],[PX-235,467,471,1],[PX-178,373,357,1],[PX-103,320,207,1], // ปราสาท: ชายคาและสันของแต่ละชั้น
+ [0,546,PX-315,1],[PX+315,546,540,1],[2235,546,170,1],[2555,546,170,1],[2875,546,125,1], // สันกำแพงและชายคาร้านค้า
+ ...SHOP.map(q=>[q[1]-48,510,96,1]), // สันหลังคาร้านค้า
  ...PORT.flatMap(x=>[[x-114,495,230,1],[x-59,445,120,1]]), // ประตูเมือง
- ...[560,1890,2320].flatMap(x=>[[x-41,525,82,1],[x-47,473,94,1],[x-40,446,80,1],[x-33,416,66,1]]), // เจดีย์
- [158,584,164,1],[418,584,164,1],[1646,598,108,1], // ร้านค้าและกระดาน
- [690,440,190],[1625,440,160]]
-// วาดด้วยโค้ดเดิม: ร้านค้า น้ำพุ กระดาน
-const PROP=[['stallA',240],['stallB',500],['fountain',800],['board',1700]]
+ ...[1810,2320].flatMap(x=>[[x-41,525,82,1],[x-47,473,94,1],[x-40,446,80,1],[x-33,416,66,1]]),[260,481,130,1],[267,431,116,1],[275,386,100,1],[285,343,80,1], // เจดีย์
+ [645,440,190],[1590,440,160]]
 M.push({n:'เมืองอรุณกาล',town:1,lo:1,hi:300,bg:'town/thumb.webp',sky:'town/sky.webp',scene,z:[],d:'จุดนัดพบ ไม่มีมอนสเตอร์',far:'#3f9bf5',haze:'#d6e6ff',
  tone:[['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0]],
- map:{pads:[955,1878],ground:[[0,700],[1000,700],[2000,700],[3000,700]],
+ map:{pads:[870,2400],ground:[[0,700],[1000,700],[2000,700],[3000,700]],
   surf:ROOF,
-  look:{seed:31,grass:['#fffbe6','#f6e2b0','#dcb97a','#a9825a','#6b4f44'],tree:[1],big:PROP,gap:9e9,mix:['lamp'],top:['lamp'],bare:1}},
- npc:[{k:8,x:350,n:'เต่าช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:610,n:'กระต่ายช่างแต่งตัว',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1795,n:'กริฟฟินหาเพื่อน',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:5,x:1960,n:'นกฮูกนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
+  look:{seed:31,grass:['#fffbe6','#f6e2b0','#dcb97a','#a9825a','#6b4f44'],tree:[1],big:[],gap:9e9,mix:['lamp'],top:['lamp'],bare:1}},
+ npc:[{k:8,x:262,n:'เต่าช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:532,n:'กระต่ายช่างแต่งตัว',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1762,n:'กริฟฟินหาเพื่อน',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:5,x:2002,n:'นกฮูกนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
 const TOWN=T,npcs=()=>M[cur]?.npc||[]
 const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=16,ELITE=40,QN=25
 
@@ -119,8 +123,8 @@ async function invite(){if(!P.c)setParty(newCode());auto_=false;const u=location
 // ---- เข้าแมพ ----
 const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});let busy=false
 async function go(i,side_=0){if(busy||!can(i))return;busy=true;const from=open?cur:-1;const L=$('#ld');L.hidden=false;tx(L.querySelector('span'),'กำลังเข้า '+M[i].n);await new Promise(r=>setTimeout(r,60))
- try{if(cur!==i){const m=M[i];if(m.scene&&!tim)tim=await img('town/atlas.webp');HFX.look(m,await img(m.sky||m.bg));cur=i}
-  D.m=sel=i;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?0:SLOTS);const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<PORT.length?PORT[from]-vr(75,120):vr(980,1620):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
+ try{if(cur!==i){const m=M[i];if(m.scene&&!tip)[tim,tip]=await Promise.all([img('town/atlas.webp'),img('town/props.webp')]);HFX.look(m,await img(m.sky||m.bg));cur=i}
+  D.m=sel=i;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?0:SLOTS);const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<PORT.length?PORT[from]-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
   Game.ban(M[i].n,i===T?'จุดนัดพบ · ไม่มีมอนสเตอร์':'เลเวล '+M[i].lo+'-'+M[i].hi,-1)}catch(e){console.error(e);world()}
  L.hidden=true;busy=false}
 function out(){open=false;S.phase='idle';S.mp=null;S.co=null;document.documentElement.classList.remove('mp');part();$('#mn').hidden=true;world()}
@@ -174,9 +178,12 @@ const mp={
 function tgate(g,q,t){const o=can(q.to),c=o?'#5fe0ff':'#a99bd0',x=q.x+1,b=GY-FT,l=x+(131-185)*SS,w=104*SS,y=b-(395-177)*SS,h=117*SS,mx=l+w/2,my=y+h/2,k=HFX.calm?0:t;g.save();g.beginPath();g.rect(l,y,w,h);g.clip();g.fillStyle=o?'#123a8c':'#2a2150';g.fillRect(l,y,w,h);const L=g.createRadialGradient(mx,my,2,mx,my,h*.62);L.addColorStop(0,o?'#e8fdff':'#cfc4ea');L.addColorStop(.35,c+'cc');L.addColorStop(1,c+'00');g.fillStyle=L;g.fillRect(l,y,w,h);g.lineWidth=3.5;g.lineCap='round';for(let i=0;i<4;i++){const a=k*(1.8-i*.25)+i*1.7;g.strokeStyle=i%2?'#ffffffcc':c;g.beginPath();g.ellipse(mx,my,7+i*8,9+i*9,0,a,a+2.3);g.stroke()}g.fillStyle='#fff6e0';for(let i=0;i<12;i++){const a=i*Math.PI/6+k*.3;g.fillRect(mx+Math.cos(a)*27-1.5,my+Math.sin(a)*32-1.5,3,3)}g.restore()
  g.save();if(S.me&&Math.abs(S.me.x-x)<115&&S.me.y<510)g.globalAlpha=.25;g.textAlign='center';g.lineJoin='round';const n=M[q.to].n,u='เลเวล '+M[q.to].lo+(o?'-'+M[q.to].hi:' ขึ้นไป');g.font='600 15px Mitr';const W_=Math.max(g.measureText(n).width,60)+30,Y=b-395*SS-14;g.fillStyle='#1b1436';g.beginPath();g.roundRect(x-W_/2-3,Y-39,W_+6,46,9);g.fill();g.fillStyle='#e8b23c';g.beginPath();g.roundRect(x-W_/2,Y-36,W_,40,7);g.fill();g.fillStyle=o?'#1f2c6c':'#3a315e';g.beginPath();g.roundRect(x-W_/2+3,Y-33,W_-6,34,5);g.fill();g.fillStyle=o?'#fff3c8':'#cfc4ea';g.fillText(n,x,Y-16);g.font='600 11.5px Mitr';g.fillStyle=o?'#8ff0ff':'#ffb0a0';g.fillText(u,x,Y-3);g.restore()}
 // ภาพเคลื่อนไหวในเมือง: ธงราว น้ำพุ และ NPC (หันหาผู้เล่นที่เดินมาใกล้)
-function town(g,t){const c=HFX.calm;g.save();HFX.props(g)
- for(const[a,b]of[[240,500],[500,800]]){const ya=groundY(a)-205,yb=groundY(b)-205,n=(b-a)/26|0,pt=q=>[a+(b-a)*q,ya+(yb-ya)*q+Math.sin(q*Math.PI)*46+(c?0:Math.sin(t*1.4+q*9)*1.6)];g.strokeStyle='#5b4a78';g.lineWidth=1.6;g.beginPath();for(let i=0;i<=n;i++)g.lineTo(...pt(i/n));g.stroke();for(let i=1;i<n;i++){const[x,y]=pt(i/n),s=c?0:Math.sin(t*3+i)*2;g.fillStyle=['#ff7fb0','#ffd45a','#5fd0e8','#a98af0','#8fe07a'][i%5];g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.lineTo(x+s,y+15);g.fill()}}
- const fx=800,fy=groundY(800);g.lineCap='round';for(let i=0;i<34;i++){const lo=i<20,d=i%2?1:-1,p=((c?.4:t*.75)+i*.137)%1,x0=lo?50:12,w=lo?36+(i%5)*7:20+(i%4)*7,x=fx+d*(x0+w*p),y=lo?fy-76+44*p*p-16*p:fy-104+22*p*p-20*p;g.globalAlpha=.85*(1-p*.4);g.fillStyle=i%3?'#bff0ff':'#fff';g.fillRect(x-1.4,y,2.8,5+p*4)}g.globalAlpha=1
+function town(g,t){const c=HFX.calm;g.save();const B=GY-FT,fl=(x,y,r,c,a)=>{const G=g.createRadialGradient(x,y,1,x,y,r);G.addColorStop(0,c);G.addColorStop(1,c.slice(0,7)+'00');g.globalAlpha=a;g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}
+ g.globalCompositeOperation='lighter';const k=c?0:t;fl(190+(212-285)*HS,B-150*HS,44,'#ff8a2a',.34+.1*Math.sin(k*9)+.06*Math.sin(k*23));for(const x of[(150-285)*HS,(422-285)*HS])fl(1690+x,B-255*HS,30,'#ff6a3a',.3+.05*Math.sin(k*2.2+x))
+ for(const[n,x,q,f]of PROPS)if(n==='lampp')fl(x+(f?-1:1)*(162-107)*q,B+4-203*q,40,'#ff7a3a',.32+.05*Math.sin(k*2+x));else if(n==='lant')fl(x,B+4-182*q,26,'#ffd060',.4+.06*Math.sin(k*2.6+x))
+ g.globalCompositeOperation='source-over'
+ const fs=.62,fx=FX-319*fs/2,fy=B+4-327*fs;for(const[X,Y,w,h]of[[72,128,24,104],[128,156,64,94],[228,128,24,104]])for(let i=0;i<w/5;i++){const p=((c?.4:t*1.3)+i*.37+X*.01)%1;g.globalAlpha=.75*Math.sin(p*Math.PI);g.fillStyle='#f2ffff';g.fillRect(fx+(X+i*5+1)*fs,fy+(Y+h*p*.86)*fs,1.6,7)}
+ for(let i=0;i<9;i++){const p=((c?.3:t*.9)+i*.29)%1,x=fx+[84,160,240][i%3]*fs+((i*7)%11-5)*1.6;g.globalAlpha=.8*(1-p);g.strokeStyle='#e8ffff';g.lineWidth=1.3;g.beginPath();g.ellipse(x,fy+[232,248,232][i%3]*fs,2+p*9,.8+p*2.4,0,0,7);g.stroke()}g.globalAlpha=1
  for(const[ni,n]of npcs().entries()){const b=HFX.MB[n.k];if(!b)continue;const y=groundY(n.x),me=S.me,near=me&&Math.abs(me.x-n.x)<60&&me.s===0,q=62/b.h,f=me&&me.x>n.x?-1:1,br=c?0:Math.sin(t*2.4+n.x)*.02
   g.fillStyle='#1b143644';g.beginPath();g.ellipse(n.x,y+1,30,6,0,0,7);g.fill();g.save();g.translate(n.x,y+2);g.scale(f*(1-br),1+br);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(HFX.IM.m,b.sx,b.sy,b.w,b.h,-b.w*q/2,-b.h*q,b.w*q,b.h*q);g.restore()
   g.textAlign='center';g.lineJoin='round';g.font='600 13px Mitr';g.lineWidth=4.5;g.strokeStyle='#1b1436';g.strokeText(n.n,n.x,y+18);g.fillStyle='#ffe27a';g.fillText(n.n,n.x,y+18)
