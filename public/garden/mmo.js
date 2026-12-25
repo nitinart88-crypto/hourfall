@@ -57,7 +57,7 @@ html.mmo.dt.adv #act kbd,html.mmo.dt.adv #pots kbd{position:absolute;left:auto;r
 html.mmo.dt.adv #pots{left:50%;right:auto;top:auto;bottom:calc(19*var(--mq));width:0;height:0;transform:none;display:block;z-index:1}html.mmo.dt.adv #pots span{right:auto;left:calc(-2*var(--mq));top:calc(-2*var(--mq));bottom:auto;border:0;border-radius:0;font-size:calc(12*var(--mq));line-height:calc(15*var(--mq))}html.mmo.dt.adv #exp,html.mmo.dt.adv #log,html.mmo.dt.adv #face,html.mmo.dt.adv #me>div:nth-child(2){display:none}
 html.mmo.dt.adv #me{left:auto;right:calc(8*var(--mq));top:calc(64*var(--mq));display:grid;grid-template-columns:auto;justify-items:end}html.mmo.dt.adv #coins,html.mmo.dt.adv #quest{grid-column:1}html.mmo.adv #mt{display:none}html.mmo.dt.adv #coins{border-radius:0}
 html.mmo.tc.adv #mb{display:none}`
-const st=document.createElement('style');st.textContent=css;document.head.append(st)
+const st=document.createElement('style');st.textContent=css;document.head.append(st);{const l=document.createElement('link');l.rel='stylesheet';l.href='frame.css?v=3';document.head.append(l)}
 if(M.mode==='adv')R.classList.add('adv');if(M.mode==='pvp'||M.mode==='co')R.classList.add('lo');if(M.mode!=='map'&&M.mode!=='adv')R.classList.add('nosp_')
 const mq=matchMedia('(hover:hover) and (pointer:fine) and (min-aspect-ratio:11/10)'),fitM=()=>{R.classList.add('mmo');R.classList.toggle('dt',mq.matches);R.classList.toggle('tc',!mq.matches)};mq.addEventListener?.('change',fitM);fitM()
 const mk=(id,cls,h='')=>{const e=document.createElement('div');e.id=id;e.className='mx '+cls;e.innerHTML=h;return e}
