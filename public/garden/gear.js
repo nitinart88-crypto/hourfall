@@ -11,12 +11,12 @@ const ST={str:{n:'STR',u:'',cap:2000},dex:{n:'DEX',u:'',cap:2000},int:{n:'INT',u
  strp:{n:'STR',u:'%',cap:150,f:[3,6,9,12]},dexp:{n:'DEX',u:'%',cap:150,f:[3,6,9,12]},intp:{n:'INT',u:'%',cap:150,f:[3,6,9,12]},lukp:{n:'LUK',u:'%',cap:150,f:[3,6,9,12]},all:{n:'ค่าหลักทุกอย่าง',u:'%',cap:120,f:[2,4,6,9]},
  atk:{n:'พลังโจมตี',u:'%',cap:120,f:[3,6,9,12]},fd:{n:'ดาเมจสุดท้าย',u:'%',cap:40,f:[1,2,3,5]},boss:{n:'ดาเมจบอส',u:'%',cap:200,f:[8,15,25,35]},mob:{n:'ดาเมจมอนสเตอร์',u:'%',cap:120,f:[4,7,10,15]},ied:{n:'เจาะเกราะบอส',u:'%',cap:100,f:[8,15,25,35]},
  cr:{n:'คริติคอล',u:'%',cap:60,f:[2,4,6,9]},cd:{n:'คริดาเมจ',u:'%',cap:200,f:[4,8,12,18]},hf:{n:'HP',u:'',cap:3000},hp:{n:'HP',u:'%',cap:120,f:[3,6,9,12]},def:{n:'DEF',u:'',cap:400},dr:{n:'ลดดาเมจ',u:'%',cap:40,f:[1,1.5,2.5,4]},ls:{n:'ดูดเลือด',u:'%',cap:6,f:[.3,.5,.8,1.2]},
- exp:{n:'EXP',u:'%',cap:100,f:[4,7,10,15]},gold:{n:'ทอง',u:'%',cap:150,f:[6,10,15,22]},drop:{n:'โอกาสดรอป',u:'%',cap:150,f:[5,9,14,20]}},SK=Object.keys(ST),M4=['str','dex','int','luk']
-const INTS=new Set([...M4,'hf','def'])
+ exp:{n:'EXP',u:'%',cap:100,f:[4,7,10,15]},gold:{n:'ทอง',u:'%',cap:150,f:[6,10,15,22]},drop:{n:'โอกาสดรอป',u:'%',cap:150,f:[5,9,14,20]},sp:{n:'SP สูงสุด',u:'',cap:200,f:[4,8,12,18]}},SK=Object.keys(ST),M4=['str','dex','int','luk']
+const INTS=new Set([...M4,'hf','def','sp'])
 // ค่าบวกตรงบนไอเทม ต่อขั้น
 const FLAT={str:[6,12,20],dex:[6,12,20],int:[6,12,20],luk:[6,12,20],hf:[35,65,110],def:[6,11,18]},FK=Object.keys(FLAT)
 // ออปชันแฝงที่ออกได้ตามช่อง
-const PM=['strp','dexp','intp','lukp','all'],PW=[...PM,'atk','boss','ied','fd','mob','cr'],PA=[...PM,'hp','dr','ls','mob'],PC=[...PM,'cr','cd','exp','gold','drop','atk']
+const PM=['strp','dexp','intp','lukp','all'],PW=[...PM,'atk','boss','ied','fd','mob','cr'],PA=[...PM,'hp','dr','ls','mob'],PC=[...PM,'cr','cd','exp','gold','drop','atk','sp']
 // ชนิด: n ชื่อ · s ช่องที่ใส่ได้ · m ค่าหลัก · v จำนวนต่อขั้น · P กลุ่มออปชันแฝง
 const K=[{n:'ดาบนาฬิกา',s:[0],m:'atk',v:[8,14,22],P:PW},{n:'หมวกอัศวิน',s:[1],m:'def',v:[12,20,32],P:PA},{n:'เกราะอัศวิน',s:[2],m:'def',v:[18,32,50],P:PA},{n:'เสื้อกั๊ก',s:[3],m:'hp',v:[6,10,16],P:PA},{n:'รองเท้าปีก',s:[7],m:'dr',v:[2,3,5],P:[...PA,'exp','drop']},{n:'สร้อยหัวใจเวลา',s:[4],m:'hf',v:[100,180,300],P:PC},{n:'แหวนทับทิม',s:[5,6],m:'cr',v:[3,5,8],P:PC},{n:'แหวนดารา',s:[5,6],m:'cd',v:[10,18,28],P:PC}]
 // โบนัสครบเซต (ขั้นเดียวกัน 3 / 5 / 8 ชิ้น)
@@ -52,7 +52,7 @@ const sets=ids=>{const c=[0,0,0];for(const id of ids){const t=by(id);if(t)c[t.t]
 function calc(h,ids,a=ap(h)){const o={};for(const s of SK)o[s]=0;for(const id of ids){const t=by(id);if(t)for(const[s,v]of lines(t))o[s]+=v}
  sets(ids).forEach((c,t)=>SN.forEach((n,i)=>{if(c>=n)o[SET[t][i][0]]+=SET[t][i][1]}))
  const[m,q]=MS[h],lim=apMax();let left=lim;const x=M4.map((s,i)=>{const p=Math.min(left,a[i]);left-=p;return Math.round((BASE[i===m?0:1]+p+o[s])*(1+(o[s+'p']+o.all)/100))})
- M4.forEach((s,i)=>o[s]=x[i]);o.hf+=(x[0]-(m===0?20:5))*3;o.def+=Math.round((x[1]-(m===1?20:5))*.3);o.cd+=(x[2]-(m===2?20:5))*.06;o.cr+=(x[3]-(m===3?20:5))*.03
+ M4.forEach((s,i)=>o[s]=x[i]);o.hf+=(x[0]-(m===0?20:5))*3;o.def+=Math.round((x[1]-(m===1?20:5))*.3);o.cd+=(x[2]-(m===2?20:5))*.06;o.sp+=(x[2]-(m===2?20:5))*.1;o.cr+=(x[3]-(m===3?20:5))*.03
  const pw=1+(4*(x[m]-20)+(x[q]-5))/1500;o.raw=o.atk;o.atk=((1+Math.min(ST.atk.cap,o.atk)/100)*pw*(1+Math.min(ST.fd.cap,o.fd)/100)-1)*100
  for(const s of SK)if(s!=='atk'&&!M4.includes(s))o[s]=Math.max(0,val(s,Math.min(ST[s].cap,o[s])));o.atk=r1(Math.max(0,Math.min(600,o.atk)));return o}
 const stat=h=>calc(h,wear(h))
@@ -112,7 +112,7 @@ function draw(){const W=wear(h),cur=by(W[sl]),pick=by(sel),it=pick||cur,now=stat
  const hd=it?`<div style="display:flex;gap:22px;align-items:center">${icon({...it,n:0},'on','tabindex="-1"','position:relative;flex:none')}<div style="min-width:0"><b class="y" style="font-size:27px;color:${TC[it.t]}">${name(it)}${it.lv?' +'+it.lv:''}</b><p style="font-size:20px;line-height:1.4">${[[K[it.k].m,main(it)],...flat(it)].map(([s,v],i)=>`<span style="white-space:nowrap;margin-right:12px${i?';color:#cfc4f5':''}">${ST[s].n} <span class="g">${fv(s,v)}</span></span>`).join(' ')}</p></div></div>`:`<div style="height:132px;display:grid;align-content:center"><b class="y" style="font-size:28px">ช่อง${SLOT[sl]} ว่าง</b><p class="c">เปิดกระเป๋าแล้วเลือกชิ้นที่จะสวม</p></div>`
  const L=D.items.filter(t=>K[t.k].s.includes(sl)).sort((a,b)=>b.t-a.t||b.p.g-a.p.g||b.lv-a.lv||b.id-a.id)
  const B=opt.base?.(h)||{atk:100,hp:1000,cr:12,cd:150},row=(n,a,b,u='')=>`<div class="r"><span>${n}</span><b>${a}${u}${b!==undefined&&b!==a?` <span class="${b>a?'g':'bad'}">▸${b}${u}</span>`:''}</b></div>`
- const Q=g=>[['พลังโจมตี',Math.round(B.atk*(1+g.atk/100))],['HP',Math.round(B.hp*(1+g.hp/100)+g.hf)],['คริติคอล',r1(B.cr+g.cr),'%'],['คริดาเมจ',r1(B.cd+g.cd),'%'],['DEF',g.def],['ลดดาเมจรวม',r1((1-cut(g))*100),'%'],['ดาเมจบอส',g.boss,'%'],['เจาะเกราะบอส',g.ied,'%'],['ดาเมจมอนสเตอร์',g.mob,'%'],['ดาเมจสุดท้าย',g.fd,'%'],['ดูดเลือด',g.ls,'%'],['EXP',g.exp,'%'],['ทอง',g.gold,'%'],['โอกาสดรอป',g.drop,'%']],q0=Q(now),q1=alt?Q(alt):[]
+ const Q=g=>[['พลังโจมตี',Math.round(B.atk*(1+g.atk/100))],['HP',Math.round(B.hp*(1+g.hp/100)+g.hf)],['คริติคอล',r1(B.cr+g.cr),'%'],['คริดาเมจ',r1(B.cd+g.cd),'%'],['DEF',g.def],['ลดดาเมจรวม',r1((1-cut(g))*100),'%'],['ดาเมจบอส',g.boss,'%'],['เจาะเกราะบอส',g.ied,'%'],['ดาเมจมอนสเตอร์',g.mob,'%'],['ดาเมจสุดท้าย',g.fd,'%'],['ดูดเลือด',g.ls,'%'],['EXP',g.exp,'%'],['ทอง',g.gold,'%'],['โอกาสดรอป',g.drop,'%'],['SP สูงสุด',100+g.sp]],q0=Q(now),q1=alt?Q(alt):[]
  const sc=sets(W),sb=sc.map((c,t)=>c>=2?`<p style="font-size:18px;color:${TC[t]}">เซต${TIER[t]} ${c}/8 <span class="c">${SN.map((n,i)=>`<span style="${c>=n?'color:#8dff9a':'opacity:.6'}">${n} ชิ้น ${ST[SET[t][i][0]].n} ${fv(...SET[t][i])}</span>`).join(' · ')}</span></p>`:'').join('')
  const body=tab==='stat'?`<div class="ap">${M4.map((s,i)=>`<div class="${i===mi[0]?'m':''}">${ST[s].n}${i===mi[0]?' ★':''}<b>${F(now[s])}${alt&&alt[s]!==now[s]?`<span class="${alt[s]>now[s]?'g':'bad'}" style="font-size:18px"> ▸${F(alt[s])}</span>`:''}</b><button data-p="${i}" ${left?'':'disabled'} aria-label="เพิ่ม ${ST[s].n}">+</button></div>`).join('')}</div><div class="s2">${q0.map((x,i)=>row(x[0],x[1],q1[i]?.[1],x[2])).join('')}</div>`
   :tab==='bag'?(L.length?`<div class="ggr">${L.map(t=>{const w=who(t.id);return icon(t,t===it?'on':'',`data-i="${t.id}"`).replace('</button>',`<q style="background:${GC[t.p.g]}"></q>${w>=0?`<s style="--h:${w}"></s>`:''}</button>`)}).join('')}</div>`:`<p class="c">ยังไม่มีของช่องนี้ · ดรอปจากมอนสเตอร์และบอสในสวน</p>`)
@@ -147,5 +147,5 @@ function click(e){const b=e.target.closest('button');if(!b||b.disabled)return;co
  draw()}
 load()
 {const s=document.createElement('style');s.id='ggcss';s.textContent=css;document.head.append(s)}
-return{open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,need,mexp,progress:()=>{const o=solo();return[o?.exp||0,need(level())]},level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
+return{x:{SLOT,K,ST,M4,GC,GR,TC,N,MS,RC,name,main,flat,fv,pos,by,who,wear,ap,apLeft,calc,pow,cost,scrap,reroll,save,base:o=>{if(!el)opt=o}},open,close,stat:x=>{load();return stat(x)},pack,read,cut,hit,exp,need,mexp,progress:()=>{const o=solo();return[o?.exp||0,need(level())]},level,drop,dust,get isOpen(){return!!el},get data(){return D},make,save,fresh:()=>D.items.some(t=>t.n)}
 })()

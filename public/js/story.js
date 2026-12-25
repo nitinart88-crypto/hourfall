@@ -13,7 +13,7 @@ button:focus-visible{outline:2px solid #ffe9ae;outline-offset:3px}
 h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* เวที */
-#stage{position:absolute;inset:0;overflow:hidden;container-type:size;background:#060b1c;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#stage{position:absolute;inset:0;overflow:hidden;container-type:size;background:#060b1c;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
 #bg,#bg2{position:absolute;inset:-2%;background-size:cover;background-position:center 40%;transition:opacity .8s}
 #bg{animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.045) translate(-.6%,-.5%)}}
