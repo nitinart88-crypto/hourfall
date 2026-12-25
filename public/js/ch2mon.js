@@ -29,14 +29,30 @@ const C2=(()=>{
   // เอฟเฟกต์แบ่งหลายแผ่น (สูงไม่เกิน 4096): แผ่น q = -fx, -fx1, ... แผ่นละ frows แถว · c[4] = เลขแผ่น
   const fxCells=m=>{let n=0;for(const c of Object.values(m.clips))for(const j of c.fx)n=Math.max(n,j+1);const [W,H]=m.fcell,R=m.frows||1e9;return Array.from({length:n},(_,j)=>{const r=Math.floor(j/m.fcols);return [j%m.fcols*W,(m.fy||0)+r%R*H,W,H,Math.floor(r/R)]})}
   const load=i=>{const m=of[i],P='assets/monsters/'+(m.dir||'ch2')+'/'+m.file,FP=m.comb?0:m.fp||1,BP=m.bp||1,V=/hd$/.test(m.dir||'')?'?v=1':'?v=6'
-    const only=m.still&&pic(m.still[0]);return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(m.still?[]:Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3])).then(b=>m.tint?CH3.tint(b,m.tint):b)
-      return Promise.all([m.still?only.then(b=>[b]):Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
+    const pose=m.still?.[3],only=m.still&&(pose?pic(pose.src).then(im=>cut(im,pose.cells)):pic(m.still[0]).then(b=>[b]));return m.job||=(m.comb?loadBitmap(P+'.webp?v=5').then(b=>[[b],[b]]):Promise.all([Promise.all(m.still?[]:Array.from({length:BP},(_,q)=>loadBitmap(P+(q?'-b'+q:'')+'.webp'+V))),Promise.all(Array.from({length:FP},(_,q)=>loadBitmap(P+'-fx'+(q||'')+'.webp'+V)))])).then(([B,F])=>{const fl=fxCells(m),one=(im,c)=>createImageBitmap(im,c[0],c[1],c[2],c[3]).catch(()=>cropCell(im,c[0],c[1],c[2],c[3])).then(b=>m.tint?CH3.tint(b,m.tint):b)
+      return Promise.all([m.still?only:Promise.all(m.cells.map(c=>one(B[c[6]||0],c))),Promise.all(fl.map(c=>one(F[c[4]||0],c)))]).then(([bc,fc])=>{m.bc=bc;m.fc=fc;m.img=1;m.fx=1;tile(i);for(const f of new Set([...B,...F]))f.close?.();return true})},()=>{m.job=null;return false})}
   let used=[]
   // ภาพสำรองระหว่างโมเดลเต็ม (3-9 MB) ยังโหลดไม่เสร็จ: ตัดจากแผ่น mob2/mob3 ให้เห็นมอนสเตอร์เสมอ ไม่หายไปจากสนาม
   const SH={};const spare=i=>{if(i<25||of[i].img||tile[i]||window.H?.tiles?.[i])return;const f=i>40?'mob'+CH3.sheet(i)+'.webp?v=1':'mob2.webp?v=2';(SH[f]||=new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>{SH[f]=null;no()};m.src='assets/monsters/ch2/'+f})).then(m=>{if(of[i].img||H.tiles[i])return;const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(m,0,(i>40?CH3.row(i):i-25)*200,200,200,0,8,200,200);c.retro=c.hd=1;H.tiles[i]=c}).catch(()=>{})}
   const need=l=>{const now=[...new Set(l.filter(has))];now.forEach(spare);used=[...now,...used.filter(i=>!now.includes(i))];for(const i of used.splice(Math.max(2,now.length))){const m=of[i];for(const b of [...(m.bc||[]),...(m.fc||[])])b?.close?.();m.img=m.fx=m.bc=m.fc=null;m.job=null}return Promise.all(now.map(load))}
   // บอสภาพนิ่ง: หายใจ ย่อ-พุ่งตามจังหวะตีของโมเดลต้นแบบ สั่นตอนโดนตี ล้มแล้วจางตอนแพ้ (ภาพหันซ้าย เท้าอยู่ที่ x,y)
-  function still(g,m,i,A,t,x,y,z,flip){const im=m.bc?.[0];if(!im)return;const c=clip(i,A),k=NAME[A]||'idle',f=Math.max(0,t)*c.fps/(RATE[A]||60),p=Math.min(1,f/c.n)
+  // บอสหลายท่า (still[3] = {src, cells:[x,y,w,h,แกน x,แกน y], h: ความสูงท่ายืน} · ท่า 0 ยืน 1 วิ่ง 2 โจมตี 3 โดนตี 4 สกิล1 5 สกิล2 6 ท่าใหญ่ 7 ล้ม): สลับท่าเร็ว ๆ พร้อมย่อ-ยืดให้ดูต่อเนื่อง
+  function posed(g,m,i,A,t,x,y,z,flip){const P=m.still[3],c=clip(i,A),k=NAME[A]||'idle',f=Math.max(0,t)*c.fps/(RATE[A]||60),p=Math.min(1,f/c.n),u=m.still[1]/P.h*z,ez=q=>q<0?0:q>1?1:q*q*(3-2*q)
+    // รายการท่าตามเวลา: [เฟรมเริ่ม, ท่า]
+    let L=[[0,0]],dx=0,dy=0,r=0,sx=1,sy=1,a=1;const e0=c.ev[0]??c.n*.4,e1=c.ev[c.ev.length-1]??e0,w=Math.sin(f/c.n*Math.PI*2)
+    if(k==='idle'){sy=1+.018*w;sx=1-.01*w;r=.006*Math.sin(f/c.n*Math.PI*2+1)}
+    else if(k==='run'){L=[[0,1]];const s=Math.sin(f/c.n*Math.PI*8);dy=-7*Math.abs(s);r=.025*s;sy=1+.02*s}
+    else if(k==='hit'){L=[[0,3],[c.n*.62,0]];const q=Math.exp(-p*5);dx=(16+5*Math.sin(f*2.4))*q;r=.05*q}
+    else if(k==='death'){L=[[0,3],[c.n*.24,7]];const q=ez((p-.24)/.22);dy=p<.24?0:-26*(1-q)*(1-q);dx=p<.24?10*p/.24:10;a=1-ez((p-.72)/.28)}
+    else{const id={attack:2,skill:4,skill2:5,ultimate:6}[k],big=k==='ultimate'?1.5:k==='attack'?1.25:1,out=Math.min(c.n-5,e1+Math.max(7,(c.n-e1)*.5)),slash=k==='attack'
+      // โจมตี: เงื้อ (ท่าวิ่ง) แล้วฟัน · สกิล: ตั้งท่าก่อนถึงจังหวะ · สกิลที่เป็นท่าเงื้อ (P.up) ต่อด้วยท่าฟันตอนโดน
+      L=slash?[[0,0],[Math.max(2,e0*.34),1],[Math.max(4,e0-3),2],[out,0]]:[[0,0],[Math.max(3,e0*.36),id],...(P.up?.includes(id)?[[Math.max(5,e0-3),2]]:[]),[out,0]]
+      const uu=f<e0?Math.sin(Math.min(1,f/e0)**1.6*Math.PI/2):0;let h=0;for(const e of c.ev){const d=f-e;h=Math.max(h,d<0?Math.max(0,1+d/3):Math.exp(-d/6))}
+      dx=(12*uu*(1-h)-30*h)*big;dy=-(k==='ultimate'?14:4)*uu*(1-h);r=(.03*uu*(1-h)-.035*h)*big;if(k==='ultimate'&&f>=L[1][0]&&f<out){const q=1+.05*uu+.05*h;sx=sy=q}}
+    let q=0;for(let n=0;n<L.length;n++)if(f>=L[n][0])q=n;const [b0,id]=L[q],since=f-b0,mix=q?Math.min(1,since/5):1,pop=q?Math.exp(-since/4)*(k==='idle'?0:.07):0;sy*=1+pop;sx*=1-pop*.8
+    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(x,y);if(flip)g.scale(-1,1);const ga=g.globalAlpha*a;g.translate(dx*z,dy*z);g.rotate(r);g.scale(sx*u,sy*u)
+    const put=(n,al)=>{const b=m.bc?.[n],C=P.cells[n];if(!b||al<=.01)return;g.globalAlpha=ga*al;g.drawImage(b,-C[4],-C[5],C[2],C[3])};if(mix<1)put(L[q-1][1],.42*(1-mix));put(id,1);g.restore()} // ท่าใหม่ทึบทันที ท่าเก่าเป็นเงาจางตามหลัง
+  function still(g,m,i,A,t,x,y,z,flip){if(m.still[3])return posed(g,m,i,A,t,x,y,z,flip);const im=m.bc?.[0];if(!im)return;const c=clip(i,A),k=NAME[A]||'idle',f=Math.max(0,t)*c.fps/(RATE[A]||60),p=Math.min(1,f/c.n)
     let dx=0,dy=0,r=0,sx=1,sy=1,a=1;const w=Math.sin(f/c.n*Math.PI*2),[,H,R]=m.still
     if(k==='idle'){sy=1+.022*w;sx=1-.012*w}
     else if(k==='run'){const s=Math.sin(f/c.n*Math.PI*8);r=.03*s;dy=-4*Math.abs(s);dx=0}
