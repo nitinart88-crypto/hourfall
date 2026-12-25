@@ -145,14 +145,14 @@ const HERO=[{"n":0,"id":"kiran","name":"Kiran","role":1,"rg":"m","hp":1200,"atk"
 {"n":3,"id":"lumi","name":"Lumi","role":3,"rg":"r","hp":1050,"atk":57,"r":215,"as":1,"bw":0.951,"pw":0.891,"hits":1,"snd":"magic","pas":["ด้ายทอง","lum","ทุก 3 วิ ฟื้นเพื่อนที่เลือดน้อยสุด 2.5% HP"]},
 {"n":4,"id":"tev","name":"Tev","role":4,"rg":"r","hp":1070,"atk":60,"r":220,"as":0.85,"bw":1.07,"pw":1.138,"hits":2,"snd":"bow","pas":["ออกตัวไว","tev","10 วิแรกหลังเริ่มหรือเกิดใหม่ ดาเมจ +25%"]},
 {"n":5,"id":"veyra","name":"Veyra","role":2,"rg":"r","hp":1010,"atk":64,"r":230,"as":1,"bw":1.023,"pw":1.031,"hits":1,"snd":"magic","pas":["เศษกระจก","vey","โจมตีศัตรูที่ถูกแช่แข็งแรงขึ้น 30%"]},
-{"n":6,"id":"bron","name":"Bron","role":0,"rg":"m","hp":1660,"atk":56,"r":56,"as":0.95,"bw":1.058,"pw":1.124,"hits":1,"snd":"hammer","pas":["ผิวหิน","bro","รับดาเมจน้อยลง 12%"]},
+{"n":6,"id":"bron","name":"Bron","role":0,"rg":"m","hp":1520,"atk":56,"r":56,"as":0.95,"bw":1.058,"pw":1.124,"hits":1,"snd":"hammer","pas":["ผิวหิน","bro","รับดาเมจน้อยลง 12%"]},
 {"n":7,"id":"nima","name":"Nima","role":4,"rg":"r","hp":1050,"atk":60,"r":215,"as":0.95,"bw":0.974,"pw":0.943,"hits":1,"snd":"magic","pas":["ลมหายใจฝัน","nim","ทุก 3 วิ ฟื้น HP ตัวเอง 3%"]},
 {"n":8,"id":"roux","name":"Roux","role":4,"rg":"m","hp":1270,"atk":68,"r":58,"as":0.72,"bw":0.914,"pw":0.804,"hits":3,"snd":"twin","pas":["จังหวะปิดฉาก","rou","ดาเมจ +25% กับเป้าที่ HP ต่ำกว่าครึ่ง"]},
 {"n":9,"id":"sile","name":"Sile","role":2,"rg":"r","hp":1020,"atk":64,"r":230,"as":1,"bw":1.045,"pw":1.088,"hits":1,"snd":"magic","pas":["เกสรดำ","sil","โจมตีเป้าที่ติดพิษแรงขึ้น 25%"]},
 {"n":10,"id":"ashen","name":"Ashen","role":1,"rg":"r","hp":1060,"atk":64,"r":230,"as":1,"bw":1.11,"pw":1.238,"hits":1,"snd":"magic","pas":["แสงรุ่งอรุณ","ash","ทุก 3 วิ ฟื้นแนวหน้า 1.5% HP"]},
-{"n":11,"id":"tala","name":"Tala","role":0,"rg":"m","hp":1620,"atk":56,"r":56,"as":0.95,"bw":1.016,"pw":1.028,"hits":1,"snd":"bash","pas":["ฐานป้อม","tal","เริ่มศึกให้โล่แนวหน้า 10% HP"]},
+{"n":11,"id":"tala","name":"Tala","role":0,"rg":"m","hp":1490,"atk":56,"r":56,"as":0.95,"bw":1.016,"pw":1.028,"hits":1,"snd":"bash","pas":["ฐานป้อม","tal","เริ่มศึกให้โล่แนวหน้า 10% HP"]},
 {"n":12,"id":"pico","name":"Pico","role":4,"rg":"r","hp":1050,"atk":60,"r":215,"as":0.95,"bw":0.97,"pw":0.933,"hits":1,"snd":"bow","pas":["อะไหล่ฉุกเฉิน","pic","ทุก 6 วิ ให้โล่เพื่อนที่เลือดน้อยสุด 4% HP"]},
-{"n":13,"id":"senna","name":"Senna","role":3,"rg":"r","hp":1110,"atk":57,"r":215,"as":1,"bw":1.045,"pw":1.09,"hits":1,"snd":"magic","pas":["รากแห่งชีวิต","sen","ฮีลแรงขึ้น 20%"]},
+{"n":13,"id":"senna","name":"Senna","role":3,"rg":"r","hp":1190,"atk":57,"r":215,"as":1,"bw":1.14,"pw":1.24,"hits":1,"snd":"magic","pas":["รากแห่งชีวิต","sen","ฮีลแรงขึ้น 20%"]},
 {"n":14,"id":"voss","name":"Voss","role":4,"rg":"r","hp":930,"atk":64,"r":230,"as":1,"bw":0.901,"pw":0.79,"hits":1,"snd":"magic","pas":["พลิกชะตา","vos","รอดจากการล้มครั้งแรกของศึกด้วย HP 15%"]}]
 
 // สกิลเฉพาะตัวของฮีโร่ 15 ตัว · n ชื่อ · cd คูลดาวน์ · d คำอธิบาย · t ประเภท · q 1 = ต้องมีเป้า · r ระยะที่ใช้ [กว้าง, สูง] · s เสียง
@@ -312,7 +312,7 @@ const near=(f,x,y,r)=>foes(f).filter(e=>Math.hypot(e.x-x,e.y-30-y)<r),mates=(f,x
 const shot=(f,o,k,sp,l,ex={})=>{let dx=f.f,dy=0;if(o&&!o.dead){const X=o.x-f.x,Y=clamp((o.y-f.y),-Math.abs(X)*.75,Math.abs(X)*.75),n=Math.hypot(X,Y)||1;dx=X/n;dy=Y/n}return add({k,x:f.x+f.f*18,y:f.y-32,vx:dx*sp,vy:dy*sp,l,by:f,team:f.team,hit:[],...ex})}
 function stealthHit(f){if(f.hide>0){f.hide=0;return 2.3}return 1}
 const CAST0=[
-[(f,o)=>shot(f,o,0,640,.52),f=>{fx(15,f.x,f.y-30,125,f,1.1);for(const e of near(f,f.x,f.y-30,125)){hurt(e,M(f,95),f);stun(e,1)}S.ents=S.ents.filter(b=>!(PR(b)&&b.team!==f.team&&Math.hypot(b.x-f.x,b.y-f.y+30)<190))},(f,o)=>{f.ss={n:3,t:0,o}}],
+[(f,o)=>shot(f,o,0,640,.52),f=>{fx(15,f.x,f.y-30,125,f,1.1);for(const e of near(f,f.x,f.y-30,125)){hurt(e,M(f,115),f);stun(e,1)}S.ents=S.ents.filter(b=>!(PR(b)&&b.team!==f.team&&Math.hypot(b.x-f.x,b.y-f.y+30)<190))},(f,o)=>{f.ss={n:3,t:0,o}}],
 [f=>{add({k:5,x:f.x,y:f.y,r:120,l:3.5,by:f,team:f.team});mates(f,f.x,f.y-30,125).forEach(p=>shield(p,M(f,95),f))},f=>{fx(17,f.x,f.y-20,90,f,.3);add({k:40,x:f.x+f.f*24,y:f.y,vx:f.f*560,vy:0,l:.6,by:f,team:f.team,hit:[],v:M(f,85)})},f=>{f.sq={k:'bell',n:3,t:0}}],
 [(f,o)=>add({k:6,x:f.x+f.f*50,y:f.y,vx:f.f*95,r:68,l:2.6,tk:0,by:f,team:f.team}),f=>{const L=S.ents.filter(b=>b.k===7&&b.by===f);if(L.length>1)L[0].l=0;add({k:7,x:f.x,y:f.y,r:30,l:14,by:f,team:f.team})},(f,o)=>{const x=o&&!o.dead?o.x:f.x+f.f*70;fx(22,x,f.y,62,f,.8);fx(22,f.x,f.y,30,f,.5);for(const e of foes(f))if(Math.abs(e.x-x)<66&&Math.abs(e.y-f.y)<80){hurt(e,M(f,135),f,{area:1});if(!e.dead&&e.inv<=0){e.s=-1;e.vy=-560;e.jumps=2;e.at=null;e.plan=null;e.air=.7;e.tp++}}f.s=-1;f.vy=-560;f.jumps=1;f.plan=null;f.tp++}],
 [f=>{const P=pals(f).filter(p=>p!==f);if(!P.length){heal(f,M(f,120),f);return}f.lk={o:P.reduce((a,b)=>a.hp/a.full<b.hp/b.full?a:b),t:5,k:0}},f=>{const w=weak(f);heal(w,M(f,235),f);Object.assign(w,{dots:[],br:0,slow:0,cut:0});if(w.st>0||w.fz>0)w.st=w.fz=0;fx(16,f.x,f.y-34,0,f,.4,w.x,w.y-34)},(f,o)=>shot(f,o,19,205,1.6)],
@@ -346,7 +346,7 @@ function ents(dt){for(const e of S.F)e.bell=false
    if(b.k===4&&!b.back&&b.t>.6){b.back=1;b.hit=[];b.hp=[]}if(b.k===4&&b.back){const X=f.x-b.x,Y=f.y-32-b.y,n=Math.hypot(X,Y)||1;b.vx=X/n*470;b.vy=Y/n*470;if(n<26||f.dead){b.off=1;continue}}
    const ox=b.x;b.x+=b.vx*dt;b.y+=b.vy*dt;for(const w of S.ents)if(w.team!==b.team&&w.t<w.l&&(w.k===8&&b.y>w.y-90&&b.y<w.y+10&&(ox-w.x)*(b.x-w.x)<=0||w.k===5&&Math.hypot(b.x-w.x,b.y-w.y+30)<w.r&&Math.hypot(ox-w.x,b.y-w.y+30)>=w.r-14)){b.off=1;snd('block',.3);burst(b.x,b.y,8,['#bff4ff','#fff'])}if(b.off)continue
    for(const e of E()){if(b.k===21||b.hit.includes(e)||e.inv>0||Math.abs(e.x-b.x)>24||Math.abs(e.y-30-b.y)>36)continue;b.hit.push(e)
-    if(b.k===0){hurt(e,M(f,125),f);e.br=4;if(!e.dead){f.wp={e,t:3,cd:Math.max(.5,f.cd[0])};f.cd[0]=.15}b.off=1}
+    if(b.k===0){hurt(e,M(f,150),f);e.br=4;if(!e.dead){f.wp={e,t:3,cd:Math.max(.5,f.cd[0])};f.cd[0]=.15}b.off=1}
     if(b.k===1){const one=b.hit.length===1;hurt(e,M(f,one?150:95),f);one?ice(e,1.1):e.slow=2}
     if(b.k===2){hurt(e,M(f,135),f);const X=f.x+f.f*44-e.x;if(Math.abs(X)>30){push(e,X/.3,.3,-150)}b.off=1}
     if(b.k===3){hurt(e,M(f,42),f);dot(e,f,13,1);b.off=1}
@@ -362,7 +362,7 @@ function ents(dt){for(const e of S.F)e.bell=false
   if(b.k===9){b.tk-=dt;const t=b.tk<=0;if(t)b.tk=.5;for(const e of E())if(inr(e)){e.slow=.3;if(t)hurt(e,M(f,17),f,{area:1,soft:1});if(e.st<=0){e.zz=(e.zz||0)+dt;if(e.zz>1.1&&!b.hit.includes(e)){b.hit.push(e);e.zz=0;doze(e,1.9)}}}}
   if(b.k===10){b.tk-=dt;if(b.tk<=0){b.tk=.5;pals(f).forEach(p=>inr(p)&&heal(p,M(f,17),f))}}
   if(b.k===11&&b.t>=b.l){b.off=1;fx(17,b.x,b.y-20,b.r,f,.5);snd('burn',.45);if(!S.quiet)S.shake=Math.max(S.shake,4);for(const e of E())if(inr(e))hurt(e,M(f,255),f,{area:1})}
-  if(b.k===12){b.tk-=dt;if(b.tk<=0){b.tk=.5;for(const e of E())if(Math.abs(e.x-b.x)<b.r&&Math.abs(e.y-b.y)<34)hurt(e,M(f,40),f,{area:1})}}
+  if(b.k===12){b.tk-=dt;if(b.tk<=0){b.tk=.5;for(const e of E())if(Math.abs(e.x-b.x)<b.r&&Math.abs(e.y-b.y)<34)hurt(e,M(f,32),f,{area:1})}}
   if(b.k===13){b.tk-=dt;if(b.tk<=0){const e=E().filter(e=>e.inv<=0&&!(e.hide>0)&&Math.hypot(e.x-b.x,e.y-b.y)<b.r).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];b.tk=e?.85:.2;if(e){b.n++;fx(16,b.x,b.y,4,f,.18,e.x,e.y-32);hurt(e,M(f,30),f);if(b.n%3===0)e.br=3}}}
   if(b.k===14&&b.t>.4){const p=pals(f).find(p=>p.hp<p.full*.97&&Math.abs(p.x-b.x)<26&&Math.abs(p.y-b.y)<24);if(p){heal(p,M(f,95),f);b.off=1}}}
  S.ents=S.ents.filter(b=>!b.off&&b.t<b.l+(b.k===11?.1:0))}
