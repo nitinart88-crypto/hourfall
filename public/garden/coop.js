@@ -117,8 +117,8 @@ function set(d){TH_=d.look;ground.splice(0,99,...d.ground);surf.splice(0,99,{x:0
 function decor(put){const r=rng(TH_.seed),K={tree:()=>tree(r()*99|0,TH_.tree[r()*TH_.tree.length|0]),bush:()=>bush(1+(r()*4|0)),flower:()=>flower(1+(r()*5|0)),lamp,fence,tower,bell,clockTree,shroom,house,stallA,stallB,fountain,board,gear:bigGear},C={},get=(k,n)=>C[k+n]??=K[k](),gp=(k,n,x,d=0)=>put(get(k,n),x,groundY(x)+d)
  for(const[k,x]of TH_.big)gp(k,0,x)
  for(let x=230;x<W-200;x+=TH_.gap){const k=TH_.mix[r()*TH_.mix.length|0],X=x+r()*60;if(TH_.big.some(b=>Math.abs(b[1]-X)<110))continue;gp(k,r()*4|0,X,k==='lamp'?3:0)}
- for(let i=1;i<surf.length;i++){const s=surf[i];if(s.w>230&&r()<.55)put(get(TH_.top[r()*TH_.top.length|0],r()*3|0),s.x+s.w*(r()<.5?.16:.84),s.y);for(let k=0;k<2;k++)put(get('flower',k),s.x+24+r()*(s.w-48),s.y+1);if(r()<.5)put(get('bush',0),s.x+50+r()*(s.w-100),s.y+1)}
- for(let i=0;i<W/100;i++){const x=30+i*100+r()*60;gp(i%4===2?'bush':'flower',i%3,x,2)}}
+ if(!TH_.bare)for(let i=1;i<surf.length;i++){const s=surf[i];if(s.w>230&&r()<.55)put(get(TH_.top[r()*TH_.top.length|0],r()*3|0),s.x+s.w*(r()<.5?.16:.84),s.y);for(let k=0;k<2;k++)put(get('flower',k),s.x+24+r()*(s.w-48),s.y+1);if(r()<.5)put(get('bush',0),s.x+50+r()*(s.w-100),s.y+1)}
+ if(!TH_.bare)for(let i=0;i<W/100;i++){const x=30+i*100+r()*60;gp(i%4===2?'bush':'flower',i%3,x,2)}}
 let A={}
 function build(){
  const base=640
@@ -920,7 +920,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='hud
 // ---- วาดภาพ ----
 const cv=$('#c'),g=cv.getContext('2d'),IM={};let art,VW=1100,VH=600,Z=1,asp=1.7,dpr=1,T=0,cam={x:W/2,y:560,w:1500}
 function size(){dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);asp=innerWidth/innerHeight}addEventListener('resize',size);size()
-function camera(dt){const m=S.me;if(!m)return;const tw=asp<1?470:Math.max(800,asp*440),k=1-Math.pow(.02,dt),tx=m.dead?cam.x:m.x+m.f*40,cut=asp<1?.56:.76,ty=m.dead?cam.y:m.y>=520?700-VH*cut+VH*(asp<1?.42:.52):m.y-70;cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.w=lerp(cam.w,tw,k*.6);VW=Math.min(cam.w,W)*(1-VFX.zoom);VH=VW/asp}
+function camera(dt){const m=S.me;if(!m)return;const tw=asp<1?470:Math.max(800,asp*440)*(S.mp?.safe?innerHeight<520?1.12:1.25:1),k=1-Math.pow(.02,dt),tx=m.dead?cam.x:m.x+m.f*40,cut=asp<1?.56:.76,ty=m.dead?cam.y:m.y>=520?700-VH*cut+VH*(asp<1?.42:.52):m.y-70;cam.x=lerp(cam.x,tx,k);cam.y=lerp(cam.y,ty,k);cam.w=lerp(cam.w,tw,k*.6);VW=Math.min(cam.w,W)*(1-VFX.zoom);VH=VW/asp}
 const TNT=document.createElement('canvas');TNT.width=TNT.height=256;const lite=(i,c)=>i.width>2000?{of:i,c,width:i.width}:tint(i,c) // ภาพ HD ย้อมสีทีละเฟรม ไม่เก็บสำเนาทั้งแผ่น
 function sprite(im,fr,x,y,f,sx=1,sy=1){if(!im)return;g.save();g.translate(x,y);g.scale(f*sx,sy);if(im.width>2000){if(im.of){const t=TNT,c=t.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,256,256);c.drawImage(im.of,fr%10*256,(fr/10|0)*256,256,256,0,0,256,256);c.globalCompositeOperation='source-in';c.fillStyle=im.c;c.fillRect(0,0,256,256)}const K=im===IM.h6||im===IM.h6w||im===IM.h6f?.3565:.31;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';if(im.of)g.drawImage(TNT,-120*K,-240*K,256*K,256*K);else g.drawImage(im,fr%10*256,(fr/10|0)*256,256,256,-120*K,-240*K,256*K,256*K)}else g.drawImage(im,fr%10*96,(fr/10|0)*96,96,96,-48,-88,96,96);g.restore()}
 const BIG={1:2,11:0} // ท่าสกิลใหญ่ของภาพชุดใหม่: Mava ช่อง D, Tala ช่อง A
@@ -976,10 +976,10 @@ function draw(){const w=cv.width,h=cv.height;Z=w/VW;const sh=calm?0:S.shake,ov=V
  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;const fi=IM.far,fH=fi.height,fs=Math.max(h*.94/fH,w*1.12/fi.width),fw=fi.width*fs;g.fillStyle=LOOK.far;g.fillRect(0,0,w,h);g.drawImage(IM.far,-(fw-w)*clamp(cx/Math.max(1,W-VW),0,1),-Math.max(0,fH*fs-h*.94)*clamp((cy+260)/500,0,1),fw,fH*fs)
  const hz=g.createLinearGradient(0,h*.45,0,h);hz.addColorStop(0,LOOK.haze+'00');hz.addColorStop(1,LOOK.haze+'e0');g.fillStyle=hz;g.fillRect(0,h*.45,w,h*.55)
  g.setTransform(Z,0,0,Z,-cx*Z,-cy*Z);g.imageSmoothingEnabled=Z<1
- const on=(x,q)=>x<cx+VW&&x+q>cx;g.globalAlpha=.8;art.clouds.forEach((c,i)=>{for(let k=0;k<4;k++){const x=(i*310+k*620+T*(calm?0:6+i*2))%(W+400)-300;if(on(x,c.width))g.drawImage(c,x,560+i*24+k*9)}});g.globalAlpha=1
+ if(LOOK.sc)LOOK.sc(g,T,cx,cy,VW,VH,Z);else{const on=(x,q)=>x<cx+VW&&x+q>cx;g.globalAlpha=.8;art.clouds.forEach((c,i)=>{for(let k=0;k<4;k++){const x=(i*310+k*620+T*(calm?0:6+i*2))%(W+400)-300;if(on(x,c.width))g.drawImage(c,x,560+i*24+k*9)}});g.globalAlpha=1
  for(const[im,x,y,gr]of art.decor)if(gr&&on(x,im.width))g.drawImage(im,x,y)
  g.drawImage(art.ground,0,art.gy);if(cx<0||cx+VW>W){g.save();g.scale(-1,1);if(cx<0)g.drawImage(art.ground,0,0,400,art.ground.height,-.5,art.gy,400,art.ground.height);else g.drawImage(art.ground,art.ground.width-400,0,400,art.ground.height,-W-399.5,art.gy,400,art.ground.height);g.restore()}surf.forEach((s,i)=>{if(!s.ground&&on(s.x,s.w))g.drawImage(art.isle[i],s.x,s.y-4)});for(const[im,x,y,gr]of art.decor)if(!gr&&on(x,im.width))g.drawImage(im,x,y)
- const gb=art.gy+art.ground.height;if(cy+VH>gb-70){const G=g.createLinearGradient(0,gb-70,0,gb);G.addColorStop(0,'#3a2a5000');G.addColorStop(1,'#3a2a50');g.fillStyle=G;g.fillRect(cx,gb-70,VW,70);g.fillStyle='#3a2a50';g.fillRect(cx,gb-1,VW,cy+VH-gb+2)}
+ const gb=art.gy+art.ground.height;if(cy+VH>gb-70){const G=g.createLinearGradient(0,gb-70,0,gb);G.addColorStop(0,'#3a2a5000');G.addColorStop(1,'#3a2a50');g.fillStyle=G;g.fillRect(cx,gb-70,VW,70);g.fillStyle='#3a2a50';g.fillRect(cx,gb-1,VW,cy+VH-gb+2)}}
  if(S.mp)S.mp.back(g,T);else for(const t of[0,1]){const x=t?W-46:46,y=groundY(x);g.globalAlpha=.75;const L=g.createLinearGradient(0,y-150,0,y);L.addColorStop(0,TC[t]+'00');L.addColorStop(1,TC[t]);g.fillStyle=L;g.fillRect(x-34,y-150,68,150);g.globalAlpha=1}
  mapFx();VFX.back(g)
  for(const b of S.ents)if(b.k>4&&b.k<15||b.k===22)ent(b)
@@ -1163,6 +1163,6 @@ if(!MAPM)WG.onset=()=>Net.wear();window.MMO_={mode:'co',lock:true,hero:()=>S.me?
  skills:()=>[0,1,2].map(i=>{const[h,j]=S.me.sk?.[i]||[S.me.h,i],k=SKILL[h][j];return{n:k.n,k:'ASD'[i],c:'คูลดาวน์ '+k.cd+' วิ',d:k.d,ic:si(h,j)}}),title:()=>['ผจญภัยร่วมทีม','ด่าน '+((S.co?.st||0)+1)+' / 10']}
 // ช่องต่อของโหมดแผนที่โลก (maps.js)
 if(MAPM)window.HFX={S,Game,World,Net,IM,ORD,RN,$,$$,tx,ic,fc,si,artUrl,sprite,frm,shape,star,show,beep,audio,enter,hud,clear,menu,save,heroInfo,calm,embed,fmt,get MB(){return MB},get scr(){return scr},get asp(){return asp},cam,
- gear(h,done){CO.me=h;coGear(done)},look(d,img){LOOK.far=d.far;LOOK.haze=d.haze;IM.far=img;World.set(d.map);Game.remap(d.map.pads);art=World.build();dusk(d.tone)}}
+ props(g){for(const[im,x,y]of art.decor)g.drawImage(im,x,y)},gear(h,done){CO.me=h;coGear(done)},look(d,img){LOOK.sc=d.scene||null;LOOK.far=d.far;LOOK.haze=d.haze;IM.far=img;World.set(d.map);Game.remap(d.map.pads);art=World.build();dusk(d.tone)}}
 
 }
