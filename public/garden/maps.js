@@ -227,9 +227,10 @@ function readB(o,str){if(typeof str!=='string'||str.length>3000)return;o.b_=str;
 function duty(t){const a=active();if(net!=='ok')return;if(a&&live&&jt&&t-lastTick>2500&&gh.size){jt=0;live=false}if(a===live&&(!a||jt))return;live=a;if(!a){jt=0;put({w:null});return}
  const H=[...gh.values()].filter(o=>o.w&&!o.bad&&o.b_);jt=0;if(H.length){H.sort((a,b)=>a.w-b.w);readB(H[0],H[0].b_)}jt=Date.now();put({w:jt})}
 document.addEventListener('visibilitychange',()=>duty(now()))
-function join(c){part();ch=c??D.ch;auto_=c===undefined;connect()}
+// เปิดเกมใหม่เริ่มที่แชนแนล 1 เสมอ ทุกคนจะได้เจอกัน (เต็มแล้วค่อยเลื่อน) · เดินข้ามแมพอยู่แชนแนลเดิม
+let first=true;function join(c){part();ch=c??(first?0:D.ch);first=false;auto_=c===undefined;connect()}
 function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapb-'+(cur+1)+'-'+(ch+1))
- r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,y:WG.code(),q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net==='ok'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
+ r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,y:WG.code(),q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net!=='wait'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
 function hop(){part();ch=(ch+1)%10;connect()}
 function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
  for(const p of L){if(p.sameTab)continue;const q=p.presence;if(!q||typeof q!=='object'||!Array.isArray(q.m)||seen.size>=24)continue;seen.add(p.peer);let o=gh.get(p.peer);if(!o){o={id:p.peer,b:[],t:Math.random()*5,f:1,vx:0,vy:0,s:0,at:null,cs:Array.isArray(q.c)?q.c[1]:0,vs:Array.isArray(q.v)?q.v[2]:0};gh.set(p.peer,o);fresh=true}
@@ -247,7 +248,7 @@ function place(o,w){const dt=Math.min(.1,(w-(o.lt||w))/1000);o.lt=w;o.t+=dt;cons
  o.s=a.s;o.vx=a.vx;o.vy=a.vy;o.f=a.f;o.dead=a.d;const f=o.u;if(!f)return;if(o.dead)f.dead=1e9;else if(f.dead){f.dead=0;f.at=null}Object.assign(f,{x:o.x,y:o.y,s:o.s,ls:o.s<0?f.ls:o.s,vx:a.vx,vy:a.vy,jumps:o.s<0?1:0,st:0,fz:0});if(!f.at)f.f=a.f;f.hp=Math.max(1,f.full*a.hp/100);if(a.k!==o.k){if(o.k!==undefined&&a.a>1){f.f=a.f;Game.pupAct(f,a.a)}o.k=a.k}}
 function pose(){const m=S.me;if(!m)return[150,700,0,0,0,1,0,0,0,100];return[m.x|0,m.y|0,m.s,Math.abs(m.vx)<12?0:m.vx|0,m.s<0?m.vy|0:0,m.f>0?1:0,m.at?m.at.m:0,actN,m.dead?1:0,Math.ceil(m.hp/m.full*100)]}
 // ส่งเมื่อท่าทางเปลี่ยน ยืนนิ่งไม่ส่ง และไม่ส่งเลยถ้าไม่มีคนอื่นในแมพ (ประหยัดโควตาเซิร์ฟเวอร์)
-function send(){if(!open)return;const t=now();if(net==='wait'&&t-connT>6000){if(auto_&&tried<2){tried++;hop()}else{net='off'}}if(net!=='ok'||!S.me)return;const m=S.me;if(m.at&&m.at!==actA)actN++;actA=m.at;duty(t);if(!gh.size){lastS='';return}
+function send(){if(!open)return;const t=now();if(net==='wait'&&t-connT>12000)net='off';if(net!=='ok'||!S.me)return;const m=S.me;if(m.at&&m.at!==actA)actN++;actA=m.at;duty(t);if(!gh.size){lastS='';return}
  if(host&&jt&&R_.length&&t-lastB>200&&active()){lastB=t;put({b:packB()})}if(dirty&&t-lastD>90){dirty=false;lastD=t;const L=[];for(const{f}of R_){const v=mineOf(f);if(v)L.push([f.i,f.gen,v])}put({d:L.length?L:null})}
  const p=pose(),sig=[p[2],Math.sign(p[3]),p[5],actN,p[8],Math.ceil(p[9]/10)].join(),mv=p[3]||p[2]<0,gap=sig!==lastS?90:mv?p[2]<0?130:260:1e9;if(t-lastT<gap)return;lastT=t;lastS=sig;put({m:p})}
 setInterval(send,45)
