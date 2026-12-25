@@ -25,14 +25,15 @@ const M=[
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const T=M.length,PORT=[2160,2480,2800],GY=700
 // ฉากเมือง: ชิ้นภาพใน town/atlas.webp [x,y,w,h] · FT = ระยะจากฐานอาคารถึงแนวเท้า
-const TA={palace:[0,0,1469,973],pave:[172,977,1349,56],gate:[0,1037,370,395],trees:[374,1037,378,442],cherry:[756,1037,208,141],pag:[968,1037,150,316],wall:[1122,1037,190,226],roof:[1316,1037,195,41],
+const TA={palace:[0,0,1469,973],pave:[172,977,1349,27],strip:[0,0,1255,131,2],brick:[0,55,1255,76,2],pf0:[1259,0,298,110,2],pf1:[0,136,447,110,2],pf2:[451,136,733,110,2],gate:[0,1037,370,395],trees:[374,1037,378,442],cherry:[756,1037,208,141],pag:[968,1037,150,316],wall:[1122,1037,190,226],roof:[1316,1037,195,41],
  sh0:[0,0,571,540,1],sh1:[575,0,571,540,1],sh2:[0,544,571,540,1],sh3:[575,544,571,540,1],saku:[0,1088,343,321,1],tower:[347,1088,167,339,1],lant:[518,1088,200,318,1],lampp:[722,1088,214,336,1],lion:[940,1088,256,336,1],rail:[0,1431,323,200,1],fount:[327,1431,319,327,1],bench:[650,1431,332,192,1],flow:[986,1431,338,222,1],ban:[1328,1431,188,340,1]},FT=9,SS=.66,PS=.44,PX=1230,HS=.4
-let tim=null,tip=null
+let tim=null,tip=null,til=null,nim=null
+const NP=[[0,0,221,329,104],[225,0,189,344,84],[418,0,201,330,108],[623,0,208,336,98]] // NPC [x,y,w,h,แกนเท้า]
 // ร้าน [ภาพ,x] · ของตกแต่งหน้าลาน [ภาพ,x,ขนาด,กลับด้าน]
 const SHOP=[['sh0',190],['sh1',460],['sh2',1690],['sh3',1930]],FX=742,PROPS=[['lant',36,.3],['lampp',325,.42],['lant',606,.3],['rail',900,.32],['ban',PX-228,.4],['flow',PX-150,.27],['lion',PX-84,.27],['lion',PX+84,.27,1],['flow',PX+150,.27,1],['ban',PX+228,.4],['lampp',1560,.42,1],['lant',1810,.3],['ban',2321,.4],['ban',2641,.4],['bench',2966,.32]]
 // วาดชิ้นภาพ: ย่อภาพไว้ล่วงหน้าตามขนาดจอ แล้ววางตรงพิกเซลจอ เพื่อให้คมและไม่สั่น
 const tc=new Map;let tz=0,tn=0
-function piece(g,k,x,y,s,Z,fx){const[a,b,w,h,pr]=TA[k],im=pr?tip:tim,W=w*s,H=h*s;if(tn<8){g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(fx?x+W:x,y);if(fx)g.scale(-1,1);g.drawImage(im,a,b,w,h,0,0,W+.8,H);g.restore();return}
+function piece(g,k,x,y,s,Z,fx){const[a,b,w,h,pr]=TA[k],im=pr===2?til:pr?tip:tim,W=w*s,H=h*s;if(tn<8){g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(fx?x+W:x,y);if(fx)g.scale(-1,1);g.drawImage(im,a,b,w,h,0,0,W+.8,H);g.restore();return}
  const id=k+(fx?1:0)+s;let c=tc.get(id);if(!c){c=document.createElement('canvas');c.width=Math.ceil(W*Z)+1;c.height=Math.max(1,Math.round(H*Z));const q=c.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';if(fx){q.translate(c.width,0);q.scale(-1,1)}q.drawImage(im,a,b,w,h,0,0,c.width,c.height);tc.set(id,c)}
  const m=g.getTransform();g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(c,Math.round(x*Z+m.e),Math.round(y*Z+m.f));g.restore()}
 function scene(g,t,cx,cy,VW,VH,Z){if(!tim)return;if(Math.abs(Z-tz)>.0005){tz=Z;tn=0;tc.clear()}else tn++
@@ -48,14 +49,12 @@ function scene(g,t,cx,cy,VW,VH,Z){if(!tim)return;if(Math.abs(Z-tz)>.0005){tz=Z;t
  for(const[k,x]of SHOP)P(k,x-571*HS/2,B-540*HS,HS)
  P('saku',2990-343*.31,B-321*.62,.62)
  // พื้นลาน: แผ่นหินด้านบน ก้อนหินเรียงด้านล่าง
- const pw=1349*SS,ph=56*SS;for(let i=-1;i*pw<W+400;i++){P('pave',i*pw,B,SS)}
- const y0=B+ph-1,rh=18;for(let r=0;y0+r*rh<cy+VH;r++){const y=y0+r*rh;g.fillStyle='#2b2440';g.fillRect(cx,y,VW,rh+1);const o=r%2*22;for(let x=Math.floor((cx-o)/44)*44+o;x<cx+VW;x+=44){const n=((x*7+r*131)%5+5)%5;g.fillStyle=['#7d7894','#837e9b','#77728e','#807a97','#7a7591'][n];g.fillRect(x+1,y+1,42,rh-2);g.fillStyle='#a19cb8';g.fillRect(x+1,y+1,42,2);g.fillStyle='#5b5674';g.fillRect(x+1,y+rh-4,42,3)}}
- const G=g.createLinearGradient(0,y0,0,y0+170);G.addColorStop(0,'#1b143600');G.addColorStop(1,'#1b1436d0');g.fillStyle=G;g.fillRect(cx,y0,VW,Math.max(0,cy+VH-y0))
+ const pw=1349*SS,ph=27*SS;for(let i=-1;i*pw<W+400;i++)P('pave',i*pw,B,SS)
+ const y0=B+ph-1,tq=.52,tw=1255*tq;for(let i=-1;i*tw<W+400;i++)P('strip',i*tw,y0,tq);for(let r=0,y=y0+130*tq;y<cy+VH;r++,y+=75*tq)for(let i=-1;i*tw<W+400;i++)P('brick',i*tw-(r%2)*163,y,tq)
+ const G=g.createLinearGradient(0,y0,0,y0+190);G.addColorStop(0,'#1b143600');G.addColorStop(.3,'#1b143618');G.addColorStop(1,'#1b1436d0');g.fillStyle=G;g.fillRect(cx,y0,VW,Math.max(0,cy+VH-y0))
  P('fount',FX-319*.31,B+4-327*.62,.62);for(const[k,x,q,f]of PROPS)P(k,x-TA[k][2]*q/2,B+4-TA[k][3]*q,q,f)
  // ทางเดินหลังคากระเบื้อง (หลังคาปราสาทเหยียบได้ ไม่ต้องวาดซ้ำ)
- for(const[x,y,w,p]of M[T].map.surf){if(p||!on(x-14,w+28))continue;g.fillStyle='#1b1436';g.fillRect(x-3,y+20,w+6,15);g.fillStyle='#b3262c';g.fillRect(x+2,y+22,w-4,10);g.fillStyle='#e8b23c';g.fillRect(x+2,y+29,w-4,3);for(let i=x+18;i<x+w-10;i+=40){g.fillStyle='#1f7f78';g.fillRect(i,y+22,14,6)}
-  g.save();g.beginPath();g.rect(x,y-8,w,60);g.clip();for(let i=0;i*195*SS<w;i++)P('roof',x+i*195*SS,y-4,SS);g.restore()
-  for(const e of[x,x+w]){g.fillStyle='#1b1436';g.beginPath();g.arc(e,y+9,12,0,7);g.fill();g.fillStyle='#e8a92e';g.beginPath();g.arc(e,y+9,10,0,7);g.fill();g.fillStyle='#fff0a8';g.beginPath();g.arc(e-1,y+7,6,0,7);g.fill();g.fillStyle='#b87414';g.beginPath();g.arc(e,y+9,3.5,0,7);g.fill()}}
+ for(const[x,y,w,p]of M[T].map.surf)if(!p)P(w<150?'pf0':w<220?'pf1':'pf2',x-3,y-5,.45)
 }
 // หลังคาที่ยืนได้ทุกชั้น [x,y,กว้าง,1=มีภาพอยู่แล้วไม่ต้องวาดแผ่นกระเบื้อง]
 const ROOF=[[PX-297,571,594,1],[PX-213,535,426,1],[PX-235,467,471,1],[PX-178,373,357,1],[PX-103,320,207,1], // ปราสาท: ชายคาและสันของแต่ละชั้น
@@ -63,13 +62,13 @@ const ROOF=[[PX-297,571,594,1],[PX-213,535,426,1],[PX-235,467,471,1],[PX-178,373
  ...SHOP.map(q=>[q[1]-48,510,96,1]), // สันหลังคาร้านค้า
  ...PORT.flatMap(x=>[[x-114,495,230,1],[x-59,445,120,1]]), // ประตูเมือง
  ...[1810,2320].flatMap(x=>[[x-41,525,82,1],[x-47,473,94,1],[x-40,446,80,1],[x-33,416,66,1]]),[260,481,130,1],[267,431,116,1],[275,386,100,1],[285,343,80,1], // เจดีย์
- [645,440,190],[1590,440,160]]
+ [642,440,195],[1626,440,128],[1822,322,324]]
 M.push({n:'เมืองอรุณกาล',town:1,lo:1,hi:300,bg:'town/thumb.webp',sky:'town/sky.webp',scene,z:[],d:'จุดนัดพบ ไม่มีมอนสเตอร์',far:'#3f9bf5',haze:'#d6e6ff',
  tone:[['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0],['#fff','#fff',0]],
  map:{pads:[870,2400],ground:[[0,700],[1000,700],[2000,700],[3000,700]],
   surf:ROOF,
   look:{seed:31,grass:['#fffbe6','#f6e2b0','#dcb97a','#a9825a','#6b4f44'],tree:[1],big:[],gap:9e9,mix:['lamp'],top:['lamp'],bare:1}},
- npc:[{k:8,x:262,n:'เต่าช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:532,n:'กระต่ายช่างแต่งตัว',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1762,n:'กริฟฟินหาเพื่อน',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:5,x:2002,n:'นกฮูกนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
+ npc:[{k:0,x:262,n:'ลุงช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:532,n:'ช่างตัดเสื้อ',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1762,n:'สาวกิลด์',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:3,x:2002,n:'คนนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
 const TOWN=T,npcs=()=>M[cur]?.npc||[]
 const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=16,ELITE=40,QN=25
 
@@ -123,7 +122,7 @@ async function invite(){if(!P.c)setParty(newCode());auto_=false;const u=location
 // ---- เข้าแมพ ----
 const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});let busy=false
 async function go(i,side_=0){if(busy||!can(i))return;busy=true;const from=open?cur:-1;const L=$('#ld');L.hidden=false;tx(L.querySelector('span'),'กำลังเข้า '+M[i].n);await new Promise(r=>setTimeout(r,60))
- try{if(cur!==i){const m=M[i];if(m.scene&&!tip)[tim,tip]=await Promise.all([img('town/atlas.webp'),img('town/props.webp')]);HFX.look(m,await img(m.sky||m.bg));cur=i}
+ try{if(cur!==i){const m=M[i];if(m.scene&&!tip)[tim,til,nim,tip]=await Promise.all(['atlas','tiles','npc','props'].map(n=>img('town/'+n+'.webp')));HFX.look(m,await img(m.sky||m.bg));cur=i}
   D.m=sel=i;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?0:SLOTS);const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<PORT.length?PORT[from]-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
   Game.ban(M[i].n,i===T?'จุดนัดพบ · ไม่มีมอนสเตอร์':'เลเวล '+M[i].lo+'-'+M[i].hi,-1)}catch(e){console.error(e);world()}
  L.hidden=true;busy=false}
@@ -184,10 +183,10 @@ function town(g,t){const c=HFX.calm;g.save();const B=GY-FT,fl=(x,y,r,c,a)=>{cons
  g.globalCompositeOperation='source-over'
  const fs=.62,fx=FX-319*fs/2,fy=B+4-327*fs;for(const[X,Y,w,h]of[[72,128,24,104],[128,156,64,94],[228,128,24,104]])for(let i=0;i<w/5;i++){const p=((c?.4:t*1.3)+i*.37+X*.01)%1;g.globalAlpha=.75*Math.sin(p*Math.PI);g.fillStyle='#f2ffff';g.fillRect(fx+(X+i*5+1)*fs,fy+(Y+h*p*.86)*fs,1.6,7)}
  for(let i=0;i<9;i++){const p=((c?.3:t*.9)+i*.29)%1,x=fx+[84,160,240][i%3]*fs+((i*7)%11-5)*1.6;g.globalAlpha=.8*(1-p);g.strokeStyle='#e8ffff';g.lineWidth=1.3;g.beginPath();g.ellipse(x,fy+[232,248,232][i%3]*fs,2+p*9,.8+p*2.4,0,0,7);g.stroke()}g.globalAlpha=1
- for(const[ni,n]of npcs().entries()){const b=HFX.MB[n.k];if(!b)continue;const y=groundY(n.x),me=S.me,near=me&&Math.abs(me.x-n.x)<60&&me.s===0,q=62/b.h,f=me&&me.x>n.x?-1:1,br=c?0:Math.sin(t*2.4+n.x)*.02
-  g.fillStyle='#1b143644';g.beginPath();g.ellipse(n.x,y+1,30,6,0,0,7);g.fill();g.save();g.translate(n.x,y+2);g.scale(f*(1-br),1+br);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(HFX.IM.m,b.sx,b.sy,b.w,b.h,-b.w*q/2,-b.h*q,b.w*q,b.h*q);g.restore()
+ for(const[ni,n]of npcs().entries()){const b=NP[n.k];if(!nim)break;const y=groundY(n.x),me=S.me,near=me&&Math.abs(me.x-n.x)<60&&me.s===0,q=78/336,f=me&&me.x<n.x?-1:1,br=c?0:Math.sin(t*2.4+n.x)*.02
+  g.fillStyle='#1b143644';g.beginPath();g.ellipse(n.x,y+1,30,6,0,0,7);g.fill();g.save();g.translate(n.x,y+2);g.scale(f*(1-br*.6),1+br*.6);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(nim,b[0],b[1],b[2],b[3],-b[4]*q,-b[3]*q,b[2]*q,b[3]*q);g.restore();if(n.k===3){g.save();g.globalCompositeOperation='lighter';fl(n.x+f*(182-98)*q,y+2-118*q,26,'#ffb040',.42+.06*Math.sin((c?0:t)*3));g.restore()}
   g.textAlign='center';g.lineJoin='round';g.font='600 13px Mitr';g.lineWidth=4.5;g.strokeStyle='#1b1436';g.strokeText(n.n,n.x,y+18);g.fillStyle='#ffe27a';g.fillText(n.n,n.x,y+18)
-  const k=t/4+ni;if(near||(k|0)%4===0)bubble(g,n.x,y-(near?112:72),near?n.a:n.t[(k/4|0)%n.t.length],.72);else{const j=c?0:Math.sin(t*3)*3;g.fillStyle='#ffcf5c';g.strokeStyle='#1b1436';g.lineWidth=2.5;g.beginPath();g.moveTo(n.x,y-72+j);g.lineTo(n.x+8,y-84+j);g.lineTo(n.x-8,y-84+j);g.closePath();g.stroke();g.fill()}}g.restore()}
+  const k=t/4+ni;if(near||(k|0)%4===0)bubble(g,n.x,y-(near?122:90),near?n.a:n.t[(k/4|0)%n.t.length],.72);else{const j=c?0:Math.sin(t*3)*3;g.fillStyle='#ffcf5c';g.strokeStyle='#1b1436';g.lineWidth=2.5;g.beginPath();g.moveTo(n.x,y-86+j);g.lineTo(n.x+8,y-98+j);g.lineTo(n.x-8,y-98+j);g.closePath();g.stroke();g.fill()}}g.restore()}
 const bubble=(g,x,y,t,u)=>{g.font=`600 ${13*u}px Mitr`;const w=g.measureText(t).width+20*u,h=24*u;g.fillStyle='#fff';g.strokeStyle='#1b1436';g.lineWidth=2.5*u;g.beginPath();g.roundRect(x-w/2,y-h,w,h,9*u);g.fill();g.stroke();g.beginPath();g.moveTo(x-5*u,y-1);g.lineTo(x,y+7*u);g.lineTo(x+5*u,y-1);g.fill();g.fillStyle='#2a1f4e';g.fillText(t,x,y-h*.3)}
 // SP: สูงสุด 100 + INT และอุปกรณ์ · ตีโดน +5 ล้มมอนสเตอร์ +8 ฟื้นเอง 3/วิ เลเวลอัพเต็ม
 const spMax=()=>100+(S.me.g?.sp||0),sp=v=>{const m=S.me;m.sp=clamp((m.sp||0)+v,0,spMax())}
