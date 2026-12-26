@@ -60,3 +60,4 @@ html.mmo.dt.adv #plate .bar{overflow:hidden!important}
 #how button{border-radius:0!important;color:#fff!important;min-width:210px!important;min-height:54px!important;background:none!important;border-image:url(frame/btnhs.webp?v=1) 48 50 fill/20px 21px!important;text-shadow:0 1px 3px #020a40}
 html.adv #dx{border:0!important;box-shadow:none!important;background:url(frame/close.webp?v=1) center/100% 100%!important;width:38px;height:38px;color:#fff;margin:-4px -4px 0 0}
 #nk{background:#0d1a50;border-color:var(--gd)}#inv{background:#101f5c!important}
+@media(max-height:460px){#how>div{padding:10px 22px 8px!important;zoom:.8}#how li{padding-top:5px!important;padding-bottom:5px!important}#how button{margin-top:6px!important;min-height:46px!important}}
