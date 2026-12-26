@@ -420,10 +420,12 @@ function coreSay(k,w){if(S.quiet)return;if(k===0){ban('หัวใจเวล�
 const onPad=f=>f.s===0&&PAD.some(x=>Math.abs(f.x-x)<18)
 
 // ---- ผู้เล่น ----
-function aim(f,r,dy,bk=r){let b=1e9,o=null;for(const e of foes(f)){if(e.inv>0||e.hide>0)continue;const dx=e.x-f.x,a=Math.abs(dx),h=Math.abs(e.y-f.y);if(a>r||h>dy||dx*f.f<0&&a>bk)continue;const c=a+h*.6+(dx*f.f<0&&a>20?110:0)+e.hp/e.full*30;if(c<b){b=c;o=e}}return o}
+function aim(f,r,dy,bk=r){let b=1e9,o=null;for(const e of foes(f)){if(e.inv>0||e.hide>0)continue;const dx=e.x-f.x,a=Math.max(0,Math.abs(dx)-(e.mob==null?0:e.boss?50:e.elite?26:0)),h=bodyY(f,e);if(a>r||h>dy||dx*f.f<0&&a>bk)continue;const c=a+h*.6+(dx*f.f<0&&a>20?110:0)+e.hp/e.full*30;if(c<b){b=c;o=e}}return o}
 // ตีใกล้ของฮีโร่: รอยฟันเป็นวงรัศมี swR รอบจุดที่ห่างตัว SWX ไปข้างหน้า โดนถึงปลายรอยฟันพอดี (มอนสเตอร์ยังใช้ระยะเดิม d.r)
+// ตัวใหญ่ (บอส จ่าฝูง): ยืนสูงกว่าเท้ามัน แต่ยังอยู่ในช่วงลำตัว ถือว่าอยู่ระดับเดียวกัน
+const bodyY=(f,e)=>{const d=e.y-f.y,H=e.mob==null?0:e.boss?118:e.elite?56:0;return d>0?Math.max(0,d-H):-d}
 const reach=f=>front(f)?f.mob==null?[SWX+swR(f,f.mg===1),58,f.d.r+12]:[f.d.r+12,46]:[f.d.r,150]
-const inSw=(f,e,last)=>{const r=swR(f,last)+(e.boss?40:12),d=(e.x-f.x)*f.f,y=Math.abs(e.y-f.y);return !e.dead&&e.inv<=0&&d>-28&&y<=r*.72&&(d<=SWX||Math.hypot(d-SWX,y)<=r)}
+const inSw=(f,e,last)=>{const r=swR(f,last)+(e.boss?56:e.elite?34:12),d=(e.x-f.x)*f.f,y=bodyY(f,e);return !e.dead&&e.inv<=0&&d>-28&&y<=r*.72&&(d<=SWX||Math.hypot(d-SWX,y)<=r)}
 // เป้าหลักรับเต็ม · มอนสเตอร์ตัวอื่นในรอยฟันรับครึ่งเดียว สูงสุด 2 ตัว (ผู้เล่นด้วยกันโดนทีละคนเหมือนเดิม)
 function swing(f,A,h){if(!inSw(f,A.o,A.last)){const L=foes(f).filter(e=>!(e.hide>0)&&inSw(f,e,A.last)).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x));if(!L.length)return false;A.o=L[0]}
  for(const e of foes(f).filter(e=>e!==A.o&&e.mob!=null&&inSw(f,e,A.last)).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x)).slice(0,2))hurt(e,f.d.atk*f.d.bw*.55/h*(A.last?LAST(f):1),f)

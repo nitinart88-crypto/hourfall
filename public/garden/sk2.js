@@ -764,11 +764,13 @@ class PF{constructor(f){this.src=f;Object.assign(this,{F:1,h:f.h,team:0,hx:f.i*3
  get sh(){return Math.max(0,this.src.gu||0)}set sh(v){this.src.gu=v}
  get fz(){return Math.max(0,this.src.fz)}set fz(v){}get kx(){return 0}set kx(v){}get fl(){return 0}set fl(v){}}
 class MF{constructor(e){this.src=e;Object.assign(this,{hx:e.i*37+9,k:0,t:0,F:1,lf:null,pull:null,tc:0,h:0,a:0})}
+ get hb(){return this.src.boss?HBB:this.src.elite?HBE:undefined}
  get x(){return this.src.x}set x(v){}get y(){return this.src.y}set y(v){}
  get dead(){return this.src.dead>0||this.src.mob==null}get inv(){return Math.max(0,this.src.inv)}get hp(){return this.src.hp}get max(){return this.src.full}get sh(){return 0}
  get fz(){return Math.max(0,this.src.fz2||0)}set fz(v){const e=this.src;v=Math.min(v,e.elite?.5:2.4);if(v<=0){e.fz2=0;return}if(e.im2>0&&!(e.fz2>0))return;e.fz2=Math.max(e.fz2||0,v);e.at=null;e.im2=e.fz2+(e.elite?5:.6)}
  get kx(){return 0}set kx(v){const e=this.src;if(!e.elite&&e.s>=0)e.kb2=cl(v,-420,420)}
  get fl(){return 0}set fl(v){}get vx(){return this.src.vx}set vx(v){}get f(){return this.src.f}}
+const HBB=[[70,120,0],[44,165,112]],HBE=[[46,100,0]];
 const MW=e=>e.mf2||(e.mf2=new MF(e))
 let ARL=null;const need=new Map
 function ctx(f){let X=f.x2;if(X&&X.hid===f.h&&X.P.src===f)return X;const h=f.h,P_=new PF(f);X=f.x2={P:P_,C:mkC(h),IM:need.get(h)?.im||BASEIM,hid:h,HR:HEROES[h],CAST:HEROES[h].c,SK:mkSK(h),cd:[0,0,0,0,0,0,0],cdm:[1,1,1,1,1,1,1],MO:[],K:{},eq:[...HEROES[h].ord.slice(0,3),-1]};P_.X=X;load_(h);return X}
