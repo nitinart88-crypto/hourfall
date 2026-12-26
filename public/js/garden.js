@@ -1,9 +1,9 @@
 // สวนเวลาลอยฟ้า: แมพมุมมองด้านข้าง 3 โหมด (garden/coop.html, garden/pvp.html, garden/adventure.html?v=20261226b)
 // เปิดเป็นชั้นเต็มจอทับเมือง ไม่แตะเซฟเดิมของเกม ตั้งชื่อแมพและโหมดได้ที่ GARDEN
 const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
-  { key: 'coop', file: 'garden/coop.html?v=20261227d', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เล่นได้ 1–5 คน' },
-  { key: 'pvp', file: 'garden/pvp.html?v=20261227d', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'สู้กับ AI หรือเพื่อน' },
-  { key: 'adventure', file: 'garden/coop.html?map&v=20261227d', icon: 'map', title: 'แผนที่สวนกาลเวลา', sub: 'เลเวล 1-30', text: 'เจอผู้เล่นอื่นในแมพ' }] }
+  { key: 'coop', file: 'garden/coop.html?v=20261227g', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เล่นได้ 1–5 คน' },
+  { key: 'pvp', file: 'garden/pvp.html?v=20261227g', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'สู้กับ AI หรือเพื่อน' },
+  { key: 'adventure', file: 'garden/coop.html?map&v=20261227g', icon: 'map', title: 'แผนที่สวนกาลเวลา', sub: 'เลเวล 1-30', text: 'เจอผู้เล่นอื่นในแมพ' }] }
 {
   let resume = false, opener = null, cityWas = false, direct = false
   const box = document.createElement('div')
@@ -16,7 +16,7 @@ const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
   const close = () => { direct = false; back(); box.hidden = true; document.body.classList.remove('gardenOn'); city.hidden = cityWas; if (resume) startAudio(); resume = false; opener?.focus?.() }
   // หน้าตัวละคร (garden/char/): สร้างครั้งแรก หรือเลือกตัวก่อนเข้าแผนที่ เสร็จแล้วไปโหมด next
   let next = null
-  const chars = m => { next = m || null; run({ title: 'ตัวละคร', file: 'garden/char/?v=1' }) }
+  const chars = m => { next = m || null; run({ title: 'ตัวละคร', file: 'garden/char/?v=2' }) }
   const enter = m => !GChar.any() || m.key === 'adventure' ? chars(m) : run(m)
   const run = m => {
     play?.remove()

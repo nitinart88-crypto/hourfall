@@ -707,7 +707,7 @@ const N={state:'wait',role:'',host:null,room:null,nick:'',slot:-1,on:false,ping:
 const CL=(()=>{try{if(parent!==window&&parent.openGarden&&parent.claude?.use)return parent.claude}catch(e){}return window.claude?.use?window.claude:window.HFRoom})();let off_=[],R=null,U=null,names={},my=null,seen={},want=null,wq=0,inp=[0,0,0,0,0,0,0,0,0,0,0],lastI='',sendT=0,evs=[],evN=0,done={},gone=0,joinT=0
 const peers=()=>R?R.peers():[],peer=p=>peers().find(x=>x.peer===p),pr=p=>p&&p.presence&&typeof p.presence==='object'?p.presence:{}
 const clean=s=>typeof s==='string'?[...s].filter(c=>{const k=c.codePointAt(0);return k>31&&!(k>126&&k<160)&&!(k>0x200a&&k<0x2010)&&!(k>0x2027&&k<0x202f)&&!(k>0x205f&&k<0x2070)&&k!==0xfeff}).join('').trim().slice(0,24):''
-const nameOf=p=>{const q=typeof p==='string'?peer(p):p;if(!q)return'ผู้เล่น';return clean(pr(q).n)||clean((names[q.by]||'').split(' ')[0])||'ผู้เล่น'}
+const nameOf=p=>{const q=typeof p==='string'?peer(p):p;if(!q)return'ผู้เล่น';return I18N.keep(clean(pr(q).n))||clean((names[q.by]||'').split(' ')[0])||'ผู้เล่น'}
 const put=o=>R&&R.presence(o).catch(()=>{})
 
 async function init(){if(!CL?.use){N.state='off';draw();return}

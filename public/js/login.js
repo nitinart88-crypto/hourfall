@@ -33,7 +33,7 @@ function loginMuteToggle() {
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const textures = ['assets/bg/login.webp', 'assets/bg/login-mask1.png']
+    const textures = [I18N.lang === 'th' ? 'assets/bg/login.webp' : 'assets/bg/login-x.webp', 'assets/bg/login-mask1.png']
     let loaded = 0
     textures.forEach((src, k) => {
       const im = new Image(); im.onload = () => {
