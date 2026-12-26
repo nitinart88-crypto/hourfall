@@ -282,9 +282,9 @@ const Tutor = (() => {
   new MutationObserver(() => { if (!el.hidden && !following) { following = true; requestAnimationFrame(follow) } }).observe(el, { attributes: true, attributeFilter: ['hidden'] })
 
   // ---------- เปิดโหมดทีละขั้นสำหรับผู้เล่นใหม่ ----------
-  const GATES = { tower: [12, 'หอคอยกาลเวลา'], bridge: [15, 'สะพานนิรันดร์'], mine: [18, 'เหมืองเพลิงกาล'], summon: [20, 'หออัญเชิญ'], hard: [30, 'ระดับยากและนรก'] }
+  const GATES = { tower: [12, 'หอคอยกาลเวลา'], bridge: [15, 'สะพานนิรันดร์'], mine: [18, 'เหมืองเพลิงกาล'], summon: [20, 'หออัญเชิญ'], hard: [30, 'ระดับยากและนรก'], garden: [30, 'สวนกาลเวลา'] }
   const testOpen = g => { try { return g === 'summon' && localStorage.getItem('hf-test-summon') === '1' } catch { return false } } // ปุ่มทดสอบในตั้งค่า: เปิดหออัญเชิญเฉพาะเครื่องนี้
-  const locked = g => !testOpen(g) && H.newbie() && clear() < GATES[g][0]
+  const locked = g => g === 'garden' ? clear() < 30 && !GChar.any() && !GChar.old() : !testOpen(g) && H.newbie() && clear() < GATES[g][0]
   function testSummon() { try { const on = localStorage.getItem('hf-test-summon') === '1'; on ? localStorage.removeItem('hf-test-summon') : localStorage.setItem('hf-test-summon', '1'); if (!on) { const t = H.st().tickets; if (t && (t[0] | 0) < 10) { t[0] = 10; H.save() } } } catch {} ; window.config?.() }
   function wall(g) { const [n, t] = GATES[g]; sfxPlay('ui_deny'); pop('soon', t, `<div class=soon><b>🔒 ผ่าน 1-${n} เพื่อปลดล็อก</b><p>ตอนนี้ผ่านแล้ว ${clear()} ด่าน · เล่นเนื้อเรื่องต่ออีก ${n - clear()} ด่าน</p><button class=gold onclick="H.map(0)">ไปเนื้อเรื่อง</button></div>`) }
   { const map = H.map; H.map = (i, j, l) => i === 1 && locked('tower') ? wall('tower') : i === 2 && locked('mine') ? wall('mine') : i === 0 && j > 0 && locked('hard') ? wall('hard') : map(i, j, l)
@@ -314,6 +314,6 @@ const Tutor = (() => {
     pop('tbook', 'สมุดบทสอน', `<div id=tbook><p>แตะเรื่องที่อยากดูซ้ำ เกมจะพาไปที่หน้านั้นแล้วสอนทีละขั้น</p><div class=tg>${[...LESSONS].filter(l => l.open).sort((a, b) => (a.id === 'skillfull') - (b.id === 'skillfull') || a.at - b.at).map(l => { const off = nb && n < l.at || l.id === 'star' && starId() < 0 || l.id === 'pure' && !Gear.data().stone && false; return `<button onclick="Tutor.replay('${l.id}')" ${off ? 'disabled' : ''}><b>${off ? '🔒 ' : H.st().tut[l.id] ? '✓ ' : ''}${l.t}</b><small>${nb && n < l.at ? 'ผ่าน 1-' + l.at + ' ก่อน' : l.d}</small></button>` }).join('')}</div></div>`)
   }
   function replay(id) { const l = LESSONS.find(x => x.id === id); if (!l) return; finish(false); l.open(); setTimeout(() => { begin(l, true); if (l.steps[0].nav && page() === l.steps[1]?.page) k = 1; hold = 0 }, 450) }
-  return { book, replay, settings, testSummon, swap: swapSave, page, LESSONS, GATES, locked, get cur() { return cur && [cur.id, k] }, stop: () => finish(false) }
+  return { book, replay, settings, testSummon, swap: swapSave, page, LESSONS, GATES, locked, wall, get cur() { return cur && [cur.id, k] }, stop: () => finish(false) }
 })()
 window.Tutor = Tutor

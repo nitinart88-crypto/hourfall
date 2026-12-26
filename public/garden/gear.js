@@ -29,7 +29,7 @@ let D=null
 const okL=l=>Array.isArray(l)&&l.every(o=>Array.isArray(o)&&ST[o[0]]&&Number.isFinite(o[1])),okI=t=>t&&Number.isInteger(t.id)&&K[t.k]&&t.t>=0&&t.t<3&&okL(t.op)
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  D={v:2,id:1,dust:0,items:[],wear:{},ap:{}};if(d&&Array.isArray(d.items)){D.items=d.items.filter(okI).slice(0,400);D.dust=Math.max(0,d.dust|0);for(const t of D.items){t.lv=Math.max(0,Math.min(LV,t.lv|0));if(!t.p||!(t.p.g>=0&&t.p.g<4)||!okL(t.p.l))t.p=roll(t.k,0)}D.id=Math.max(d.id|0,1,...D.items.map(t=>t.id+1));const used=new Set;for(let h=0;h<15;h++){if(Array.isArray(d.wear?.[h]))D.wear[h]=SLOT.map((_,s)=>{const t=by(d.wear[h][s]);if(!t||used.has(t.id)||!K[t.k].s.includes(s))return 0;used.add(t.id);return t.id});if(Array.isArray(d.ap?.[h]))D.ap[h]=M4.map((_,i)=>Math.max(0,d.ap[h][i]|0))}}
- else{const a=make(0,0);D.wear[0]=[a.id,0,0,0,0,0,0,0];a.n=0;save()}}
+ else{const a=make(0,0);D.wear[window.GChar?.hero()??0]=[a.id,0,0,0,0,0,0,0];a.n=0;save()}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 const by=id=>id?D.items.find(t=>t.id===id)||null:null,wear=h=>D.wear[h]??=[0,0,0,0,0,0,0,0]
 const who=id=>{for(const h in D.wear)if(D.wear[h].includes(id))return+h;return-1}

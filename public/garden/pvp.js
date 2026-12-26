@@ -606,7 +606,7 @@ const{S}=Game,A=()=>window.PVP,now=()=>performance.now(),num=(v,a,b)=>{v=+v;retu
 const N={state:'wait',role:'',host:null,room:null,nick:'',slot:-1,on:false,ping:0}
 const CL=(()=>{try{if(parent!==window&&parent.openGarden&&parent.claude?.use)return parent.claude}catch(e){}return window.claude?.use?window.claude:window.HFRoom})();let off_=[],R=null,U=null,names={},my=null,seen={},want=null,wq=0,inp=[0,0,0,0,0,0,0,0,0,0,0],lastI='',sendT=0,evs=[],evN=0,done={},gone=0,joinT=0
 const peers=()=>R?R.peers():[],peer=p=>peers().find(x=>x.peer===p),pr=p=>p&&p.presence&&typeof p.presence==='object'?p.presence:{}
-const clean=s=>typeof s==='string'?[...s].filter(c=>{const k=c.codePointAt(0);return k>31&&!(k>126&&k<160)&&!(k>0x200a&&k<0x2010)&&!(k>0x2027&&k<0x202f)&&!(k>0x205f&&k<0x2070)&&k!==0xfeff}).join('').trim().slice(0,12):''
+const clean=s=>typeof s==='string'?[...s].filter(c=>{const k=c.codePointAt(0);return k>31&&!(k>126&&k<160)&&!(k>0x200a&&k<0x2010)&&!(k>0x2027&&k<0x202f)&&!(k>0x205f&&k<0x2070)&&k!==0xfeff}).join('').trim().slice(0,24):''
 const nameOf=p=>{const q=typeof p==='string'?peer(p):p;if(!q)return'ผู้เล่น';return clean(pr(q).n)||clean((names[q.by]||'').split(' ')[0])||'ผู้เล่น'}
 const put=o=>R&&R.presence(o).catch(()=>{})
 
@@ -928,7 +928,7 @@ let got=0;const HDB={14:'body-15-voss-hd.webp?v=1',13:'body-14-senna-hd.webp?v=1
 SF.forEach(n=>sfile(n,(n,b)=>{raw[n]=b;if(AC)AC.decodeAudioData(b.slice(0)).then(b=>buf[n]=b).catch(()=>{})}).catch(()=>{}).finally(tick))
 Promise.all(L.map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=()=>{IM[k]=i;if(k[0]==='h'){IM[k+'w']=lite(i,'#fff');IM[k+'f']=lite(i,'#8fe9ff')}tick();r()};i.onerror=()=>{tick();r()};i.src=u}))).then(()=>{art=World.build();dusk();$('#ld').hidden=true;show('team');last=performance.now();requestAnimationFrame(loop)})
 // ---- ห้องเล่นกับเพื่อน ----
-Net.nick=typeof sv.nick==='string'?sv.nick.slice(0,12):'';$('#nk').value=Net.nick;$('#nk').onchange=e=>{e.target.value=Net.setNick(e.target.value);save();drawRoom()}
+Net.nick=typeof sv.nick==='string'?sv.nick.slice(0,24):'';$('#nk').value=Net.nick;$('#nk').onchange=e=>{e.target.value=Net.setNick(e.target.value);save();drawRoom()}
 $('#fr').onclick=()=>{audio();beep('go',.4);show('room')};$('#rb_').onclick=()=>{beep('tick',.4);if(Net.role)Net.leave();else show('team')}
 let note='';const say=t=>{note=t;drawRoom()}
 function slotHtml(r,i,mineP){const x=r.sl[i],you=x.p&&x.p===mineP;return`<button class="sr t${i/5|0} ${you?'me':''}" data-s="${i}" ${x.p?'disabled':''} aria-label="${x.p?'':'ย้ายมาช่องนี้ '}${HERO[x.h].name}">${fc(x.h)}<span><b class="n">${HERO[x.h].name}</b><small data-p="${i}"></small></span>${ic(HERO[x.h].role)}</button>`}
