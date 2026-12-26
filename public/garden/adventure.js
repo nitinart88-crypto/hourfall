@@ -72,7 +72,7 @@ function hurtMon(m,mul,kb=120,up=0,o={}){if(m.die)return;const c=Math.random()<c
 function kill(m){m.die=.001;m.vy=-150;if(m.boss)return winBoss(m)
  S.kills++;S.qk++;const e=Math.round(9*Math.pow(1.3,S.stage)*rnd(.9,1.1)),g=Math.round(7*Math.pow(1.35,S.stage)*rnd(.8,1.3));gain(e);log('ได้ EXP +'+e)
  for(let i=0;i<3;i++)drops.push({k:0,v:g/3,x:m.x,y:m.y-20,vx:rnd(-70,70),vy:rnd(-230,-150),t:0})
- if(Math.random()<.025*(1+GR.drop/100))GG.drop(S.stage/8);if(Math.random()<.1)GG.dust(1)
+ {for(const d of GG.loot(m.k,Math.max(1,S.stage*3+1),0,GR,S.stage/8))if(d.t!=='coin'){const n=GG.take(d);if(n)log('ได้ '+n)}}
  const r=Math.random();if(r<.05)drops.push({k:1,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0});else if(r<.13)drops.push({k:r<.1?2:3,v:1,x:m.x,y:m.y-20,vx:rnd(-50,50),vy:-240,t:0})
  burst(m.x,m.y-24,10,['#fff','#bfe9ff','#ffd3e6'],90);if(S.kills===NEED&&!boss){window.gardenWin?.('solo','stage');msg('บอสพร้อมแล้ว!','กดปุ่มท้าบอสด้านบน');snd('go',.6)}ui()}
 function gain(e){e=Math.round(e*(1+GR.exp/100));S.exp+=e;let up=0;while(S.exp>=need()){S.exp-=need();S.lv++;S.sp++;up=1}if(up){save();P.hp=mhp();P.mp=mmp();fx.push({k:'lv',t:0,l:1.3});msg('เลเวล '+S.lv,'ได้แต้มสกิล 1 · แต้มสถานะ 5');snd('finish',.45)}}
@@ -282,6 +282,7 @@ $('#db').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return
  if(b.id==='reset'){if(b.dataset.ok){S=fresh();P.hp=mhp();P.mp=mmp();P.x=260;P.y=700;P.s=0;P.rope=null;P.at=null;P.vx=P.vy=0;boss=null;mons=[];drops=[];shots=[];fill();save();ui();$('#quest').hidden=false;dlg.close()}else{b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบข้อมูลเดิม'}return}
  ui();save();panel(view)}
 dlg.addEventListener('close',()=>{paused=!run||GG.isOpen});$('#dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()}
+GG.purse={get:()=>Math.floor(S.gold),add(n){S.gold=Math.max(0,S.gold+n);save()}}
 const openGear=()=>{save();paused=true;Object.keys(key).forEach(k=>key[k]=0);GG.open(0,{snd:n=>snd(n==='finish'?'finish':'ui',.35),base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),done(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());paused=!run;ui()}})};$('#tGear').onclick=openGear
 $('#tChar').onclick=()=>panel('char');$('#tSkill').onclick=()=>panel('skill');$('#menu').onclick=()=>panel('help');$('#go').onclick=startBoss
 $('#snd').onclick=()=>{mute=!mute;$('#snd').classList.toggle('off',mute);bgm()}
@@ -310,7 +311,7 @@ function loop(n){requestAnimationFrame(loop);let dt=Math.min(.1,(n-last)/1000);l
  if(!paused){if(stop>0)stop-=dt;else{acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60}}ut+=dt;if(ut>.1){ut=0;ui()}sv+=dt;if(sv>5){sv=0;save()}}else if(!run){time+=dt;P.t+=dt;mons.forEach(m=>mob(m,dt))}
  draw()}
 window.HF={P,S:()=>S,key,update,jump,skill,attack,startBoss,setAuto,draw,ui,edges,surf,set:o=>Object.assign(S,o),get boss(){return boss},get mons(){return mons},plan:()=>plan,T:()=>T}
-window.MMO_={mode:'adv',sheet:()=>IM.k,hero:()=>0,lv:()=>S.lv,nick:()=>'Kiran',sub:()=>'พลัง '+fmt(power()),name:()=>'Kiran',base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),live:()=>run&&!dlg.open&&!GG.isOpen,snd:n=>snd(n==='finish'?'finish':'ui',.35),menu:()=>panel('help'),prog:()=>[S.exp,GG.need(S.lv)],
+window.MMO_={mode:'adv',sheet:()=>IM.k,hero:()=>0,lv:()=>S.lv,nick:()=>'Kiran',sub:()=>'พลัง '+fmt(power()),name:()=>'Kiran',base:()=>({atk:atk0(),hp:mhp0(),cr:crit0()*100,cd:180}),live:()=>run&&!dlg.open&&!GG.isOpen,snd:n=>snd(n==='finish'?'finish':'ui',.35),cards(){GG.next='card';openGear()},menu:()=>panel('help'),prog:()=>[S.exp,GG.need(S.lv)],
  apply(){const r=P.hp/mhp();GR=GG.stat(0);P.hp=Math.min(mhp(),r*mhp());ui()},skills:()=>SK.map((k,i)=>({n:k.n,k:'ASD'[i],c:'Lv.'+S.sk[i]+' · '+k.mp+' MP',d:k.d,ic:document.querySelector('#s'+(i+1)+' .ki').outerHTML})),title:()=>['ด่าน '+(S.stage+1)+' '+stg()[0],'ผจญภัยเดี่ยว'],
  mini(g,w,h){const a=w/W,b=h/(H+40);g.fillStyle='#7d6bb0';for(const q of surf)if(q.w)g.fillRect(q.x*a,sy(surf.indexOf(q),q.x+q.w/2)*b,q.w*a,5);g.fillStyle='#ff8c9e';for(const m of mons)g.fillRect(m.x*a-3,m.y*b-9,7,7);if(boss){g.fillStyle='#ff4d5e';g.fillRect(boss.x*a-7,boss.y*b-16,14,14)}g.fillStyle='#ffe27a';g.beginPath();g.arc(P.x*a,P.y*b-7,7,0,7);g.fill()}}
 new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>window.MMO?.log(/EXP/.test(n.textContent)?'x':/ได้/.test(n.textContent)?'i':'s',n.textContent)))).observe($('#log'),{childList:true})
