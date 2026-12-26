@@ -79,7 +79,7 @@ function gain(e){e=Math.round(e*(1+GR.exp/100));S.exp+=e;let up=0;while(S.exp>=n
 const foes=()=>boss&&!boss.die?[...mons,boss]:mons
 function area(x1,x2,y1,y2,n,fn){let a=foes().filter(m=>!m.die&&m.x+(m.boss?50:20)>x1&&m.x-(m.boss?50:20)<x2&&m.y>y1&&m.y-m.h<y2).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,n);a.forEach(fn);return a.length}
 const ATK=[{d:.3,h:.1,m:1,r:74,n:3},{d:.3,h:.1,m:1.15,r:80,n:3},{d:.46,h:.2,m:1.75,r:98,n:5}]
-function attack(){if(P.at||P.hurt>0||P.dead||P.rope)return;const c=P.ct>0?(P.combo+1)%3:0;P.combo=c;P.at={k:'a',c,t:0,d:ATK[c].d,done:0};if(key.l!==key.r)P.f=key.r?1:-1
+function attack(){if(P.at||P.hurt>0||P.dead||P.rope)return;const c=P.ct>0?(P.combo+1)%3:0;P.combo=c;P.at={k:'a',c,t:0,d:ATK[c].d/(1+(GR.as||0)/100),done:0};if(key.l!==key.r)P.f=key.r?1:-1
  fx.push({k:'arc',c,f:P.f,t:0,l:ATK[c].d*.95,ox:P.x,oy:P.y});if(P.s>=0)P.vx=P.f*(c===2?190:95);else if(P.vy>0)P.vy=-60;snd(c===2?'slash':'punch',.4,1+c*.08)}
 // สไลด์: พุ่งสั้น ๆ หลบดาเมจได้ช่วงต้น ยกเลิกท่าตีธรรมดาได้
 const SLIDE=1.1;function slide(){if(P.sl>0||P.dead||P.rope||P.hurt>0||(P.at&&P.at.k!=='a'))return false;if(key.l!==key.r)P.f=key.r?1:-1;P.sl=SLIDE;P.at={k:'sl',t:0,d:.24,done:1};P.inv=Math.max(P.inv,.26);if(P.s<0)P.vy=Math.min(P.vy,0);snd('go',.3,1.2);burst(P.x-P.f*10,P.y-6,8,['#fff','#bfefff'],90);return true}
@@ -89,7 +89,7 @@ function skill(i){const k=SK[i];if(P.cd[i]>0||P.dead||P.rope||P.hurt>0||(P.at&&P
  if(i===1){P.at={k:'s2',t:0,d:.3,pw,done:0,hs:new Set};P.inv=.45;P.vy=0;P.rope=null;snd('slash',.5,.85);fx.push({k:'line',x:P.x,y:P.y-30,f:P.f,t:0,l:.4})}
  if(i===2){P.at={k:'s3',t:0,d:1.05,pw,done:0};P.inv=1.2;freeze=1.9;snd('stun',.6);flash=.5;fx.push({k:'dial',x:P.x,y:P.y-34,t:0,l:1.15});foes().forEach(m=>{if(Math.hypot(m.x-P.x,m.y-P.y)<250)m.fz=m.boss?1:2})}
  return true}
-function hurtP(v,x){if(P.inv>0||P.dead)return;v=Math.max(1,Math.round(v*GG.cut(GR)*rnd(.9,1.1)));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);snd('mon',.45);shake=Math.max(shake,4)
+function hurtP(v,x){if(P.inv>0||P.dead)return;if(Math.random()*100<(GR.ev||0)){P.inv=.4;log('หลบได้!');return}v=Math.max(1,Math.round(v*GG.cut(GR)*rnd(.9,1.1)));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);snd('mon',.45);shake=Math.max(shake,4)
  if(P.hp<=0){P.hp=0;P.dead=2.4;P.f=P.x<x?1:-1;snd('defeat',.6);msg('Kiran หมดแรง',boss?'กลับไปฝึกเพิ่มแล้วลองใหม่ได้':'กำลังลุกขึ้นใหม่');}}
 function potion(i){if(P.pcd[i]>0||S.p[i]<=0||P.dead)return;const full=i?P.mp>=mmp():P.hp>=mhp();if(full)return;S.p[i]--;P.pcd[i]=3;if(i)P.mp=Math.min(mmp(),P.mp+mmp()*.5);else{const v=mhp()*.4;P.hp=Math.min(mhp(),P.hp+v);num(P.x,P.y-74,v,4)}snd('heal',.55);burst(P.x,P.y-30,12,i?['#79e2ff','#fff']:['#9dffb0','#fff'],80);ui()}
 
@@ -119,7 +119,7 @@ function player(dt){
  for(let i=0;i<3;i++)P.cd[i]=Math.max(0,P.cd[i]-dt);for(let i=0;i<2;i++)P.pcd[i]=Math.max(0,P.pcd[i]-dt)
  P.inv=Math.max(0,P.inv-dt);P.hurt=Math.max(0,P.hurt-dt);P.coy-=dt;P.ct-=dt;P.sq*=Math.pow(.0005,dt);P.t+=dt
  if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.hp=mhp();P.mp=mmp();P.inv=2;if(boss)endBoss();P.x=260;P.y=groundY(260);P.s=0;ui()}}
- else{P.mp=Math.min(mmp(),P.mp+dt*mmp()*.028);P.hp=Math.min(mhp(),P.hp+dt*mhp()*.006)}
+ else{P.mp=Math.min(mmp(),P.mp+dt*mmp()*.028*(1+(GR.spr||0)/100));P.hp=Math.min(mhp(),P.hp+dt*mhp()*.006)}
  const dir=P.dead||P.hurt>0?0:key.r-key.l,A=P.at
  if(A){A.t+=dt
   if(A.k==='a'){const q=ATK[A.c];if(!A.done&&A.t>=q.h){A.done=1;const f=P.f,n=area(f>0?P.x-18:P.x-q.r,f>0?P.x+q.r:P.x+18,P.y-72,P.y+14,q.n,m=>{hurtMon(m,q.m,A.c===2?230:110);if(A.c===2)hurtMon(m,q.m*.55,230,0,{i:1})});if(n){stop=A.c===2?.07:.035;shake=Math.max(shake,A.c===2?4:1.5)}}}
@@ -132,9 +132,9 @@ function player(dt){
  // เชือก
  if(!P.rope&&!P.at&&!P.dead&&P.hurt<=0&&(key.u||key.d)){const r=ropes.find(r=>Math.abs(r.x-P.x)<14&&(key.u?P.y>r.top+6&&P.y-30<=r.bot+30:P.s===r.a));if(r&&!(key.d&&P.s>=0&&P.s!==r.a)){P.rope=r;P.x=r.x;P.vx=P.vy=0;P.s=-1;P.jumps=0;if(key.d)P.y=r.top+12}}
  if(P.rope){const r=P.rope,v=key.d-key.u;P.y+=v*125*dt;P.ph=(P.ph||0)+Math.abs(v)*dt;if(P.y<=r.top+2){P.y=r.top;P.rope=null;land(r.a)}else if(P.y>=r.bot+4){const y=sy(r.b,P.x);P.y=y;P.rope=null;land(r.b)}return}
- if(P.s>=0){const max=busy?0:dir*172;P.vx+=(max-P.vx)*Math.min(1,dt*(busy?7:dir?13:16));if(fast)P.vx=P.f*fast
+ if(P.s>=0){const max=busy?0:dir*172*(1+(GR.mv||0)/100);P.vx+=(max-P.vx)*Math.min(1,dt*(busy?7:dir?13:16));if(fast)P.vx=P.f*fast
   P.x=clamp(P.x+P.vx*dt,14,W-14);if(!inX(P.s,P.x,-6)){P.s=-1;P.coy=.09;P.jumps=1;P.vy=0}else P.y=sy(P.s,P.x)}
- else{if(!fast){P.vx+=(dir*172-P.vx)*Math.min(1,dt*(P.hurt>0?1:6));P.vy=Math.min(520,P.vy+(P.vy<0&&!key.j&&P.jumps<2&&!auto?1500:1000)*dt)}
+ else{if(!fast){P.vx+=(dir*172*(1+(GR.mv||0)/100)-P.vx)*Math.min(1,dt*(P.hurt>0?1:6));P.vy=Math.min(520,P.vy+(P.vy<0&&!key.j&&P.jumps<2&&!auto?1500:1000)*dt)}
   if(fast)P.vx=P.f*fast;const oy=P.y,ox=P.x;P.x=clamp(P.x+P.vx*dt,14,W-14);P.y+=P.vy*dt
   if(P.vy>=0){let b=-1,by=1e9;surf.forEach((s,i)=>{if(s.ground||i===P.drop||!inX(i,P.x,-4))return;if(oy<=s.y+.5&&P.y>=s.y&&s.y<by){b=i;by=s.y}});const g=groundY(P.x);if(P.y>=g&&g<by){b=0;by=g}if(b>=0){P.y=by;land(b)}}}
  if(dir&&!P.at)P.f=dir

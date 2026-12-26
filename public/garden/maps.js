@@ -97,7 +97,7 @@ const mp={
    if(f.mob==null)continue;bank(f)
    for(const o of gh.values()){const v=theirs(o,f),p=o.p_??={},q=p[f.i];if(q&&q[0]===f.gen){if(v>q[1]){S.nums.push({x:f.x+vr(-14,14),y:f.y-40,v:HFX.fmt(v-q[1]),c:0,t:0,mine:false});f.hit=.14;f.ag=8;f.tk=o.u;f.cq=0;q[1]=v}}else p[f.i]=[f.gen,v]}
    const h=left(f);if(h<=0){Game.coKill(f,mineOf(f)>0?S.me:[...gh.values()].find(o=>theirs(o,f)>0)?.u||S.me);continue}f.hp=f.hx=Math.min(f.full,h)}
-  const m=S.me;if(m.hp<hp0-1)quiet=0;else quiet+=dt;if(!m.dead&&quiet>4&&m.hp<m.full)m.hp=Math.min(m.full,m.hp+m.full*.03*dt);hp0=m.hp;if(m.dead)m.sp=spMax();else sp(3*dt)},
+  const m=S.me;if(m.hp<hp0-1)quiet=0;else quiet+=dt;if(!m.dead&&quiet>4&&m.hp<m.full)m.hp=Math.min(m.full,m.hp+m.full*.03*dt);hp0=m.hp;if(m.dead)m.sp=spMax();else sp(3*(1+(m.g?.spr||0)/100)*dt)},
  hit(){sp(5)},
  // เจ้าภาพ: ไล่คนที่ตีหรือเข้าใกล้ อยู่บนแท่นตัวเอง · เครื่องอื่นเดินตามเจ้าภาพ
  calm(f,dt){if(f.s<0)return true;const q=surf[f.s],lo=Math.max(60,q.x+24),hi=Math.min(W-60,q.x+q.w-24)
@@ -126,7 +126,7 @@ const mp={
  tag(g,f,x,top){if(!f.elite&&Math.abs(f.x-S.me.x)>300&&!(f.hp<f.full))return;const d=f.ml-lv;g.font=(f.elite?'600 14':'11.5')+'px Mitr';g.textAlign='center';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#1b1436';const t='Lv.'+f.ml+' '+f.d.name;g.strokeText(t,x,top-5);g.fillStyle=f.elite?'#ffcf5c':d>3?'#ff8a8a':d<-7?'#b9b0d8':'#fff';g.fillText(t,x,top-5)},
  plates(g,u,cx,VW,VH,T){g.textAlign='center';g.lineJoin='round';for(const o of gh.values()){if(o.x===undefined||o.x<cx-60||o.x>cx+VW+60)continue;const y=o.y-116;if(o.say&&o.sayT>now())bubble(g,o.x,y,SAY[o.say-1],u)}if(myT>now()&&S.me)bubble(g,S.me.x,S.me.y-116,SAY[my-1],u)}}
 const bubble=(g,x,y,t,u)=>{g.font=`600 ${13*u}px Mitr`;const w=g.measureText(t).width+20*u,h=24*u;g.fillStyle='#fff';g.strokeStyle='#1b1436';g.lineWidth=2.5*u;g.beginPath();g.roundRect(x-w/2,y-h,w,h,9*u);g.fill();g.stroke();g.beginPath();g.moveTo(x-5*u,y-1);g.lineTo(x,y+7*u);g.lineTo(x+5*u,y-1);g.fill();g.fillStyle='#2a1f4e';g.fillText(t,x,y-h*.3)}
-// SP: สูงสุด 100 + INT และอุปกรณ์ · ตีโดน +5 ล้มมอนสเตอร์ +8 ฟื้นเอง 3/วิ เลเวลอัพเต็ม
+// SP: สูงสุด 100 + INT และอุปกรณ์ · ตีโดน +5 ล้มมอนสเตอร์ +8 ฟื้นเอง 3/วิ (INT เร่งให้เร็วขึ้น) เลเวลอัพเต็ม
 const spMax=()=>100+(S.me.g?.sp||0),sp=v=>{const m=S.me;m.sp=clamp((m.sp||0)+v,0,spMax())}
 function give(e){const u=GG.exp(e);if(u){lv=u;GG.close?.();const h=S.me.h,p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(h));S.me.hp=S.me.full*Math.max(p,.6);S.me.sp=spMax();Game.ban('เลเวล '+u+'!',M.some(m=>m.lo===u&&!m.soon)?'เปิดแมพใหม่แล้ว':'ได้แต้มสถานะ 5',0);Game.snd('finish',.5);VFX&&Game.burst(S.me.x,S.me.y-30,30,['#ffe27a','#fff','#c8f05a'],240);put({l:lv})}}
 

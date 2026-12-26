@@ -271,7 +271,7 @@ function shield(o,v,by){if(o.dead)return;const a=Math.min(o.full*.4-o.sh,v);if(a
 function heal(o,v,by){if(o.dead)return;if(pa(by)==='sen')v*=1.2;const q=Math.min(v,o.full-o.hp);o.hp+=q;by.heal+=q;if(q>6)num(o,q,4,0,by)}
 const weak=f=>pals(f).reduce((a,b)=>a.hp/a.full<b.hp/b.full?a:b)
 // ผู้เล่นอื่นในแมพ (pup) เล่นท่าซ้ำเพื่อให้เห็นเอฟเฟกต์เท่านั้น ดาเมจจริงมาจากเครื่องของเขาเอง
-function hurt(o,v,by,opt={}){if(o.dead||o.inv>0||o.pup||by.pup)return 0;const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
+function hurt(o,v,by,opt={}){if(o.dead||o.inv>0||o.pup||by.pup)return 0;if(o.g&&o.g.ev&&by.mob!=null&&!opt.dot&&R()*100<o.g.ev){say(o,'หลบ!','#bfefff');return 0}const c=pa(by);let crit=false;if(o.sl&&!opt.soft&&!opt.dot){o.sl=0;o.st=0}
  if(!opt.dot){if(o.br>0)v*=RULE.br*(c==='kir'?1.2:1);if(c==='vey'&&o.fz>0)v*=1.3;if(c==='rou'&&o.hp<o.full*.5)v*=1.25;if(c==='tev'&&S.time-by.born<10)v*=1.25;if(c==='sil'&&o.dots.some(d=>d.p))v*=1.25;if(by.buff>0)v*=1.3;if(c==='ore'&&opt.area)v*=1.15;v*=.9+R()*.2;if(R()<RULE.crit+(by.g?by.g.cr/100:0)){v*=1.5+(by.g?by.g.cd/100:0);crit=true}}
  if(by.g&&o.mob!=null){v*=(1+by.g.atk/100)*GG.hit(by.g,o.boss);if(by.g.ls&&!by.dead)by.hp=Math.min(by.full,by.hp+Math.min(v*by.g.ls/100,by.full*.03))}if(o.g)v*=GG.cut(o.g);if(S.mp)v*=S.mp.mod(o,by)
  if(pa(o)==='bro')v*=.88;if(o.bell)v*=.65;if(o.cn>0){o.cs+=v*.6;v*=.4}if(o.ar>0)v*=1-o.arv;if(o.dm&&by.team!==o.team)o.dm.v+=v;if(!opt.ln){const l=S.F.find(p=>p.lk&&p.lk.o===o&&!p.dead&&p!==o);if(l){hurt(l,v*.25,by,{ln:1,dot:1});v*=.75;if(o.dead)return 0}}let q=v;if(o.sh>0){const s=Math.min(o.sh,q);o.sh-=s;q-=s;if(o.sh<=0&&o.th>0){o.th=0;if(!S.quiet)burst(o.x,o.y-30,16,['#c06bff','#f0d4ff'],190)}}o.hp-=q;by.dmg+=v;o.by[by.h]=S.time
@@ -424,7 +424,7 @@ function dash(f=S.me,d=0){if(!f||S.phase!=='fight'||f.dead||f.st>0||f.fz>0||f.fo
 const MAG=f=>f.mob!=null?0:front(f)?4:3,RELOAD=f=>front(f)?.7:1,LAST=f=>front(f)?LASTM:LASTR,LASTM=2,LASTR=2
 function ammo(f,dt){const m=MAG(f);if(!m)return;f.mg??=m;f.mi=(f.mi||0)+dt;if(f.rl>0){f.rl-=dt;if(f.rl<=0){f.rl=0;f.mg=m;if(f===S.me)snd('tick',.45)}}else if(f.mg<m&&f.mi>1.5){f.mg=m;if(f===S.me)snd('tick',.3)}}
 function control(f){const I=f.ctl;f.dir=I.dir;if(f.sw>0||f.at&&!(f.at.m>2&&f.at.t>f.at.p*f.at.d))return;if(I.atk&&f.acd<=0&&!(f.rl>0)){const o=aim(f,...reach(f))||ghost(f);attack(f,o)}}
-function attack(f,o){if(f.cn>0)return;if(!(o.dead&&f.ctl))f.f=o.x<f.x?-1:1;f.at={m:2,t:0,d:front(f)?.44:.56,p:.425,i:-1,o,n:0};f.acd=f.d.as*(f.buff>0?.75:1)*(f.hst>0?.55:1);if(f.hst>0)f.at.d*=.7;const mm=MAG(f);if(mm){f.mg=(f.mg??mm)-1;f.mi=0;if(f.mg<=0){f.mg=0;f.at.last=1;f.rl=f.rm=f.at.d+RELOAD(f)*(f.hst>0?.55:1);if(f===S.me)snd('heavy',.3)}}if(f.s>=0&&front(f))f.vx=f.f*60;snd(f.d.snd,f===S.me?.32:.12,f)}
+function attack(f,o){if(f.cn>0)return;if(!(o.dead&&f.ctl))f.f=o.x<f.x?-1:1;f.at={m:2,t:0,d:front(f)?.44:.56,p:.425,i:-1,o,n:0};const aq=f.g?1/(1+(f.g.as||0)/100):1;f.acd=f.d.as*(f.buff>0?.75:1)*(f.hst>0?.55:1)*aq;f.at.d*=aq;if(f.hst>0)f.at.d*=.7;const mm=MAG(f);if(mm){f.mg=(f.mg??mm)-1;f.mi=0;if(f.mg<=0){f.mg=0;f.at.last=1;f.rl=f.rm=f.at.d+RELOAD(f)*(f.hst>0?.55:1)*aq;if(f===S.me)snd('heavy',.3)}}if(f.s>=0&&front(f))f.vx=f.f*60;snd(f.d.snd,f===S.me?.32:.12,f)}
 
 // ---- AI ----
 function jump(f){if(f.s>=0){const sp=onPad(f);f.s=-1;f.vy=sp?-745:-430;f.jumps=1;if(sp){ring(f.x,f.y,40,'#ffd05c',.4,1);snd('go',f===S.me?.4:.1)}}else if(f.jumps<2){f.jumps=2;f.vy=-395;ring(f.x,f.y,26,'#fff6c9',.3,1)}}
@@ -491,7 +491,7 @@ function step(dt){if(S.phase==='count'){S.cnt-=dt;const c=Math.ceil(S.cnt-.4);if
   if(!f.pup)phys(f,dt,cc,mine)}
  if(S.time>=L){S.time=L;S.phase='end';if(!S.quiet)S.hook.end?.()}}
 // เดิน ตก และลงพื้น (เครื่องเพื่อนใช้ตัวเดียวกันเพื่อขยับตัวเองทันที)
-function phys(f,dt,cc,mine){const ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(f.cn>0||f.rt>0?0:1),mv=cc?0:f.at?(mine?f.dir*sp*.55:0):f.dir*sp
+function phys(f,dt,cc,mine){const ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(1+(f.g?.mv||0)/100)*(f.cn>0||f.rt>0?0:1),mv=cc?0:f.at?(mine?f.dir*sp*.55:0):f.dir*sp
   if(f.s>=0){if(f.fo)f.vx=f.fo.vx;else f.vx+=(mv-f.vx)*Math.min(1,dt*(mine?14:10))
    if(!f.at&&!cc&&!mine&&!f.fo)for(const p of S.F)if(p!==f&&!p.dead&&p.s===f.s&&Math.abs(p.x-f.x)<(p.team===f.team?34:22))f.vx+=(Math.sign(f.x-p.x)||(f.h>p.h?1:-1))*(p.team===f.team?170:70)*dt*4
    const s=surf[f.s];f.x=clamp(f.x+f.vx*dt,16,W-16);if(!inX(f.s,f.x,-4)){if(f.plan||mine||f.fo){f.s=-1;f.jumps=1;f.vy=0;f.plan=mine?null:f.plan}else{f.x=clamp(f.x,s.x,s.x+s.w);f.vx=0}}if(f.s>=0){f.y=sy(f.s,f.x);f.ls=f.s}}
