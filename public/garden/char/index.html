@@ -103,8 +103,18 @@ const TX=OLD?['ยินดีต้อนรับกลับมา ตอน�
 function inOpen(){ti=0;tc=0;if(OLD){$('#t1').textContent='สวนกาลเวลา';$('#t2').textContent='ยินดีต้อนรับกลับ'}else if(!EMB)$('#t1').textContent='ก่อนเข้าสวน';$('#dn').textContent='ต่อไป'}
 $('#dn').onclick=()=>{if(tc<TX[ti].length){tc=1e3;return}if(ti===2)return show('mk');ti++;tc=0;if(ti===2)$('#dn').textContent='สร้างตัวละคร'}
 function inDraw(dt){tc+=dt*42;const s=TX[ti].slice(0,tc|0);if($('#ds').textContent!==s)$('#ds').textContent=s;const[g,w,h]=fit($('#in canvas')),u=U(),i=im('map');if(ok(i)){const z=u*1.12,x=w/2-985*z,y=h*.68-400*z;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(i,x,y,3000*z,790*z)}
- const px=w/2-50*u,py=h*.68,r=62*u;g.save();g.translate(px,py-r*1.5);const q=g.createRadialGradient(0,0,r*.2,0,0,r*1.7);q.addColorStop(0,'rgba(255,240,180,.95)');q.addColorStop(.5,'rgba(60,120,255,.8)');q.addColorStop(1,'rgba(120,200,255,0)');g.fillStyle=q;g.beginPath();g.ellipse(0,0,r*1.25,r*1.75,0,0,TAU);g.fill();g.strokeStyle='#8a4b00';g.lineWidth=3*u;for(let k=0;k<12;k++){const a=k/12*TAU+T*.15;g.beginPath();g.moveTo(Math.cos(a)*r*.86,Math.sin(a)*r*1.18);g.lineTo(Math.cos(a)*r*1.0,Math.sin(a)*r*1.36);g.stroke()}g.lineCap='round';g.lineWidth=4*u;g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(T*.9)*r*.75,-Math.cos(T*.9)*r*1.0);g.moveTo(0,0);g.lineTo(Math.sin(T*.12)*r*.45,-Math.cos(T*.12)*r*.6);g.stroke();g.restore()
- const c=im('guide');if(ok(c)){const k=138*u/336;g.drawImage(c,px+110*u,py-138*u+Math.sin(T*2)*1.5*u,208*k,138*u)}}
+ // ประตูเมืองติดนาฬิกาเฟืองทอง: แสงวนในช่องประตู เข็มเดินจริง
+ const px=w/2-52*u,py=h*.68+4*u,G=im('gate'),K=im("gclk"),z=.67*u;if(ok(G)&&ok(K)){const X=px-185*z,Y=py-394*z,dx=X+183.5*z,dy=Y+235*z,dw=105*z,dh=116*z;g.save();
+  let q=g.createRadialGradient(dx,dy,10*z,dx,dy,250*z);q.addColorStop(0,'rgba(150,235,255,.5)');q.addColorStop(1,'rgba(150,235,255,0)');g.fillStyle=q;g.fillRect(dx-250*z,dy-250*z,500*z,500*z)
+  g.save();g.beginPath();g.rect(dx-dw/2-1,dy-dh/2-1,dw+2,dh+2);g.clip();q=g.createRadialGradient(dx,dy,2,dx,dy,86*z);q.addColorStop(0,'#fffef0');q.addColorStop(.22,'#b8f6ff');q.addColorStop(.55,'#2f9be8');q.addColorStop(1,'#152a86');g.fillStyle=q;g.fillRect(dx-dw,dy-dh,dw*2,dh*2)
+  g.lineCap='round';for(let k=0;k<5;k++){const a=T*(1.7-k*.2)+k*1.9,R=(11+k*11)*z;g.strokeStyle=k%2?'rgba(255,255,255,.85)':'rgba(140,240,255,.9)';g.lineWidth=(4.4-k*.5)*z;g.beginPath();g.ellipse(dx,dy,R,R*1.12,0,a,a+2.1);g.stroke()}
+  for(let k=0;k<12;k++){const v=(T*.45+k*.083)%1,a=k*2.4+v*4,R=(1-v)*74*z,s=Math.max(1,Math.round((1+2.4*(1-v))*z));g.globalAlpha=Math.min(1,v*4)*(1-v*.5);g.fillStyle=k%3?'#fff':'#ffe27a';g.fillRect(Math.round(dx+Math.cos(a)*R),Math.round(dy+Math.sin(a)*R),s,s)}g.restore()
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(G,X,Y,370*z,395*z)
+  // แสงทอดลงบันได
+  g.globalCompositeOperation='lighter';q=g.createLinearGradient(0,Y+293*z,0,Y+394*z);q.addColorStop(0,'rgba(120,225,255,.5)');q.addColorStop(1,'rgba(120,225,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(dx-dw*.5,Y+294*z);g.lineTo(dx+dw*.5,Y+294*z);g.lineTo(dx+dw*.82,Y+394*z);g.lineTo(dx-dw*.82,Y+394*z);g.fill();g.globalCompositeOperation='source-over'
+  const cx=dx+1.5*z,cy=Y+52*z,D=132*z;q=g.createRadialGradient(cx,cy,D*.3,cx,cy,D*.95);q.addColorStop(0,'rgba(255,232,150,.75)');q.addColorStop(1,'rgba(255,232,150,0)');g.fillStyle=q;g.fillRect(cx-D,cy-D,D*2,D*2);g.drawImage(K,cx-D/2,cy-D/2,D,D)
+  const hand=(a,L,W)=>{g.save();g.translate(cx,cy);g.rotate(a);for(const[e,c]of[[1.6*z,'#2b1810'],[0,'#7a3b16']]){g.fillStyle=c;g.beginPath();g.moveTo(-W-e,7*z+e);g.lineTo(-W-e,-L*.62);g.lineTo(0,-L-e*2);g.lineTo(W+e,-L*.62);g.lineTo(W+e,7*z+e);g.closePath();g.fill()}g.restore()},M_=T*.5+1;hand(M_/12-.9,25*z,2.6*z);hand(M_,37*z,1.9*z);for(const[R,c]of[[6,'#2b1810'],[4.6,'#e2a637'],[2,'#fff0b0']]){g.fillStyle=c;g.beginPath();g.arc(cx,cy,R*z,0,TAU);g.fill()}g.restore()}
+ const c=im('guide');if(ok(c)){const k=138*u/336;g.drawImage(c,px+138*u,py-138*u+Math.sin(T*2)*1.5*u,208*k,138*u)}}
 // ---- สร้าง ----
 let sel=0,cat=-1,mot=0,tm=0
 const FB=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]) // ฮีโร่ที่มีภาพเต็มตัวแล้ว
@@ -146,6 +156,6 @@ $('#dl').onclick=()=>{const i=D.on,q=D.c[i];dlg('ลบ '+q.n,`เลเวล $
 function seDraw(){const[g,w,h]=fit($('#se canvas')),u=U();pet(g,w,h,u,20);for(let i=0;i<MAX;i++){const[x,y]=POS(i),q=D.c[i];const on=q&&i===D.on;isl(g,on?'i_s':q?'i_n':'i_e',x,y,206*u);if(!q)continue;if(on){const b=g.createLinearGradient(0,y-190*u,0,y+8*u);b.addColorStop(0,'rgba(255,215,110,0)');b.addColorStop(1,'rgba(255,215,110,.6)');g.fillStyle=b;g.fillRect(x-62*u,y-190*u,124*u,196*u);const r=g.createRadialGradient(x,y-60*u,6*u,x,y-60*u,104*u);r.addColorStop(0,`rgba(255,250,215,.95)`);r.addColorStop(.45,`rgba(${H[q.h][7]},.5)`);r.addColorStop(1,`rgba(${H[q.h][7]},0)`);g.fillStyle=r;g.fillRect(x-110*u,y-170*u,220*u,220*u)}spr(g,q.h,on?mf(1,T):mf(0,T+i*.37),x-4*u,y+5*u,.54*u)}}
 // ---- วนเฟรม ----
 let DT=0;function loop(n){requestAnimationFrame(loop);DT=Math.min(.033,(n-(last||n))/1000);last=n;T+=DT;if(scr==='in')inDraw(DT);else if(scr==='mk')mkDraw(DT);else if(scr==='se')seDraw()}
-['sky','map','guide','i_n','i_s','i_e','ped','bgc','bgs'].forEach(im);[...FB].forEach(i=>setTimeout(()=>im('f'+i),400+i*150));H.forEach((_,i)=>setTimeout(()=>im('s'+i),i<3?0:900+i*160))
+['sky','map','guide','gate','gclk','i_n','i_s','i_e','ped','bgc','bgs'].forEach(im);[...FB].forEach(i=>setTimeout(()=>im('f'+i),400+i*150));H.forEach((_,i)=>setTimeout(()=>im('s'+i),i<3?0:900+i*160))
 show(D.c.length?'se':'in',1);if(QS.has('new'))show('mk',1);requestAnimationFrame(loop)
 </script></body></html>
