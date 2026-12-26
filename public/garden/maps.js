@@ -113,7 +113,7 @@ const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidd
 // หน้าแผนที่โลก/แผนที่ย่อยอยู่ใน wmap/index.html เปิดเป็นชั้นทับจอ ตัวละครยังอยู่ในแมพเดิมและยังเชื่อมต่ออยู่
 let wf=null,wOn=false;const ex=()=>{sweep();if(HFX.embed)parent.postMessage('garden:exit',location.origin);else location.href='/'}
 function wstate(){return{lv:GG.level(),here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
-function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=1';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
+function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=2';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
  wf.hidden=false;wOn=true;if(open){HFX.clear();S.phase='pause'}wf.contentWindow?.WM?.open(wstate());wf.focus()}
 function wshut(){if(!wf||!wOn)return;wf.hidden=true;wOn=false;if(open)S.phase='fight';window.focus()}
 window.WMAP={state:wstate,go(i){if(!can(i))return;if(open&&cur===i){wshut();return}wshut();HFX.audio();go(i)},close(){if(open)wshut();else ex()},exit:ex,
