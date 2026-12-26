@@ -1,0 +1,62 @@
+/* กรอบ UI ชุดกรมท่าขอบทอง ใช้กับสวนกาลเวลาทุกโหมด (โหลดต่อท้ายจาก mmo.js) · --fq หน่วยเดียวกับ --mq */
+:root{--navy:#050b2b;--navy2:#0b1746;--gd:#c98a1e;--gl:#ffe08a}
+/* แผนที่ย่อ · ภารกิจ */
+#mh.mpx{border-image:url(frame/pan.webp?v=2) 78 62 60 62 fill/calc(38*var(--mq)) calc(29*var(--mq)) calc(28*var(--mq));image-rendering:auto}
+#mt.mpx{border-image:url(frame/box.webp?v=1) 60 62 60 62 fill/calc(24*var(--mq)) calc(25*var(--mq));image-rendering:auto;padding:calc(3*var(--mq)) calc(8*var(--mq)) calc(1*var(--mq))}
+#mh .t{top:calc(-9*var(--mq));left:calc(20*var(--mq));right:calc(20*var(--mq));text-align:center;line-height:1.15;text-shadow:0 1px 2px #000,0 0 4px #000}#mh .t b{font-size:calc(15*var(--mq));line-height:calc(30*var(--mq))}#mh .t span{display:block;font-size:calc(11.5*var(--mq));line-height:calc(15*var(--mq))}#mh canvas{background:none;top:calc(30*var(--mq))}
+#mt h3{text-align:center}#mt .br{background:#02051a;border-color:var(--gd)}#mt .pt_{border-color:#24356f}
+html.mmo.dt #hud #mm.bx{background:none;left:calc(17*var(--mq));top:calc(52*var(--mq))}html.mmo.dt.lo #hud #mm.bx{top:calc(134*var(--mq))}
+/* แถบล่าง */
+html.mmo.dt #mb{background:none;box-shadow:none;border:0;height:calc(84*var(--mq))}
+html.mmo.dt #mb::before{content:"";position:absolute;inset:0 0 calc(7*var(--mq));border:solid #0000;border-width:calc(26*var(--mq)) calc(37*var(--mq));border-image:url(frame/dock.webp?v=1) 62 88 fill stretch;z-index:-1}
+#mb .xp{background:#02051a;border-top-color:var(--gd)}
+html.mmo.dt #mb .lv{left:calc(34*var(--mq));width:calc(60*var(--mq));background:var(--navy);border:calc(3*var(--mq)) solid #0000;border-image:url(frame/slot.webp?v=2) 14/calc(6*var(--mq))}
+html.mmo.dt #mb .nm{left:calc(102*var(--mq));width:calc(80*var(--mq))}
+html.mmo.dt #mb .mn_{right:calc(30*var(--mq));gap:calc(3*var(--mq))}
+#mb .mn_ button{background:linear-gradient(#16296c,#0a1440);border:calc(3*var(--mq)) solid #0000;border-image:url(frame/slot.webp?v=2) 14/calc(6*var(--mq));box-shadow:none;background-clip:padding-box}#mb .mn_ button:hover,#mb .mn_ .on{background:linear-gradient(#3a6bff,#1430a8);background-clip:padding-box}
+html.mmo.tc #mb .mn_ button{background-clip:border-box}
+/* ช่องสกิล */
+html.mmo.dt #hud .ab,html.mmo.dt.adv #act button,html.mmo.dt.adv #pots button{border-color:#0000!important;border-image:url(frame/slot.webp?v=2) 14/calc(7*var(--mq))!important;outline:0;background:var(--navy)!important}
+html.mmo.dt #hud .ab.re{filter:brightness(1.35)}
+html.mmo.dt #hud .ab kbd,html.mmo.dt.adv #act kbd,html.mmo.dt.adv #pots kbd{background:#050b2be6}
+/* หลอด HP SP */
+html.mmo.dt #hud #hp u,html.mmo.dt #hud #msp,html.mmo.dt.adv #plate .bar{outline:0;background:#02051a!important;border:0!important;overflow:visible!important;box-shadow:none;border-radius:calc(7*var(--mq))!important}
+html.mmo.dt #hud #hp u::after,html.mmo.dt #hud #msp::after,html.mmo.dt.adv #plate .bar::after{content:"";position:absolute;inset:0;border:solid #0000;border-width:calc(8*var(--mq)) calc(10*var(--mq));border-image:url(frame/bar.webp?v=3) 20 26 stretch;pointer-events:none}
+html.mmo.dt #hud #hp u i,html.mmo.dt #hud #msp i,html.mmo.dt.adv #plate .bar i{clip-path:inset(calc(3*var(--mq)) calc(3*var(--mq)) calc(3*var(--mq)) calc(3*var(--mq)) round calc(4*var(--mq)))}
+html.mmo.dt #hud #hp u span,html.mmo.dt #hud #msp span{line-height:calc(22*var(--mq));z-index:1}
+/* แชต */
+#mc .tb button{background:#071040e0;border-color:#5f4413;color:#c9d3f5}#mc .tb .on{background:linear-gradient(#2a50d0,#12277c);border-color:#e8a92e;color:#fff0b8}#mc .lg{background:#040922c4;border-color:var(--gd);scrollbar-color:var(--gd) #0000}#mc .sy{background:#071040f0;border-color:var(--gd)}#mc .sy button{background:#1a2f80;border:1px solid var(--gd)}#mc .sy button:hover{background:#2f57e0}
+/* หน้าต่าง */
+.mw.mpx{border-width:calc(16*var(--mq)) calc(14*var(--mq)) calc(20*var(--mq));border-image:url(frame/win.webp?v=1) 78 160 60 160 fill/calc(39*var(--mq)) calc(80*var(--mq)) calc(30*var(--mq));image-rendering:auto}
+.mw header{background:none;border:0;height:calc(28*var(--mq));margin:calc(-10*var(--mq)) 0 calc(10*var(--mq));font-size:calc(16*var(--mq));color:var(--gl);text-shadow:0 1px 2px #000,0 0 5px #000}
+.mw header button{right:calc(-7*var(--mq));top:calc(8*var(--mq));width:calc(27*var(--mq));height:calc(27*var(--mq));border:0;background:url(frame/close.webp?v=1) center/100% 100%;font-size:calc(17*var(--mq));font-weight:600;text-shadow:0 1px 2px #400}.mw header button:hover{filter:brightness(1.3)}
+.mw .sl{background:#0a1338;border-color:var(--g,#2c3f80)}.mw .f span,.mw .v span,.mw .m4 span{background:#1c3180}.mw .f b,.mw .v b,.mw .ft,.mw .m4>*{background-color:#020618}.mw .m4 span{background:#1c3180}.mw .m4 .mm{background:#249c90}.mw .m4 button{background:#ffb52e}.mw .m4 button:disabled,.mw .ac button:disabled{background:#1a2142;color:#7f8ab5;border-color:#4a3b22}
+.mw .tb_ button,#mw-wing .wt button,#mw-wing .wg_ button{background:#0d1a50;border-color:#5f4413}.mw .tb_ .on,#mw-wing .wt .on{background:linear-gradient(#3563f0,#1733a0);border-color:#ffcf5c;color:#fff3c8}#mw-wing .wg_ .on{background:#1c3aa8;border-color:#ffcf5c}#mw-wing .wg_ button:hover{border-color:#e8a92e}
+.mw .ac button{border-color:var(--gd)}.mw .ac .p{background:linear-gradient(#3b68f2,#1a35a4)}.mw .kk{border-color:#24356f}.mw .bg_{scrollbar-color:var(--gd) #0a1338}
+#mtip{background:#040922f5}#mtip .o,#mtip .tbl>span{border-color:#24356f}#mtip .vd{background-color:#142258}#mtip .vd.g{background:#14532f}#mtip .vd.b{background:#6a1c33}#mtip .ggi{background-color:#0d1a50;outline-color:#2c3f80}
+/* ปุ่มคุย · กล่องปาร์ตี้ และแชนแนล */
+#hud #mg{border:0;border-radius:0!important;background:none;padding:0 calc(56*var(--u));border-image:url(frame/btnhs.webp?v=1) 48 50 48 50 fill/calc(38*var(--u)) calc(40*var(--u));text-shadow:0 2px 3px #020a40,0 0 6px #020a40}#hud #mg.no{border-image-source:url(frame/btnps.webp?v=1)}
+#hud #mz{border-radius:0!important;background:none;border:calc(22*var(--u)) solid #0000;padding:calc(6*var(--u));border-image:url(frame/box.webp?v=1) 60 62 fill/calc(44*var(--u)) calc(46*var(--u));max-height:calc(540*var(--u));scrollbar-color:var(--gd) #0000}#hud #mz button,#hud #mz input{background-color:#13246a;border-color:var(--gd);border-radius:calc(8*var(--u))}#hud #mz button:hover{background-color:#2447c8}
+/* จอสัมผัส */
+html.mmo.tc #hud #hp{border-radius:0;border:0;background:none;box-shadow:none;border-image:url(frame/dock.webp?v=1) 62 88 fill/calc(44*var(--u)) calc(62*var(--u))}
+html.mmo.tc #hud #mi,html.mmo.tc #hud #mm,html.mmo.tc #hud #mq{border-radius:0;border-color:#0000;background:none;border-image:url(frame/box.webp?v=1) 60 62 fill/calc(36*var(--u)) calc(38*var(--u))}html.mmo.tc #hud #mq i{display:none}
+/* หน้าแผนที่โลก */
+#wm .wg,#wm .wd{border-radius:0;border:0;background:none;border-image:url(frame/box.webp?v=1) 60 62 fill/calc(50*var(--m)) calc(52*var(--m))}#wm .wd{padding:calc(14*var(--m))}#wm .wd .wp{border-bottom:calc(3*var(--m)) solid var(--gd);height:calc(186*var(--m))}
+#wm .go{border-radius:0;background:url(frame/btnh.webp?v=1) center/100% 100%;color:#fff;text-shadow:0 2px 3px #020a40,0 0 6px #020a40;margin:0 calc(4*var(--m)) calc(4*var(--m));height:calc(92*var(--m));padding:0 calc(30*var(--m));font-size:calc(33*var(--m))}#wm .go:hover{filter:brightness(1.15)}#wm .go:disabled{background:url(frame/btnp.webp?v=1) center/100% 100%;color:#c0b6cc;font-size:calc(28*var(--m))}
+#wm .wl input,#wm .wo,#wm .wl b,#wm .wn.wc{border-radius:calc(8*var(--m))!important;border-color:var(--gd)!important;background:#071040e8}#wm .wn.wc{background:#0f5a50}#wm .wn.wc.on{background:#1f8a72;border-color:#fff0b8!important}
+#wm .wh .wb{background:#071040e8;border-color:var(--gd);border-radius:calc(8*var(--m))}
+/* เมนูและห้องของร่วมทีมกับ PvP */
+.pan{border-image:url(frame/box.webp?v=1) 60 62 fill/calc(62*var(--u)) calc(64*var(--u))}
+.bx{background:#050b2bf0;border-color:var(--gd)}
+.bt,.bt.s,.bt:disabled{background-image:none;padding-bottom:0;border-image:url(frame/btnhs.webp?v=1) 48 50 fill/calc(40*var(--u)) calc(42*var(--u))}.bt.s{border-image-source:url(frame/btns.webp?v=1)}.bt:disabled,.bt.s:disabled{border-image-source:url(frame/btnps.webp?v=1);color:#c0b6cc}
+/* ผจญภัยเดี่ยว */
+html.adv dialog,html.adv #quest{background:none!important;border-image:url(frame/box.webp?v=1) 60 62 fill/30px 31px}html.adv #quest{border-image-width:18px 19px}
+html.adv #go,html.adv #tabs button,html.adv .buy{background:none!important;border-image:url(frame/btns.webp?v=1) 48 50 fill/19px 20px;padding-top:6px;padding-bottom:6px}html.adv #go.ready,html.adv #auto.on,html.adv .buy{border-image-source:url(frame/btnhs.webp?v=1)}html.adv .buy:disabled{border-image-source:url(frame/btnps.webp?v=1)}html.adv .buy{text-shadow:0 1px 2px #020a40}
+html.mmo.dt.adv #plate .bar{overflow:hidden!important}
+/* หน้าเลือกทีม PvP: ฉากหลังวาดกรอบไว้แล้ว */
+#team .bt,#team .bt.s,#team .bt:disabled,#team .pan{border-image:none}
+/* วิธีเล่น */
+#how>div{border:0!important;border-radius:0!important;background:none!important;padding:26px 30px!important;border-image:url(frame/box.webp?v=1) 60 62 fill/34px 35px!important}#how li{background:#14256a!important;border-radius:4px!important}
+#how button{border-radius:0!important;color:#fff!important;min-width:210px!important;min-height:54px!important;background:none!important;border-image:url(frame/btnhs.webp?v=1) 48 50 fill/20px 21px!important;text-shadow:0 1px 3px #020a40}
+html.adv #dx{border:0!important;box-shadow:none!important;background:url(frame/close.webp?v=1) center/100% 100%!important;width:38px;height:38px;color:#fff;margin:-4px -4px 0 0}
+#nk{background:#0d1a50;border-color:var(--gd)}#inv{background:#101f5c!important}
