@@ -2,7 +2,7 @@
 // ตัวที่กำลังเล่นใช้คีย์เซฟเดิมของสวน (LIVE) ตัวอื่นพับเก็บไว้ใน st ของตัวเอง · สลับตัว = เก็บของตัวเดิม แล้วเอาของตัวใหม่ออกมาวางที่คีย์เดิม
 // ผู้เล่นเดิม: เซฟที่มีอยู่กลายเป็นของตัวละครตัวแรกโดยไม่ย้ายหรือแปลงอะไร
 window.GChar = (() => {
-  const KEY = 'hf-garden-chars', S = 'hourfall-platform-v1', G = 'hf-garden-gear', M = 'hf-garden-map', V = 'hourfall-pvp-v1', LIVE = [S, G, M], MAX = 6, HEROES = 15
+  const KEY = 'hf-garden-chars', S = 'hourfall-platform-v1', G = 'hf-garden-gear', M = 'hf-garden-map', V = 'hourfall-pvp-v1', K = 'hf-garden-skill', LIVE = [S, G, M, K], MAX = 6, HEROES = 15
   const raw = k => { try { return localStorage.getItem(k) } catch { return null } }, json = k => { try { return JSON.parse(raw(k)) } catch { return null } }
   const put = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
   const obj = s => { try { const o = typeof s === 'string' ? JSON.parse(s) : s; return o && typeof o === 'object' ? o : null } catch { return null } }
@@ -21,7 +21,7 @@ window.GChar = (() => {
   function swap(d, i) { // d.c[d.on] = ตัวที่ของอยู่ในคีย์จริง
     if (i !== d.on) {
       const [gold, gem] = money(), out = d.c[d.on], into = d.c[i]; if (out) out.st = LIVE.map(raw)
-      const st = into.st || [null, null, null], s = { ...fresh(), ...obj(st[0]), gold, gem }; delete into.st; d.on = i; put(KEY, d); put(G, st[1]); put(M, st[2]); put(S, s)
+      const st = into.st || [null, null, null], s = { ...fresh(), ...obj(st[0]), gold, gem }; delete into.st; d.on = i; put(KEY, d); put(G, st[1]); put(M, st[2]); put(K, st[3]); put(S, s)
     } else put(KEY, d)
     mark(d.c[i])
   }
@@ -42,7 +42,7 @@ window.GChar = (() => {
     remove(i) {
       const d = data(); if (!d.c[i]) return false
       return atomic(() => {
-        if (d.c.length === 1) { const [gold, gem] = money(); d.c = []; d.on = 0; put(KEY, d); put(G, null); put(M, null); put(S, { ...fresh(), gold, gem }); put('hf-garden-wiped', '1'); return }
+        if (d.c.length === 1) { const [gold, gem] = money(); d.c = []; d.on = 0; put(KEY, d); put(G, null); put(M, null); put(K, null); put(S, { ...fresh(), gold, gem }); put('hf-garden-wiped', '1'); return }
         if (i === d.on) swap(d, i ? 0 : 1); d.c.splice(i, 1); if (d.on > i) d.on--; put(KEY, d)
       })
     },
