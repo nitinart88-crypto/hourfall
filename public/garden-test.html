@@ -1,0 +1,15 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>HOURFALL · ลองทางเข้าสวน</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- หน้าสำหรับลิงก์ทดลอง garden-char เท่านั้น · ลบไฟล์นี้ก่อนขึ้นเกมจริง · ไม่ทำงานบนที่อยู่เกมจริง -->
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#0a1330 url(garden/char/a/bgs.webp) 0 50%/cover;color:#f2f5ff;font:17px/1.55 "Noto Sans Thai",Tahoma,sans-serif}main{width:min(600px,100%);padding:22px 24px;border:2px solid #d2ab66;border-radius:16px;background:#0b1740f2}h1{margin:0;font-size:25px;line-height:1.35;color:#ffe3a1}p{margin:4px 0 14px}button{display:block;width:100%;margin-top:10px;padding:11px 16px;border-radius:11px;border:1px solid #8fa3dd;background:#1c2d63;color:#fff;font:inherit;text-align:left;cursor:pointer}button b{display:block;font-size:19px;color:#ffe3a1}button:hover{background:#2a4190}:focus-visible{outline:3px solid #fff;outline-offset:2px}</style></head>
+<body><main><h1>ลองทางเข้าสวนกาลเวลา</h1><p>เลือกว่าจะลองเป็นใคร เซฟในลิงก์ทดลองนี้จะเริ่มใหม่ทุกครั้งที่กด เซฟในเกมจริงไม่เกี่ยวกัน</p>
+<button data-k="new"><b>เพิ่งผ่านบทที่ 1</b>คนนำทางพาเข้าประตู สร้างตัวละคร แล้วฝึกที่เลเวล 120</button><button data-k="old"><b>ผู้เล่นเดิม เลเวล 23</b>เคยเล่นสวนแล้ว ตั้งชื่อครั้งเดียวแล้วเล่นต่อ</button><button data-k="six"><b>มีตัวละครครบ 6 ตัว</b>ดูหน้าเลือกตัวละครและการสลับตัว</button><button data-k="lock"><b>ยังไม่ผ่านบทที่ 1</b>ดูตอนที่สวนยังล็อกอยู่</button></main>
+<script>
+if(/^late-grass/.test(location.hostname)){document.body.textContent='หน้านี้ใช้ได้เฉพาะลิงก์ทดลอง'}else document.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,L=localStorage,put=(n,v)=>L.setItem(n,typeof v==='string'?v:JSON.stringify(v))
+for(const n of Object.keys(L))if(/^(hf-|hourfall-|chronos-)/.test(n))L.removeItem(n)
+const T={};for(const i of 'fight result skill map team level gear spear pure element bridge summon star tri end city tower raid plus gem v-gem'.split(' '))T[i]=1
+put('hf-epoch','2026-12-18-chapter1');put('hf-expedition-1',{clear:[k==='lock'?12:30,0,0,0,0],starter:true,prog:1,tickets:[10,0,0],owned:[0,1,7],team:[0,1,7],form:0,slots:[0,1,7],bridge:[0],focus:0,sm:true,tut:T})
+const S=(lv,gold)=>({lv,exp:0,gold,gem:3,stage:0,kills:0,up:[0,0,0],sk:[1,1,1],sp:0,p:[10,10],q:0,qk:0,won:0})
+if(k==='old'){put('hourfall-platform-v1',S(23,1850));put('hf-garden-map',{m:1,h:4,q:3,e:5,ch:0});put('hourfall-pvp-v1',{team:[4,3,2,0,12],me:4,nick:'WindRider'})}
+if(k==='six'){const C=[[0,'เงาเที่ยงคืน',27],[1,'Bellina',18],[2,'พับลม',30],[3,'ด้ายแดง',9],[4,'WindRider',12],[5,'กระจกใส',1]];put('hourfall-platform-v1',S(27,1850));put('hf-garden-map',{m:0,h:0});put('hf-garden-chars',{v:1,on:0,tu:1,c:C.map(([h,n,l],i)=>i?{h,n,st:[JSON.stringify(S(l,0)),null,JSON.stringify({m:0,h})]}:{h,n})});put('hourfall-pvp-v1',{team:[0,3,2,4,12],me:0,nick:C[0][1]})}
+location.href='./'})
+</script></body></html>
