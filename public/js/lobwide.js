@@ -19,7 +19,7 @@
     +'<div class=lobBotBg></div>')
   function lay(el){const lab=el.getAttribute('aria-label'),r=LAY.get(lab)
     if(r&&!el.dataset.lay){el.dataset.lay=1;const [,icon,text,[x,y,w,h],kind]=r;el.style.cssText=at(x,y,w,h);el.classList.add('lobIc');kind.split(' ').forEach(c=>el.classList.add(c))
-      el.insertAdjacentHTML('beforeend','<img class=lobImg src="'+ic(icon)+'" alt="">'+(text?'<span class=lobLbl>'+text+'</span>':'')+(kind!=='top'?'<img class=lobDiv src="'+ic('divider')+'" alt="">':''))}
+      el.insertAdjacentHTML('beforeend','<img class=lobImg src="'+ic(icon)+'" alt="">'+(text?'<span class=lobLbl translate=no>'+text+'</span>':'')+(kind!=='top'?'<img class=lobDiv src="'+ic('divider')+'" alt="">':''))}
     const q=RES.find(z=>(lab&&z[2]===lab)||z[3]===el.id)
     if(q&&!el.dataset.lay){el.dataset.lay=1;const x=q[1];el.style.cssText=q[2]===lab?at(x,RY,RW,RH):at(x+56,RY,RW-104,RH);el.classList.add('lobResN')}
     if(el.classList.contains('lobArr')&&!el.dataset.lay){el.dataset.lay=1;const nx=el.getAttribute('aria-label').includes('ถัด');el.style.cssText=at(nx?1640:1186,142,32,58);el.innerHTML='<img class=lobImg src="'+ic(nx?'next':'prev')+'" alt="">'}}

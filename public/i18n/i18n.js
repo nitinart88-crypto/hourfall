@@ -14,7 +14,7 @@ window.I18N = (() => {
   // ฟอนต์: เติมอักษรเกาหลี/จีนเข้าในชื่อฟอนต์เดิม จึงไม่ต้องแก้หน้าไหน
   const RNG = 'U+1100-11FF,U+2018-201D,U+2026,U+3000-30FF,U+3130-318F,U+3400-9FFF,U+AC00-D7AF,U+FF00-FFEF', W = (me.dataset.w || '500,600').split(',')
   const face = (f, w) => `@font-face{font-family:"${f}";font-weight:${w};font-display:swap;src:url(${BASE}${lang}-${w < 600 ? 500 : 700}.woff2?v=${V});unicode-range:${RNG}}`
-  css.textContent += W.map(w => face('Mitr', w)).join('') + [400, 500, 600, 700].map(w => face('Noto Sans Thai', w)).join('') + [600, 700].map(w => face('Kanit', w)).join('') + (lang === 'ko' ? 'body{word-break:keep-all}:root{--you:"나"}' : ':root{--you:"你"}')
+  css.textContent += W.map(w => face('Mitr', w)).join('') + [400, 500, 600, 700].map(w => face('Noto Sans Thai', w)).join('') + [400, 700].map(w => face('Noto Serif Thai', w)).join('') + [600, 700].map(w => face('Kanit', w)).join('') + (lang === 'ko' ? 'body{word-break:keep-all}:root{--you:"나"}' : ':root{--you:"你"}')
   for (const w of W) document.fonts.load(`${w} 16px Mitr`, lang === 'ko' ? '가나' : '等级').catch(() => {})
   document.write(`<script src="${BASE}${lang}.js?v=${V}"><\/script>`)
   if ('main' in me.dataset) document.write(`<script src="${BASE}${lang}-main.js?v=${V}"><\/script>`)
@@ -67,7 +67,8 @@ window.I18N = (() => {
   // ---- หน้าเว็บ ---- ต้นฉบับไทยเก็บไว้ โค้ดที่อ่าน textContent กลับมาเทียบจึงยังได้ข้อความเดิม
   const src = new WeakMap, SKIP = /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/, AT = ['aria-label', 'title', 'placeholder', 'alt']
   const text = n => { const v = n.data; if (!TH.test(v) || SKIP.test(n.parentNode?.nodeName) || n.parentNode?.closest?.('[translate=no]')) return; const r = t(v); if (r !== v) { src.set(n, [v, r]); n.data = r } }
-  const attr = e => { for (const a of AT) { const v = e.getAttribute?.(a); if (v && TH.test(v)) { const r = t(v); if (r !== v) e.setAttribute(a, r) } } }
+  // aria-label ใน #city เป็นกุญแจที่ lobwide/ux/quest/ui2 ใช้หาปุ่ม จึงไม่แปล (title ยังแปล)
+  const attr = e => { for (const a of AT) { if (a === 'aria-label' && e.closest?.('#city')) continue; const v = e.getAttribute?.(a); if (v && TH.test(v)) { const r = t(v); if (r !== v) e.setAttribute(a, r) } } }
   const walk = n => { if (n.nodeType === 3) return text(n); if (n.nodeType !== 1 && n.nodeType !== 9 && n.nodeType !== 11 || SKIP.test(n.nodeName)) return; if (n.nodeType === 1) attr(n); const w = document.createTreeWalker(n, 5); let q; while (q = w.nextNode()) q.nodeType === 3 ? text(q) : attr(q) }
   const tc = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent')
   Object.defineProperty(Element.prototype, 'textContent', { configurable: true, enumerable: true,

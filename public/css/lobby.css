@@ -83,3 +83,8 @@ body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lob
 
 /* เลขบทบนป้าย CHAPTER (ในภาพไม่มีเลขแล้ว ใส่ตามบทที่เล่นอยู่จริง) */
 #city #lobChap{position:absolute;font:400 2.05cqw/1 'Marcellus',serif;color:#f6e6b4;text-shadow:0 .1cqw .2cqw #000,0 0 .3cqw #0a1030;z-index:3;pointer-events:none}.ui2 #city #lobChap{display:none}
+
+/* ป้ายไอคอนไม่ใช่กล่องคำอธิบาย: กันกฎ hover เก่าใน style.css ที่ใส่พื้นมืดและเลื่อนป้าย */
+#city button.lobIc:hover .lobLbl{background:none;padding:0;bottom:auto;width:auto;border-radius:0}
+#city button#lobDaily:hover span{position:static;transform:none;background:none;padding:0;width:auto}
+#city button#lobDaily span{white-space:nowrap}
