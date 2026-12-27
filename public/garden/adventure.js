@@ -89,7 +89,7 @@ function skill(i){const k=SK[i];if(P.cd[i]>0||P.dead||P.rope||P.hurt>0||(P.at&&P
  if(i===1){P.at={k:'s2',t:0,d:.3,pw,done:0,hs:new Set};P.inv=.45;P.vy=0;P.rope=null;snd('slash',.5,.85);fx.push({k:'line',x:P.x,y:P.y-30,f:P.f,t:0,l:.4})}
  if(i===2){P.at={k:'s3',t:0,d:1.05,pw,done:0};P.inv=1.2;freeze=1.9;snd('stun',.6);flash=.5;fx.push({k:'dial',x:P.x,y:P.y-34,t:0,l:1.15});foes().forEach(m=>{if(Math.hypot(m.x-P.x,m.y-P.y)<250)m.fz=m.boss?1:2})}
  return true}
-function hurtP(v,x){if(P.inv>0||P.dead)return;if(Math.random()*100<(GR.ev||0)){P.inv=.4;log('หลบได้!');return}v=Math.max(1,Math.round(v*GG.cut(GR)*rnd(.9,1.1)));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);snd('mon',.45);shake=Math.max(shake,4)
+function hurtP(v,x,m){if(P.inv>0||P.dead)return;if(Math.random()*100<(GR.ev||0)){P.inv=.4;log('หลบได้!');return}v=Math.max(1,Math.round(v*GG.cut(GR)*rnd(.9,1.1)));P.hp-=v;P.inv=1;P.hurt=.28;P.at=null;P.rope=null;P.vx=(P.x<x?-1:1)*150;P.vy=-160;P.s=-1;num(P.x,P.y-70,v,3);if(m&&!m.die&&GR.thn){const q=Math.max(1,v*GG.refl(GR));m.hp-=q;num(m.x,m.y-m.h-6,q,1);if(m.hp<=0)kill(m)}snd('mon',.45);shake=Math.max(shake,4)
  if(P.hp<=0){P.hp=0;P.dead=2.4;P.f=P.x<x?1:-1;snd('defeat',.6);msg('Kiran หมดแรง',boss?'กลับไปฝึกเพิ่มแล้วลองใหม่ได้':'กำลังลุกขึ้นใหม่');}}
 function potion(i){if(P.pcd[i]>0||S.p[i]<=0||P.dead)return;const full=i?P.mp>=mmp():P.hp>=mhp();if(full)return;S.p[i]--;P.pcd[i]=3;if(i)P.mp=Math.min(mmp(),P.mp+mmp()*.5);else{const v=mhp()*.4;P.hp=Math.min(mhp(),P.hp+v);num(P.x,P.y-74,v,4)}snd('heal',.55);burst(P.x,P.y-30,12,i?['#79e2ff','#fff']:['#9dffb0','#fff'],80);ui()}
 
@@ -103,9 +103,9 @@ function winBoss(b){b.die=.001;shake=14;stop=.25;flash=.6;snd('finish',.7);shots
 function bossAI(b,dt){b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.in=Math.max(0,b.in-dt);if(b.die){b.die+=dt;if(b.die>2.2)endBoss();return}b.left-=dt;if(b.left<=0){msg('หมดเวลา','อัปพลังแล้วลองท้าใหม่');endBoss();return}
  if(b.fz>0){b.fz-=dt;return}const pw=26*Math.pow(1.31,S.stage),rage=b.hp<b.max*.45
  if(b.act){const a=b.act;a.t+=dt
-  if(a.k==='slam'&&a.t>.75&&!a.done){a.done=1;shake=9;snd('heavy',.7,.7);for(const s of[-1,1])shots.push({k:'wave',x:b.x+s*40,y:0,vx:s*240,t:0,l:1.5,pw});if(Math.abs(P.x-b.x)<95&&P.y>b.y-95)hurtP(pw*1.3,b.x)}
+  if(a.k==='slam'&&a.t>.75&&!a.done){a.done=1;shake=9;snd('heavy',.7,.7);for(const s of[-1,1])shots.push({k:'wave',x:b.x+s*40,y:0,vx:s*240,t:0,l:1.5,pw});if(Math.abs(P.x-b.x)<95&&P.y>b.y-95)hurtP(pw*1.3,b.x,b)}
   if(a.k==='rain'&&a.n<(rage?7:5)&&a.t>.35+a.n*.32){a.n++;shots.push({k:'hand',x:clamp(P.x+P.vx*.35+rnd(-26,26)*(a.n>1),20,W-20),y:0,t:0,l:1.25,pw})}
-  if(a.k==='dash'&&a.t>.6){if(!a.s){a.s=1;snd('roar',.45,1.3)}b.x=clamp(b.x+b.f*430*dt,80,W-80);if(Math.abs(P.x-b.x)<62&&P.y>b.y-105)hurtP(pw*1.2,b.x)}
+  if(a.k==='dash'&&a.t>.6){if(!a.s){a.s=1;snd('roar',.45,1.3)}b.x=clamp(b.x+b.f*430*dt,80,W-80);if(Math.abs(P.x-b.x)<62&&P.y>b.y-105)hurtP(pw*1.2,b.x,b)}
   if(a.t>a.d){b.act=null;b.cd=rage?.9:1.6}}
  else{b.f=P.x<b.x?-1:1;const d=Math.abs(P.x-b.x);if(d>70)b.x+=b.f*(rage?74:52)*dt;b.cd-=dt;if(b.cd<=0){const far=P.y<groundY(P.x)-60||d>280,r=Math.random();const k=far?(r<.75?'rain':'dash'):r<.5?'slam':r<.75?'dash':'rain';b.act={k,t:0,d:k==='slam'?1.25:k==='dash'?1.5:2.7,n:0}}}
  b.y=groundY(b.x)}
@@ -144,7 +144,7 @@ function mob(m,dt){m.t+=dt;m.born=Math.min(1,(m.born||0)+dt*2.5);m.hit=Math.max(
  if(m.fz>0){m.fz-=dt;return}
  const s=surf[m.s];m.x=clamp(m.x+m.kb*dt,s.x+16,s.x+s.w-16);m.kb*=Math.pow(.004,dt);m.cd-=dt
  const dx=P.x-m.x,same=P.s===m.s||Math.abs(P.y-m.y)<26;let v=0
- if(m.atk>0){m.atk-=dt;if(m.atk<.22&&!m.did){m.did=1;if(Math.abs(dx)<54&&Math.abs(P.y-m.y)<50)hurtP(13*Math.pow(1.3,S.stage),m.x)}if(m.atk<=0)m.cd=rnd(1.1,2)}
+ if(m.atk>0){m.atk-=dt;if(m.atk<.22&&!m.did){m.did=1;if(Math.abs(dx)<54&&Math.abs(P.y-m.y)<50)hurtP(13*Math.pow(1.3,S.stage),m.x,m)}if(m.atk<=0)m.cd=rnd(1.1,2)}
  else if(m.ang>0&&same&&!P.dead){m.f=dx>0?1:-1;if(Math.abs(dx)>34)v=62;else if(m.cd<=0&&m.hit<=0){m.atk=.5;m.did=0}}
  else{m.w-=dt;if(m.w<=0){m.w=rnd(1,3.4);m.mv=Math.random()<.65;if(Math.random()<.5)m.f*=-1}if(m.mv)v=26;if(Math.abs(dx)<22&&same&&!P.dead&&m.cd<=0){m.atk=.5;m.did=0}}
  if(v){const nx=m.x+m.f*v*dt;if(nx<s.x+18||nx>s.x+s.w-18)m.f*=-1;else m.x=nx}m.vis=lerp(m.vis||0,v>0?1:0,dt*8);m.y=sy(m.s,m.x)}
