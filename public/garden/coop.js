@@ -2,7 +2,7 @@
 // ?map = โหมดแผนที่โลก (maps.js): โลกกว้างขึ้น เปลี่ยนฉากได้โดยไม่โหลดหน้าใหม่
 const MAPM=/[?&]map\b/.test(location.search)
 const World=(()=>{
-const W=MAPM?3000:2240,H=1040
+let W=MAPM?3000:2240;const H=1040,HK=[]
 const ground=[[0,700],[390,700],[490,650],[900,650],[990,700],[1250,700],[1340,650],[1750,650],[1850,700],[2240,700]]
 const groundY=x=>{x=Math.max(0,Math.min(W,x));for(let i=1;i<ground.length;i++){const a=ground[i-1],b=ground[i];if(x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 700}
 // surfaces[0] คือพื้นดิน ที่เหลือคือแพลตฟอร์มที่กระโดดทะลุขึ้นได้
@@ -113,7 +113,7 @@ const fountain=()=>px(236,170,g=>{const bowl=(y,r,h)=>{g.fillStyle='#a98372';g.b
  g.fillStyle='#a98372';g.fillRect(10,146,216,24);g.fillStyle='#f0d5a4';g.fillRect(10,146,204,24);g.fillStyle='#fff0cf';g.fillRect(4,138,228,10);g.fillStyle='#e2a637';g.fillRect(4,147,228,3);for(let x=24;x<214;x+=27){g.fillStyle='#d3ae84';g.fillRect(x,153,16,12);circ(g,x+8,159,4,'#ffd66b')}g.fillStyle='#3f9be0';g.fillRect(12,134,212,5);g.fillStyle='#bff0ff';g.fillRect(12,134,212,1.5)
  g.fillStyle='#e2a637';g.fillRect(100,56,36,6);dial(g,118,32,27);poly(g,[108,6,118,-4,128,6],'#ffd66b')})
 const board=()=>px(112,104,g=>{for(const x of[10,94]){g.fillStyle='#6b4436';g.fillRect(x,14,8,90);g.fillStyle='#a06b4c';g.fillRect(x,14,4,90)}g.fillStyle='#8a5a40';g.fillRect(6,20,100,58);g.fillStyle='#c98f62';g.fillRect(11,25,90,48);poly(g,[0,20,56,0,112,20,112,25,0,25],'#146a78');poly(g,[0,20,56,0,56,20],'#1fa2a6');for(const[x,y,w,h,c]of[[16,30,22,18,'#fff6e0'],[42,28,18,26,'#ffe3a0'],[64,31,30,15,'#fff6e0'],[18,52,20,17,'#bff0ff'],[42,57,20,13,'#fff6e0'],[66,50,26,20,'#ffd3e6']]){g.fillStyle=c;g.fillRect(x,y,w,h);g.fillStyle='#8a6a70';for(let k=4;k<h-3;k+=4)g.fillRect(x+3,y+k,w-7,1);circ(g,x+w/2,y+1.5,2,'#e0284e')}})
-function set(d){TH_=d.look;ground.splice(0,99,...d.ground);surf.splice(0,99,{x:0,w:W,ground:true},...d.surf.map(([x,y,w])=>({x,y,w})));G.splice(0,5,...d.look.grass.map(rgb))}
+function set(d){TH_=d.look;W=d.W||3000;HK.forEach(f=>f(W));ground.splice(0,99,...d.ground);surf.splice(0,99,{x:0,w:W,ground:true},...d.surf.map(([x,y,w])=>({x,y,w})));G.splice(0,5,...d.look.grass.map(rgb))}
 function decor(put){const r=rng(TH_.seed),K={tree:()=>tree(r()*99|0,TH_.tree[r()*TH_.tree.length|0]),bush:()=>bush(1+(r()*4|0)),flower:()=>flower(1+(r()*5|0)),lamp,fence,tower,bell,clockTree,shroom,house,stallA,stallB,fountain,board,gear:bigGear},C={},get=(k,n)=>C[k+n]??=K[k](),gp=(k,n,x,d=0)=>put(get(k,n),x,groundY(x)+d)
  for(const[k,x]of TH_.big)gp(k,0,x)
  for(let x=230;x<W-200;x+=TH_.gap){const k=TH_.mix[r()*TH_.mix.length|0],X=x+r()*60;if(TH_.big.some(b=>Math.abs(b[1]-X)<110))continue;gp(k,r()*4|0,X,k==='lamp'?3:0)}
@@ -147,7 +147,7 @@ function build(){
  A.clouds=[cloud(2,260,90),cloud(7,200,70),cloud(12,320,110),cloud(19,150,54)]
  return A
 }
-return{W,H,surf,ropes,groundY,sy,inX,build,set,rng,hash,mk}
+return{get W(){return W},onW:f=>HK.push(f),H,surf,ropes,groundY,sy,inX,build,set,rng,hash,mk}
 })()
 
 // ฮีโร่ Rare 15 ตัว · bw ตัวคูณโจมตีปกติ · pw ตัวคูณพลังสกิล (ปรับจากการจำลองศึก)
@@ -187,7 +187,7 @@ const SKILL=[
 
 // กติกาและระบบต่อสู้ของศึกชิงเวลา (ไม่ยุ่งกับหน้าจอ)
 const Game=(()=>{
-const{surf,groundY,sy,inX,W}=World,clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a)
+let W=World.W;World.onW(w=>W=w);const{surf,groundY,sy,inX}=World,clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a)
 const RULE={len:120,st:.9,fz:1.1,imm:4,br:1.2,crit:.12,aoe:3,dead:4},TC=['#ff4d5e','#3aa0ff']
 const EC={br:'#ff8d48',st:'#ffdf44',fz:'#66ecff',W:'#5adfff',F:'#5adfff',H:'#60ffab',M:'#60ffab',ls:'#ff7aba',poi:'#acff50',burn:'#ff6438',A:'#caa4ff',D:'#fff294'}
 const SC_={freeze:'#8ff0ff',ward:'#7fe3ff',hheal:'#7dffb9',burn:'#ffb070',crush:'#ffd27a',cast:'#fff2a8'}
@@ -210,9 +210,9 @@ const pals=f=>S.F.filter(o=>o.team===f.team&&!o.dead),foes=f=>S.F.filter(o=>o.te
 function born(f){f.born=S.time;if(pa(f)==='mav')f.sh+=f.full*.12}
 
 // ======== ผจญภัยร่วมทีม: ด่าน 10 ด่าน มอนสเตอร์ บอส ชีวิต 3 ครั้ง และการชุบ ========
-const MNAME=['วารีปีกแก้ว','กระต่ายกุหลาบ','กริฟฟินอรุณ','หน้ากากสุริยัน','ด้วงไพลิน','นกฮูกลานทอง','จิ้งจอกทับทิม','กระดิ่งภูต','เต่าวิหาร','วายุวน','ค้างคาวเสี้ยวจันทร์','คัมภีร์ต้องสาป','แมงกะพรุนดาว','หมาป่าจันทรา','ผู้เก็บวิญญาณ','อสูรถ่าน','แมงป่องผลึก','หอยภูเขาไฟ','กระทิงเหล็ก','ตุ่นหัวสว่าน']
+const MNAME=['วารีปีกแก้ว','กระต่ายกุหลาบ','กริฟฟินอรุณ','หน้ากากสุริยัน','ด้วงไพลิน','นกฮูกลานทอง','จิ้งจอกทับทิม','กระดิ่งภูต','เต่าวิหาร','วายุวน','ค้างคาวเสี้ยวจันทร์','คัมภีร์ต้องสาป','แมงกะพรุนดาว','หมาป่าจันทรา','ผู้เก็บวิญญาณ','อสูรถ่าน','แมงป่องผลึก','หอยภูเขาไฟ','กระทิงเหล็ก','ตุ่นหัวสว่าน','อาเรล','โครนอส','เซเลส','วัลคาร์','น็อกซ์','เครนเก็บของลืม','ม้าน้ำเมฆาเงิน','ปลาไหลกลไกเวหา','โกเลมเครนทองแดง','ราชินีโคมดับ','อาชาราตรี','งูนาฬิกาทราย','โกเลมเตาหลอมนาฬิกาทราย','ยักษ์เข็มพันรอบ','อาชาดาราเหนือ','กระทิงกลุ่มดาว','ด้วงเขาเฟืองลาวา','โกเลมรากเวลา','อาชาไร้คนขี่','ยักษ์เข็มสนิม','ผู้ไขลานโลก','เครนเลื่อยสมอ','ฟีนิกซ์สุริยคราส','อสรพิษโซ่วิญญาณ','กริฟฟินเฝ้าระฆัง','มังกรระฆังสิบสอง','สิงห์ราชันไร้วัน','มังกรกระจกเงา','ด้วงกลืนเมือง','ราชินีหิมะดารา','ราชินีแมงกะพรุนจันทรา','ราชินีม่านดำ','กระทิงเงากลางจัตุรัส','ด้วงแบกเงาเมือง','เงาที่ไม่มีเจ้าของ']
 const BNAME=['อาเรล · ราชันอรุณ','โครนอส · ยักษ์จักรกล','เซเลส · มังกรดารา','วัลคาร์ · ศิลาหลอม','น็อกซ์ · วิหคคราส']
-const MFLY=new Set([0,3,7,9,10,11,12])
+const MFLY=new Set([0,3,7,9,10,11,12,26,29,42,43,49,50,51,54]),MBOSS=k=>k>19&&k<25||k>49
 // [ชื่อด่าน, มอนสเตอร์ที่ออก, จำนวนที่ต้องล้ม, บอส(-1 ไม่มี)]
 const STAGE=[['ประตูซากุระ',[1,17,4],12,-1],['ระเบียงหอระฆัง',[7,4,5],14,-1],['ลานนกฮูก',[5,8,1],16,-1],['สะพานทับทิม',[6,2,18],18,-1],['ราชันอรุณ',[1,6,4],10,0],
  ['ทะเลดาวหลังคา',[12,10,9],20,-1],['หอสมุดต้องสาป',[11,3,14],22,-1],['เตาหลอมเวลา',[15,18,16],24,-1],['ป่าหมาป่าจันทรา',[13,19,6],26,-1],['ยอดเข็มนาฬิกา',[13,19,14],12,1]]
@@ -228,7 +228,7 @@ function pupSync(L){S.F=S.F.filter(f=>!f.pup).concat(L);S.F.forEach((f,i)=>f.i=i
 function mkPup(h){const d=HERO[h],e=document.createElement('div');e.innerHTML='<u><i></i><s></s></u><em></em>';const f={...S.me,h,d,j:0,team:0,ctl:null,full:d.hp,hp:d.hp,sh:0,at:null,acd:0,cd:[0,0,0],st:0,fz:0,br:0,imm:0,dots:[],inv:0,hit:0,dead:0,tg:null,plan:null,buff:0,tick:0,tk2:0,by:{},born:S.time,res:false,k:0,de:0,a:0,dmg:0,heal:0,dir:0,slow:0,rt:0,rim:0,fe:0,hst:0,th:0,ar:0,sw:0,swh:[],fl:null,dc:0,air:0,hide:0,fim:0,cn:0,cs:0,hist:[],fo:null,lk:null,wp:null,dm:null,bell:false,ss:null,sq:null,g:null,mg:undefined,rl:0,pup:1,el:e,e1:e.querySelector('i'),e2:e.querySelector('s'),em:e.querySelector('em')};return f}
 function pupAct(f,a){if(f.dead)return;f.at=null;if(a===2)attack(f,aim(f,...reach(f))||ghost(f));else if(a>2&&a<6){if(window.SK2){SK2.cast(f,a-3);return}const s=SKo(f,a-3);use(f,a-3,s.self?null:aim(f,...s.r))}}
 // ปล่อยมอนสเตอร์ตามที่แมพกำหนด
-function mapMon(f,o){monShape(f,o.k,false,o.hp,o.atk);Object.assign(f,{full:o.hp,hp:o.hp,sh:0,dead:0,at:null,dots:[],st:0,fz:0,br:0,inv:.5,buff:0,slow:0,by:{},tg:null,plan:null,wp:null,fo:null,lk:null,dm:null,sw:0,hide:0,cn:0,fl:null,acd:.8+R(),cd:[1e9,1e9,1e9],res:false,ml:o.lv,elite:!!o.elite,x:o.x,y:sy(o.s,o.x),s:o.s,ls:o.s,vx:0,vy:0,jumps:0,f:R()<.5?1:-1,ag:0,wt:0,home:o.s});if(o.elite)f.d.name='จ่าฝูง '+f.d.name;born(f);ring(f.x,f.y-30,o.elite?120:44,o.elite?'#ffcf5c':'#c79bff',.5);return f}
+function mapMon(f,o){monShape(f,o.k,false,o.hp,o.atk);Object.assign(f,{full:o.hp,hp:o.hp,sh:0,dead:0,at:null,dots:[],st:0,fz:0,br:0,inv:.5,buff:0,slow:0,by:{},tg:null,plan:null,wp:null,fo:null,lk:null,dm:null,sw:0,hide:0,cn:0,fl:null,acd:.8+R(),cd:[1e9,1e9,1e9],res:false,ml:o.lv,elite:!!o.elite,x:o.x,y:sy(o.s,o.x),s:o.s,ls:o.s,vx:0,vy:0,jumps:0,f:R()<.5?1:-1,ag:0,wt:0,home:o.s});if(o.elite&&!MBOSS(o.k))f.d.name='จ่าฝูง '+f.d.name;born(f);ring(f.x,f.y-30,o.elite?120:44,o.elite?'#ffcf5c':'#c79bff',.5);return f}
 // ใส่อุปกรณ์สวนให้ฮีโร่ทีมเรา (gear.js) · g = ค่ารวมที่ตรวจเพดานแล้ว
 function gearUp(f,g){if(!g||f.mob!=null)return;f.g=g;f.full=Math.round(f.d.hp*(1+g.hp/100)+g.hf);f.hp=f.full}
 // ศึกออนไลน์: ช่องเรียงตามห้อง (ผู้เล่นก่อน แล้ว AI) ทุกเครื่องได้ลำดับตัวละครตรงกัน
@@ -814,7 +814,7 @@ return Object.assign(N,{setSize,init,rooms,open,join,leave,ask,start,balance,beg
 
 // หน้าจอ การควบคุม เสียง และการวาดภาพ
 {
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{S,TC,fmt}=Game,{surf,groundY,sy,inX,W}=World
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{S,TC,fmt}=Game,{surf,groundY,sy,inX}=World;let W=World.W;World.onW(w=>W=w)
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,vr=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
 const TN=['ทีมแดง','ทีมฟ้า'],RN=['แทงก์','โจมตี','จอมเวท','ฮีล','ซัพพอร์ต'],embed=(()=>{try{return parent!==window&&!!parent.openGarden}catch(e){return false}})()
 const ic=(i,s)=>`<i class="ic" style="--i:${i}${s?`;--s:calc(${s}*var(--u))`:''}"></i>`,artUrl=h=>`../assets/heroes/art-${String(h+1).padStart(2,'0')}-${HERO[h].id}.webp`,fc=h=>`<i class="fc" style="--h:${h}"></i>`,tx=(e,v)=>{if(e.textContent!==v)e.textContent=v},mmss=t=>String(t/60|0).padStart(2,'0')+':'+String(t%60|0).padStart(2,'0')
@@ -1018,6 +1018,7 @@ function draw(){const w=cv.width,h=cv.height;Z=w/VW;const sh=calm?0:S.shake,ov=V
  for(const f of L){const hy=(f.dead?floor(f):f.y)-72-(f.dead?0:HT.LIFT[f.ht_||0]),X=clamp(f.x,cx+pw/2+3*u,cx+VW-pw/2-3*u);let y=hy-ph-3*u,go=1;for(let k=0;k<9&&go;k++){go=0;for(const o of seen)if(Math.abs(o.x-X)<pw+3*u&&Math.abs(o.y-y)<ph+3*u){y=o.y-ph-3.2*u;go=1}}f.ly=f.ly===undefined||Math.abs(f.ly-y)>160?y:lerp(f.ly,y,.22);seen.push({x:X,y});f.lx=X;f.hy=hy}
  for(const f of L)if(f.hy-f.ly-ph>7*u){g.strokeStyle=TC[f.team];g.lineWidth=2*u;g.globalAlpha=.8;g.beginPath();g.moveTo(f.lx,f.ly+ph);g.lineTo(f.x,f.hy+2);g.stroke();g.globalAlpha=1}
  for(const f of[...L].reverse()){const x=f.lx-pw/2,y=f.ly;g.globalAlpha=f.dead?.75:1;g.fillStyle='#1b1436ee';g.strokeStyle=f===S.me?'#ffcf5c':TC[f.team];g.lineWidth=1.8*u;g.beginPath();g.roundRect(x,y,pw,ph,6*u);g.fill();g.stroke();const nm=f.nick||f.d.name;g.font=`${(f.nick?11.5:12.5)*u}px "Lilita One",Mitr`;g.fillStyle=f===S.me?'#ffcf5c':f.nick?'#9af0c9':'#fff6e0';g.fillText(nm,f.lx,y+13*u,pw-8*u);const bx=x+5*u,by=y+16.500*u,bw=pw-10*u,bh=5.5*u,q=f.dead?1-f.dead/4:Math.max(0,f.hp/f.full);g.fillStyle='#0b0722';g.beginPath();g.roundRect(bx,by,bw,bh,2.5*u);g.fill();if(q>.02){g.fillStyle=f.dead?'#ffcf5c':TC[f.team];g.beginPath();g.roundRect(bx,by,bw*q,bh,2.5*u);g.fill()}if(f.sh>0){g.fillStyle='#d8f8ff';g.fillRect(bx,by,bw*Math.min(1,f.sh/f.full),bh*.4)}g.globalAlpha=1}
+ LOOK.fr?.(g,T,cx,cy,VW,VH);
  for(const n of S.nums){const t=n.t;g.globalAlpha=Math.min(1,((n.say?1.2:.85)-t)*4);const y=n.y-(n.say?18:30)*Math.min(1,t*2.3);if(n.say){if(!n.mine)g.globalAlpha*=.8;g.font=`600 ${(n.mine?15.5:10.5)*u}px Mitr`;g.strokeStyle='#140d2b';g.lineWidth=5*u;g.strokeText(n.v,n.x,y-28*u);g.fillStyle=n.col;g.fillText(n.v,n.x,y-28*u);continue}
   const s=(n.big?25:n.c===3?13:17)*u*(t<.1?1.4-t*4:1)*(n.mine?1.08:.72),C=[['#fff0a8','#ff4b3a'],['#e2f7ff','#2d8cf0'],0,['#f5ffb8','#9ed12a'],['#e0ffe9','#2fc46d'],['#f0fdff','#4cc5e8']][n.c];g.font=`${s}px "Lilita One",Mitr`;const G=g.createLinearGradient(0,y-s*.75,0,y);G.addColorStop(0,C[0]);G.addColorStop(1,C[1]);g.strokeStyle='#1b1030';g.lineWidth=5*u;g.strokeText(n.v,n.x,y);g.fillStyle=G;g.fillText(n.v,n.x,y)}g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);VFX.overlay(g,w,h)}
 
@@ -1169,6 +1170,6 @@ if(!MAPM)WG.onset=()=>Net.wear();window.MMO_={mode:'co',lock:true,hero:()=>S.me?
  skills:()=>[0,1,2].map(i=>{const[h,j]=S.me.sk?.[i]||[S.me.h,i],k=SKILL[h][j];return{n:k.n,k:'ASD'[i],c:'คูลดาวน์ '+k.cd+' วิ',d:k.d,ic:si(h,j)}}),title:()=>['ผจญภัยร่วมทีม','ด่าน '+((S.co?.st||0)+1)+' / 10']}
 // ช่องต่อของโหมดแผนที่โลก (maps.js)
 if(MAPM)window.HFX={S,Game,World,Net,IM,ORD,RN,$,$$,tx,ic,fc,si,artUrl,sprite,frm,shape,star,show,beep,audio,enter,hud,clear,menu,save,heroInfo,calm,embed,fmt,get MB(){return MB},get scr(){return scr},get asp(){return asp},cam,
- props(g){for(const[im,x,y]of art.decor)g.drawImage(im,x,y)},gear(h,done){CO.me=h;coGear(done)},look(d,img){LOOK.sc=d.scene||null;LOOK.far=d.far;LOOK.haze=d.haze;IM.far=img;World.set(d.map);Game.remap(d.map.pads);art=World.build();dusk(d.tone)}}
+ props(g){for(const[im,x,y]of art.decor)g.drawImage(im,x,y)},gear(h,done){CO.me=h;coGear(done)},look(d,img){LOOK.sc=d.scene||null;LOOK.far=d.far;LOOK.haze=d.haze;IM.far=img;World.set(d.map);Game.remap(d.map.pads);LOOK.fr=null;if(d.st){const b=STAGE.build(d.st,img);LOOK.sc=b.scene;LOOK.fr=b.front;LOOK.far=d.st.far;LOOK.haze=d.st.haze;const z=World.mk(4,4);art={ground:z,gy:640,isle:surf.map(()=>null),decor:[],clouds:[]}}else{art=World.build();dusk(d.tone)}}}
 
 }

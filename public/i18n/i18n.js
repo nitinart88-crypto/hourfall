@@ -5,7 +5,10 @@ window.I18N = (() => {
   const KEY = 'hf-lang', LANGS = { th: 'ไทย', ko: '한국어', zh: '简体中文' }, me = document.currentScript, BASE = me.src.replace(/i18n\.js.*$/, ''), V = (me.src.match(/v=(\w+)/) || [])[1] || ''
   let saved = null; try { saved = localStorage.getItem(KEY) } catch {}
   const ask = new URLSearchParams(location.search).get('lang'); if (LANGS[ask] && ask !== saved) { saved = ask; try { localStorage.setItem(KEY, ask) } catch {} }
-  const lang = LANGS[saved] ? saved : 'th', miss = new Set, THAI = /[\u0E00-\u0E7F]/, TH = /[\u0E00-\u0E7F]|\b(?:Passive|Active|Build|Raid|Heroes|Quests|Guild|Adventure|Story|Lobby|STORY MODE)\b/, own = new Set, E = document.documentElement
+  const lang = LANGS[saved] ? saved : 'th', miss = new Set, THAI = /[\u0E00-\u0E7F]/, RX = /[\u0E00-\u0E7F]|\b(?:Passive|Active|Build|Raid|Heroes|Quests|Guild|Adventure|Story|Lobby|STORY MODE)\b/,
+    // คำอังกฤษที่เป็นป้ายในเกม (ตรงทั้งข้อความ) และชื่อฮีโร่: เกาหลีเป็นเกาหลีล้วน จีนเป็นจีนล้วน
+    EN = Object.assign(Object.create(null), { ko: {"Quest": "퀘스트", "Shop": "상점", "Tower": "시간의 탑", "Training": "훈련", "Music": "음악", "Team": "팀", "TEAM": "팀", "Bag": "가방", "Skills": "스킬", "Forge": "대장간", "Garden": "시간 정원", "Adventure": "모험", "RESET": "초기화", "BACK ROW": "후열", "MIDDLE ROW": "중열", "MID ROW": "중열", "FRONT ROW": "전열", "All": "전체", "Tank": "탱커", "Attack": "공격", "Mage": "마법사", "Heal": "치유", "Support": "지원", "Rare": "레어", "RARE": "레어", "✦ RARE ✦": "✦ 레어 ✦", "♡ Want List": "♡ 위시리스트", "♥ Want List": "♥ 위시리스트", "Want List": "위시리스트", "CHAPTER": "챕터"}, zh: {"Quest": "任务", "Shop": "商店", "Tower": "时光之塔", "Training": "训练", "Music": "音乐", "Team": "编队", "TEAM": "编队", "Bag": "背包", "Skills": "技能", "Forge": "锻造坊", "Garden": "时光花园", "Adventure": "冒险", "RESET": "重置", "BACK ROW": "后排", "MIDDLE ROW": "中排", "MID ROW": "中排", "FRONT ROW": "前排", "All": "全部", "Tank": "坦克", "Attack": "攻击", "Mage": "法师", "Heal": "治疗", "Support": "辅助", "Rare": "稀有", "RARE": "稀有", "✦ RARE ✦": "✦ 稀有 ✦", "♡ Want List": "♡ 心愿单", "♥ Want List": "♥ 心愿单", "Want List": "心愿单", "CHAPTER": "章节"} }[lang]), NM = { ko: {"Kiran": "키란", "Mava": "마바", "Oren": "오렌", "Lumi": "루미", "Tev": "테브", "Veyra": "베이라", "Bron": "브론", "Nima": "니마", "Roux": "루", "Sile": "실", "Ashen": "애션", "Tala": "탈라", "Pico": "피코", "Senna": "세나", "Voss": "뵈스", "Solen": "솔렌", "Thalya": "탈리아", "Eiden": "에이든", "Amara": "아마라", "Zereth": "제레스", "Lark": "라크", "Brig": "브리그", "Yura": "유라", "Miel": "미엘", "Nero": "네로", "Kessa": "케사", "Doran": "도란", "Vela": "벨라", "Ravi": "라비", "Chime": "차임", "Rare": "레어", "Auto mine": "자동 채굴"}, zh: {"Kiran": "基兰", "Mava": "玛瓦", "Oren": "奥伦", "Lumi": "露米", "Tev": "泰夫", "Veyra": "薇伊拉", "Bron": "布隆", "Nima": "妮曼", "Roux": "璐珂", "Sile": "赛尔", "Ashen": "艾申", "Tala": "塔拉", "Pico": "皮可", "Senna": "赛娜", "Voss": "沃斯", "Solen": "索伦", "Thalya": "塔莉娅", "Eiden": "艾登", "Amara": "阿玛拉", "Zereth": "泽雷斯", "Lark": "拉克", "Brig": "布里格", "Yura": "尤拉", "Miel": "蜜尔", "Nero": "尼禄", "Kessa": "凯莎", "Doran": "多兰", "Vela": "维拉", "Ravi": "拉维", "Chime": "琪梦", "Rare": "稀有", "Auto mine": "自动采矿"} }[lang] || {},
+    NR = new RegExp('(?<![A-Za-z])(?:' + (Object.keys(NM).flatMap(n => [n, n.toUpperCase()]).join('|') || '~~') + ')(?![A-Za-z])', 'g'), TH = { test: s => RX.test(s) || lang !== 'th' && (s.length < 24 && s.trim() in EN || /^POWER [\d,]+$/.test(s.trim()) || s.search(NR) >= 0) }, own = new Set, E = document.documentElement
   const X = { lang, saved: !!LANGS[saved], LANGS, miss, t: s => s, keep: n => n, set(l) { try { localStorage.setItem(KEY, l) } catch {} } , BASE, V }
   // ตัวหนังสือของหน้าเลือกภาษา ใช้ได้ทุกภาษาพร้อมกัน
   const css = document.createElement('style'); css.textContent = `@font-face{font-family:HFLang;font-weight:700;src:url(${BASE}lang.woff2?v=${V})}`; document.head.append(css)
@@ -56,11 +59,21 @@ window.I18N = (() => {
     }
     return best[0] ? best[0][0] : null
   }
+  // ชื่อฮีโร่ในข้อความ: เกาหลีปรับคำช่วยตามตัวสะกด จีนตัดช่องว่างรอบชื่อ
+  const JO = [['은', '는'], ['이', '가'], ['을', '를'], ['과', '와'], ['으로', '로'], ['이랑', '랑'], ['아', '야']]
+  function names(r) {
+    if (r.search(NR) < 0) return r
+    if (lang === 'zh') return r.replace(NR, m => '\u0001' + NM[m[0] + m.slice(1).toLowerCase()] + '\u0001').replace(/(?<=[\u3400-\u9fff，。！？：；、」”]) ?\u0001/g, '').replace(/\u0001 ?(?=[\u3400-\u9fff，。！？：；、「“])/g, '').replace(/\u0001/g, '')
+    return r.replace(new RegExp(NR.source + '(은|는|이랑|랑|이|가|을|를|과|와|으로|로)?(?![가-힣])', 'g'), (m, j) => { const n = j ? m.slice(0, -j.length) : m, k = NM[n[0] + n.slice(1).toLowerCase()], b = (k.charCodeAt(k.length - 1) - 44032) % 28, q = j && JO.find(p => p.includes(j)); return k + (q ? q[(b && !(j.endsWith('로') && b === 8)) ? 0 : 1] : '') }).replace(NR, n => NM[n[0] + n.slice(1).toLowerCase()])
+  }
   function t(s) {
     if (typeof s !== 'string' || !TH.test(s)) return s
     if (!D) { if (!window.I18N_DICT) return s; boot() }
     let r = memo.get(s); if (r !== undefined) return r
-    r = core(s, 0); if (r === null || THAI.test(r) && ![...own].some(n => THAI.test(n) && r.includes(n))) { miss.add(s); r = r ?? s }
+    if (own.has(s)) return s
+    { const q = s.trim(); if (q in EN) return s.replace(q, () => EN[q]); if (/^POWER [\d,]+$/.test(q)) return s.replace('POWER', lang === 'ko' ? '전투력' : '战力') }
+    r = RX.test(s) ? core(s, 0) : s; if (r === null || THAI.test(r) && ![...own].some(n => THAI.test(n) && r.includes(n))) { miss.add(s); r = r ?? s }
+    r = names(r)
     if (memo.size > 4000) memo.clear(); memo.set(s, r); return r
   }
   X.t = t

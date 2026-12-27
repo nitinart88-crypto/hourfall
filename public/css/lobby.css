@@ -88,3 +88,8 @@ body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lob
 #city button.lobIc:hover .lobLbl{background:none;padding:0;bottom:auto;width:auto;border-radius:0}
 #city button#lobDaily:hover span{position:static;transform:none;background:none;padding:0;width:auto}
 #city button#lobDaily span{white-space:nowrap}
+html.L-ko #lobL::before,html.L-ko #lobR::before{background-image:url(../assets/bg/city-lobby-ui-ko.webp?v=1)}
+html.L-zh #lobL::before,html.L-zh #lobR::before{background-image:url(../assets/bg/city-lobby-ui-zh.webp?v=1)}
+html:is(.L-ko,.L-zh) #city .lobLbl{font-family:'Noto Sans Thai',Mitr,sans-serif!important;font-weight:600!important}
+html:is(.L-ko,.L-zh) #city .lobIc.bot .lobLbl{top:89%!important}
+html:is(.L-ko,.L-zh) #city .lobIc.bot.adv .lobLbl{top:91%!important}

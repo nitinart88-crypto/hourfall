@@ -59,7 +59,7 @@ const Loading = (() => {
   const chMap = () => { let c = 1; try { c = Math.min(window.CH3 ? 6 : 2, Math.floor(H.st().clear[0] / 30) + 1) } catch {} return ['', 'assets/story/map.webp?v=3', 'assets/story/map2.webp?v=9', ...[3, 4, 5, 6].map(k => `assets/story/map${k}.webp?v=2`)][c] }
   function boot() {
     let fresh = false; try { fresh = H.needsStarter() } catch {}
-    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', 'assets/bg/city-lobby-ui.webp?v=5', 'assets/monsters/cards.webp',
+    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', window.I18N && I18N.lang !== 'th' ? 'assets/bg/city-lobby-ui-' + I18N.lang + '.webp?v=1' : 'assets/bg/city-lobby-ui.webp?v=5', 'assets/monsters/cards.webp',
       ...(fresh ? [] : [I18N.lang === 'th' ? 'assets/ui/hub.webp?v=4' : `assets/ui/hub-${I18N.lang}.webp`]),
       ...(fresh ? ['assets/vn/s01.webp', 'assets/vn/K.webp', 'assets/vn/ui-dialogue.webp', 'assets/vn/ui-act.webp'] : [I18N.lang === 'th' ? chMap() : chMap().replace(/\.webp.*/, `-${I18N.lang}.webp`)])], { min: 1800, max: 12000, scope: 'boot', label: fresh ? 'กำลังเปิดบทที่ 1 · วินาทีที่หายไป' : 'กำลังเข้าสู่นครเหนือเมฆ' })
   }

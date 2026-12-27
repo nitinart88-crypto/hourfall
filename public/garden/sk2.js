@@ -92,7 +92,7 @@ const shp=n=>{const k=hid+n;if(!SHC[k]){const c=document.createElement('canvas')
 // S(รูป, x, y, ครึ่งขนาด, หมุน, ความเข้ม, ยืดแกน x)
 function S(n,x,y,s,r=0,a=1,sx=1){if(a<=0||s<=0)return;g.save();g.translate(x,y);if(r)g.rotate(r);const k=s/102.5*.5;g.scale(k*sx,k);g.globalAlpha*=Math.min(1,a);const im=shp(n);g.drawImage(im,-256,-256);g.restore()}
 // ---------- แมพจริง "ทุ่งซากุระแรกแย้ม"
-const WW=World.W,TOP=0,SF=[],gy=World.groundY;
+let WW=World.W;World.onW(w=>{WW=w;AX[1]=w-20});const TOP=0,SF=[],gy=World.groundY;
 // ---------- เสียง (จากเกม)
 const SN={};let AC=null;const au=()=>{if(AC)return;try{AC=new (window.AudioContext||webkitAudioContext)();for(const n of 'atk_blade hit_heavy hit_light sk_freeze cast finish ui_click go sk_crush tick atk_bash atk_bow atk_magic atk_hammer atk_twin sk_burn sk_heal sk_ward sk_stun sk_mend crit'.split(' '))fetch('a/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>SN[n]=b).catch(()=>{})}catch(e){}};
 const snd=(n,v=.4,r=1)=>SK2_.snd(n,v,r);

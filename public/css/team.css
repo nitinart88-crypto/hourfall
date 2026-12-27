@@ -89,3 +89,6 @@ dialog:has(#hfp.p-team){overflow-y:auto}dialog:has(#hfp.p-team) #bodyPanel,dialo
 #hfp.p-team .lineup{gap:1.6cqw;padding:1cqw 0}#hfp.p-team .member{width:20cqw;border-radius:1.6cqw}#hfp.p-team .member b{font-size:3.2cqw}#hfp.p-team .member span{font-size:2.6cqw}#hfp.p-team .tmArr{display:none}
 .tmStage{font-size:3.6cqw;gap:1.6cqw}#hfp.p-team .tmStage button{width:9cqw;height:9cqw}#hfp.p-team .tmBattle{position:fixed;left:50%;top:auto;bottom:1.5cqw;width:48cqw;margin-left:-24cqw;z-index:10}
 .tmPop{position:fixed}.tmPop>.tmPane{width:94cqw;padding:4cqw;max-height:90dvh;overflow:auto}.tmPlans{grid-template-columns:1fr 1fr;gap:2.4cqw}#hfp.p-team .tmPop h2{font-size:5cqw}.tmPop ul{font-size:3.8cqw;padding-left:5cqw}.tmPlans b{font-size:4cqw}.tmPlans u{font-size:3.4cqw}#hfp.p-team .tmPlans small{font-size:3cqw}#hfp.p-team .tmPlans button{padding:2.4cqw 1.4cqw}}
+
+html.L-ko .tmKit,html.L-ko #hfp.p-team .tmChange,html.L-ko #hfp.p-team .tmBattle{background-image:url(../assets/ui/team-kit-ko.webp?v=1)}
+html.L-zh .tmKit,html.L-zh #hfp.p-team .tmChange,html.L-zh #hfp.p-team .tmBattle{background-image:url(../assets/ui/team-kit-zh.webp?v=1)}

@@ -1,40 +1,33 @@
 // แผนที่โลกสวนเวลาลอยฟ้า: แมพตามช่วงเลเวล เล่นเดี่ยวได้และเห็นผู้เล่นอื่นออนไลน์ในแมพเดียวกัน
 // ใช้ระบบต่อสู้และตัววาดของ coop.js (เปิดด้วย coop.html?map) · มอนสเตอร์ชุดเดียวกันทั้งแชนแนล: ผู้เล่นที่อยู่นานสุดเป็นคนเดินมอนสเตอร์ (เจ้าภาพ) หลุดแล้วคนถัดไปรับช่วง · ดาเมจทุกคนส่งยอดสะสมต่อมอนสเตอร์ จึงไม่หายและไม่นับซ้ำ
 // ห้องออนไลน์: map-<แมพ>-<แชนแนล> · presence: n ชื่อ h ฮีโร่ l เลเวล q ปาร์ตี้ m การเคลื่อนไหว c แชตสำเร็จรูป v คำชวน
-if(MAPM){const{S,Game,World,$,$$,tx,fc,si,artUrl,beep}=HFX,{W,surf,groundY,sy}=World,clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a),now=()=>performance.now()
+if(MAPM){const{S,Game,World,$,$$,tx,fc,si,artUrl,beep}=HFX,{surf,groundY,sy}=World;let W=World.W;World.onW(w=>W=w);const clamp=(v,a,b)=>v<a?a:v>b?b:v,vr=(a,b)=>a+Math.random()*(b-a),now=()=>performance.now()
 
 // ---- แมพ: พื้น [x,y] · แท่น [x,y,กว้าง] · pads แท่นสปริง · z มอนสเตอร์ตามโซนซ้ายไปขวา ----
-const G1=['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],G2=['#fff2a6','#e6d65a','#b0b83c','#6f8a36','#3f5a3a'],G3=['#c8ffb0','#6fe08a','#2fa878','#1a6f62','#12474c']
+// แดน 15 แดน เลเวล 1-150 · แบบแปลนพื้น แท่น และฉากอยู่ใน stages.js · z มอนสเตอร์ประจำแดน 3 ชนิด · boss จ่าฝูงของห้องสุดท้าย
 const RG=[
-{n:'ทุ่งซากุระแรกแย้ม',lo:1,hi:10,bg:'pvp/far.webp',z:[1,4,17],d:'ทุ่งหญ้าหน้าสวน ลมอ่อนและมอนสเตอร์ใจดี เหมาะกับการเริ่มต้น',far:'#c98fc4',haze:'#c58cc8',
- tone:[['#ffc9b4','#a582c8',.66],['#ffcdb4','#bd8ccf',.62],['#ffd0b4','#d59ccb',.58],['#ffd3c4','#e79ad0',.9]],
- map:{pads:[420,1560,2560],ground:[[0,700],[520,700],[620,650],[1120,650],[1220,700],[1900,700],[2010,650],[2420,650],[2520,700],[3000,700]],
-  surf:[[190,612,250],[560,560,250],[300,478,260],[640,430,260],[900,520,290],[960,385,280],[1270,600,260],[1240,455,300],[1600,560,270],[1520,425,260],[1820,470,260],[2060,545,280],[2120,400,270],[2440,590,250],[2400,455,260],[2690,560,240]],
-  look:{seed:5,grass:G1,tree:[1,1,0],big:[['house',760],['house',2200],['gear',1500]],gap:165,mix:['tree','tree','bush','lamp','fence','flower'],top:['tree','lamp','bush']}}},
-{n:'ลานหอระฆัง',lo:11,hi:20,bg:'../assets/vn/s05.webp',z:[7,8,0],d:'หมู่หอระฆังที่ยังตีบอกเวลา เสียงกังวานปลุกกระดิ่งและเต่าวิหารให้ตื่น',far:'#e9b48c',haze:'#d99a86',
- tone:[['#ffe0b8','#b98aa8',.62],['#ffe2bc','#c990a4',.58],['#ffe6c4','#dba4a8',.5],['#fff0dc','#f0b4a8',.85]],
- map:{pads:[250,1190,1930,2760],ground:[[0,650],[420,650],[520,700],[1000,700],[1090,650],[1330,650],[1430,700],[2050,700],[2150,650],[2560,650],[2650,700],[3000,700]],
-  surf:[[120,520,230],[420,585,230],[320,450,250],[640,560,240],[610,420,240],[900,590,220],[980,440,260],[1240,530,250],[1300,380,270],[1540,600,240],[1620,470,250],[1860,560,240],[1900,410,260],[2200,530,240],[2160,385,240],[2440,520,250],[2700,570,230],[2660,425,240]],
-  look:{seed:11,grass:G2,tree:[2,1],big:[['tower',620],['tower',1540],['tower',2380],['bell',1000],['bell',2020]],gap:190,mix:['tree','lamp','fence','bush','bell','flower'],top:['bell','lamp','bush']}}},
-{n:'ป่านกฮูกทอง',lo:21,hi:30,bg:'../assets/vn/s23.webp',z:[5,6,19],d:'ป่าลึกใต้แสงโคม ต้นนาฬิกาทองเป็นรังของนกฮูกที่ไม่เคยหลับ',far:'#3d6a58',haze:'#2f5f58',
- tone:[['#d8ffd4','#5a9a98',.62],['#d8ffd4','#5fa69c',.6],['#f0ffd8','#86b8a0',.52],['#c8ffe0','#5fa694',.95]],
- map:{pads:[600,1500,2380],ground:[[0,700],[330,700],[430,650],[760,650],[860,700],[1350,700],[1440,650],[1720,650],[1820,700],[2300,700],[2400,650],[2700,650],[2800,700],[3000,700]],
-  surf:[[80,590,300],[60,450,260],[420,520,330],[390,380,280],[860,565,300],[800,420,320],[1180,540,280],[1210,395,300],[1560,530,320],[1600,390,290],[1960,590,280],[1940,440,320],[2280,520,300],[2300,380,290],[2650,530,300],[2640,385,270]],
-  look:{seed:23,grass:G3,tree:[3,2],big:[['clockTree',900],['clockTree',2050],['clockTree',2860]],gap:150,mix:['tree','tree','tree','shroom','shroom','lamp','bush'],top:['shroom','shroom','tree','lamp']}}},
-]
-// แต่ละแดนแบ่งเป็น 5 แมพย่อย เลเวลห่างกันทีละนิด แมพสุดท้ายเป็นห้องจ่าฝูง · ตรงกับหน้าแผนที่ (wmap/index.html)
-// ภูมิประเทศสลับพื้น แท่น และทิศจากต้นแบบ 3 แดน ไม่ให้ซ้ำกัน · j = [พื้นจากแดน+, แท่นจากแดน+, กลับซ้ายขวา]
-const SUB=[['ชานสวนซากุระ','ลำธารกลีบบาน','เนินวงนาฬิกา','สวนหลังบ้านโดม','รังจ่าหอย'],['บันไดระฆังเช้า','ซุ้มวิสทีเรีย','ลานโคมคราม','ห้องกลไกระฆัง','ยอดหอระฆังใหญ่'],['ทางโคมเขียว','ดงเห็ดเรืองแสง','ซุ้มหินเก่า','โพรงใต้ราก','ต้นนาฬิกาพันปี']],
- STEP=[[0,3,[0,1]],[2,5,[1,2]],[4,7,[0,2]],[6,9,[1,2]],[9,9,[1,2]]],MIX=[[0,0,0],[1,1,1],[2,1,0],[0,2,1]],flipS=L=>L.map(([x,y,w])=>[W-x-w,y,w]),flipG=L=>L.map(([x,y])=>[W-x,y]).reverse()
-const DEN={pads:[330,2670],ground:[[0,700],[3000,700]],surf:[[420,590,300],[250,470,280],[640,440,300],[1010,560,280],[1240,425,520],[1710,560,280],[2060,440,300],[2470,470,280],[2280,590,300]]}
-// แท่นที่กระโดดสองจังหวะไม่ถึง: ลดลงมาให้พอดีระยะ ถ้าไปทับแท่นอื่นให้ตัดออก
-const reach=(G,L)=>{const gy=x=>{for(let i=1;i<G.length;i++)if(x<=G[i][0]){const[a,b]=G[i-1],[c,d]=G[i];return b+(d-b)*(x-a)/(c-a)}return 700},ok=[],hit=(a,b)=>Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])>40
- for(const q of[...L].sort((a,b)=>b[1]-a[1])){const base=Math.max(...[.2,.5,.8].map(k=>gy(q[0]+q[2]*k)).map(y=>y),0),U=[base,...ok.filter(o=>hit(o,q)).map(o=>o[1])],top=Math.min(...U.filter(y=>y>q[1]+20));if(top-q[1]<=146){ok.push(q);continue}const n=[q[0],top-140,q[2]];if(!ok.some(o=>hit(o,n)&&Math.abs(o[1]-n[1])<70))ok.push(n)}return ok}
-const M=RG.flatMap((q,r)=>SUB[r].map((n,j)=>{const[a,b,z]=STEP[j],k=MIX[j],g=k&&RG[(r+k[0])%3].map,f=k&&RG[(r+k[1])%3].map,L=q.map.look
- return{n,r,j,den:j===4?q.z[2]:null,lo:q.lo+a,hi:q.lo+b,bg:q.bg,far:q.far,haze:q.haze,tone:q.tone,z:z.map(i=>q.z[i]),d:q.d,
-  map:{pads:j===4?DEN.pads:k[2]?g.pads.map(x=>W-x):g.pads,ground:j===4?DEN.ground:k[2]?flipG(g.ground):g.ground,surf:j===4?DEN.surf:j?reach(k[2]?flipG(g.ground):g.ground,k[2]?flipS(f.surf):f.surf):f.surf,look:{...L,seed:L.seed+j*37,gap:L.gap+[0,26,-18,40,60][j],big:j===4?[L.big[0],L.big[L.big.length-1]].map((b,i)=>[b[0],i?2790:215]):L.big.map((b,i)=>[b[0],Math.min(W-160,Math.max(160,j%2?W-b[1]:b[1]+(j===2?190:0)))])}}}})).concat([['สะพานทับทิม','s15'],['วิหารน้ำตกเวลา','s22'],['เหมืองผลึกคราม','s09'],['หอสมุดต้องสาป','s25'],['ทะเลทรายนาฬิกาทราย','s42'],['ทะเลดาวกลับหัว','s36'],['ป้อมศิลาหลอม','s20'],['ป่าหมาป่าจันทรา','s28'],['นครกลไกร้าง','s44'],['หุบเหวคราส','s30'],['บัลลังก์อรุณ','s39'],['ใจกลางนาฬิกา','s50']].map(([n,b],i)=>({n,lo:31+i*10,hi:40+i*10,bg:'../assets/vn/'+b+'.webp',soon:1})))
+['ทุ่งซากุระแรกแย้ม','ทุ่งหญ้าหน้าสวน ลมอ่อนและมอนสเตอร์ใจดี เหมาะกับการเริ่มต้น',[1,4,17]],
+['ลานหอระฆัง','หมู่หอระฆังที่ยังตีบอกเวลา เสียงกังวานปลุกกระดิ่งและเต่าวิหารให้ตื่น',[7,8,0]],
+['ป่านกฮูกทอง','ป่าลึกใต้แสงโคม ต้นนาฬิกาทองเป็นรังของนกฮูกที่ไม่เคยหลับ',[5,6,19]],
+['สะพานทับทิม','ท่าเรือเหนือเมฆ เครนและเรือเหาะที่ยังทำงานเองยามอัสดง',[9,3,25],53],
+['วิหารน้ำตกเวลา','วิหารขาวกลางม่านน้ำ มีมังกรน้ำยอมให้ขึ้นไปสู้บนหลัง',[2,26,27],50],
+['เหมืองผลึกคราม','เหมืองลึกที่ผลึกโตเองทุกวินาที รถรางยังวิ่งวนไม่หยุด',[16,10,28]],
+['หอสมุดต้องสาป','ชั้นหนังสือสูงไม่รู้จบ หนังสือบางเล่มลอยได้ บางเล่มกัด',[11,29,30],51],
+['ทะเลทรายนาฬิกาทราย','เนินทรายที่ไหลย้อนขึ้น และนาฬิกาทรายยักษ์กลางทะเลทราย',[31,32,33]],
+['ทะเลดาวกลับหัว','ทะเลที่สะท้อนดาวจนไม่รู้ว่าฟ้าอยู่ด้านไหน',[12,34,35],22],
+['ป้อมศิลาหลอม','ป้อมกลางลาวา สุดทางคือหลังมังกรศิลาของวัลคาร์',[15,18,36],23],
+['ป่าหมาป่าจันทรา','ป่าหมอกที่ดาบเก่าปักอยู่ทั่ว เสียงหอนดังทุกคืนพระจันทร์เต็มดวง',[13,37,38],52],
+['นครกลไกร้าง','เมืองจักรกลที่คนหายไปแล้ว แต่เครื่องจักรยังเดิน',[39,40,41],21],
+['หุบเหวคราส','หุบเหวใต้สุริยคราสที่ไม่เคยจบ',[14,42,43],24],
+['บัลลังก์อรุณ','พระราชวังหินอ่อนเหนือเมฆ บัลลังก์ยังรอเจ้าของ',[44,45,46],20],
+['ใจกลางนาฬิกา','แกนนาฬิกาของโลก วงแหวนหมุนรอบมังกรกระจก',[47,48,49],54]].map(([n,d,z,boss],r)=>({n,d,z,boss,lo:r*10+1,hi:r*10+10}))
+// แดนละ 5 แมพย่อย เลเวลห่างกันทีละนิด แมพสุดท้ายเป็นห้องจ่าฝูง · ตรงกับหน้าแผนที่ (wmap/index.html)
+const STEP=[[0,3,[0,1]],[2,5,[1,2]],[4,7,[0,2]],[6,9,[1,2]],[9,9,[1,2]]]
+const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??g.z[2]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:(q.den&&g.boss==null?[0,1]:z).map(i=>g.z[i]),d:g.d,st:q,
+  map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
+const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>Math.max(14,Math.min(24,Math.round(M[i].map.W/165)))
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
-const T=M.length,PORT=[2160,2480,2800],GY=700
+const TW=3000,T=M.length,PORT=[2160,2480,2800],GY=700
 // ฉากเมือง: ชิ้นภาพใน town/atlas.webp [x,y,w,h] · FT = ระยะจากฐานอาคารถึงแนวเท้า
 const TA={palace:[0,0,1469,973],pave:[172,977,1349,27],strip:[0,0,1255,131,2],brick:[0,55,1255,76,2],pf0:[1259,0,298,110,2],pf1:[0,136,447,110,2],pf2:[451,136,733,110,2],gate:[0,1037,370,395],trees:[374,1037,378,442],cherry:[756,1037,208,141],pag:[968,1037,150,316],wall:[1122,1037,190,226],roof:[1316,1037,195,41],
  sh0:[0,0,571,540,1],sh1:[575,0,571,540,1],sh2:[0,544,571,540,1],sh3:[575,544,571,540,1],saku:[0,1088,343,321,1],tower:[347,1088,167,339,1],lant:[518,1088,200,318,1],lampp:[722,1088,214,336,1],lion:[940,1088,256,336,1],rail:[0,1431,323,200,1],fount:[327,1431,319,327,1],bench:[650,1431,332,192,1],flow:[986,1431,338,222,1],ban:[1328,1431,188,340,1]},FT=9,SS=.66,PS=.44,PX=1230,HS=.4
@@ -51,17 +44,17 @@ function scene(g,t,cx,cy,VW,VH,Z){if(!tim)return;if(Math.abs(Z-tz)>.0005){tz=Z;t
  const B=GY-FT,on=(x,w)=>x<cx+VW&&x+w>cx,P=(k,x,y,s,f)=>{const w=TA[k][2]*s;if(on(x,w))piece(g,k,x,y,s,Z,f)},st=(k,x,up,f)=>P(k,x-TA[k][2]*SS/2,B-TA[k][3]*SS-up,SS,f),WH=226*SS,WW=190*SS
  // ต้นไม้และเจดีย์หลังกำแพง
  P('tower',325-167*.4,B-WH+10-339*.8,.8);st('pag',1810,WH-10,1);st('pag',2320,WH-10)
- st('trees',125,WH-12);st('trees',-125,WH-12,1);st('trees',W-125,WH-12,1);st('trees',W+125,WH-12)
+ st('trees',125,WH-12);st('trees',-125,WH-12,1);st('trees',TW-125,WH-12,1);st('trees',TW+125,WH-12)
  for(const[x,f]of[[270,0],[430,1],[700,0],[865,1],[1600,1],[1720,0],[1945,1],[2230,1],[2400,0],[2560,1],[2670,0]])P('saku',x-343*.27,B-WH+50-321*.54,.54,f)
- for(let i=-3;i*WW<W+400;i++)P('wall',i*WW,B-WH,SS,i&1)
+ for(let i=-3;i*WW<TW+400;i++)P('wall',i*WW,B-WH,SS,i&1)
  // ปราสาท
  P('palace',PX-1469*PS/2,B-973*PS,PS)
  for(const x of PORT)st('gate',x+1,0)
  for(const[k,x]of SHOP)P(k,x-571*HS/2,B-540*HS,HS)
  P('saku',2990-343*.31,B-321*.62,.62)
  // พื้นลาน: แผ่นหินด้านบน ก้อนหินเรียงด้านล่าง
- const pw=1349*SS,ph=27*SS;for(let i=-1;i*pw<W+400;i++)P('pave',i*pw,B,SS)
- const y0=B+ph-1,tq=.52,tw=1255*tq;for(let i=-1;i*tw<W+400;i++)P('strip',i*tw,y0,tq);for(let r=0,y=y0+130*tq;y<cy+VH;r++,y+=75*tq)for(let i=-1;i*tw<W+400;i++)P('brick',i*tw-(r%2)*163,y,tq)
+ const pw=1349*SS,ph=27*SS;for(let i=-1;i*pw<TW+400;i++)P('pave',i*pw,B,SS)
+ const y0=B+ph-1,tq=.52,tw=1255*tq;for(let i=-1;i*tw<TW+400;i++)P('strip',i*tw,y0,tq);for(let r=0,y=y0+130*tq;y<cy+VH;r++,y+=75*tq)for(let i=-1;i*tw<TW+400;i++)P('brick',i*tw-(r%2)*163,y,tq)
  const G=g.createLinearGradient(0,y0,0,y0+190);G.addColorStop(0,'#1b143600');G.addColorStop(.3,'#1b143618');G.addColorStop(1,'#1b1436d0');g.fillStyle=G;g.fillRect(cx,y0,VW,Math.max(0,cy+VH-y0))
  P('fount',FX-319*.31,B+4-327*.62,.62);for(const[k,x,q,f]of PROPS)P(k,x-TA[k][2]*q/2,B+4-TA[k][3]*q,q,f)
  // ทางเดินหลังคากระเบื้อง (หลังคาปราสาทเหยียบได้ ไม่ต้องวาดซ้ำ)
@@ -82,11 +75,11 @@ M.push({n:'เมืองอรุณกาล',town:1,lo:1,hi:300,bg:'town/thu
  npc:[{k:0,x:262,n:'ลุงช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:532,n:'ช่างตัดเสื้อ',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1762,n:'สาวกิลด์',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:3,x:2002,n:'คนนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
 M[T].npc.push({k:4,x:1590,n:'Voss ครูสอนสกิล',a:'เรียนสกิลและ Passive',t:['อยากเก่งขึ้นไหม มาเรียนสกิลกับข้า','ลองท่าใหม่กับหุ่นซ้อมได้เลย'],do:()=>window.LEARN?.open()})
 const DUM=[1340,1410,1480],TOWN=T,npcs=()=>M[cur]?.npc||[]
-const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=16,ELITE=40,QN=25
+const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=24,ELITE=40,QN=25
 
 // ---- เซฟของโหมดนี้ ----
 const KEY='hf-garden-map';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-if(!D.w2){D.m=D.m>=0&&D.m<3?D.m*5:T;D.w2=2}D={w2:2,m:M[D.m]&&!M[D.m].soon?D.m:T,h:HERO[D.h]?D.h:0,q:clamp(D.q|0,0,QN-1),e:clamp(D.e|0,0,ELITE-1),ch:clamp(D.ch|0,0,9)};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+if(!D.w2){D.m=D.m>=0&&D.m<3?D.m*5:T;D.w2=3}else if(D.w2<3){D.m=D.m<15?D.m:T;D.w2=3}D={w2:3,m:M[D.m]?D.m:T,h:HERO[D.h]?D.h:0,q:clamp(D.q|0,0,QN-1),e:clamp(D.e|0,0,ELITE-1),ch:clamp(D.ch|0,0,9)};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 let lv=GG.level(),sel=T,cur=-1,open=false;const can=i=>!M[i].soon&&lv>=M[i].lo
 const nick=()=>HFX.Net.nick||'ผู้เล่น'
 
@@ -114,7 +107,7 @@ const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidd
 // หน้าแผนที่โลก/แผนที่ย่อยอยู่ใน wmap/index.html เปิดเป็นชั้นทับจอ ตัวละครยังอยู่ในแมพเดิมและยังเชื่อมต่ออยู่
 let wf=null,wOn=false;const ex=()=>{sweep();if(HFX.embed)parent.postMessage('garden:exit',location.origin);else location.href='/'}
 function wstate(){return{lv:GG.level(),here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
-function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=2';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
+function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=3';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
  wf.hidden=false;wOn=true;if(open){HFX.clear();S.phase='pause'}wf.contentWindow?.WM?.open(wstate());wf.focus()}
 function wshut(){if(!wf||!wOn)return;wf.hidden=true;wOn=false;if(open)S.phase='fight';window.focus()}
 window.WMAP={state:wstate,go(i){if(!can(i))return;if(open&&cur===i){wshut();return}wshut();HFX.audio();go(i)},close(){if(open)wshut();else ex()},exit:ex,
@@ -128,8 +121,8 @@ async function invite(){if(!P.c)setParty(newCode());auto_=false;const u=location
 // ---- เข้าแมพ ----
 const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});let busy=false
 async function go(i,side_=0){if(busy||!can(i))return;busy=true;const from=open?cur:-1;const L=$('#ld');L.hidden=false;tx(L.querySelector('span'),'กำลังเข้า '+M[i].n);await new Promise(r=>setTimeout(r,60))
- try{sweep();if(cur!==i){const m=M[i];if(m.scene&&!bim)[bim,tlm]=await Promise.all([img('frame/bub.webp'),img('frame/tail.webp')]);if(m.scene&&!tip)[tim,til,nim,tip]=await Promise.all(['atlas','tiles','npc','props'].map(n=>img('town/'+n+'.webp')));HFX.look(m,await img(m.sky||m.bg));cur=i}if(i===T&&!vim)vim=await img('town/voss.webp');if(window.SK2)await SK2.ready(D.h);
-  D.m=sel=i;denT=now()+2500;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?DUM.length:SLOTS);const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<T?PORT[M[from].r??0]-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();if(i===T){DUM.forEach((x,j)=>{const f=S.F[j+1];Game.mapMon(f,{k:0,s:0,x,lv,elite:false,hp:Math.round(mobHP(lv)),atk:1});Object.assign(f,{dum:1,dn:0,ox:x,inv:0,f:1});f.d.name='หุ่นซ้อม'});try{if(sessionStorage.getItem('hf-at')){me.x=1545;me.f=1;sessionStorage.removeItem('hf-at')}}catch(e){}}window.LEARN?.sync();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
+ try{sweep();if(cur!==i){const m=M[i];if(m.scene&&!bim)[bim,tlm]=await Promise.all([img('frame/bub.webp'),img('frame/tail.webp')]);if(m.scene&&!tip)[tim,til,nim,tip]=await Promise.all(['atlas','tiles','npc','props'].map(n=>img('town/'+n+'.webp')));const[bgi]=await Promise.all([img(m.sky||m.bg),window.MH?.need(i===T?[]:mons(i))]);HFX.look(m,bgi);cur=i}if(i===T&&!vim)vim=await img('town/voss.webp');if(window.SK2)await SK2.ready(D.h);
+  D.m=sel=i;denT=now()+2500;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?DUM.length:slots(i));const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<T?(gates().find(g=>M[g.to].r===M[from].r)?.x??PORT[1])-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();if(i===T){DUM.forEach((x,j)=>{const f=S.F[j+1];Game.mapMon(f,{k:0,s:0,x,lv,elite:false,hp:Math.round(mobHP(lv)),atk:1});Object.assign(f,{dum:1,dn:0,ox:x,inv:0,f:1});f.d.name='หุ่นซ้อม'});try{if(sessionStorage.getItem('hf-at')){me.x=1545;me.f=1;sessionStorage.removeItem('hf-at')}}catch(e){}}window.LEARN?.sync();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
   $('#mg').hidden=true;Game.ban(M[i].n,i===T?'จุดนัดพบ · ไม่มีมอนสเตอร์':M[i].den!=null?'ห้องจ่าฝูง · เลเวล '+M[i].hi:RG[M[i].r].n+' · เลเวล '+M[i].lo+'-'+M[i].hi,-1)}catch(e){console.error(e);world()}
  L.hidden=true;busy=false}
 function out(){$('#mn').hidden=true;HFX.menu(false);world()}
@@ -143,9 +136,9 @@ function put_(f,q){const E=q.elite;Game.mapMon(f,{k:q.k,s:q.s,x:q.x,lv:q.lv,elit
 function spawn(f,elite){const m=M[cur];let best=null,bd=-1;for(let n=0;n<12;n++){const s=Math.random()<.4?0:1+(Math.random()*(surf.length-1)|0),q=surf[s],x=s?q.x+30+Math.random()*(q.w-60):200+Math.random()*(W-400),y=sy(s,x);let d=Math.abs(x-S.me.x)+Math.abs(y-S.me.y);for(const o of S.F)if(o.mob!=null&&!o.dead)d=Math.min(d,(Math.abs(o.x-x)+Math.abs(o.y-y))*1.7);if(d>bd){bd=d;best=[s,x]}}
  const[s,x]=best,Z=m.z.length,z=clamp(x/W*Z|0,0,Z-1),l=clamp(m.lo+(x/W*(m.hi-m.lo+1)|0),m.lo,m.hi),L=elite?m.hi:l
  put_(f,{gen:(f.gen||Math.random()*8000|0)%9999+1,k:elite&&m.den!=null?m.den:m.z[z],lv:L,elite,base:0,s,x})
- if(elite)Game.ban('จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
+ if(elite)Game.ban(m.den>19?'บอสปรากฏ!':'จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
 // ---- ของบนพื้น: ของใครของมัน เห็นเฉพาะเจ้าของ เดินใกล้แล้วดูดเข้าตัว · ทิ้งไว้ 14 วิ จะลอยมาหาเอง ไม่มีของหาย ----
-let G_=[];const lootIm=new Image,gearIm=new Image,cardIm=new Image;lootIm.src='gear/loot.png?v=1';gearIm.src='gear/items.webp?v=1';cardIm.src='gear/cards.webp?v=1'
+let G_=[];const lootIm=new Image,gearIm=new Image,cardIm=new Image;lootIm.src='gear/loot.png?v=1';gearIm.src='gear/items.webp?v=1';cardIm.src='gear/cards.webp?v=2'
 function spill(o,L){L.forEach((d,i)=>{const n=L.length,s=Math.max(0,o.s<0?o.ls||0:o.s),q=surf[s],lo=s?q.x+14:40,hi=s?q.x+q.w-14:W-40,x=clamp(o.x+(i-(n-1)/2)*Math.min(30,170/n)+vr(-6,6),lo,hi);if(d.t==='item'){const t={k:d.f[Math.random()*2|0]};d.show=t.k}G_.push({d,x:o.x,y:o.y-24,x1:x,s,y1:sy(s,x),vy:-vr(230,310),t:-i*.035,f:0,p:Math.random()*6})});if(L.some(d=>d.t==='card')){Game.snd('finish',.6);Game.ring?.(o.x,o.y-30,120,'#ff8fc0',.6)}while(G_.length>90)grab(G_.shift())}
 function grab(e){const d=e.d,n=GG.take(d);if(d.t==='coin')tally(d.n);else if(n){S.nums.push({x:S.me.x+vr(-10,10),y:S.me.y-70,v:n,c:9,col:d.t==='ore'?['#ffc79a','#a9d6ff','#ff9fb0'][d.k]:d.t==='card'?'#ffb0e0':'#9ff5e6',t:0,say:1,mine:1});window.MMO?.log('i','ได้รับ '+n)}if(d.t==='card'){Game.ban(n,'เปิดหน้าการ์ดเพื่อใส่ในอุปกรณ์',0);Game.snd('finish',.6)}}
 let cn_=0,cT=0;const tally=n=>{cn_+=n;cT=.25}
@@ -184,11 +177,11 @@ const mp={
  // เลเวลต่างกันมาก: ตีตัวสูงกว่าเบาลง ตัวสูงกว่าตีเราแรงขึ้น
  mod(o,by){if(o.mob!=null){const d=o.ml-lv;return(d>3?Math.max(.15,1-.07*(d-3)):1)*(o.elite?1+(by.g?.el||0)/100:1)}const d=by.ml-lv;return d>0?1+.06*d:d<-10?.6:1},
  // ใครช่วยตีเกิน 10% ได้ EXP เต็ม · เพื่อนปาร์ตี้ที่อยู่ใกล้ได้ครึ่งหนึ่ง
- kill(o){bank(o);dirty=true;if(o.elite)denT=now()+45000;const r=R_.find(r=>r.f===o);if(r)r.t=vr(3.5,6.5);const sh=mineOf(o)/o.full;let w=sh>=.1?1:sh*8;if(w<.5&&!S.me.dead&&Math.abs(o.x-S.me.x)<900&&[...gh.values()].some(p=>mate(p)&&theirs(p,o)>0))w=.5;if(w<=0)return;if(sh>0)sp(8);const d=lv-o.ml,g=GG.stat(S.me.h),n=party();let e=w*GG.mexp(o.ml)*(o.elite?12:1)*(d>12?.35:d>7?.7:1)*(1+g.exp/100)*(1+.1*n);give(e);S.nums.push({x:o.x,y:o.y-62,v:'EXP +'+Math.round(e),c:9,col:'#c8f05a',t:0,say:1,mine:1})
-  if(sh<=0){save();return}D.e++;D.q++;spill(o,GG.loot(o.mob,o.ml,o.elite,g,clamp(cur*.2+(o.elite?.15:0),0,.95)))
+ kill(o){bank(o);dirty=true;if(o.elite)denT=now()+45000;const r=R_.find(r=>r.f===o);if(r)r.t=vr(3.5,6.5);const sh=mineOf(o)/o.full;let w=sh>=.1?1:sh*8;if(w<.5&&!S.me.dead&&Math.abs(o.x-S.me.x)<900&&[...gh.values()].some(p=>mate(p)&&theirs(p,o)>0))w=.5;if(w<=0)return;if(sh>0)sp(8);const d=lv-o.ml,g=GG.stat(S.me.h),n=party();let e=w*GG.mexp(o.ml)*(o.elite?12:1)*(d>12?.35:d>7?.7:1)*(1+g.exp/100)*(1+.02*n);give(e);S.nums.push({x:o.x,y:o.y-62,v:'EXP +'+Math.round(e),c:9,col:'#c8f05a',t:0,say:1,mine:1})
+  if(sh<=0){save();return}D.e++;D.q++;spill(o,GG.loot(o.mob,o.ml,o.elite,g,clamp(M[cur].r*.2+M[cur].j*.04+(o.elite?.15:0),0,.95)))
   if(D.q>=QN){D.q=0;const q=GG.mexp(Math.min(lv,M[cur].hi))*12;GG.dust(4);give(q);Game.ban('ภารกิจแมพสำเร็จ!','EXP +'+Math.round(q)+' · ผงเวลา +4',0);Game.snd('finish',.5)}save()},
  down(){},cards(){},
- hud(){const m=M[cur],n=gh.size;tx($('#mi b'),m.n);const s=$('#mi span'),on=net==='ok';tx(s,on?`แชนแนล ${ch+1} · ผู้เล่น ${n+1} คน`:net==='wait'?'กำลังเชื่อมต่อ…':'ออฟไลน์ · เล่นต่อได้ตามปกติ');s.classList.toggle('off',net==='off');const tw=cur===T;$('#mq i').style.width=tw?0:D.q/QN*100+'%';tx($('#mq span'),tw?'เขตปลอดภัย · พบปะเพื่อนและเตรียมตัว':`ภารกิจ ล้มมอนสเตอร์ ${D.q}/${QN}`)
+ hud(){buffTick();const m=M[cur],n=gh.size;tx($('#mi b'),m.n);const s=$('#mi span'),on=net==='ok';tx(s,on?`แชนแนล ${ch+1} · ผู้เล่น ${n+1} คน`:net==='wait'?'กำลังเชื่อมต่อ…':'ออฟไลน์ · เล่นต่อได้ตามปกติ');s.classList.toggle('off',net==='off');const tw=cur===T;$('#mq i').style.width=tw?0:D.q/QN*100+'%';tx($('#mq span'),tw?'เขตปลอดภัย · พบปะเพื่อนและเตรียมตัว':`ภารกิจ ล้มมอนสเตอร์ ${D.q}/${QN}`)
   const[e,nd]=GG.progress();$('#me i').style.width=Math.min(1,e/nd)*100+'%';tx($('#me span'),`เลเวล ${lv} · EXP ${HFX.fmt(e)} / ${HFX.fmt(nd)}`);tx($('#hp>b'),HERO[S.me.h].name);{const v=S.me.sp,x=spMax();$('#msp i').style.width=v/x*100+'%';tx($('#msp span'),'SP '+(v|0)+' / '+x);for(let i=0;i<3;i++){const b=$('#b'+(i+1));const c=window.SK2?SK2.spOf(S.me,i):Game.SPC[S.me.h][i];tx(b.querySelector('.spc'),''+c);b.classList.toggle('nosp',v<c&&!(i===0&&S.me.wp))}}tx($('#ms .p'),P.c?`ปาร์ตี้ ${party()+1}/5`:'ปาร์ตี้');const g=gate(),b=$('#mg');b.hidden=!g;if(g?.npc){b.classList.remove('no');tx(b,g.npc.a+(matchMedia('(pointer:coarse)').matches?'':' (กดขึ้น)'))}else if(g){const o=can(g.to);b.classList.toggle('no',!o);tx(b,M[g.to].soon?M[g.to].n+' · เร็วๆ นี้':o?'ไป '+M[g.to].n+(matchMedia('(pointer:coarse)').matches?'':' (กดขึ้น)'):M[g.to].n+' ต้องเลเวล '+M[g.to].lo)}},
  mini(mc,X,Y){for(const o of gh.values())if(o.x!==undefined){mc.beginPath();mc.arc(X(o.x),Y(o.y)-7,7,0,7);mc.fillStyle=mate(o)?'#7ff0c8':'#5fc8ff';mc.fill();mc.lineWidth=2.5;mc.strokeStyle='#fff';mc.stroke()}for(const n of npcs()){mc.fillStyle='#ffe27a';mc.beginPath();mc.arc(X(n.x),Y(groundY(n.x))-8,6,0,7);mc.fill()}for(const g of gates()){mc.fillStyle=g.to===T?'#ffcf5c':'#5fe9ff';mc.fillRect(X(g.x)-4,Y(groundY(g.x))-22,8,20)}},
  back(g,T_){const T=T_;if(npcs().length)town(g,T);for(const q of gates()){if(cur===TOWN){tgate(g,q,T_);continue}const x=q.x,y=groundY(x),o=can(q.to),c=q.to===TOWN?'#ffd873':o?'#5fe0ff':'#a99bd0';g.save();g.translate(x,y);const L=g.createRadialGradient(0,-58,4,0,-58,86);L.addColorStop(0,c+'aa');L.addColorStop(1,c+'00');g.fillStyle=L;g.fillRect(-90,-150,180,180);g.fillStyle='#1b1436';g.beginPath();g.ellipse(0,-58,42,62,0,0,7);g.fill();g.fillStyle=q.to===TOWN?'#c9822a':o?'#2f6fd8':'#4a3f7a';g.beginPath();g.ellipse(0,-58,33,53,0,0,7);g.fill();g.lineWidth=4;for(let i=0;i<3;i++){const a=(HFX.calm?0:T*2.2)+i*2.1;g.strokeStyle=i%2?'#ffffffcc':c;g.beginPath();g.ellipse(0,-58,10+i*8,18+i*12,a*.3,a,a+2.4);g.stroke()}g.strokeStyle='#ffcf5c';g.lineWidth=6;g.beginPath();g.ellipse(0,-58,38,58,0,0,7);g.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillStyle='#fff6e0';g.fillRect(Math.cos(a)*38-2,-58+Math.sin(a)*58-2,4,4)}
@@ -224,8 +217,13 @@ const bubble=(g,x,y,t,u)=>{g.font=`600 ${13*u}px Mitr`;const w=g.measureText(t).
 const spMax=()=>100+(S.me.g?.sp||0),sp=v=>{const m=S.me;m.sp=clamp((m.sp||0)+v,0,spMax())}
 function give(e){const u=GG.exp(e);if(u){lv=u;GG.close?.();const h=S.me.h,p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(h));S.me.hp=S.me.full*Math.max(p,.6);S.me.sp=spMax();Game.ban('เลเวล '+u+'!',M.some(m=>m.lo===u&&!m.soon)?'เปิดแมพใหม่แล้ว':'ได้แต้มสถานะ 5',0);Game.snd('finish',.5);VFX&&Game.burst(S.me.x,S.me.y-30,30,['#ffe27a','#fff','#c8f05a'],240);put({l:lv})}}
 
+// ---- บัฟปาร์ตี้: มีเพื่อนในปาร์ตี้อยู่แมพเดียวกัน แต่ละสายอาชีพให้ค่าทั้งกลุ่ม (นับสายละ 1 ครั้ง รวมตัวเราด้วย) ----
+const CLS=[1,0,2,3,1,2,0,4,4,2,2,0,4,3,4],PB=[['แนวหน้า','dr',2,'ลดดาเมจ +2%'],['จู่โจม','cr',1,'คริติคอล +1%'],['จอมเวท','atk',1,'ATK +1%'],['สนับสนุน','sp',25,'SP +25'],['พลิกแพลง','mv',3,'เดินเร็ว +3%']]
+const buffs=()=>{if(!S.me||!P.c)return[];const s=new Set;for(const o of gh.values())if(mate(o))s.add(CLS[o.h]);if(!s.size)return[];s.add(CLS[S.me.h]);return[...s].sort()}
+{const st0=GG.stat;GG.stat=h=>{const g=st0(h);if(open&&h===S.me?.h)for(const i of buffs())g[PB[i][1]]=Math.round(((g[PB[i][1]]||0)+PB[i][2])*10)/10;return g}}
+let bK='';function buffTick(){const k=buffs().join();if(k===bK)return;bK=k;const m=S.me,p=m.hp/m.full;Game.gearUp(m,GG.stat(m.h));m.hp=m.full*p;m.sp=Math.min(m.sp||0,spMax());if(k)Game.ban('บัฟปาร์ตี้',buffs().map(i=>PB[i][3]).join(' · '),0)}
 // ---- ประตูไปแมพข้าง ๆ ----
-const gates=()=>cur===T?PORT.map((x,i)=>({x,to:i*5,b:0})):[...(cur>0?[{x:70,to:cur-1,b:1},{x:345,to:T,b:0}]:[{x:70,to:T,b:0}]),...(cur<T-1?[{x:W-70,to:cur+1,b:0}]:[])]
+const near=()=>clamp((lv-1)/10|0,1,RG.length-2),gates=()=>cur===T?PORT.map((x,i)=>({x,to:(near()-1+i)*5,b:0})):[...(cur>0?[{x:70,to:cur-1,b:1},{x:345,to:T,b:0}]:[{x:70,to:T,b:0}]),...(cur<T-1?[{x:W-70,to:cur+1,b:0}]:[])]
 const gate=()=>{if(!S.me||S.me.dead||S.me.s!==0)return null;const x=S.me.x,n=npcs().find(n=>Math.abs(x-n.x)<60);return n?{npc:n}:gates().find(g=>Math.abs(x-g.x)<60)||null}
 function pass(){const g=open&&gate();if(!g)return;if(g.npc){beep('tick',.4);g.npc.do();return}if(can(g.to)){beep('go',.5);go(g.to,g.b)}else beep('tick',.4)}
 addEventListener('keydown',e=>{if(!open||HFX.scr!=='hud'||e.repeat)return;if(e.code==='ArrowUp'){e.preventDefault();pass()}if(e.code==='Enter'){e.preventDefault();panel(pn==='chat'?'':'chat')}})
@@ -248,7 +246,7 @@ function isHost(w){if(net!=='ok'||!gh.size)return true;let b=jt?[jt,room.me()||'
 function bye(o){for(const r of R_){const v=theirs(o,r.f);if(v)r.f.base+=v}}
 const packB=()=>R_.map(({f})=>[f.gen||0,f.mob??0,f.ml||1,(f.elite?1:0)|(f.dead?2:0),f.base|0,f.x|0,Math.max(0,f.s),f.dead?0:Math.sign(Math.abs(f.vx)<8?0:f.vx),f.f>0?1:-1,f.ac||0,f.tid||'']).join(';')
 function readB(o,str){if(typeof str!=='string'||str.length>3000)return;o.b_=str;o.bT=now();o.bad=0;if(jt&&(isHost(now())||hostId!==o.id))return;const L=str.split(';');if(L.length!==R_.length)return
- L.forEach((t,j)=>{const v=t.split(','),n=v.slice(0,10).map(Number);if(v.length!==11||n.some(x=>!Number.isFinite(x)))return;const f=R_[j].f,[gen,k,ml,fl,base,x,s,d,fc_,ac]=n;if(!M[cur].z.includes(k)||!surf[s])return;const X=clamp(x,16,W-16)
+ L.forEach((t,j)=>{const v=t.split(','),n=v.slice(0,10).map(Number);if(v.length!==11||n.some(x=>!Number.isFinite(x)))return;const f=R_[j].f,[gen,k,ml,fl,base,x,s,d,fc_,ac]=n;if(!mons(cur).includes(k)||!surf[s])return;const X=clamp(x,16,W-16)
   if(fl&2){if(f.gen===gen&&!f.dead&&f.mob!=null&&(f.zt=(f.zt||0)+1)>4){f.dead=1e9;f.at=null}else if(f.gen!==gen){f.gen=gen;f.dead=1e9}return}
   if(f.gen!==gen||f.mob==null||f.dead&&left({...f,base})>0&&(f.zt=(f.zt||0)+1)>7){const keep=f.gen===gen?MY[f.i]:null;put_(f,{gen,k,lv:clamp(ml,1,M[cur].hi),elite:!!(fl&1),base,s,x:X});if(keep)MY[f.i]=keep;f.ac=ac}
   if(f.dead)return;f.base=base;f.zt=0;f.na={x:X,s,d:Math.sign(d),f:fc_<0?-1:1,T:now()}
@@ -259,7 +257,7 @@ function duty(t){const a=active();if(net!=='ok')return;if(a&&live&&jt&&t-lastTic
 document.addEventListener('visibilitychange',()=>duty(now()))
 // เปิดเกมใหม่เริ่มที่แชนแนล 1 เสมอ ทุกคนจะได้เจอกัน (เต็มแล้วค่อยเลื่อน) · เดินข้ามแมพอยู่แชนแนลเดิม
 let first=true;function join(c){part();ch=c??(first?0:D.ch);first=false;auto_=c===undefined;connect()}
-function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapc-'+(cur+1)+'-'+(ch+1))
+function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapd-'+(cur+1)+'-'+(ch+1))
  r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({z:window.LEARN?.code()||null,n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,y:WG.code(),q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net!=='wait'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
 function hop(){part();ch=(ch+1)%10;connect()}
 function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
@@ -293,9 +291,9 @@ let pn='';$('#ms .c').onclick=()=>panel(pn==='chat'?'':'chat');$('#ms .p').oncli
 function panel(k){pn=k;mz.hidden=!k;mz.replaceChildren();if(!k)return;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},btn=(x,f)=>{const b=el('button','',x);b.onclick=()=>{beep('tick',.4);f()};return b}
  if(k==='chat'){const g=el('div','g');SAY.forEach((t,i)=>g.append(btn(t,()=>{my=i+1;myT=now()+3500;put({c:[i+1,++seq]});panel('')})));mz.append(g)}
  if(k==='ch'){mz.append(el('p','','เลือกแชนแนล (เพื่อนต้องอยู่แชนแนลเดียวกันจึงเห็นกัน)'));const g=el('div','g');for(let i=0;i<6;i++)g.append(btn('แชนแนล '+(i+1)+(i===ch?' ✓':''),()=>{tried=0;join(i);panel('')}));mz.append(g);if(cur!==T)mz.append(btn('กลับเมือง',()=>{panel('');go(T)}));mz.append(btn('กลับหน้าแผนที่',out))}
- if(k==='party'){mz.append(el('p','',P.c?'อยู่ปาร์ตี้แล้ว · EXP +10% ต่อเพื่อน 1 คนในแมพ':'ชวนคนในแมพมาปาร์ตี้ · EXP +10% ต่อเพื่อน 1 คน'));mz.append(btn('ส่งลิงก์ชวนเพื่อน',invite));const L=[...gh.values()].filter(o=>o.x!==undefined);if(!L.length)mz.append(el('p','','ตอนนี้ยังไม่มีผู้เล่นอื่นในแชนแนลนี้'))
+ if(k==='party'){mz.append(el('p','',P.c?'อยู่ปาร์ตี้แล้ว · EXP +2% ต่อเพื่อน 1 คนในแมพ':'ชวนคนในแมพมาปาร์ตี้ · EXP +2% ต่อเพื่อน 1 คน'));{const b=buffs();mz.append(el('p','',b.length?'บัฟตอนนี้: '+b.map(i=>PB[i][3]).join(' · '):'แต่ละสายอาชีพในปาร์ตี้ให้บัฟทั้งกลุ่ม: '+PB.map(q=>q[0]+' '+q[3]).join(' · ')))}mz.append(btn('ส่งลิงก์ชวนเพื่อน',invite));const L=[...gh.values()].filter(o=>o.x!==undefined);if(!L.length)mz.append(el('p','','ตอนนี้ยังไม่มีผู้เล่นอื่นในแชนแนลนี้'))
   for(const o of L.slice(0,20)){const r=el('div','r');r.innerHTML=fc(o.h);r.append(el('b','','Lv.'+o.l+' '+o.n));r.append(mate(o)?el('em','','ในปาร์ตี้'):btn('ชวน',()=>{if(party()>=4)return;if(!P.c)setParty(newCode());put({v:[o.id,P.c,++seq]});panel('');Game.ban('ส่งคำชวนแล้ว','รอ '+o.n+' ตอบรับ',-1)}));mz.append(r)}if(P.c)mz.append(btn('ออกจากปาร์ตี้',()=>{setParty('');panel('')}))}
- if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +10% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
+ if(k==='inv'&&P.inv){const v=P.inv;mz.append(el('p','',v.n+' ชวนคุณเข้าปาร์ตี้'));const g=el('div','g');g.append(btn('เข้าร่วม',()=>{setParty(v.c);panel('');Game.ban('เข้าปาร์ตี้แล้ว','EXP +2% ต่อเพื่อน 1 คน',0)}),btn('ไม่เป็นไร',()=>{P.no[v.id]=now()+30000;panel('')}));mz.append(g)}}
 $('#m4').onclick=()=>{part();ex()};$('#m4').textContent='ออกจากสวน';addEventListener('pagehide',()=>{sweep();part()});window.gdClose=part
 WG.onset=()=>put({y:WG.code()});window.MMO_={mode:'map',sheet:h=>HFX.IM['h'+h],hero:()=>S.me?.h,lv:()=>lv,nick:()=>HFX.Net.nick||'',base:h=>({atk:HERO[h].atk,hp:HERO[h].hp,cr:12,cd:150}),live:()=>open&&HFX.scr==='hud'&&$('#mn').hidden,snd:k=>beep(k,.4),menu:()=>HFX.menu(true),
  apply(){lv=GG.level();const p=S.me.hp/S.me.full;Game.gearUp(S.me,GG.stat(S.me.h));S.me.hp=S.me.full*p},map(){out()},cards(){GG.next='card';$('#ms .g').onclick()},party(){panel(pn==='party'?'':'party')},
