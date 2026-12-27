@@ -25,7 +25,7 @@ const RG=[
 const STEP=[[0,3,[0,1]],[2,5,[1,2]],[4,7,[0,2]],[6,9,[1,2]],[9,9,[1,2]]]
 const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??g.z[2]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:(q.den&&g.boss==null?[0,1]:z).map(i=>g.z[i]),d:g.d,st:q,
   map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
-const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>Math.max(14,Math.min(24,Math.round(M[i].map.W/165)))
+const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map,a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const TW=3000,T=M.length,PORT=[2160,2480,2800],GY=700
 // ฉากเมือง: ชิ้นภาพใน town/atlas.webp [x,y,w,h] · FT = ระยะจากฐานอาคารถึงแนวเท้า
@@ -75,7 +75,7 @@ M.push({n:'เมืองอรุณกาล',town:1,lo:1,hi:300,bg:'town/thu
  npc:[{k:0,x:262,n:'ลุงช่างตีเหล็ก',a:'จัดของและตีบวก',t:['ของดีต้องตีบวก','เข้ามาดูของก่อนได้'],do:()=>window.MMO?MMO.open('bag'):$('#ms .g').click()},{k:1,x:532,n:'ช่างตัดเสื้อ',a:'เปลี่ยนชุดแฟชั่น',t:['วันนี้ใส่ปีกแบบไหนดี','หมวกใบใหม่มาแล้ว'],do:()=>window.MMO?.open('wing')},{k:2,x:1762,n:'สาวกิลด์',a:'หาปาร์ตี้และชวนเพื่อน',t:['ไปหลายคนได้ EXP มากขึ้น','ชวนเพื่อนมาสิ'],do:()=>panel('party')},{k:3,x:2002,n:'คนนำทาง',a:'ดูแผนที่และเปลี่ยนฮีโร่',t:['ประตูแมพอยู่ทางขวา','อยากไปที่ไหน'],do:()=>out()}]})
 M[T].npc.push({k:4,x:1590,n:'Voss ครูสอนสกิล',a:'เรียนสกิลและ Passive',t:['อยากเก่งขึ้นไหม มาเรียนสกิลกับข้า','ลองท่าใหม่กับหุ่นซ้อมได้เลย'],do:()=>window.LEARN?.open()})
 const DUM=[1340,1410,1480],TOWN=T,npcs=()=>M[cur]?.npc||[]
-const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=24,ELITE=40,QN=25
+const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=44,ELITE=40,QN=25
 
 // ---- เซฟของโหมดนี้ ----
 const KEY='hf-garden-map';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -257,7 +257,7 @@ function duty(t){const a=active();if(net!=='ok')return;if(a&&live&&jt&&t-lastTic
 document.addEventListener('visibilitychange',()=>duty(now()))
 // เปิดเกมใหม่เริ่มที่แชนแนล 1 เสมอ ทุกคนจะได้เจอกัน (เต็มแล้วค่อยเลื่อน) · เดินข้ามแมพอยู่แชนแนลเดิม
 let first=true;function join(c){part();ch=c??(first?0:D.ch);first=false;auto_=c===undefined;connect()}
-function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapd-'+(cur+1)+'-'+(ch+1))
+function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mape-'+(cur+1)+'-'+(ch+1))
  r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({z:window.LEARN?.code()||null,n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,y:WG.code(),q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net!=='wait'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
 function hop(){part();ch=(ch+1)%10;connect()}
 function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
@@ -265,7 +265,7 @@ function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return
   {const h=HERO[q.h]?q.h:0;if(!o.u||o.h!==h){o.u=Game.mkPup(h);o.u.pid=p.peer;re=true}o.h=h}o.l=int(q.l,1,300);o.u.lv_=o.l;o.u.ld=window.LEARN?.read(q.z);o.u.wing=WG.read(q.y,o.h);o.u.gls=GL.read(q.y,o.h);o.u.aur=AU.read(q.y,o.h);o.u.hat=HT.read(q.y,o.h);o.w=Number.isFinite(q.w)&&q.w>0?q.w:0
   if(q.d!==o.ld){o.ld=q.d;const d={};if(Array.isArray(q.d))for(const e of q.d.slice(0,SLOTS))if(Array.isArray(e)&&Number.isInteger(e[0])&&e[0]>0&&e[0]<=SLOTS&&Number.isFinite(e[1])&&e[2]>=0&&e[2]<1e7)d[e[0]]=[e[1],Math.round(e[2])];o.d=d}
   if(q.b&&q.b!==o.b_)readB(o,q.b);o.n=HFX.Net.nameOf({presence:{n:typeof q.n==='string'?q.n:''}});o.u.nick=o.n;o.q=typeof q.q==='string'&&/^[a-z0-9]{6}$/.test(q.q)?q.q:''
-  if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-600,900),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0,hp:int(v[9]??100,0,100)});if(o.b.length>8)o.b.shift()}
+  if(q.m!==o.lm){o.lm=q.m;const v=q.m.map(Number);o.b.push({T:now(),x:int(v[0],0,W),y:int(v[1],-4000,1200),s:int(v[2],-1,surf.length-1),vx:int(v[3],-900,900),vy:int(v[4],-900,900),f:v[5]>0?1:-1,a:int(v[6],0,5),k:int(v[7],0,1e6),d:v[8]?1:0,hp:int(v[9]??100,0,100)});if(o.b.length>8)o.b.shift()}
   if(Array.isArray(q.c)&&q.c[1]!==o.cs){o.cs=q.c[1];const k=int(q.c[0],0,SAY.length);if(k){o.say=k;o.sayT=now()+3500;window.MMO?.log('c',(o.n||'เพื่อน')+': '+SAY[k-1])}}
   if(Array.isArray(q.v)&&q.v[2]!==o.vs){o.vs=q.v[2];if(q.v[0]===room.me()&&/^[a-z0-9]{6}$/.test(q.v[1])&&q.v[1]!==P.c&&!(P.no[p.peer]>now())){P.inv={id:p.peer,n:o.n,c:q.v[1]};beep('go',.4);panel('inv')}}}
  for(const[k,o]of gh)if(!seen.has(k)){bye(o);gh.delete(k);re=true}if(re&&S.mp)Game.pupSync([...gh.values()].map(o=>o.u));if(fresh)lastS=''}
