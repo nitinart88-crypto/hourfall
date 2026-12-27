@@ -23,9 +23,9 @@ const RG=[
 ['ใจกลางนาฬิกา','แกนนาฬิกาของโลก วงแหวนหมุนรอบมังกรกระจก',[47,48,49],54]].map(([n,d,z,boss],r)=>({n,d,z,boss,lo:r*10+1,hi:r*10+10}))
 // แดนละ 5 แมพย่อย เลเวลห่างกันทีละนิด แมพสุดท้ายเป็นห้องจ่าฝูง · ตรงกับหน้าแผนที่ (wmap/index.html)
 const STEP=[[0,3,[0,1]],[2,5,[1,2]],[4,7,[0,2]],[6,9,[1,2]],[9,9,[1,2]]]
-// มอนสเตอร์เพิ่มของแต่ละแดน: [แดน, มอน, แมพย่อยที่ออก] · ตรงกับ EX ใน wmap/index.html
-const EX=[[0,55,[0,2,4]],[2,56,[0,2,4]],[1,57,[0,2,4]],[3,58,[0,2,4]],[9,59,[0,1,2,4]],[8,60,[0,1,2,4]],[6,61,[0,1,2,4]],[4,62,[0,2,4]],[7,63,[0,1,2,4]],[11,64,[0,1,2,4]],[10,65,[0,1,2,4]],[12,66,[0,1,2,4]],[13,67,[0,1,2,4]],[14,68,[0,1,2,4]],[1,69,[1,3]],[0,70,[1,3]],[2,71,[1,3]],[3,72,[1,3]],[5,73,[0,1,2,4]],[4,74,[1,3]]]
-const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??g.z[2]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:[...(q.den&&g.boss==null?[0,1]:z).map(i=>g.z[i]),...EX.filter(e=>e[0]===q.r&&e[2].includes(q.j)).map(e=>e[1])],d:g.d,st:q,
+// มอนของแต่ละแมพย่อย จัดเป็นพวกเดียวกัน เขียนโดย out/stage/addmon.py จาก habitat.py · ตรงกับ HX ใน wmap/index.html
+const HAB=[[[1,55],[70,4,1],[1,55,70],[70,4,17],[4,17]],[[7,57],[57,44,7],[7,69,57],[69,7,44],[69,44]],[[6,5],[71,6,5],[6,56,5],[71,56],[5,56,6]],[[58,72],[25,72,9],[72,9,58],[25,41,9],[58,41]],[[8,0],[26,0,62],[27,26,0],[62,74,8],[62,74]],[[19,10],[73,19,10],[16,10,19],[28,73,16],[16,73]],[[11,61],[11,29,61],[76,61,11],[29,76,11],[61,76]],[[31,75],[75,78,31],[32,63,31],[63,75,32],[32,63]],[[83,12],[34,35,60],[34,60,83],[12,60,83],[83,60]],[[15,59],[82,18,15],[82,15,36],[36,59,18],[59,36]],[[13,65],[81,38,13],[30,65,38],[81,13,38],[13,65]],[[79,39],[48,79,64],[64,39,79],[64,48,39],[79,64]],[[66,14],[43,14,66],[43,80,14],[66,80,43],[42,80]],[[2,3],[67,46,3],[77,2,3],[67,3,46],[67,46]],[[68,40],[40,49,68],[78,40,68],[47,49,68],[68,47]]],LEAD={"1":45,"2":37,"5":28,"7":33,"0":17}
+const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??LEAD[q.r]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:HAB[q.r][q.j],d:g.d,st:q,
   map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
 const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map,a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
@@ -109,7 +109,7 @@ const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidd
 // หน้าแผนที่โลก/แผนที่ย่อยอยู่ใน wmap/index.html เปิดเป็นชั้นทับจอ ตัวละครยังอยู่ในแมพเดิมและยังเชื่อมต่ออยู่
 let wf=null,wOn=false;const ex=()=>{sweep();if(HFX.embed)parent.postMessage('garden:exit',location.origin);else location.href='/'}
 function wstate(){return{lv:GG.level(),here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
-function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=8';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
+function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=9';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
  wf.hidden=false;wOn=true;if(open){HFX.clear();S.phase='pause'}wf.contentWindow?.WM?.open(wstate());wf.focus()}
 function wshut(){if(!wf||!wOn)return;wf.hidden=true;wOn=false;if(open)S.phase='fight';window.focus()}
 window.WMAP={state:wstate,go(i){if(!can(i))return;if(open&&cur===i){wshut();return}wshut();HFX.audio();go(i)},close(){if(open)wshut();else ex()},exit:ex,
@@ -140,7 +140,7 @@ function spawn(f,elite){const m=M[cur];let best=null,bd=-1;for(let n=0;n<12;n++)
  put_(f,{gen:(f.gen||Math.random()*8000|0)%9999+1,k:elite&&m.den!=null?m.den:m.z[z],lv:L,elite,base:0,s,x})
  if(elite)Game.ban(m.den>19?'บอสปรากฏ!':'จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
 // ---- ของบนพื้น: ของใครของมัน เห็นเฉพาะเจ้าของ เดินใกล้แล้วดูดเข้าตัว · ทิ้งไว้ 14 วิ จะลอยมาหาเอง ไม่มีของหาย ----
-let G_=[];const lootIm=new Image,gearIm=new Image,cardIm=new Image;lootIm.src='gear/loot.png?v=1';gearIm.src='gear/items.webp?v=1';cardIm.src='gear/cards.webp?v=7'
+let G_=[];const lootIm=new Image,gearIm=new Image,cardIm=new Image;lootIm.src='gear/loot.png?v=1';gearIm.src='gear/items.webp?v=1';cardIm.src='gear/cards.webp?v=8'
 function spill(o,L){L.forEach((d,i)=>{const n=L.length,s=Math.max(0,o.s<0?o.ls||0:o.s),q=surf[s],lo=s?q.x+14:40,hi=s?q.x+q.w-14:W-40,x=clamp(o.x+(i-(n-1)/2)*Math.min(30,170/n)+vr(-6,6),lo,hi);if(d.t==='item'){const t={k:d.f[Math.random()*2|0]};d.show=t.k}G_.push({d,x:o.x,y:o.y-24,x1:x,s,y1:sy(s,x),vy:-vr(230,310),t:-i*.035,f:0,p:Math.random()*6})});if(L.some(d=>d.t==='card')){Game.snd('finish',.6);Game.ring?.(o.x,o.y-30,120,'#ff8fc0',.6)}while(G_.length>90)grab(G_.shift())}
 function grab(e){const d=e.d,n=GG.take(d);if(d.t==='coin')tally(d.n);else if(n){S.nums.push({x:S.me.x+vr(-10,10),y:S.me.y-70,v:n,c:9,col:d.t==='ore'?['#ffc79a','#a9d6ff','#ff9fb0'][d.k]:d.t==='card'?'#ffb0e0':'#9ff5e6',t:0,say:1,mine:1});window.MMO?.log('i','ได้รับ '+n)}if(d.t==='card'){Game.ban(n,'เปิดหน้าการ์ดเพื่อใส่ในอุปกรณ์',0);Game.snd('finish',.6)}}
 let cn_=0,cT=0;const tally=n=>{cn_+=n;cT=.25}
@@ -259,7 +259,7 @@ function duty(t){const a=active();if(net!=='ok')return;if(a&&live&&jt&&t-lastTic
 document.addEventListener('visibilitychange',()=>duty(now()))
 // เปิดเกมใหม่เริ่มที่แชนแนล 1 เสมอ ทุกคนจะได้เจอกัน (เต็มแล้วค่อยเลื่อน) · เดินข้ามแมพอยู่แชนแนลเดิม
 let first=true;function join(c){part();ch=c??(first?0:D.ch);first=false;auto_=c===undefined;connect()}
-function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mape-'+(cur+1)+'-'+(ch+1))
+function connect(){net='wait';connT=now();gh.clear();lastS='';const r=room=HFRoom.room('mapf-'+(cur+1)+'-'+(ch+1))
  r.onConnection(v=>{if(r!==room)return;if(v){net='ok';tried=0;jt=0;live=false;D.ch=ch;save();put({z:window.LEARN?.code()||null,n:HFX.Net.nick||null,h:S.me?.h??D.h,l:lv,y:WG.code(),q:P.c||null,m:pose(),c:null,v:null,w:null,b:null,d:null})}else if(net!=='wait'){net='wait';connT=now()}});r.onPeers(c=>{if(r===room)peers(c)})}
 function hop(){part();ch=(ch+1)%10;connect()}
 function peers({peers:L}){if(auto_&&L.length>MAXP&&tried<9){tried++;hop();return}const seen=new Set;let fresh=false,re=false
