@@ -5,7 +5,7 @@ window.I18N = (() => {
   const KEY = 'hf-lang', LANGS = { th: 'ไทย', ko: '한국어', zh: '简体中文' }, me = document.currentScript, BASE = me.src.replace(/i18n\.js.*$/, ''), V = (me.src.match(/v=(\w+)/) || [])[1] || ''
   let saved = null; try { saved = localStorage.getItem(KEY) } catch {}
   const ask = new URLSearchParams(location.search).get('lang'); if (LANGS[ask] && ask !== saved) { saved = ask; try { localStorage.setItem(KEY, ask) } catch {} }
-  const lang = LANGS[saved] ? saved : 'th', miss = new Set, TH = /[\u0E00-\u0E7F]|\bPassive\b/, own = new Set, E = document.documentElement
+  const lang = LANGS[saved] ? saved : 'th', miss = new Set, THAI = /[\u0E00-\u0E7F]/, TH = /[\u0E00-\u0E7F]|\b(?:Passive|Active|Build|Raid|Heroes|Quests|Guild|Adventure|Story|Lobby|STORY MODE)\b/, own = new Set, E = document.documentElement
   const X = { lang, saved: !!LANGS[saved], LANGS, miss, t: s => s, keep: n => n, set(l) { try { localStorage.setItem(KEY, l) } catch {} } , BASE, V }
   // ตัวหนังสือของหน้าเลือกภาษา ใช้ได้ทุกภาษาพร้อมกัน
   const css = document.createElement('style'); css.textContent = `@font-face{font-family:HFLang;font-weight:700;src:url(${BASE}lang.woff2?v=${V})}`; document.head.append(css)
@@ -17,6 +17,7 @@ window.I18N = (() => {
   css.textContent += W.map(w => face('Mitr', w)).join('') + [400, 500, 600, 700].map(w => face('Noto Sans Thai', w)).join('') + [600, 700].map(w => face('Kanit', w)).join('') + (lang === 'ko' ? 'body{word-break:keep-all}:root{--you:"나"}' : ':root{--you:"你"}')
   for (const w of W) document.fonts.load(`${w} 16px Mitr`, lang === 'ko' ? '가나' : '等级').catch(() => {})
   document.write(`<script src="${BASE}${lang}.js?v=${V}"><\/script>`)
+  if ('main' in me.dataset) document.write(`<script src="${BASE}${lang}-main.js?v=${V}"><\/script>`)
   // ชื่อที่ผู้เล่นตั้งเองไม่แปล
   try { for (const c of JSON.parse(localStorage.getItem('hf-garden-chars'))?.c || []) own.add(c.n) } catch {}
   X.keep = n => { if (n && TH.test(n) && !own.has(n)) { own.add(n); memo.delete(n) } return n }
@@ -24,7 +25,7 @@ window.I18N = (() => {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   function boot() {
     D = window.I18N_DICT || {}; P = []
-    for (const k in D) if (k.includes('{}')) { const bits = k.split('{}'); P.push({ dot: k.includes(' · '), re: new RegExp('^' + bits.map(esc).join('([\\s\\S]*?)') + '$'), key: bits.reduce((a, b) => b.length > a.length ? b : a, ''), n: bits.join('').length, to: D[k] }) }
+    for (const k in D) if (k.includes('{}')) { const bits = k.split('{}'); P.push({ num: /^(บทที่|ด่าน|ชั้น|เลเวล|รอบ|ระลอก|องก์|วันที่) \{\}$/.test(k), dot: k.includes(' · '), re: new RegExp('^' + bits.map(esc).join('([\\s\\S]*?)') + '$'), key: bits.reduce((a, b) => b.length > a.length ? b : a, ''), n: bits.join('').length, to: D[k] }) }
     P.sort((a, b) => b.n - a.n)
   }
   const fill = (to, g) => { let i = 0; return to.replace(/\{(\d?)\}/g, (m, d) => g[d === '' ? i++ : +d] ?? '') }
@@ -33,13 +34,13 @@ window.I18N = (() => {
     const a = s.match(/^\s*/)[0], z = s.length > a.length ? s.match(/\s*$/)[0] : '', b = s.slice(a.length, s.length - z.length)
     if (!TH.test(b)) return s
     const hit = D[b]; if (hit !== undefined) return a + hit + z
-    if (own.has(b)) return s
+    if (own.has(b) || !THAI.test(b)) return s
     if (deep > 5) return null
     // ข้อความที่มีตัวคั่น · : ใช้แม่แบบที่มีตัวคั่นเหมือนกันก่อน ไม่อย่างนั้นแยกท่อน แล้วค่อยใช้แม่แบบทั่วไป
     const dot = b.includes(' · ')
     for (const pass of dot ? [1, 0] : [0]) {
       if (dot && !pass) { let ok = true; const r = b.split(' · ').map(x => { const y = core(x, deep + 1); if (y === null) ok = false; return y }); if (ok) return a + r.join(' · ') + z }
-      for (const p of P) if ((!pass || p.dot) && b.includes(p.key)) { const m = p.re.exec(b); if (!m) continue; let ok = true; const g = m.slice(1).map(q => { const r = core(q, deep + 1); if (r === null) ok = false; return r }); if (ok) return a + fill(p.to, g) + z }
+      for (const p of P) if ((!pass || p.dot) && b.includes(p.key)) { const m = p.re.exec(b); if (!m || p.num && /\s/.test(m[1])) continue; let ok = true; const g = m.slice(1).map(q => { const r = core(q, deep + 1); if (r === null) ok = false; return r }); if (ok) return a + fill(p.to, g) + z }
     }
     // ข้อความที่ต่อกันหลายท่อน: แยกตามตัวคั่นแล้วแปลทีละท่อน
     for (const sep of [/(\n)/, /(\s·\s)/, /(\s?[:：]\s)/, /([()（）“”"])/, /(\s\/\s|\s\+\s|, )/, /( {2,})/, /([+\-–]?[\d,.]+%?)/, /( )/]) { const q = b.split(sep); if (q.length < 2) continue; let ok = true; const r = q.map((x, i) => { if (i % 2 || !x) return x; const y = core(x, deep + 1); if (y === null) ok = false; return y }); if (ok) return a + r.join('') + z }
@@ -59,7 +60,7 @@ window.I18N = (() => {
     if (typeof s !== 'string' || !TH.test(s)) return s
     if (!D) { if (!window.I18N_DICT) return s; boot() }
     let r = memo.get(s); if (r !== undefined) return r
-    r = core(s, 0); if (r === null) { miss.add(s); r = s }
+    r = core(s, 0); if (r === null || THAI.test(r) && ![...own].some(n => THAI.test(n) && r.includes(n))) { miss.add(s); r = r ?? s }
     if (memo.size > 4000) memo.clear(); memo.set(s, r); return r
   }
   X.t = t
@@ -72,8 +73,11 @@ window.I18N = (() => {
   Object.defineProperty(Element.prototype, 'textContent', { configurable: true, enumerable: true,
     get() { const c = this.firstChild; if (c && c.nodeType === 3 && !c.nextSibling) { const o = src.get(c); if (o && o[1] === c.data) return o[0] } return tc.get.call(this) },
     set(v) { tc.set.call(this, v); const c = this.firstChild; if (c && typeof v === 'string' && TH.test(v)) text(c) } })
-  new MutationObserver(L => { for (const m of L) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'attributes') attr(m.target); else text(m.target) }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: AT })
-  document.addEventListener('DOMContentLoaded', () => { walk(document); document.title = t(document.title) })
+  const mo = new MutationObserver(L => { for (const m of L) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'attributes') attr(m.target); else text(m.target) });
+  const watch = r => mo.observe(r, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: AT }); watch(document)
+  // ฉากเนื้อเรื่องอยู่ใน shadow root ต้องเฝ้าแยก
+  const roots = X.roots = [], as = Element.prototype.attachShadow; Element.prototype.attachShadow = function (o) { const r = as.call(this, o); roots.push(r); watch(r); return r }
+  document.addEventListener('DOMContentLoaded', () => { walk(document); roots.forEach(walk); document.title = t(document.title) })
   // ---- ตัวหนังสือในฉาก ----
   for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C) for (const f of ['fillText', 'strokeText', 'measureText']) { const o = C.prototype[f]; C.prototype[f] = function (s, ...a) { return o.call(this, t(s), ...a) } }
   if (navigator.share) { const o = navigator.share.bind(navigator); try { navigator.share = d => o({ ...d, title: t(d?.title), text: t(d?.text) }) } catch {} }

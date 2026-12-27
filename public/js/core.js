@@ -70,7 +70,7 @@ function elementInfo(i){let e=affinity[i];return '<div style="margin:6px 0;font-
 function rules(){return '<details style="background:#101c33;padding:8px 12px;border:1px solid #425575;border-radius:9px;margin:6px 0"><summary style="cursor:pointer;color:#ffdf99">คู่มือธาตุ　'+enames.map((_,e)=>stamp(e,21)).join(' ')+'</summary><p>'+[0,1,3,2,0].map(emblem).join(' → ')+'　　 '+emblem(4)+' ⇄ '+emblem(5)+'</p>โจมตีตามลูกศร +20% ย้อนลูกศร −15% แสงกับมืดโจมตีกัน +20% ทั้งคู่ ธาตุอื่นดาเมจปกติ ฮีล โล่ และโอกาสติดสถานะคงเดิม</details>'}
 
 window.buildData={affinity,enames,ecol,beats} // ให้หน้าปรับแต่งสกิลใน iframe อ่าน
-world.src='studio.html?v=20261220a'
+world.src='studio.html?v=20261227b'
 function home(){if(!$("gallery").hidden)endGallery();panel.close();world.hidden=true;city.hidden=false;mini.hidden=false;match=null}
 function openBuild(j=0,i=selected){if(!$("gallery").hidden)endGallery();if(!frame().openLobbyBuild)return;selected=i;panel.close();city.hidden=mini.hidden=true;world.hidden=false;frame().kit(i,H.buildFor(i));frame().openLobbyBuild(i,j);world.contentWindow.scrollTo(0,0)}
 panel.onclose=()=>{if(!panel.open){view='';match=null}}

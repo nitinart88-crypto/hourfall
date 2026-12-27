@@ -220,7 +220,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     type(t)
   }
   function type(t) {
-    t = t.replace(/ ๆ/g, '\u00a0ๆ'); clearInterval(typing); clearTimeout(timer); $('nx').hidden = true
+    t = I18N.t(t).replace(/ ๆ/g, '\u00a0ๆ'); clearInterval(typing); clearTimeout(timer); $('nx').hidden = true
     const g = window.Intl?.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(t)].map(x => x.segment) : [...t]; let n = 0; const e = $('tx')
     const end = () => { clearInterval(typing); typing = null; e.textContent = t; $('nx').hidden = false; if (auto) timer = setTimeout(next, 1100 + g.length * 45) }
     if (still) return end(); typing = setInterval(() => { n++; e.textContent = g.slice(0, n).join(''); if (n >= g.length) end() }, 26); type.end = end

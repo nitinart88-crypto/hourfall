@@ -81,8 +81,10 @@ body.full main{display:none}body:not(.full) #bs{display:none}
 
 #bsFoot .eq .tx small{display:block;font-size:.72em;color:#b9cbe8;font-weight:500}
 #bsFoot .eq button.rest{position:relative}#bsFoot .eq button.rest .bsI{filter:grayscale(.75) brightness(.6)}
-#bsFoot .eq button.rest:after{content:"สะพาน";position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 calc(15*var(--u))/1.5 "Noto Sans Thai",system-ui;color:#ffe6a3;background:#081236e0;pointer-events:none}
+#bsFoot .eq button.rest:after{content:var(--brg,"สะพาน");position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 calc(15*var(--u))/1.5 "Noto Sans Thai",system-ui;color:#ffe6a3;background:#081236e0;pointer-events:none}
 #bsBody .c h3 small em{font-style:normal;color:#ffd86b}
 @media(max-aspect-ratio:1/1){#bsFoot .eq button.rest:after{font-size:10px}}
 /* ปุ่มคู่มือ 6 สกิล */
 #bsMain .r1 .six{border-color:#ffd56b;color:#ffe39c;box-shadow:0 0 calc(10*var(--u)) #ffd56b66}
+
+html.L-ko{--bg:url(../assets/ui/build-ko.webp);--brg:"다리"}html.L-zh{--bg:url(../assets/ui/build-zh.webp);--brg:"桥"}
