@@ -3,7 +3,7 @@
 const GARDEN = { name: 'สวนเวลาลอยฟ้า', modes: [
   { key: 'coop', file: 'garden/coop.html?v=20261227g', icon: 'adventure', title: 'ผจญภัยร่วมทีม', sub: '10 ด่าน 2 บอส', text: 'เล่นได้ 1–5 คน' },
   { key: 'pvp', file: 'garden/pvp.html?v=20261227g', icon: 'pvp', title: 'PvP 5 ต่อ 5', sub: 'ศึกชิงเวลา', text: 'สู้กับ AI หรือเพื่อน' },
-  { key: 'adventure', file: 'garden/coop.html?map&v=20261227g', icon: 'map', title: 'แผนที่สวนกาลเวลา', sub: 'เลเวล 1-30', text: 'เจอผู้เล่นอื่นในแมพ' }] }
+  { key: 'adventure', file: 'garden/coop.html?map&v=20261227g', icon: 'map', title: 'แผนที่สวนกาลเวลา', sub: 'เลเวล 1-150', text: 'เจอผู้เล่นอื่นในแมพ' }] }
 {
   let resume = false, opener = null, cityWas = false, direct = false
   const box = document.createElement('div')
