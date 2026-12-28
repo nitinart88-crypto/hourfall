@@ -1,7 +1,7 @@
 // มอนสเตอร์แบบข้อต่อ: ภาพวาดต้นฉบับแยกชิ้น ดัดด้วยกระดูกทุกเฟรมจอ ไม่สลับภาพ · ข้อมูลใน rig/<k>.json + rig/<k>.webp สร้างจาก out/rig/parts2.py
 // วาดทุกตัวรวมลงผ้าใบ WebGL ผืนเดียวครั้งเดียวต่อเฟรม (frame) แล้วเกมค่อยแปะทีละตัว (put)
 window.RIG=(()=>{
-const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='3',D={},SZ=2048
+const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='5',D={},SZ=2048
 let C,gl,pr,ap,au,ac,uv,bad=false
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 function init(){if(gl||bad)return!bad;C=document.createElement('canvas');C.width=C.height=SZ;const o={premultipliedAlpha:true,antialias:false,alpha:true,depth:false,stencil:false,preserveDrawingBuffer:true};gl=C.getContext('webgl2',o);if(!gl){bad=true;return false}
@@ -38,7 +38,7 @@ const FR=(g,a,b,c,p=.36)=>g.st?kf(g.u,[[0,a],[.2,0],[.62,0],[1,b]]):kf(g.u,[[0,b
 // ระยะย่อตัวน้อยสุดที่ขายังไม่เหยียดตึง
 const reach=(h,hx,L,st)=>{const m=L*.975,z=x=>m*m-x*x>0?h-Math.sqrt(m*m-x*x):h*.3;return max(z(hx-st),z(hx+st*.72))}
 const chain=(c0,P,a,t,T,W,S)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0
-  for(const m of c0.chains||[])m.b.forEach((n,i)=>P.set(n,{r:(m.a??.07)*(1+i*(m.g??.3))*(w?m.wk??1.3:at?1.4:1)*sin(T*(m.f||2)*(at?1.5:1)-i*(m.l??.8)+(m.ph||0))+w*(m.d||0)*(i?.5:1)+W*(m.W?.[i]??m.W0??0)+S*(m.S?.[i]??m.S0??0)}))}
+  for(const m of c0.chains||[])m.b.forEach((n,i)=>P.set(n,{r:(m.o?.[i]??0)*(at?1-.5*(W+S):1)+(m.a??.07)*(1+i*(m.g??.3))*(w?m.wk??1.3:at?1.4:1)*sin(T*(m.f||2)*(at?1.5:1)-i*(m.l??.8)+(m.ph||0))+w*(m.d||0)*(i?.5:1)+W*(m.W?.[i]??m.W0??0)+S*(m.S?.[i]??m.S0??0)}))}
 const cloth=(c0,cx,q,a,T,W,S)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0,cl0=c0.cloth||{}
   const am=(cl0.am??5)*(w?1.5:at?1.7:1)*q,dr=(w*(cl0.drag??10)+S*(cl0.kick??26)-W*8)*q,fl=(S*1-W*.4)*(cl0.flare||0)*q,lf=cl0.lift??.4;return{body:(X,Y,s,s2)=>{const e=s*s,u=(X-cx)/cx,h=s2||0;return[e*(dr*(.7+.3*u)+am*sin(T*2-Y*.02/q-X*.008/q)+u*fl)+h*(dr*.35+am*.7*sin(T*2.3-Y*.03/q-X*.02/q)),e*am*lf*sin(T*2.2-X*.03/q)+h*am*.6*sin(T*2.4-X*.035/q)]}}}
 const ENV=(a,t)=>a==='attack'?[kf(t,[[0,0],[.42,1,'io'],[.53,1.08],[.63,0,'in']]),kf(t,[[.52,0],[.64,1,'out'],[.84,.94],[1.3,0]])]:[0,0]
@@ -71,11 +71,11 @@ queen(d){return{dur:{idle:4.5,walk:2.6,attack:1.35},hit:.6,speed:120,pose(P,a,t,
  P.set('root',{x,y,sx:1+.02*fl}).set('pel',{x:dr*-.12,r:tr*.18}).set('tor',{r:tr,sy:1+.008*sin(c)}).set('hd',{r:hr}).set('aF',{r:A1}).set('bF',{r:A2}).set('hF',{r:A3}).set('aB',{r:B1}).set('bB',{r:B2}).set('hB',{r:B3})
  return{body:(X,Y,s)=>{const e=s*s,u=(X-340)/340;return[e*(dr*(.6+.5*u)+am*sin(T*1.9-Y*.014-X*.006)+u*26*fl),e*(am*.55*sin(T*2.2-X*.021)-8*max(0,fl)*abs(u))]}}}}},
 // แม่แบบสี่ขา: d.cfg = ข้อขา ปลายเท้า ส้นเท้า ระยะก้าว ทิศข้อหน้า และแบบท่าตี
-quad(d){const c0=d.cfg,q0=d.ground/288,L=c0.L,E_=c0.E,st=c0.st||30*q0,fb=c0.fb||-1,wd=c0.wd||1.1,off=c0.off||{},A={dur:{idle:4,walk:wd,attack:1.3},hit:c0.atk==='swipe'?.62:c0.atk==='ram'?.6:.5,speed:2*st/(.64*wd)}
+quad(d){const c0=d.cfg,q0=d.ground/288,L=c0.L,E_=c0.E,st=c0.st||30*q0,fb=c0.fb||-1,wd=c0.wd||1.1,off=c0.off||{},A={dur:{idle:4,walk:wd,attack:1.3},hit:c0.atk==='swipe'?.62:c0.atk==='ram'?.6:.5,speed:2*st/(.64*wd),legs:true}
  const WO={},LF={};let DP=5*q0*(c0.dip??1);for(const id in L){const l=L[id],fr=id[1]==='F',hx=l[4]-l[0],LL=hypot(l[2]-l[0],l[3]-l[1])+hypot(l[4]-l[2],l[5]-l[3]);LF[id]=min(1,LL/(92*q0))**1.3;WO[id]=(off[id]||0)-(l[6]-l[0])*(fr?.6:.35);DP=max(DP,reach(l[5]-l[1],hx+WO[id],LL,st))}DP=min(DP,17*q0)
  A.pose=(P,a,t,T)=>{const F={};let px=0,py=0,pr=0,cr=0,cy=0,hr=0,hy=0,ta=.05,tb=0,ro=0
  const foot=(id,x,y,R)=>{const l=L[id],e=E_[id][R<0?0:1],v=rot(e-l[4],l[7]-l[5],R);F[id]=[e+x-v[0],l[7]+y-v[1]];P.set('c'+id,{R})},k=K=>kf(t,K),s=q0
- if(a==='walk'){const f=t/wd,c=TAU*f;for(const[id,ph]of[['NH',0],['NF',.76],['FH',.5],['FF',.26]]){const g=gait(f+ph,.64),fr=id[1]==='F',cu=c0.curl??1,R=fr?FR(g,.06,-.3,-.35-.6*cu):g.st?kf(g.u,[[0,.1],[.62,-.07],[1,-.36]]):kf(g.u,[[0,-.36],[.34,-.6],[.94,.1],[1,.1]]);foot(id,WO[id]+g.x*st-g.l*2*s,-g.l*(fr?16:12)*s*LF[id],g.st?R:R*mix(1,LF[id],sin(PI*g.u)))}
+ if(a==='walk'){const f=t/wd,c=TAU*f;for(const[id,ph]of[['NH',0],['NF',.76],['FH',.5],['FF',.26]]){const g=gait(f+ph,.64),fr=id[1]==='F',cu=c0.curl??1,R=fr?FR(g,.06,-.3,-.35-.6*cu):g.st?kf(g.u,[[0,.1],[.62,-.07],[1,-.36]]):kf(g.u,[[0,-.36],[.34,-.6],[.94,.1],[1,.1]]);foot(id,WO[id]+g.x*st*(A.sk||1)-g.l*2*s,-g.l*(fr?16:12)*s*LF[id],g.st?R:R*mix(1,LF[id],sin(PI*g.u)))}
   const h1=cos(2*(c-TAU*.32)),h2=cos(2*(c-TAU*.56));py=DP-1.5*s*h1;cy=-(h2-h1)*1.5*s;pr=.012*sin(2*c-.9);cr=-.01*sin(2*c-.6);hr=-.04+.028*sin(2*(c-TAU*.56)+.5);hy=(7+1.6*h2)*s*(c0.hy??1);ta=.1;tb=c}
  else if(a==='attack'){tb=T*5
   if(c0.atk==='swipe'){// ยกตัวขึ้นแล้วตะปบลง
@@ -97,18 +97,18 @@ gown(d){const c0=d.cfg,H=d.ground,A={dur:{idle:4.5,walk:2.6,attack:1.35},hit:.62
  P.set('root',{x,y,sx:1+.02*fl}).set('pel',{r:tr*.3}).set('tor',{r:tr,sy:1+.007*sin(c)}).set('hd',{r:hr}).set('aF',{r:af}).set('hF',c0.hang?{R:-hf*1.1}:{r:hf-af*.8}).set('aB',{r:ab}).set('hB',c0.hang?{R:hf*.8}:{r:-hf*.7-ab*.8});if(d.bones.wp)P.set('wp',{R:wp+(w?.03:0)})
  const am0=c0.am*am,cx=c0.cx;return{body:(X,Y,s,s2)=>{const e=s*s,u=(X-cx)/cx;return[e*(dr*(.6+.5*u)+am0*sin(T*1.9-Y*.017/q-X*.007/q)+u*c0.flare*fl)+s2*(dr*.35+am0*.9*sin(T*2.2-X*.03/q-Y*.012/q)),e*(am0*.4*sin(T*2.2-X*.026/q)*c0.lift-6*q*max(0,fl)*abs(u)*c0.lift)+s2*am0*.8*sin(T*2.4-X*.035/q)]}}};return A},
 // แม่แบบกลาง: ขากี่ข้างก็ได้ (IK) แขน โซ่/หาง/หนวด ปีก ผ้าพลิ้ว · ค่าอยู่ใน d.cfg
-uni(d){const c0=d.cfg,q=d.ground/300,wd=c0.wd||1.1,st=(c0.st??26)*q,B={x0:14,x1:-46,y0:10,y1:6,r0:.1,r1:-.16,h0:.08,h1:.04,ln:-.04,bob:4,...c0.body},du=c0.du||.6,idl=c0.id||3.6,hov=c0.hov||0,A={dur:{idle:idl,walk:wd,attack:1.3},hit:.62,speed:c0.legs?2*st/(du*wd):d.ground*(c0.sp||.35)}
+uni(d){const c0=d.cfg,q=d.ground/300,wd=c0.wd||1.1,st=(c0.st??26)*q,B={x0:14,x1:-46,y0:10,y1:6,r0:.1,r1:-.16,h0:.08,h1:.04,ln:-.04,bob:4,...c0.body},du=c0.du||.6,idl=c0.id||3.6,hov=c0.hov||0,A={dur:{idle:idl,walk:wd,attack:1.3},hit:.62,speed:c0.legs?2*st/(du*wd):d.ground*(c0.sp||.35),alt:(c0.alt||0)*q,legs:!!c0.legs}
  const cx=d.ax,cl0=c0.cloth||{},two=(c0.legs||[]).length===2;let DP=c0.dip??6;for(const l of c0.legs||[]){const m=l.H,n=l.b.length;l.wo=(l.off||0)*q-(two?(m[m.length-2]-m[0])*.5:0);if(n===3)DP=max(DP,reach(m[5]-m[1],m[4]-m[0]+l.wo,hypot(m[2]-m[0],m[3]-m[1])+hypot(m[4]-m[2],m[5]-m[3]),st*(l.k||1))/q-B.bob*.6)}DP=min(DP,20)
  A.pose=(P,a,t,T)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0,c=TAU*t/wd,b=sin(TAU*t/idl),k=K=>kf(t,K),W=at?k([[0,0],[.42,1,'io'],[.53,1.08],[.63,0,'in']]):0,S=at?k([[.52,0],[.64,1,'out'],[.84,.94],[1.3,0]]):0,H=at?k([[.5,0],[.63,1],[.88,1],[1.12,0]]):0,hp=at?k([[.5,0],[.565,1],[.63,0]])+k([[.88,0],[1,.7],[1.12,0]]):0,hb=hov*(5*sin(w?TAU*t/(wd*2):TAU*t/idl)+4)
-  const br=at?0:b,x=(W*B.x0+S*B.x1)*q,y=(W*B.y0+S*B.y1-hb+(w?(c0.legs?DP+B.bob*.75*cos(2*c-.6):-B.bob*sin(c)):hov?0:1+.9*b))*q-(c0.jump||0)*q*hp,r=W*B.r0+S*B.r1+(w?B.ln+(B.wr||.015)*sin(2*c):.008*b)
+  const br=at?0:b,x=(W*B.x0+S*B.x1)*q,sk=c0.hop?1:A.sk||1,hu=((t/wd)%1+1)%1,ha=c0.hop&&w&&hu>du?sin(PI*(hu-du)/(1-du))*c0.hop:0,hc=c0.hop&&w&&hu<du?sin(PI*hu/du)**1.3*(c0.hc??16):0,y=(W*B.y0+S*B.y1-hb-(c0.alt||0)*(1+.12*W-.72*S)+(w?(c0.hop?6+hc-ha:c0.legs?DP+B.bob*.75*cos(2*c-.6):-B.bob*sin(c)):hov?0:1+.9*b))*q-(c0.jump||0)*q*hp,r=W*B.r0+S*B.r1+(w?B.ln*(1+(sk-1)*1.4)+(c0.hop?(B.wr||.09)*(hu>du?cos(PI*(hu-du)/(1-du)):-1+2*hu/du):(B.wr||.015)*sin(2*c)):.008*b)+(B.ri||0)*(1-S)
   P.set('pel',{x,y,r:r*(d.bones.tor?.4:1),sy:d.bones.tor?1:1+(c0.br||.01)*br,sx:d.bones.tor?1:1-(c0.br||.01)*.6*br});if(d.bones.tor)P.set('tor',{r:r*.6+(w?(B.tw||.02)*sin(c):0),sy:1+(c0.br||.01)*br});if(d.bones.hd)P.set('hd',{r:W*B.h0+S*B.h1-(w?r*.6:0)+(w?.025*sin(2*c-.8):.022*sin(TAU*t/idl-.8)),y:br*-.6*q})
-  for(const l of c0.legs||[]){const m=l.H,n=l.b.length,[ex,ey]=m.slice(-2),R0=l.R??1;let fx=l.wo*w,ly=0,R=0;if(w){const g=gait(t/wd+(l.ph||0),du);fx+=g.x*st*(l.k||1);ly=g.l*(l.lf??16)*q;R=R0*FR(g,.2,-.46,-.62,.22)}else if(at){fx=(l.fs??.85)*B.x1*q*H+(l.wx||0)*W*q;ly=((12+(c0.jump||0)*.8)*hp*(l.k||1)+(l.up||0)*W)*q}
+  for(const l of c0.legs||[]){const m=l.H,n=l.b.length,[ex,ey]=m.slice(-2),R0=l.R??1;let fx=l.wo*w,ly=0,R=0;if(w){const g=gait(t/wd+(l.ph||0),du);fx+=g.x*st*(l.k||1)*sk;ly=(g.l*(l.lf??16)*(1+(sk-1)*.6)+ha*.94)*q;R=R0*FR(g,.2,-.46,-.62,.22)}else if(at){fx=(l.fs??.85)*B.x1*q*H+(l.wx||0)*W*q;ly=((12+(c0.jump||0)*.8)*hp*(l.k||1)+(l.up||0)*W)*q}
    const e=l.E[R<0?0:1],ax=m[m.length-4],ay=m[m.length-3];if(n===3){const v=rot(e-ax,ey-ay,R);P.set(l.b[2],{R});P.ik(l.b[0],l.b[1],l.b[2],e+fx-v[0],ey-ly-v[1],l.bend??1)}
    else if(n===2){const z=P.d.bones[l.b[1]],A0=P.pt(l.par,m[0],m[1]),L1=hypot(m[2]-m[0],m[3]-m[1]),L2=hypot(ex-m[2],ey-m[3]),tx=ex+fx-A0[0],ty=ey-ly-A0[1],d0=hypot(tx,ty),dd=softd(d0,L1,L2),be=l.bend??(((m[2]-m[0])*(ey-m[1])-(m[3]-m[1])*(ex-m[0]))>0?-1:1),th=atan2(ty,tx)+be*acos(cl((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1)),K=[A0[0]+L1*cos(th),A0[1]+L1*sin(th)];P.set(l.b[0],{R:th-atan2(m[3]-m[1],m[2]-m[0])});P.set(l.b[1],{R:atan2(A0[1]+ty-K[1],A0[0]+tx-K[0])-atan2(ey-m[3],ex-m[2])})}
    else{const A0=P.pt(l.par,m[0],m[1]),v=[ex-m[0],ey-m[1]],o=[ex+fx-A0[0],ey-ly-A0[1]];P.set(l.b[0],{R:atan2(o[1],o[0])-atan2(v[1],v[0]),s:cl(hypot(...o)/hypot(...v),.72,1.3)})}}
   for(const m of c0.arms||[])m.b.forEach((n,i)=>{const o={r:(at?0:(m.i??.03)*sin(TAU*t/idl-.6-i*.7))+w*((m.w??.22)*(i?.45:1)*sin(c+(m.ph||0)-i*.5)+(m.wb||0)*(i?0:1))+W*(m.W?.[i]||0)+S*(m.S?.[i]||0)};if(m.s&&i===0)o.s=1+m.s*S;P.set(n,o)})
   chain(c0,P,a,t,T,W,S)
-  for(const m of c0.wings||[]){const f=T*(m.f||(w?9:6.5)),z=at?W*(m.W??.45)+S*(m.S??-.5):0;m.b.forEach((n,i)=>{const u=sin(f-i*.75+(m.ph||0));P.set(n,{r:(m.dir||1)*((m.a??.3)*(at?.45:1)*(i?.6:1)*u+z*(i?.5:1)),sy:i?1:1-(m.q??.1)*(1+u)*.5})})}
+  for(const m of c0.wings||[]){const f=T*(m.f||(w?9:6.5)),z=at?W*(m.W??.45)+S*(m.S??-.5):0;m.b.forEach((n,i)=>{const u=sin(f-i*.75+(m.ph||0));P.set(n,{r:(m.dir||1)*((m.o||0)*(i?.5:1)+(m.a??.3)*(at?.45:1)*(i?.6:1)*u+z*(i?.5:1)),sy:i?1:1-(m.q??.1)*(1+u)*.5})})}
   return cloth(c0,cx,q,a,T,W,S)};return A},
 eye(d){const A={dur:{idle:3.6,walk:1.8,attack:1.2},hit:.55,speed:240};A.pose=(P,a,t,T)=>{const k=Q=>kf(t,Q),w=a==='walk',c=TAU*t/A.dur[w?'walk':'idle'];let x=0,y=-8*sin(c),r=w?-.1+.04*sin(c-.7):.035*sin(c-.8),sx=1+.008*sin(c),sy=1-.008*sin(c),dr=w?22:0,am=w?15:10
  if(a==='attack'){x=k([[0,0],[.42,34,'out'],[.5,36],[.6,-58,'out'],[.75,-46],[1.2,0]]);y=0;r=k([[0,0],[.42,.3],[.5,.32],[.6,-.12,'out'],[1.2,0]]);const z=k([[0,0],[.42,-1],[.5,-1.1],[.58,1.2,'out'],[.72,0]]);sx=1+.06*z;sy=1-.05*z;dr=k([[0,0],[.42,-26],[.5,-26],[.64,60,'out'],[1.2,0]]);am=14}
@@ -121,7 +121,7 @@ function mesh(d,P,W,Q,bk){for(const p of d.parts){const M=p.B.map(b=>Q?P.get(b).
   for(let j=0;j<n;j++,k++){const z=w[k];if(z){const m=M[j];u+=z*(m[0]*X+m[2]*Y+m[4]);v+=z*(m[1]*X+m[3]*Y+m[5])}}d.out[o]=u;d.out[o+1]=v;d.col[o]=dk;d.col[o+1]=op}}}
 const ready=k=>!bad&&D[k]?.ok
 function frame(list){if(!gl||bad)return;let x=0,y=0,rh=0,any=false
- for(const q of list){q.r=null;const d=D[q.k];if(!d?.ok)continue;const s=q.s,po=(a,t)=>{const P=new Pose(d);return[P,d.A.pose(P,a,t,q.T)]},[P,W]=po(q.a,q.t),bk=q.bl?sm(q.bl.k):1;mesh(d,P,W,bk<1?po(q.bl.a,q.bl.t):null,bk)
+ for(const q of list){q.r=null;const d=D[q.k];if(!d?.ok)continue;const s=q.s,po=(a,t)=>{d.A.sk=q.sk||1;const P=new Pose(d);return[P,d.A.pose(P,a,t,q.T)]},[P,W]=po(q.a,q.t),bk=q.bl?sm(q.bl.k):1;mesh(d,P,W,bk<1?po(q.bl.a,q.bl.t):null,bk)
   // กรอบพอดีตัวจากจุดจริง จึงรวมมอนสเตอร์ได้หลายสิบตัวในผ้าใบเดียว
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0,o=d.out;i<o.length;i+=2){const a=o[i],b=o[i+1];if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
   const pl=[2/s-x0,2/s-y0],w=Math.ceil((x1-x0)*s)+4,h=Math.ceil((y1-y0)*s)+4;if(x+w>SZ){x=0;y+=rh;rh=0}if(y+h>SZ||w>SZ){R_.miss++;continue}

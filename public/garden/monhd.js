@@ -19,14 +19,14 @@ function pre(g,F,now){const R=window.RIG;if(!R||R.bad)return;const M=g.getTransf
  for(const f of F){f.rg_=null;if(f.mob==null||f.dead||f.boss||!R.ready(f.mob))continue;const sx=f.x*Z+M.e,sy=f.y*Z+M.f;if(sx<-150*Z||sx>W+150*Z||sy<-20*Z||sy>H+230*Z){f.rq=null;continue}
   const d=R.D[f.mob],A=d.A,q=f.rq||={a:'idle',t:0,T:(f.i*.77||0)%4,ph:0},stop=f.fz2>0||f.fz>0||f.st>0;if(!stop){q.T=q.T+dt;let a='idle';if(f.at)a='attack';else if(Math.abs(f.vx)>14)a='walk'
    if(a!==q.a||a==='attack'&&f.at!==q.at){q.pv={a:q.a,t:q.t};q.bk=0;q.a=a;q.at=f.at}q.bk=Math.min(1,(q.bk??1)+dt/(a==='attack'?.08:.2));const z=V(f).z*d.z
-   if(a==='attack'){const k=f.at.t/f.at.d,p=f.at.p||.425;q.t=k<p?A.hit*k/p:A.hit+(k-p)/(1-p)*(A.dur.attack-A.hit)}else if(a==='walk'){q.ph+=dt*Math.min(2.4,Math.max(.5,Math.abs(f.vx)/(A.speed*z)));q.t=q.ph}else q.t=q.T}
-  L.push({k:f.mob,a:q.a,t:q.t,T:q.T,s:V(f).z*d.z*Z,bl:q.bk<1&&q.pv?{...q.pv,k:q.bk}:null,f,Z})}
+   if(a==='attack'){const k=f.at.t/f.at.d,p=f.at.p||.425;q.t=k<p?A.hit*k/p:A.hit+(k-p)/(1-p)*(A.dur.attack-A.hit)}else if(a==='walk'){const r=Math.abs(f.vx)/(A.speed*z);q.sk=A.legs?Math.min(1.5,Math.max(1,r**.45)):1;q.ph+=dt*Math.min(1.9,Math.max(.5,r/q.sk));q.t=q.ph}else q.t=q.T}
+  L.push({k:f.mob,a:q.a,t:q.t,T:q.T,sk:q.sk,s:V(f).z*d.z*Z,bl:q.bk<1&&q.pv?{...q.pv,k:q.bk}:null,f,Z})}
  L.sort((a,b)=>b.s-a.s);R.frame(L);for(const q of L)if(q.r)q.f.rg_=q}
 function rig(g,f,y,now){const q=f.rg_,R=window.RIG,hu=Math.max(0,1-(now-(f.hu_??-9))/.28),stop=f.fz2>0||f.fz>0||f.st>0,tint=stop&&!(f.st>0)?'#8fe9ff':f.hit>.06?'#fff':0;g.save();g.translate(f.x+(f.hit>0?Math.sin(f.hit*110)*1.5:0),y);g.scale(-f.f,1);if(hu&&!f.at&&!stop){const k=Math.sin(hu*3.14)*hu;g.translate(k*7,0);g.rotate(k*.07);g.scale(1-k*.03,1+k*.02)}
  R.put(g,q,q.Z);R.trail(g,q,q.s/q.Z);if(tint){const[x,Y,w,h]=q.r;if(T.width<w||T.height<h){T.width=Math.max(T.width,w);T.height=Math.max(T.height,h)}const c=Q_();c.globalCompositeOperation='copy';c.drawImage(R.cv,x,Y,w,h,0,0,w,h);c.globalCompositeOperation='source-in';c.fillStyle=tint;c.fillRect(0,0,T.width,T.height);g.globalAlpha*=stop?.5:.45;R.put(g,q,q.Z,T,0,0)}g.restore()}
 const Q_=()=>q
 return{pre,ok:f=>!f.boss&&f.mob!=null&&!!D[f.mob]?.img,load,need,D,
- height:f=>{const d=D[f.mob],v=V(f),p=d.acts.Idle.t[0];return-(v.cells[p[0]][5]*v.px+p[2]*v.z)},
+ height:f=>{const d=D[f.mob],v=V(f),p=d.acts.Idle.t[0];const r=f.rg_&&window.RIG?.D[f.mob];return-(v.cells[p[0]][5]*v.px+p[2]*v.z)+(r?.A?.alt||0)*v.z*(r?.z||0)},
  // now = เวลาเกม (วินาที) · ท่าโดนตีเล่นสั้นๆ ไม่ขัดท่าโจมตี
  draw(g,f,y,now){const d=D[f.mob],v=V(f),r=v.z/(d.z0/(f.elite?1:1.8)),A=f.at,stop=f.fz2>0||f.fz>0||f.st>0;f.dt_=0;if(f.hit>.12&&!(f.hu_>now-.12))f.hu_=now;let a='Idle',t=(f.t+f.i*.37)*60
   if(stop){if(f.stp==null)f.stp=t;t=f.stp}else{f.stp=null;if(A){const h=d.acts.Attack.hits?.[0]??20,k=A.t/A.d,p=A.p||.425;a='Attack';t=k<p?h-20+20*k/p:h+(k-p)/(1-p)*18}else if(now-(f.hu_??-9)<.3&&name(d,H_)){a=name(d,H_);t=(now-f.hu_)*60}else if(Math.abs(f.vx)>90&&d.acts.Run){a='Run';t*=1.1}else if(Math.abs(f.vx)>14&&d.acts.Walk)a='Walk'}
