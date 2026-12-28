@@ -1,7 +1,7 @@
 // มอนสเตอร์แบบข้อต่อ: ภาพวาดต้นฉบับแยกชิ้น ดัดด้วยกระดูกทุกเฟรมจอ ไม่สลับภาพ · ข้อมูลใน rig/<k>.json + rig/<k>.webp สร้างจาก out/rig/parts2.py
 // วาดทุกตัวรวมลงผ้าใบ WebGL ผืนเดียวครั้งเดียวต่อเฟรม (frame) แล้วเกมค่อยแปะทีละตัว (put)
 window.RIG=(()=>{
-const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='2',D={},SZ=2048
+const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='3',D={},SZ=2048
 let C,gl,pr,ap,au,ac,uv,bad=false
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 function init(){if(gl||bad)return!bad;C=document.createElement('canvas');C.width=C.height=SZ;const o={premultipliedAlpha:true,antialias:false,alpha:true,depth:false,stencil:false,preserveDrawingBuffer:true};gl=C.getContext('webgl2',o);if(!gl){bad=true;return false}
@@ -28,11 +28,15 @@ class Pose{constructor(d){this.d=d;this.p={};this.m={}}
   return this.m[b]=[a,c,e,f,wx-a*x-e*y,wy-c*x-f*y]}
  pt(b,x,y){const m=this.get(b);return[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]}
  // ขา 2 ท่อน ให้ปลายไปถึงเป้า · bend = ด้านที่ข้องอ
- ik(u,l,e,tx,ty,bend){const B=this.d.bones,[pa,x,y]=B[u],[,kx,ky]=B[l],[,ex,ey]=B[e],of=((kx-x)*(ey-y)-(ky-y)*(ex-x))/hypot(ex-x,ey-y);if(abs(of)>3)bend=of>0?-1:1;const H=this.pt(pa,x,y),L1=hypot(kx-x,ky-y),L2=hypot(ex-kx,ey-ky),dx=tx-H[0],dy=ty-H[1],d0=hypot(dx,dy),d=cl(d0,abs(L1-L2)+2,L1+L2-.4),a=acos(cl((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),A=atan2(dy,dx)+bend*a,K=[H[0]+L1*cos(A),H[1]+L1*sin(A)],q=d/d0,T=[H[0]+dx*q,H[1]+dy*q]
+ ik(u,l,e,tx,ty,bend){const B=this.d.bones,[pa,x,y]=B[u],[,kx,ky]=B[l],[,ex,ey]=B[e],of=((kx-x)*(ey-y)-(ky-y)*(ex-x))/hypot(ex-x,ey-y);if(abs(of)>3)bend=of>0?-1:1;const H=this.pt(pa,x,y),L1=hypot(kx-x,ky-y),L2=hypot(ex-kx,ey-ky),dx=tx-H[0],dy=ty-H[1],d0=hypot(dx,dy),d=softd(d0,L1,L2),a=acos(cl((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)),A=atan2(dy,dx)+bend*a,K=[H[0]+L1*cos(A),H[1]+L1*sin(A)],q=d/d0,T=[H[0]+dx*q,H[1]+dy*q]
   this.set(u,{R:A-atan2(ky-y,kx-x)});this.set(l,{R:atan2(T[1]-K[1],T[0]-K[0])-atan2(ey-ky,ex-kx)})}}
-const abs=Math.abs,rot=(x,y,r)=>[x*cos(r)-y*sin(r),x*sin(r)+y*cos(r)]
+const abs=Math.abs,softd=(d,a,b)=>{const m=a+b-.3,o=m*.035,k=m-o;if(d>k)return k+o*(1-Math.exp((k-d)/o));const n=max(abs(a-b)*1.03+1,m*.5),j=m*.12;return d<n+j?n+j*Math.exp((d-n-j)/j):d},rot=(x,y,r)=>[x*cos(r)-y*sin(r),x*sin(r)+y*cos(r)]
 // รอบก้าว: คืน x (-1 หน้า..1 หลัง) · ยก · มุมเท้า
-const gait=(f,duty)=>{f=((f%1)+1)%1;if(f<duty){const u=f/duty;return{x:-1+2*u,l:0,u,st:1}}const u=(f-duty)/(1-duty);return{x:1-2*sm(u),l:sin(PI*u),u,st:0}}
+const gait=(f,duty)=>{f=((f%1)+1)%1;if(f<duty){const u=f/duty;return{x:-1+2*u,l:0,u,st:1}}const u=(f-duty)/(1-duty);const m=2*(1-duty)/duty,v=u*u,w=v*u;return{x:(2*w-3*v+1)+(w-2*v+u)*m-(3*v-2*w)+(w-v)*m,l:sin(PI*u)**1.35,u,st:0}}
+// มุมเท้าต่อเนื่องทั้งรอบ: วางส้น → ราบ → ยกส้น → พับ → เหยียดรอวาง
+const FR=(g,a,b,c,p=.36)=>g.st?kf(g.u,[[0,a],[.2,0],[.62,0],[1,b]]):kf(g.u,[[0,b],[p,c],[.94,a],[1,a]])
+// ระยะย่อตัวน้อยสุดที่ขายังไม่เหยียดตึง
+const reach=(h,hx,L,st)=>{const m=L*.975,z=x=>m*m-x*x>0?h-Math.sqrt(m*m-x*x):h*.3;return max(z(hx-st),z(hx+st*.72))}
 const chain=(c0,P,a,t,T,W,S)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0
   for(const m of c0.chains||[])m.b.forEach((n,i)=>P.set(n,{r:(m.a??.07)*(1+i*(m.g??.3))*(w?m.wk??1.3:at?1.4:1)*sin(T*(m.f||2)*(at?1.5:1)-i*(m.l??.8)+(m.ph||0))+w*(m.d||0)*(i?.5:1)+W*(m.W?.[i]??m.W0??0)+S*(m.S?.[i]??m.S0??0)}))}
 const cloth=(c0,cx,q,a,T,W,S)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0,cl0=c0.cloth||{}
@@ -68,10 +72,11 @@ queen(d){return{dur:{idle:4.5,walk:2.6,attack:1.35},hit:.6,speed:120,pose(P,a,t,
  return{body:(X,Y,s)=>{const e=s*s,u=(X-340)/340;return[e*(dr*(.6+.5*u)+am*sin(T*1.9-Y*.014-X*.006)+u*26*fl),e*(am*.55*sin(T*2.2-X*.021)-8*max(0,fl)*abs(u))]}}}}},
 // แม่แบบสี่ขา: d.cfg = ข้อขา ปลายเท้า ส้นเท้า ระยะก้าว ทิศข้อหน้า และแบบท่าตี
 quad(d){const c0=d.cfg,q0=d.ground/288,L=c0.L,E_=c0.E,st=c0.st||30*q0,fb=c0.fb||-1,wd=c0.wd||1.1,off=c0.off||{},A={dur:{idle:4,walk:wd,attack:1.3},hit:c0.atk==='swipe'?.62:c0.atk==='ram'?.6:.5,speed:2*st/(.64*wd)}
+ const WO={},LF={};let DP=5*q0*(c0.dip??1);for(const id in L){const l=L[id],fr=id[1]==='F',hx=l[4]-l[0],LL=hypot(l[2]-l[0],l[3]-l[1])+hypot(l[4]-l[2],l[5]-l[3]);LF[id]=min(1,LL/(92*q0))**1.3;WO[id]=(off[id]||0)-(l[6]-l[0])*(fr?.6:.35);DP=max(DP,reach(l[5]-l[1],hx+WO[id],LL,st))}DP=min(DP,17*q0)
  A.pose=(P,a,t,T)=>{const F={};let px=0,py=0,pr=0,cr=0,cy=0,hr=0,hy=0,ta=.05,tb=0,ro=0
  const foot=(id,x,y,R)=>{const l=L[id],e=E_[id][R<0?0:1],v=rot(e-l[4],l[7]-l[5],R);F[id]=[e+x-v[0],l[7]+y-v[1]];P.set('c'+id,{R})},k=K=>kf(t,K),s=q0
- if(a==='walk'){const f=t/wd,c=TAU*f;for(const[id,ph]of[['NH',0],['NF',.27],['FH',.5],['FF',.77]]){const g=gait(f+ph,.64),fr=id[1]==='F',cu=c0.curl??1,R=g.st?(fr?-.28*sm((g.u-.62)/.38)+.1*g.x:-.12*g.x-.3*sm((g.u-.6)/.4)):fr?-1.05*cu*sin(PI*cl(g.u*1.15)):.1-.55*sin(PI*g.u);foot(id,(off[id]||0)+g.x*st-(fr?2:4)*s,-g.l*(fr?17:13)*s,R)}
-  py=(7+1.6*sin(2*c))*s*(c0.dip??1);pr=.018*sin(2*c+.6);cy=(2+2*sin(2*c+2.2))*s;cr=-.012*sin(2*c);hr=-.05+.03*sin(2*c+1);hy=9*s*(c0.hy??1);ta=.1;tb=c}
+ if(a==='walk'){const f=t/wd,c=TAU*f;for(const[id,ph]of[['NH',0],['NF',.76],['FH',.5],['FF',.26]]){const g=gait(f+ph,.64),fr=id[1]==='F',cu=c0.curl??1,R=fr?FR(g,.06,-.3,-.35-.6*cu):g.st?kf(g.u,[[0,.1],[.62,-.07],[1,-.36]]):kf(g.u,[[0,-.36],[.34,-.6],[.94,.1],[1,.1]]);foot(id,WO[id]+g.x*st-g.l*2*s,-g.l*(fr?16:12)*s*LF[id],g.st?R:R*mix(1,LF[id],sin(PI*g.u)))}
+  const h1=cos(2*(c-TAU*.32)),h2=cos(2*(c-TAU*.56));py=DP-1.5*s*h1;cy=-(h2-h1)*1.5*s;pr=.012*sin(2*c-.9);cr=-.01*sin(2*c-.6);hr=-.04+.028*sin(2*(c-TAU*.56)+.5);hy=(7+1.6*h2)*s*(c0.hy??1);ta=.1;tb=c}
  else if(a==='attack'){tb=T*5
   if(c0.atk==='swipe'){// ยกตัวขึ้นแล้วตะปบลง
    px=k([[0,0],[.4,16,'out'],[.5,18],[.62,-44,'out'],[.85,-42],[1.3,0]])*s;pr=k([[0,0],[.4,.42,'io'],[.5,.46],[.62,-.09,'out'],[.75,-.04],[1.3,0]]);py=k([[0,1],[.4,16,'io'],[.5,17],[.62,15,'out'],[.9,9],[1.3,1]])*s;cy=k([[0,0],[.4,-6],[.62,10,'out'],[1,0]])*s;hr=k([[0,0],[.4,-.22],[.5,-.26],[.62,.02,'out'],[.75,-.12],[1.3,0]])
@@ -93,13 +98,13 @@ gown(d){const c0=d.cfg,H=d.ground,A={dur:{idle:4.5,walk:2.6,attack:1.35},hit:.62
  const am0=c0.am*am,cx=c0.cx;return{body:(X,Y,s,s2)=>{const e=s*s,u=(X-cx)/cx;return[e*(dr*(.6+.5*u)+am0*sin(T*1.9-Y*.017/q-X*.007/q)+u*c0.flare*fl)+s2*(dr*.35+am0*.9*sin(T*2.2-X*.03/q-Y*.012/q)),e*(am0*.4*sin(T*2.2-X*.026/q)*c0.lift-6*q*max(0,fl)*abs(u)*c0.lift)+s2*am0*.8*sin(T*2.4-X*.035/q)]}}};return A},
 // แม่แบบกลาง: ขากี่ข้างก็ได้ (IK) แขน โซ่/หาง/หนวด ปีก ผ้าพลิ้ว · ค่าอยู่ใน d.cfg
 uni(d){const c0=d.cfg,q=d.ground/300,wd=c0.wd||1.1,st=(c0.st??26)*q,B={x0:14,x1:-46,y0:10,y1:6,r0:.1,r1:-.16,h0:.08,h1:.04,ln:-.04,bob:4,...c0.body},du=c0.du||.6,idl=c0.id||3.6,hov=c0.hov||0,A={dur:{idle:idl,walk:wd,attack:1.3},hit:.62,speed:c0.legs?2*st/(du*wd):d.ground*(c0.sp||.35)}
- const cx=d.ax,cl0=c0.cloth||{}
+ const cx=d.ax,cl0=c0.cloth||{},two=(c0.legs||[]).length===2;let DP=c0.dip??6;for(const l of c0.legs||[]){const m=l.H,n=l.b.length;l.wo=(l.off||0)*q-(two?(m[m.length-2]-m[0])*.5:0);if(n===3)DP=max(DP,reach(m[5]-m[1],m[4]-m[0]+l.wo,hypot(m[2]-m[0],m[3]-m[1])+hypot(m[4]-m[2],m[5]-m[3]),st*(l.k||1))/q-B.bob*.6)}DP=min(DP,20)
  A.pose=(P,a,t,T)=>{const w=a==='walk'?1:0,at=a==='attack'?1:0,c=TAU*t/wd,b=sin(TAU*t/idl),k=K=>kf(t,K),W=at?k([[0,0],[.42,1,'io'],[.53,1.08],[.63,0,'in']]):0,S=at?k([[.52,0],[.64,1,'out'],[.84,.94],[1.3,0]]):0,H=at?k([[.5,0],[.63,1],[.88,1],[1.12,0]]):0,hp=at?k([[.5,0],[.565,1],[.63,0]])+k([[.88,0],[1,.7],[1.12,0]]):0,hb=hov*(5*sin(w?TAU*t/(wd*2):TAU*t/idl)+4)
-  const br=at?0:b,x=(W*B.x0+S*B.x1)*q,y=(W*B.y0+S*B.y1-hb+(w?(c0.legs?(c0.dip??6)-B.bob*cos(2*c+.5):-B.bob*sin(c)):hov?0:1+.9*b))*q-(c0.jump||0)*q*hp,r=W*B.r0+S*B.r1+(w?B.ln+(B.wr||.015)*sin(2*c):.008*b)
+  const br=at?0:b,x=(W*B.x0+S*B.x1)*q,y=(W*B.y0+S*B.y1-hb+(w?(c0.legs?DP+B.bob*.75*cos(2*c-.6):-B.bob*sin(c)):hov?0:1+.9*b))*q-(c0.jump||0)*q*hp,r=W*B.r0+S*B.r1+(w?B.ln+(B.wr||.015)*sin(2*c):.008*b)
   P.set('pel',{x,y,r:r*(d.bones.tor?.4:1),sy:d.bones.tor?1:1+(c0.br||.01)*br,sx:d.bones.tor?1:1-(c0.br||.01)*.6*br});if(d.bones.tor)P.set('tor',{r:r*.6+(w?(B.tw||.02)*sin(c):0),sy:1+(c0.br||.01)*br});if(d.bones.hd)P.set('hd',{r:W*B.h0+S*B.h1-(w?r*.6:0)+(w?.025*sin(2*c-.8):.022*sin(TAU*t/idl-.8)),y:br*-.6*q})
-  for(const l of c0.legs||[]){const m=l.H,n=l.b.length,[ex,ey]=m.slice(-2),R0=l.R??1;let fx=(l.off||0)*q*w,ly=0,R=0;if(w){const g=gait(t/wd+(l.ph||0),du);fx+=g.x*st*(l.k||1);ly=g.l*(l.lf??16)*q;R=R0*(g.st?(g.u<.18?.25*(1-g.u/.18):g.u>.6?-.5*sm((g.u-.6)/.4):0):mix(-.5,.25,sm(g.u*1.1)))}else if(at){fx=(l.fs??.85)*B.x1*q*H+(l.wx||0)*W*q;ly=((12+(c0.jump||0)*.8)*hp*(l.k||1)+(l.up||0)*W)*q}
+  for(const l of c0.legs||[]){const m=l.H,n=l.b.length,[ex,ey]=m.slice(-2),R0=l.R??1;let fx=l.wo*w,ly=0,R=0;if(w){const g=gait(t/wd+(l.ph||0),du);fx+=g.x*st*(l.k||1);ly=g.l*(l.lf??16)*q;R=R0*FR(g,.2,-.46,-.62,.22)}else if(at){fx=(l.fs??.85)*B.x1*q*H+(l.wx||0)*W*q;ly=((12+(c0.jump||0)*.8)*hp*(l.k||1)+(l.up||0)*W)*q}
    const e=l.E[R<0?0:1],ax=m[m.length-4],ay=m[m.length-3];if(n===3){const v=rot(e-ax,ey-ay,R);P.set(l.b[2],{R});P.ik(l.b[0],l.b[1],l.b[2],e+fx-v[0],ey-ly-v[1],l.bend??1)}
-   else if(n===2){const z=P.d.bones[l.b[1]],A0=P.pt(l.par,m[0],m[1]),L1=hypot(m[2]-m[0],m[3]-m[1]),L2=hypot(ex-m[2],ey-m[3]),tx=ex+fx-A0[0],ty=ey-ly-A0[1],d0=hypot(tx,ty),dd=cl(d0,abs(L1-L2)+1,L1+L2-.3),be=l.bend??(((m[2]-m[0])*(ey-m[1])-(m[3]-m[1])*(ex-m[0]))>0?-1:1),th=atan2(ty,tx)+be*acos(cl((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1)),K=[A0[0]+L1*cos(th),A0[1]+L1*sin(th)];P.set(l.b[0],{R:th-atan2(m[3]-m[1],m[2]-m[0])});P.set(l.b[1],{R:atan2(A0[1]+ty-K[1],A0[0]+tx-K[0])-atan2(ey-m[3],ex-m[2])})}
+   else if(n===2){const z=P.d.bones[l.b[1]],A0=P.pt(l.par,m[0],m[1]),L1=hypot(m[2]-m[0],m[3]-m[1]),L2=hypot(ex-m[2],ey-m[3]),tx=ex+fx-A0[0],ty=ey-ly-A0[1],d0=hypot(tx,ty),dd=softd(d0,L1,L2),be=l.bend??(((m[2]-m[0])*(ey-m[1])-(m[3]-m[1])*(ex-m[0]))>0?-1:1),th=atan2(ty,tx)+be*acos(cl((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1)),K=[A0[0]+L1*cos(th),A0[1]+L1*sin(th)];P.set(l.b[0],{R:th-atan2(m[3]-m[1],m[2]-m[0])});P.set(l.b[1],{R:atan2(A0[1]+ty-K[1],A0[0]+tx-K[0])-atan2(ey-m[3],ex-m[2])})}
    else{const A0=P.pt(l.par,m[0],m[1]),v=[ex-m[0],ey-m[1]],o=[ex+fx-A0[0],ey-ly-A0[1]];P.set(l.b[0],{R:atan2(o[1],o[0])-atan2(v[1],v[0]),s:cl(hypot(...o)/hypot(...v),.72,1.3)})}}
   for(const m of c0.arms||[])m.b.forEach((n,i)=>{const o={r:(at?0:(m.i??.03)*sin(TAU*t/idl-.6-i*.7))+w*((m.w??.22)*(i?.45:1)*sin(c+(m.ph||0)-i*.5)+(m.wb||0)*(i?0:1))+W*(m.W?.[i]||0)+S*(m.S?.[i]||0)};if(m.s&&i===0)o.s=1+m.s*S;P.set(n,o)})
   chain(c0,P,a,t,T,W,S)
@@ -127,4 +132,4 @@ function frame(list){if(!gl||bad)return;let x=0,y=0,rh=0,any=false
 function put(g,q,Z,im=C,sx=q.r[0],sy=q.r[1]){const[,,w,h,ax,ay]=q.r;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,w,h,-ax/Z,-ay/Z,w/Z,h/Z)}
 // รอยอาวุธ คำนวณจากตำแหน่งจริงย้อนหลัง
 function trail(g,q,s){const d=D[q.k],A=d.A,t=q.t;if(q.a!=='attack'||!A.trail||t<A.trailT[0]||t>A.trailT[1]+.12)return;const R=[];for(let i=0;i<=16;i++){const u=min(t,.7)-i*.0075;if(u<.53)break;const P=new Pose(d);A.pose(P,'attack',u,q.T);R.push([P.pt('sw',...A.trail[0]),P.pt('sw',...A.trail[1])])}const fade=1-cl((t-.68)/.2);g.save();g.scale(s,s);g.translate(-d.ax,-d.ground);g.globalCompositeOperation='lighter';for(let i=0;i+1<R.length;i++){const[a1,b1]=R[i],[a2,b2]=R[i+1],k=(1-i/16)**1.6*fade;g.fillStyle=`rgba(214,222,255,${.34*k})`;g.beginPath();g.moveTo(...a1);g.lineTo(...a2);g.lineTo(...b2);g.lineTo(...b1);g.fill()}g.restore()}
-return{IDS,D,stat:R_,load,free,ready,frame,put,trail,get cv(){return C},get bad(){return bad}}})()
+return{IDS,D,pose:d=>new Pose(d),stat:R_,load,free,ready,frame,put,trail,get cv(){return C},get bad(){return bad}}})()
