@@ -531,8 +531,11 @@ function step(dt){if(S.phase==='count'){S.cnt-=dt;const c=Math.ceil(S.cnt-.4);if
   const A=f.at;if(A){A.t+=dt;if(A.mv)mobMove(f,A,dt);else if(A.i<0){const h=f.d.hits;if(A.n<h&&A.t>=A.p*A.d+A.n*.06){if(A.n===0&&front(f)&&f.mob==null&&!S.quiet)add({k:43,fx:1,x:f.x+f.f*SWX,y:f.y-36,r:swR(f,A.last),f:f.f,by:f,team:f.team,l:.28});A.n++;if(front(f)&&f.mob==null?swing(f,A,h):!A.o.dead&&Math.abs(A.o.x-f.x)<f.d.r+70){hurt(A.o,f.d.atk*f.d.bw*1.1/h*(A.last?LAST(f):1)*(A.n===1?stealthHit(f):1),f,A.last&&A.n===h&&front(f)?{kb:220}:{});if(A.n===1){if(S.mp&&f===S.me)S.mp.hit();if(!S.mp)f.cd=f.cd.map((c,i)=>i===0&&f.wp?c:c-.35);if(f.hst>0){const z=foes(f).filter(e=>e!==A.o&&Math.hypot(e.x-A.o.x,e.y-A.o.y)<150)[0];if(z){fx(16,A.o.x,A.o.y-34,1,f,.2,z.x,z.y-34);hurt(z,M(f,42),f)}}}}}}else if(!A.done&&A.t>=A.p*A.d){A.done=1;cast(f,A)}if(A.t>=A.d)f.at=null}
   if(!f.pup)phys(f,dt,cc,mine)}
  if(S.time>=L){S.time=L;S.phase='end';if(!S.quiet)S.hook.end?.()}}
+// ความเร็วก้าวจริงของมอนที่ใช้ภาพเคลื่อนไหว (หน่วยโลก/วิ ที่จังหวะปกติ) วัดจากเท้าในภาพ · เดินเล่นเร่ง 2.4 เท่า ไล่ตาม 3.6 เท่า เท้าจึงไม่ลื่น
+window.GAIT={30:19.4,34:25.2,35:15.9,37:16.3,38:19.3,39:21.6,41:8.5,44:17.6,46:16.2,52:21.2,55:14.5,56:13.4,57:18.6,58:13.2,59:22.5,65:24.7,71:12.0,74:14.1,78:26.7,84:18.9}
+const gaitV=(f,v)=>{const u=f.mob!=null&&!f.boss&&GAIT[f.mob];return u&&f.dir?Math.sign(v)*Math.min(Math.abs(v),u*(f.elite?1.8:1)*(Math.abs(f.dir)>.6?3.6:2.4)):v}
 // เดิน ตก และลงพื้น (เครื่องเพื่อนใช้ตัวเดียวกันเพื่อขยับตัวเองทันที)
-function phys(f,dt,cc,mine){const ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(1+(f.g?.mv||0)/100)*(f.cn>0||f.rt>0?0:1)*(f.x2?SK2.fast(f):1),mv=cc||f.at&&f.at.m===9?0:f.at?(mine?f.dir*sp*.55:0):f.dir*sp
+function phys(f,dt,cc,mine){const ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(1+(f.g?.mv||0)/100)*(f.cn>0||f.rt>0?0:1)*(f.x2?SK2.fast(f):1),mv=cc||f.at&&f.at.m===9?0:f.at?(mine?f.dir*sp*.55:0):gaitV(f,f.dir*sp)
   if(f.s>=0){if(f.fo)f.vx=f.fo.vx;else f.vx+=(mv-f.vx)*Math.min(1,dt*(mine?14:10))
    if(!f.at&&!cc&&!mine&&!f.fo)for(const p of S.F)if(p!==f&&!p.dead&&p.s===f.s&&Math.abs(p.x-f.x)<(p.team===f.team?34:22))f.vx+=(Math.sign(f.x-p.x)||(f.h>p.h?1:-1))*(p.team===f.team?170:70)*dt*4
    const s=surf[f.s];f.x=clamp(f.x+f.vx*dt,16,W-16);if(!inX(f.s,f.x,-4)){if(f.plan||mine||f.fo){f.s=-1;f.jumps=1;f.vy=0;f.plan=mine?null:f.plan}else{f.x=clamp(f.x,s.x,s.x+s.w);f.vx=0}}if(f.s>=0){f.y=sy(f.s,f.x);f.ls=f.s}}
