@@ -1,0 +1,34 @@
+/* เมนูเลือกหมวดเหนือปุ่มสารานุกรม */
+#city #encyPop{position:absolute;z-index:9;left:57.8%;bottom:18.5%;transform:translateX(-50%);display:grid;gap:.35cqw;width:max(178px,17cqw);padding:.5cqw;box-sizing:border-box;border:1.3cqw solid transparent;border-image:url(../assets/ui/win/win.webp?v=1) 80 fill/2.2cqw stretch;filter:drop-shadow(0 .6cqw 1.4cqw #000b);animation:eyUp .16s ease-out}
+#city #encyPop[hidden]{display:none}@keyframes eyUp{from{opacity:0;translate:0 .8cqw}}
+#city #encyPop button{position:relative;display:grid;grid-template-columns:max(34px,3.4cqw) 1fr;grid-template-rows:auto auto;column-gap:.8cqw;align-items:center;min-height:max(40px,4cqw);padding:.2cqw .5cqw;border:0;border-radius:.5cqw;background:none;box-shadow:none;text-align:left;color:#fff0c4;cursor:pointer}
+#city #encyPop button+button::before{content:'';position:absolute;left:4%;right:4%;top:-.2cqw;height:1px;background:linear-gradient(90deg,transparent,#d9ab56,transparent)}
+#city #encyPop button:is(:hover,:focus-visible){background:linear-gradient(90deg,#d9a44a52,#d9a44a0a);outline:0}
+#city #encyPop :is(img,.eyM){grid-row:1/3;width:max(34px,3.4cqw);height:max(32px,3.2cqw);object-fit:contain}#city #encyPop .eyM{width:max(32px,3.2cqw)}
+#city #encyPop b{align-self:end;font:700 max(14px,1.35cqw)/1.15 Georgia,serif;letter-spacing:.02em;text-shadow:0 .1cqw .2cqw #000}#city #encyPop small{align-self:start;font-size:max(12px,1cqw);line-height:1.3;color:#cdd8f7}
+/* ภาพ */
+.eyM{display:block;background:url(../assets/ui/ency-mon.webp?v=1) 0 0/1000% 900% no-repeat;aspect-ratio:1}.eyE{display:block;aspect-ratio:1;background-repeat:no-repeat}
+/* หน้าต่าง */
+dialog#panel.scSmall:has(#ency){width:min(1080px,97vw)}
+#ency{display:flex;flex-direction:column;gap:8px;height:min(560px,calc(97dvh - 128px))}
+#ency nav{display:flex;gap:8px;justify-content:center;flex:none}
+.scSmall #ency nav button{display:flex;align-items:center;gap:8px;min-width:150px;justify-content:center;height:42px;padding:0 6px;border:13px solid transparent;border-image:url(../assets/ui/win/tab.webp?v=1) 58 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#dbe4ff;font-weight:600;font-size:15px;line-height:16px;cursor:pointer}
+.scSmall #ency nav button[aria-pressed=true]{border-image-source:url(../assets/ui/win/tab-on.webp?v=1);color:#ffe6a6}#ency nav small{padding:0 7px;border-radius:9px;background:#0008;font-size:12px;color:#ffe39c}
+.eyB{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}
+.eyG{position:relative;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;grid-auto-rows:max-content;align-content:start;padding:3px 6px 3px 3px;scrollbar-width:thin;scrollbar-color:#c99a45 #0a1536}
+.scSmall #ency .eyG button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:max-content;padding:5px 4px;border:1px solid #8a6a35;border-radius:7px;background:radial-gradient(circle at 50% 35%,#2c3f86,#0c1640 75%);box-shadow:inset 0 0 0 2px #060d2c;color:#e6ecff;cursor:pointer}
+.scSmall #ency .eyG button.boss{border-color:#e08a4a;background:radial-gradient(circle at 50% 35%,#7a3550,#1b1038 78%)}
+.scSmall #ency .eyG button:hover{border-color:#ffe39c}.scSmall #ency .eyG button[aria-pressed=true]{border-color:#ffe39c;box-shadow:inset 0 0 0 2px #ffcf5c,0 0 12px #ffcf5c80}.scSmall #ency .eyG button:focus-visible{outline:2px solid #bfe3ff}
+.eyG :is(.eyM,.eyE,.mcard){width:88%!important;height:auto!important;border-radius:5px}.eyG .eyE{width:72%!important;margin:4% 0}
+.eyG button span{width:100%;font-size:12.5px;line-height:1.25;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em}
+.eyS{overflow-y:auto;padding:12px 16px;border:1px solid #a07c3f;border-radius:9px;background:linear-gradient(#13205ae6,#080f33e6);box-shadow:inset 0 0 0 3px #060d2c;scrollbar-width:thin;scrollbar-color:#c99a45 #0a1536}
+.eyPic{display:grid;place-items:center;height:190px;border-radius:7px;background:radial-gradient(circle at 50% 45%,#4059b0,#121d52 70%)}.eyPic :is(.eyM,.eyE,.mcard){width:auto!important;height:176px!important;aspect-ratio:1;border-radius:6px}.eyPic .eyE{height:140px!important}.eyPic.raid{background:radial-gradient(circle at 50% 45%,#7a4db0,#1e1246 70%)}
+.scSmall #bodyPanel .eyS h3{margin:9px 0 2px;text-align:center;font-size:21px;line-height:1.3;color:#ffe6a6}.eyS h4{margin:11px 0 4px;padding-bottom:3px;border-bottom:1px solid #a07c3f80;font-size:14px;color:#e9c57c}
+.scSmall #bodyPanel .eyS p{margin:3px 0;font-size:14.5px;line-height:1.45;color:#dfe7ff}
+.eyTag{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.eyTag :is(span,em){padding:0 9px;border-radius:10px;background:#0a1436;border:1px solid #51659f;font-style:normal;font-size:13px}.eyTag em{border-color:#e9a75c;color:#ffd9a0}
+.eyR{display:flex;gap:8px}.eyR span{flex:1}.eyR b{color:#8ff0b0}.eyR i{font-style:normal;color:#ffe39c;min-width:44px}
+.eyW{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.eyW b{flex-basis:100%;color:#fff3d2;font-weight:600}.eyW span{padding:0 8px;border-radius:6px;background:#1c2c6b;font-size:13px}
+.eyD{display:flex;align-items:center;gap:10px}.eyD>:first-child{flex:none;width:46px;height:46px}
+.eyF{display:flex;flex-wrap:wrap;gap:5px}.scSmall #ency .eyF button{width:50px;height:50px;min-height:0;padding:2px;border:1px solid #51659f;border-radius:6px;background:#121d52;box-shadow:none;cursor:pointer}.eyF .eyM{width:100%}.scSmall #ency .eyF button:hover{border-color:#ffe39c}
+.scSmall #ency .eyGo{display:block;width:100%;margin-top:12px;min-height:46px;border:14px solid transparent;border-image:url(../assets/ui/win/btn-gold.webp?v=1) 36 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#3a1f04;font-weight:700;line-height:18px;padding:0;cursor:pointer}
+@media(max-height:480px){#ency{gap:4px;height:calc(97dvh - 92px)}.scSmall #ency nav{margin-top:-2px}.scSmall #ency nav button{height:34px;min-width:130px;border-width:10px;font-size:13px}.eyB{grid-template-columns:minmax(0,1fr) 270px;gap:8px}.eyG{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:5px}.eyG button span{font-size:11px}.eyS{padding:8px 12px}.eyPic{height:112px}.eyPic :is(.eyM,.eyE,.mcard){height:106px!important}.eyPic .eyE{height:88px!important}.scSmall #bodyPanel .eyS h3{font-size:18px;margin-top:5px}.scSmall #bodyPanel .eyS p{font-size:13.5px}.eyS h4{margin-top:7px}}

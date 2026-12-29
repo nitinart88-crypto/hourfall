@@ -4,7 +4,7 @@
 // 2) ภาพพื้นหลังของหน้าเก็บใน --sbg ให้ css เบลอเติมขอบข้างจอ เมื่อจอกว้างกว่าภาพ
 // 3) สวนเวลาลอยฟ้า (iframe) และหน้าฝึกฝน: ขึ้นหน้าโหลดจนกว่าหน้าในกรอบโหลดเสร็จ
 const Scene = (() => {
-  const SMALL = new Set(['soon', 'settings', 'lyrics', 'mail', 'daily', 'shop', 'list', 'tbook', 'fight'])
+  const SMALL = new Set(['soon', 'settings', 'lyrics', 'mail', 'daily', 'shop', 'list', 'tbook', 'fight', 'ency'])
   const urlsIn = v => [...(v || '').matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m => m[1])
   const NAME = { bag: 'กระเป๋า', gear: 'อุปกรณ์', raid: 'Raid Boss', forge: 'โรงตีเหล็ก', bridge: 'สะพานนิรันดร์', quests: 'ภารกิจ', codex: 'สกิล' }
   let seq = 0
