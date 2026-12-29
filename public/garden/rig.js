@@ -1,7 +1,7 @@
 // มอนสเตอร์แบบข้อต่อ: ภาพวาดต้นฉบับแยกชิ้น ดัดด้วยกระดูกทุกเฟรมจอ ไม่สลับภาพ · ข้อมูลใน rig/<k>.json + rig/<k>.webp สร้างจาก out/rig/parts2.py
 // วาดทุกตัวรวมลงผ้าใบ WebGL ผืนเดียวครั้งเดียวต่อเฟรม (frame) แล้วเกมค่อยแปะทีละตัว (put)
 window.RIG=(()=>{
-const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='10',D={},SZ=2048
+const IDS=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84],V='11',D={},SZ=2048
 let C,gl,pr,ap,au,ac,uv,bad=false
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 function init(){if(gl||bad)return!bad;C=document.createElement('canvas');C.width=C.height=SZ;const o={premultipliedAlpha:true,antialias:false,alpha:true,depth:false,stencil:false,preserveDrawingBuffer:true};gl=C.getContext('webgl2',o);if(!gl){bad=true;return false}
@@ -121,8 +121,8 @@ function mesh(d,P,W,Q,bk){for(const p of d.parts){const M=p.B.map(b=>Q?P.get(b).
  for(let i=0,k=0;i<V.length;i+=2,o+=2){let X=V[i],Y=V[i+1],u=0,v=0;if(fn||f2){const a=fn?fn(X,Y,p.s[i>>1],p.s2?.[i>>1]||0):[0,0];if(Q){const b=f2?f2(X,Y,p.s[i>>1],p.s2?.[i>>1]||0):[0,0];X+=mix(b[0],a[0],bk);Y+=mix(b[1],a[1],bk)}else{X+=a[0];Y+=a[1]}}
   for(let j=0;j<n;j++,k++){const z=w[k];if(z){const m=M[j];u+=z*(m[0]*X+m[2]*Y+m[4]);v+=z*(m[1]*X+m[3]*Y+m[5])}}d.out[o]=u;d.out[o+1]=v;d.col[o]=dk;d.col[o+1]=op}}}
 const ready=k=>!bad&&D[k]?.ok
-// ตัวที่ใช้ภาพเคลื่อนไหวจริง: เลือกเฟรมตามเวลา ท่ายืน/เดินเกลี่ยระหว่างเฟรมให้ลื่น
-function cels(d,a,t,al){const[o,n,T]=d.cl[a],u=t/T*n;if(a==='attack'){let i=n-1;while(i>0&&d.ft[i]>t+1e-4)i--;return[[o+i,al]]};const v=((u%n)+n)%n,i=Math.floor(v),f=v-i;return[[o+i,al],[o+(i+1)%n,al*f]]}
+// ตัวที่ใช้ภาพเคลื่อนไหวจริง: เลือกเฟรมตามเวลา ท่ายืนเกลี่ยระหว่างเฟรมให้ลื่น
+function cels(d,a,t,al){const[o,n,T]=d.cl[a],u=t/T*n;if(a==='attack'){let i=n-1;while(i>0&&d.ft[i]>t+1e-4)i--;return[[o+i,al]]};const v=((u%n)+n)%n,i=Math.floor(v),f=a==='walk'?0:v-i;return[[o+i,al],[o+(i+1)%n,al*f]]}
 const QX=[0,1,0,1,1,0],QY=[0,0,1,0,1,1]
 function film(d,q){const k=q.bl?q.bl.k:1,L=k<1?[...cels(d,q.bl.a,q.bl.t,min(1,2-2*k)),...cels(d,q.a,q.t,min(1,2*k))]:cels(d,q.a,q.t,1),R=L.filter(l=>l[1]>.02),n=R.length*6,P=new Float32Array(n*2),U=new Float32Array(n*2),K=new Float32Array(n*2);let j=0;for(const[i,al]of R){const[X,Y,w,h,ox,oy]=d.c[i];for(let m=0;m<6;m++,j+=2){P[j]=ox+QX[m]*w;P[j+1]=d.ground+oy+QY[m]*h;U[j]=(X+QX[m]*w)/d.aw;U[j+1]=(Y+QY[m]*h)/d.ah;K[j]=1;K[j+1]=al}}return[P,U,K,n]}
 function frame(list){if(!gl||bad)return;let x=0,y=0,rh=0,any=false
