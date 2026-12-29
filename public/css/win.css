@@ -82,3 +82,21 @@ dialog#panel.scSmall:has(.stl){width:min(760px,96vw)}
 .scSmall #bodyPanel .stl p{width:250px;margin:0;font-size:16px;line-height:1.6;text-align:left}
 @media(max-height:620px){.scSmall #daily .dlDay{min-height:138px}.scSmall #daily .dlHead{margin-bottom:6px}.scSmall .ltr{width:min(480px,100%)}.stl .aw{width:330px;height:202px;padding:120px 30px 12px;font-size:18px}}
 @media(max-width:600px){.scSmall #daily .dlGrid{grid-template-columns:repeat(3,1fr);grid-template-rows:none}.scSmall #daily .dlDay.big{grid-column:1/-1;grid-row:auto}.stl .gs{flex-wrap:wrap;justify-content:center}}
+/* จอมือถือแนวนอน (เตี้ย): ทุกบานเห็นครบโดยไม่ต้องเลื่อน */
+@media(max-height:480px) and (min-width:601px){
+dialog#panel.scSmall{padding-bottom:0!important}
+.scSmall #panelTop{padding-bottom:2px}.scSmall #panelTop h2{border-width:15px 30px;font-size:18px;height:16px;line-height:16px}
+.scSmall #panelTop button{width:42px;height:43px}
+.scSmall #tabbar{margin:2px 0 0;gap:6px}.scSmall #tabbar button{height:44px;border-width:13px;border-image-width:13px;font-size:12px;line-height:13px}.scSmall #tabbar button .icn{width:24px;height:24px}
+.scSmall #bodyPanel{padding-top:0;padding-bottom:0}
+.scSmall #daily .dlHead{margin:0 0 2px;font-size:13px}.scSmall #daily .dlGrid{gap:3px 6px}
+.scSmall #daily .dlDay{min-height:88px;border-width:10px;border-image-width:26px;gap:0}.scSmall #daily .dlDay>b{font-size:14px}.scSmall #daily .dlPics{min-height:44px}
+.scSmall #daily .dlDay.big{padding:34px 24px 16px;gap:4px}.scSmall #daily .dlDay.big>b{font-size:17px}.scSmall #daily .dlOk{width:62px;height:62px}.scSmall #daily .dlDay.big .dlOk{width:100px;height:100px}
+.scSmall #daily .dlFoot{position:static;margin:2px 0 0;padding:0;display:flex;align-items:center;justify-content:center;gap:12px}.scSmall #daily .dlFoot button{min-height:42px}
+.scSmall .ltr{width:min(600px,100%);aspect-ratio:auto;height:206px;margin-bottom:0;padding:0 58px}.scSmall #bodyPanel .ltr p{font-size:16px;line-height:1.6;padding-bottom:4px}.scSmall #bodyPanel .ltr i{font-size:15px}
+.scSmall:has(.stl) #panelTop{margin-bottom:-44px}
+.stl{grid-template-columns:270px minmax(0,1fr);align-items:center;gap:14px;min-height:226px}.stl .aw{width:270px;height:165px;padding:98px 24px 10px;font-size:15px}
+.stl .gs{gap:8px;flex-wrap:wrap;padding-top:34px}.scSmall #bodyPanel .stl .gd{width:104px;height:146px}.stl .gd b{font-size:12.5px}.scSmall #bodyPanel .stl p{flex:1;min-width:0;width:auto;font-size:13px;line-height:1.5}
+.mu{grid-template-columns:210px minmax(0,1fr)}.muL{gap:2px}.muCard b{font-size:13px}.muCard small{font-size:12px;margin-top:0}
+.muBar{margin-bottom:0}.scSmall .wR{width:42px;height:43px}.scSmall .wR.play{width:52px;height:53px}.mu .songs{height:112px}.muVol{margin:0 0 4px}.muFoot{margin-top:2px}.wRng{--k:30px}
+}
