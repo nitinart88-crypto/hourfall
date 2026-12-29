@@ -28,7 +28,7 @@ const HAB=[[[1,55],[70,6,1],[1,55,70],[70,6,55],[6,1,70]],[[7,69],[18,69,7],[7,6
 const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??LEAD[q.r]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:HAB[q.r][q.j],d:g.d,st:q,
   map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
 // ลิงก์ตรวจมอนสเตอร์ ?map&see=<เลข> : ทุกแมพเจอเฉพาะตัวนั้น แยกแชนแนล ไม่กระทบผู้เล่นอื่น
-const SEE=[30,34,35,37,38,39,41,44,46,52,55,56,57,58,59,65,71,74,78,84,29,31,40,42,43,47,49,51,54,61,63,66,67,68,69,72,73,75,77,79,82,83,45,53,60,76,48,64,70,80,81,25,62,20,21,0,5,6,7,1,8,9].find(k=>+(/[?&]see=(\d+)/.exec(location.search)||[])[1]===k);if(SEE)M.forEach(m=>{if(m.den==null&&m.z?.length)m.z=[SEE]})
+const SEE=[30,34,35,37,38,39,41,44,46,52,55,56,57,58,59,65,71,74,78,84,29,31,40,42,43,47,49,51,54,61,63,66,67,68,69,72,73,75,77,79,82,83,45,53,60,76,48,64,70,80,81,25,62,20,21,0,5,6,7,1,8,9,2,3,10].find(k=>+(/[?&]see=(\d+)/.exec(location.search)||[])[1]===k);if(SEE)M.forEach(m=>{if(m.den==null&&m.z?.length)m.z=[SEE]})
 const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map;if(M[i].st?.room)return 18;const a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const TW=3000,T=M.length,PORT=[2160,2480,2800],GY=700
