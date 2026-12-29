@@ -10,7 +10,7 @@
   const ART=new Set(['Kiran','Nima','Clock'])
   // [ปุ่ม(aria-label), ไอคอน, ป้าย, กรอบกด x,y,w,h, ชุด]
   const MENU=[['Quests','quest','Quest'],['Shop','shop','Shop'],['Music','music','Music']].map((m,i)=>[...m,[18,167+i*103,210,96],'side'])
-  const BOT=[['Team','team','Team',846],['Codex','codex','สารานุกรม',967],['Gear','bag','Bag',1088],['Skills','skills','Skills',1206],['Forge','forge','Forge',1316],['Garden','garden','Garden',1434],['Adventure','adventure','Adventure',1566]].map(([a,b,c,x])=>[a,b,c,a==='Adventure'?[x-66,752,132,176]:[x-56,772,112,156],'bot'+(a==='Adventure'?' adv':'')])
+  const BOT=[['Team','team','Team',846],['Codex','codex','Ency.',967],['Gear','bag','Bag',1088],['Skills','skills','Skills',1206],['Forge','forge','Forge',1316],['Garden','garden','Garden',1434],['Adventure','adventure','Adventure',1566]].map(([a,b,c,x])=>[a,b,c,a==='Adventure'?[x-66,752,132,176]:[x-56,772,112,156],'bot'+(a==='Adventure'?' adv':'')])
   const TOP=[['Mail','mail',null,[1470,22,66,66],'top'],['Settings','settings',null,[1576,20,68,70],'top']]
   const LAY=new Map([...MENU,...BOT,...TOP].map(r=>[r[0],r]))
   // แถบทรัพยากร: ไอคอนนาฬิกา/เหรียญ/อัญมณี + ปุ่มบวก ตัวเลขจริงคือ #lobEnergy #balance #hudGem ที่ย้ายมาวางทับ
