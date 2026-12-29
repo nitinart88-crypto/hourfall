@@ -1,7 +1,7 @@
 // มอนสเตอร์แบบข้อต่อ: ภาพวาดต้นฉบับแยกชิ้น ดัดด้วยกระดูกทุกเฟรมจอ ไม่สลับภาพ · ข้อมูลใน rig/<k>.json + rig/<k>.webp สร้างจาก out/rig/parts2.py
 // วาดทุกตัวรวมลงผ้าใบ WebGL ผืนเดียวครั้งเดียวต่อเฟรม (frame) แล้วเกมค่อยแปะทีละตัว (put)
 window.RIG=(()=>{
-const IDS=[29, 34, 49, 51, 54, 56, 57, 66, 74, 78, 80],V='2',D={},SZ=2048
+const IDS=[29, 30, 34, 35, 37, 38, 39, 41, 44, 46, 49, 51, 52, 54, 55, 56, 57, 58, 59, 65, 66, 71, 74, 78, 80, 84],V='3',D={},SZ=2048
 let C,gl,pr,ap,au,ac,uv,bad=false
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 function init(){if(gl||bad)return!bad;C=document.createElement('canvas');C.width=C.height=SZ;const o={premultipliedAlpha:true,antialias:false,alpha:true,depth:false,stencil:false,preserveDrawingBuffer:true};gl=C.getContext('webgl2',o);if(!gl){bad=true;return false}
