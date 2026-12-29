@@ -28,7 +28,7 @@ const HAB=[[[1,55],[70,4,1],[1,55,70],[70,4,17],[4,17]],[[7,57],[57,44,7],[7,69,
 const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??LEAD[q.r]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:HAB[q.r][q.j],d:g.d,st:q,
   map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
 // ลิงก์ตรวจมอนสเตอร์ ?map&see=<เลข> : ทุกแมพเจอเฉพาะตัวนั้น แยกแชนแนล ไม่กระทบผู้เล่นอื่น
-const SEE=[30,34,35,37,38,39,41,44,46,52,55,56,57,58,59,65,71,74,78,84].find(k=>+(/[?&]see=(\d+)/.exec(location.search)||[])[1]===k);if(SEE)M.forEach(m=>{if(m.den==null&&m.z?.length)m.z=[SEE]})
+const SEE=[30,34,35,37,38,39,41,44,46,52,55,56,57,58,59,65,71,74,78,84,29,31,40,42,43,47,49,51,54,61,63,66,67,68,69,72,73,75,77,79,82,83,45,53,60,76,48,64,70].find(k=>+(/[?&]see=(\d+)/.exec(location.search)||[])[1]===k);if(SEE)M.forEach(m=>{if(m.den==null&&m.z?.length)m.z=[SEE]})
 const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map,a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const TW=3000,T=M.length,PORT=[2160,2480,2800],GY=700
@@ -171,7 +171,7 @@ const mp={
  calm(f,dt){if(f.dum){f.dir=0;f.dn=Math.max(0,(f.dn||0)-dt);const e=f.ox-f.x;if(Math.abs(e)>1)f.x+=e*Math.min(1,dt*3);f.idl=f.hit>0?0:(f.idl||0)+dt;if(f.idl>3)f.hp=f.full;return true}if(f.s<0)return true;const q=surf[f.s],lo=Math.max(60,q.x+24),hi=Math.min(W-60,q.x+q.w-24)
   // สัญญาณเจ้าภาพขาดเกิน 0.45 วิ: เดินเล่นต่อเองไปก่อน จะได้ไม่ยืนนิ่ง
   const walk=()=>{f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,0,0,1][Math.random()*4|0]}if(f.x<lo)f.wd=1;else if(f.x>hi)f.wd=-1;f.dir=(f.wd||0)*.42;return true}
-  if(!host){const n=f.na;if(n&&now()-n.T>450)return walk();if(n){f.wd=n.d;const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*70*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*.42}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
+  if(!host){const n=f.na;if(n&&now()-n.T>450)return walk();if(n){f.wd=n.d;const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*(window.GAIT?.[f.mob]?Math.min(65,GAIT[f.mob]*2.4*(f.elite?1.8:1)):70)*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*.42}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
   const P=S.F.filter(p=>p.mob==null&&!p.dead&&!(p.hide>0)),fly=f.d.rg==='r';f.ag-=dt;if(f.tk&&(!P.includes(f.tk)||Math.abs(f.tk.x-f.x)>680))f.tk=null
   if(!f.tk||f.ag<=0){f.tk=null;let b=1e9;for(const p of P){const a=Math.abs(p.x-f.x);if(a<(fly?230:180)&&Math.abs(p.y-f.y)<64&&a<b&&((p.lv_||lv)<f.ml+12||f.elite)){b=a;f.tk=p}}if(f.tk)f.ag=3}
   const o=f.tk;if(o){f.cq=0;const dx=o.x-f.x,a=Math.abs(dx),dy=Math.abs(o.y-f.y);if(a<f.d.r&&dy<(fly?150:46)){f.f=dx<0?-1:1;if(f.acd<=0&&!(o.inv>0)){Game.attack(f,o);f.ac=(f.ac||0)+1;f.tid=o.pup?o.pid:room?.me()||'';return true}}
