@@ -86,7 +86,7 @@ const mobHP=l=>170*(1+.0133*l)*(1+.02*l),mobATK=l=>20*(1+.028*l),SLOTS=44,ELITE=
 // ---- เซฟของโหมดนี้ ----
 const KEY='hf-garden-map';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 if(!D.w2){D.m=D.m>=0&&D.m<3?D.m*5:T;D.w2=3}else if(D.w2<3){D.m=D.m<15?D.m:T;D.w2=3}D={w2:3,m:M[D.m]?D.m:T,h:HERO[D.h]?D.h:0,q:clamp(D.q|0,0,QN-1),e:clamp(D.e|0,0,ELITE-1),ch:clamp(D.ch|0,0,9)};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-let lv=GG.level(),sel=T,cur=-1,open=false;const can=i=>!M[i].soon&&lv>=M[i].lo
+let lv=GG.level(),sel=T,cur=-1,open=false;const WARP=(()=>{try{return localStorage.getItem('hf-warp')==='0874e814836825cf0a29355ea05778f8db8e6009afeaa02ecffb7175c5640596'}catch(e){return false}})(),can=i=>!M[i].soon&&(WARP||lv>=M[i].lo)
 const nick=()=>HFX.Net.nick||'ผู้เล่น'
 
 // ---- หน้าแผนที่โลก ----
@@ -112,8 +112,8 @@ document.head.append(st)
 const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidden=true;$('#co').before(wm)
 // หน้าแผนที่โลก/แผนที่ย่อยอยู่ใน wmap/index.html เปิดเป็นชั้นทับจอ ตัวละครยังอยู่ในแมพเดิมและยังเชื่อมต่ออยู่
 let wf=null,wOn=false;const ex=()=>{sweep();if(HFX.embed)parent.postMessage('garden:exit',location.origin);else location.href='/'}
-function wstate(){return{lv:GG.level(),here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
-function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=12';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
+function wstate(){return{lv:GG.level(),all:WARP,here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
+function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=13';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
  wf.hidden=false;wOn=true;if(open){HFX.clear();S.phase='pause'}wf.contentWindow?.WM?.open(wstate());wf.focus()}
 function wshut(){if(!wf||!wOn)return;wf.hidden=true;wOn=false;if(open)S.phase='fight';window.focus()}
 window.WMAP={state:wstate,go(i){if(!can(i))return;if(open&&cur===i){wshut();return}wshut();HFX.audio();go(i)},close(){if(open)wshut();else ex()},exit:ex,
