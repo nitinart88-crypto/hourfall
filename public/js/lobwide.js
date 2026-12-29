@@ -22,7 +22,7 @@
       el.insertAdjacentHTML('beforeend','<img class=lobImg src="'+ic(icon)+'" alt="">'+(text?'<span class=lobLbl>'+text+'</span>':'')+(kind!=='top'?'<img class=lobDiv src="'+ic('divider')+'" alt="">':''))}
     const q=RES.find(z=>(lab&&z[2]===lab)||z[3]===el.id)
     if(q&&!el.dataset.lay){el.dataset.lay=1;const x=q[1];el.style.cssText=q[2]===lab?at(x,RY,RW,RH):at(x+56,RY,RW-104,RH);el.classList.add('lobResN')}
-    if(el.classList.contains('lobArr')&&!el.dataset.lay){el.dataset.lay=1;const nx=el.getAttribute('aria-label').includes('ถัด');el.style.cssText=at(nx?1640:1186,142,32,58);el.innerHTML='<img class=lobImg src="'+ic(nx?'next':'prev')+'" alt="">'}}
+    if(el.classList.contains('lobArr')&&!el.dataset.lay){el.dataset.lay=1;const nx=el.getAttribute('aria-label').includes('ถัด');el.style.cssText=at(nx?1640:1186,136,32,58);el.innerHTML='<img class=lobImg src="'+ic(nx?'next':'prev')+'" alt="">'}}
   function place(el){if(!(el instanceof HTMLElement)||el.parentNode!==city||/^lob(L|R|Art)$/.test(el.id))return
     const cs=getComputedStyle(el);if(cs.position!=='absolute')return
     let x=parseFloat(el.style.left);if(!el.style.left.endsWith('%')){x=cs.left.endsWith('%')?parseFloat(cs.left):parseFloat(cs.left)/(city.clientWidth||1)*100}
