@@ -22,11 +22,8 @@ dialog#panel.scSmall:has(#daily){width:min(940px,97vw)!important}
 .scSmall:not(:has(.mu,.list,#war)) #bodyPanel:has(>button){text-align:center}.scSmall #bodyPanel>button{margin:2px 4px;min-width:170px}
 .scSmall #tbook .tg button{min-height:70px;padding:0 6px;text-align:left}.scSmall #tbook .tg small{font-weight:500;color:#cfd8f6}
 .scSmall #daily .dlFoot{background:none}
-/* เมนูล่าง */
-.scSmall #tabbar{position:static;margin:8px 0 6px;padding:0;gap:8px;justify-content:center;grid-template-columns:repeat(5,minmax(0,124px));background:none!important}
-.scSmall #tabbar button{box-sizing:border-box;height:58px;min-height:0;padding:0;flex-direction:column;justify-content:center;gap:0;border:18px solid transparent;border-image:url(../assets/ui/win/tab.webp?v=1) 58 fill/18px stretch;border-radius:0;background:none!important;box-shadow:none;color:#ffeec4;font-size:13px;line-height:15px;font-weight:600;text-shadow:0 1px 2px #000}
-.scSmall #tabbar button span{margin-bottom:-3px}.scSmall #tabbar button .icn{width:28px}
-.scSmall #tabbar button:is([aria-pressed=true],:hover){border-image-source:url(../assets/ui/win/tab-on.webp?v=1);color:#fff}
+/* หน้าต่างกรอบทองไม่มีเมนูล่าง: ปิดด้วยปุ่มกากบาท */
+dialog#panel.scSmall #tabbar{display:none!important}
 /* แถบเลื่อน: ราง + ส่วนที่เล่นแล้ว + ลูกบิดนาฬิกา · --v 0–1 */
 .wRng{--k:34px;position:relative;display:block;height:var(--k);flex:1}
 .wRng::before,.wRng::after{content:'';position:absolute;left:0;right:0;top:50%;height:22px;margin-top:-11px;box-sizing:border-box;border:solid transparent;border-width:10px 20px;border-image:url(../assets/ui/win/bar.webp?v=1) 30 60 fill/10px 20px stretch}
@@ -56,7 +53,7 @@ dialog#panel.scSmall:has(#daily){width:min(940px,97vw)!important}
 .scSmall .mu .songs button:hover{color:#fff}
 .scSmall .mu .songs button.now{background:url(../assets/ui/win/glow.webp?v=1) center/100% 150% no-repeat;color:#2b1500;font-weight:700;font-size:19px;text-shadow:0 0 6px #ffe9a0,0 0 2px #fff3c4}
 .muFoot{flex-wrap:nowrap!important;margin-top:6px}.muFoot small{font-size:14px;line-height:1.4}
-@media(max-height:620px){dialog#panel.scSmall{border-width:15px!important;border-image-width:36px!important}.scSmall #tabbar{margin-top:4px}.scSmall #tabbar button{height:52px;border-width:16px;border-image-width:16px}}
+@media(max-height:620px){dialog#panel.scSmall{border-width:15px!important;border-image-width:36px!important}}
 @media(max-width:760px){.mu{grid-template-columns:minmax(0,1fr)}.muL{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.scSmall *{transition:none!important}}
 
@@ -87,7 +84,6 @@ dialog#panel.scSmall:has(.stl){width:min(760px,96vw)}
 dialog#panel.scSmall{padding-bottom:0!important}
 .scSmall #panelTop{padding-bottom:2px}.scSmall #panelTop h2{border-width:15px 30px;font-size:18px;height:16px;line-height:16px}
 .scSmall #panelTop button{width:42px;height:43px}
-.scSmall #tabbar{margin:2px 0 0;gap:6px}.scSmall #tabbar button{height:44px;border-width:13px;border-image-width:13px;font-size:12px;line-height:13px}.scSmall #tabbar button .icn{width:24px;height:24px}
 .scSmall #bodyPanel{padding-top:0;padding-bottom:0}
 .scSmall #daily .dlHead{margin:0 0 2px;font-size:13px}.scSmall #daily .dlGrid{gap:3px 6px}
 .scSmall #daily .dlDay{min-height:88px;border-width:10px;border-image-width:26px;gap:0}.scSmall #daily .dlDay>b{font-size:14px}.scSmall #daily .dlPics{min-height:44px}
@@ -100,3 +96,6 @@ dialog#panel.scSmall{padding-bottom:0!important}
 .mu{grid-template-columns:210px minmax(0,1fr)}.muL{gap:2px}.muCard b{font-size:13px}.muCard small{font-size:12px;margin-top:0}
 .muBar{margin-bottom:0}.scSmall .wR{width:42px;height:43px}.scSmall .wR.play{width:52px;height:53px}.mu .songs{height:112px}.muVol{margin:0 0 4px}.muFoot{margin-top:2px}.wRng{--k:30px}
 }
+/* ฉากหลังรางวัลรายวัน: ท่าเรือเหาะยามค่ำ */
+.scSmall:has(#daily)::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:10px;pointer-events:none;box-shadow:inset 0 0 14px 7px #020a2b,inset 0 0 40px 6px #020a2b99;background:linear-gradient(#060d2e73,#060d2e1f 30%,#060d2e33 70%,#060d2eb3),url(../assets/vn/s08.webp) center 42%/cover no-repeat}
+.scSmall #daily .dlHead,.scSmall #daily .dlFoot small{color:#fff;text-shadow:0 1px 3px #000,0 0 8px #030820,0 0 8px #030820}

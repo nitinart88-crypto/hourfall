@@ -9,8 +9,8 @@
   const ic=n=>'assets/ui/lob/'+n+'.webp?v=1'
   const ART=new Set(['Kiran','Nima','Clock'])
   // [ปุ่ม(aria-label), ไอคอน, ป้าย, กรอบกด x,y,w,h, ชุด]
-  const MENU=[['Quests','quest','Quest'],['Shop','shop','Shop'],['Tower','tower','Tower'],['Training','training','Training'],['Music','music','Music']].map((m,i)=>[...m,[18,167+i*103,210,96],'side'])
-  const BOT=[['Team','team','Team',971],['Gear','bag','Bag',1088],['Skills','skills','Skills',1206],['Forge','forge','Forge',1316],['Garden','garden','Garden',1434],['Adventure','adventure','Adventure',1566]].map(([a,b,c,x])=>[a,b,c,a==='Adventure'?[x-66,752,132,176]:[x-56,772,112,156],'bot'+(a==='Adventure'?' adv':'')])
+  const MENU=[['Quests','quest','Quest'],['Shop','shop','Shop'],['Music','music','Music']].map((m,i)=>[...m,[18,167+i*103,210,96],'side'])
+  const BOT=[['Team','team','Team',846],['Codex','codex','Ency.',967],['Gear','bag','Bag',1088],['Skills','skills','Skills',1206],['Forge','forge','Forge',1316],['Garden','garden','Garden',1434],['Adventure','adventure','Adventure',1566]].map(([a,b,c,x])=>[a,b,c,a==='Adventure'?[x-66,752,132,176]:[x-56,772,112,156],'bot'+(a==='Adventure'?' adv':'')])
   const TOP=[['Mail','mail',null,[1470,22,66,66],'top'],['Settings','settings',null,[1576,20,68,70],'top']]
   const LAY=new Map([...MENU,...BOT,...TOP].map(r=>[r[0],r]))
   // แถบทรัพยากร: ไอคอนนาฬิกา/เหรียญ/อัญมณี + ปุ่มบวก ตัวเลขจริงคือ #lobEnergy #balance #hudGem ที่ย้ายมาวางทับ
@@ -22,7 +22,7 @@
       el.insertAdjacentHTML('beforeend','<img class=lobImg src="'+ic(icon)+'" alt="">'+(text?'<span class=lobLbl>'+text+'</span>':'')+(kind!=='top'?'<img class=lobDiv src="'+ic('divider')+'" alt="">':''))}
     const q=RES.find(z=>(lab&&z[2]===lab)||z[3]===el.id)
     if(q&&!el.dataset.lay){el.dataset.lay=1;const x=q[1];el.style.cssText=q[2]===lab?at(x,RY,RW,RH):at(x+56,RY,RW-104,RH);el.classList.add('lobResN')}
-    if(el.classList.contains('lobArr')&&!el.dataset.lay){el.dataset.lay=1;const nx=el.getAttribute('aria-label').includes('ถัด');el.style.cssText=at(nx?1640:1186,142,32,58);el.innerHTML='<img class=lobImg src="'+ic(nx?'next':'prev')+'" alt="">'}}
+    if(el.classList.contains('lobArr')&&!el.dataset.lay){el.dataset.lay=1;const nx=el.getAttribute('aria-label').includes('ถัด');el.style.cssText=at(nx?1640:1186,136,32,58);el.innerHTML='<img class=lobImg src="'+ic(nx?'next':'prev')+'" alt="">'}}
   function place(el){if(!(el instanceof HTMLElement)||el.parentNode!==city||/^lob(L|R|Art)$/.test(el.id))return
     const cs=getComputedStyle(el);if(cs.position!=='absolute')return
     let x=parseFloat(el.style.left);if(!el.style.left.endsWith('%')){x=cs.left.endsWith('%')?parseFloat(cs.left):parseFloat(cs.left)/(city.clientWidth||1)*100}
@@ -32,6 +32,6 @@
     ;(toArt?artIn:x<50?L:R).append(el);lay(el)}
   const sweep=()=>{[...city.children].forEach(place);[...L.children,...R.children].forEach(lay)
     // ปุ่มรางวัลรายวัน (js/daily.js) ย้ายลงใต้เมนูซ้าย
-    const d=L.querySelector('#lobDaily');if(d&&!d.dataset.lay){d.dataset.lay=1;d.style.cssText=at(26,694,150,66)}}
+    const d=L.querySelector('#lobDaily');if(d&&!d.dataset.lay){d.dataset.lay=1;d.style.cssText=at(26,488,150,66)}}
   sweep();new MutationObserver(sweep).observe(city,{childList:true})
   addEventListener('load',sweep)})()
