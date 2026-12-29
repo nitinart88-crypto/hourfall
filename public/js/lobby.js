@@ -75,7 +75,7 @@ m.busy=false;battleUI(note)}
 const lobAt=(x,y,w,h)=>'left:'+x/16.72+'%;top:'+y/9.41+'%;width:'+w/16.72+'%;height:'+h/9.41+'%'
 const lobPvp=()=>openGarden('pvp')
 const lobMenu=[
-['Quests','ภารกิจ',24,174,160,90,()=>quest()],['Shop','ร้านค้า',24,270,160,90,()=>shop()],['Tower','หอคอยกาลเวลา',24,366,160,92,()=>H.map(1)],['Training','ฝึกฝน · จัดสกิล',24,462,164,86,()=>openBuild(1)],['Music','เพลง',24,556,160,82,()=>lyrics()],
+['Quests','ภารกิจ',24,174,160,90,()=>quest()],['Shop','ร้านค้า',24,270,160,90,()=>shop()],['Music','เพลง',24,556,160,82,()=>lyrics()],
 ['Profile','โปรไฟล์ · ฮีโร่ของคุณ',30,18,272,56,()=>peopleList('hero')],['Energy','พลังงาน',890,27,192,43,()=>comingSoon('พลังงาน','ตอนนี้ลงด่านได้ไม่จำกัด ยังไม่ใช้พลังงาน')],['Gold','เหรียญ · ร้านค้า',1094,27,188,43,()=>shop()],['Mail','จดหมาย',1506,22,68,54,()=>mail()],['Settings','ตั้งค่าเสียง',1590,20,60,56,()=>config()],
 ['Chapter','เนื้อเรื่อง',1262,256,386,128,()=>H.map(0)],['PvP','ศึกชิงเวลา PvP 5 ต่อ 5',1274,398,376,102,lobPvp],['Heroes','คลังฮีโร่',1292,516,156,162,()=>peopleList('hero'),'o'],['เรียก','หออัญเชิญ',1467,516,156,162,()=>H.summon(),'o'],
 ['Team','จัดทีม',1044,796,88,110,()=>H.arrange(0)],['Gear','กระเป๋า',1146,796,84,110,()=>openBag()],['Skills','สกิล',1246,796,78,110,()=>skillCodex()],['Forge','โรงตีเหล็ก',1334,796,84,110,()=>H.smelt()],['Garden','สวนเวลาลอยฟ้า',1430,792,86,114,()=>openGarden()],['Adventure','ผจญภัย',1530,762,118,146,()=>H.hub()],
@@ -95,4 +95,4 @@ setInterval(()=>{if(!city.hidden&&!document.hidden&&!panel.open&&launch.hidden&&
 // แสงตะเกียง เข็มทิศ และกลีบดอกไม้
 city.insertAdjacentHTML('beforeend',[[198,712,150,'#ffcf6a'],[1018,650,170,'#63d8ff'],[1586,834,150,'#ffc45a']].map(([x,y,r,c],k)=>'<div class=lobGlow style="'+lobAt(x-r/2,y-r/2,r,r)+';--c:'+c+';animation-delay:-'+k*1.3+'s"></div>').join('')+Array.from({length:14},()=>'<div class=lobPetal style="left:'+(Math.random()*105-8)+'%;--s:'+(.5+Math.random()*.6)+';animation-duration:'+(11+Math.random()*9)+'s;animation-delay:-'+Math.random()*20+'s"></div>').join(''))
 // จอเล็ก: ปุ่มไทยขนาดนิ้วแตะ ใต้ภาพ
-for(const en of ['Adventure','Garden','PvP','Chapter','Heroes','เรียก','Team','Gear','Skills','Forge','Tower','Quests','Shop','Training','Mail','Music']){const q=lobMenu.find(m=>m[0]===en),b=document.createElement('button');b.textContent=q[1].split(' · ')[0].replace(' PvP 5 ต่อ 5','');b.onclick=q[6];mini.append(b)}
+for(const en of ['Adventure','Garden','PvP','Chapter','Heroes','เรียก','Team','Gear','Skills','Forge','Quests','Shop','Mail','Music']){const q=lobMenu.find(m=>m[0]===en),b=document.createElement('button');b.textContent=q[1].split(' · ')[0].replace(' PvP 5 ต่อ 5','');b.onclick=q[6];mini.append(b)}
