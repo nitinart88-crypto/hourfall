@@ -6,30 +6,30 @@ if(MAPM){const{S,Game,World,$,$$,tx,fc,si,artUrl,beep}=HFX,{surf,groundY,sy}=Wor
 // ---- แมพ: พื้น [x,y] · แท่น [x,y,กว้าง] · pads แท่นสปริง · z มอนสเตอร์ตามโซนซ้ายไปขวา ----
 // แดน 15 แดน เลเวล 1-150 · แบบแปลนพื้น แท่น และฉากอยู่ใน stages.js · z มอนสเตอร์ประจำแดน 3 ชนิด · boss จ่าฝูงของห้องสุดท้าย
 const RG=[
-['ทุ่งซากุระแรกแย้ม','ทุ่งหญ้าหน้าสวน ลมอ่อนและมอนสเตอร์ใจดี เหมาะกับการเริ่มต้น',[1,4,17]],
-['ลานหอระฆัง','หมู่หอระฆังที่ยังตีบอกเวลา เสียงกังวานปลุกกระดิ่งและเต่าวิหารให้ตื่น',[7,8,0]],
-['ป่านกฮูกทอง','ป่าลึกใต้แสงโคม ต้นนาฬิกาทองเป็นรังของนกฮูกที่ไม่เคยหลับ',[5,6,19]],
-['สะพานทับทิม','ท่าเรือเหนือเมฆ เครนและเรือเหาะที่ยังทำงานเองยามอัสดง',[9,3,25],53],
-['วิหารน้ำตกเวลา','วิหารขาวกลางม่านน้ำ มีมังกรน้ำยอมให้ขึ้นไปสู้บนหลัง',[2,26,27],50],
-['เหมืองผลึกคราม','เหมืองลึกที่ผลึกโตเองทุกวินาที รถรางยังวิ่งวนไม่หยุด',[16,10,28]],
-['หอสมุดต้องสาป','ชั้นหนังสือสูงไม่รู้จบ หนังสือบางเล่มลอยได้ บางเล่มกัด',[11,29,30],51],
-['ทะเลทรายนาฬิกาทราย','เนินทรายที่ไหลย้อนขึ้น และนาฬิกาทรายยักษ์กลางทะเลทราย',[31,32,33]],
-['ทะเลดาวกลับหัว','ทะเลที่สะท้อนดาวจนไม่รู้ว่าฟ้าอยู่ด้านไหน',[12,34,35],22],
-['ป้อมศิลาหลอม','ป้อมกลางลาวา สุดทางคือหลังมังกรศิลาของวัลคาร์',[15,18,36],23],
-['ป่าหมาป่าจันทรา','ป่าหมอกที่ดาบเก่าปักอยู่ทั่ว เสียงหอนดังทุกคืนพระจันทร์เต็มดวง',[13,37,38],52],
-['นครกลไกร้าง','เมืองจักรกลที่คนหายไปแล้ว แต่เครื่องจักรยังเดิน',[39,40,41],21],
-['หุบเหวคราส','หุบเหวใต้สุริยคราสที่ไม่เคยจบ',[14,42,43],24],
-['บัลลังก์อรุณ','พระราชวังหินอ่อนเหนือเมฆ บัลลังก์ยังรอเจ้าของ',[44,45,46],20],
-['ใจกลางนาฬิกา','แกนนาฬิกาของโลก วงแหวนหมุนรอบมังกรกระจก',[47,48,49],54]].map(([n,d,z,boss],r)=>({n,d,z,boss,lo:r*10+1,hi:r*10+10}))
+['ทุ่งซากุระแรกแย้ม','ทุ่งหญ้าหน้าสวน ลมอ่อนและมอนสเตอร์ใจดี เหมาะกับการเริ่มต้น',[1,55,70]],
+['ลานหอระฆัง','หมู่หอระฆังที่ยังตีบอกเวลา เสียงกังวานปลุกกระดิ่งและเต่าวิหารให้ตื่น',[7,69,18]],
+['ป่านกฮูกทอง','ป่าลึกใต้แสงโคม ต้นนาฬิกาทองเป็นรังของนกฮูกที่ไม่เคยหลับ',[5,71,56]],
+['สะพานทับทิม','ท่าเรือเหนือเมฆ เครนและเรือเหาะที่ยังทำงานเองยามอัสดง',[58,72,25]],
+['วิหารน้ำตกเวลา','วิหารขาวกลางม่านน้ำ มีมังกรน้ำยอมให้ขึ้นไปสู้บนหลัง',[0,9,62],50],
+['เหมืองผลึกคราม','เหมืองลึกที่ผลึกโตเองทุกวินาที รถรางยังวิ่งวนไม่หยุด',[4,84,10],53],
+['หอสมุดต้องสาป','ชั้นหนังสือสูงไม่รู้จบ หนังสือบางเล่มลอยได้ บางเล่มกัด',[11,29,14],51],
+['ทะเลทรายนาฬิกาทราย','เนินทรายที่ไหลย้อนขึ้น และนาฬิกาทรายยักษ์กลางทะเลทราย',[31,75,78]],
+['ทะเลดาวกลับหัว','ทะเลที่สะท้อนดาวจนไม่รู้ว่าฟ้าอยู่ด้านไหน',[12,60,35],22],
+['ป้อมศิลาหลอม','ป้อมกลางลาวา สุดทางคือหลังมังกรศิลาของวัลคาร์',[16,19,17],23],
+['ป่าหมาป่าจันทรา','ป่าหมอกที่ดาบเก่าปักอยู่ทั่ว เสียงหอนดังทุกคืนพระจันทร์เต็มดวง',[13,65,81],52],
+['นครกลไกร้าง','เมืองจักรกลที่คนหายไปแล้ว แต่เครื่องจักรยังเดิน',[79,39,73],21],
+['ปราสาทคราสทมิฬ','ปราสาทดำใต้สุริยคราสที่ไม่เคยจบ ที่รวมของมอนสเตอร์สีดำและเงา',[57,76,66],24],
+['บัลลังก์อรุณ','พระราชวังหินอ่อนเหนือเมฆ บัลลังก์ยังรอเจ้าของ',[2,3,67],20],
+['ใจกลางนาฬิกา','แกนนาฬิกาของโลก วงแหวนหมุนรอบมังกรกระจก',[40,77,49],54]].map(([n,d,z,boss],r)=>({n,d,z,boss,lo:r*10+1,hi:r*10+10}))
 // แดนละ 5 แมพย่อย เลเวลห่างกันทีละนิด แมพสุดท้ายเป็นห้องจ่าฝูง · ตรงกับหน้าแผนที่ (wmap/index.html)
 const STEP=[[0,3,[0,1]],[2,5,[1,2]],[4,7,[0,2]],[6,9,[1,2]],[9,9,[1,2]]]
 // มอนของแต่ละแมพย่อย จัดเป็นพวกเดียวกัน เขียนโดย out/stage/addmon.py จาก habitat.py · ตรงกับ HX ใน wmap/index.html
-const HAB=[[[1,55],[70,4,1],[1,55,70],[70,4,17],[4,17]],[[7,57],[57,44,7],[7,69,57],[69,7,44],[69,44]],[[6,5],[71,6,5],[6,56,5],[71,56],[5,56,6]],[[58,72],[25,72,9],[72,9,58],[25,41,9],[58,41]],[[8,0],[26,0,62],[27,26,0],[62,74,8],[62,74]],[[84,19],[10,19,84],[16,10,84],[28,73,16],[16,73]],[[11,61],[11,29,61],[76,61,11],[29,76,11],[61,76]],[[31,75],[75,78,31],[32,63,31],[63,75,32],[32,63]],[[83,12],[34,35,60],[34,60,83],[12,60,83],[83,60]],[[15,59],[82,18,15],[82,15,36],[36,59,18],[59,36]],[[13,65],[81,38,13],[30,65,38],[81,13,38],[13,65]],[[79,39],[48,79,64],[64,39,79],[64,48,39],[79,64]],[[66,14],[43,14,66],[43,80,14],[66,80,43],[42,80]],[[2,3],[67,46,3],[77,2,3],[67,3,46],[67,46]],[[68,40],[40,49,68],[78,40,68],[47,49,68],[68,47]]],LEAD={"1":45,"2":37,"5":28,"7":33,"0":17}
+const HAB=[[[1,55],[70,6,1],[1,55,70],[70,6,55],[6,1,70]],[[7,69],[18,69,7],[7,64,18],[69,64,7],[64,18]],[[5,71],[56,71,5],[8,56,71],[71,8,56],[8,5,56]],[[58,72],[25,27,72],[72,25,58],[27,58,25],[27,25]],[[0,9],[62,0,83],[26,9,62],[83,62,26],[62,83]],[[4,84],[84,10,4],[47,4,84],[10,47,4],[47,10]],[[11,29],[14,11,29],[30,29,14],[11,30,14],[30,14]],[[31,75],[75,78,31],[63,31,75],[78,63,75],[63,78]],[[12,60],[60,35,12],[34,12,35],[12,60,34],[35,34]],[[16,19],[19,17,16],[36,15,32],[59,36,17],[59,15,32]],[[13,65],[81,74,13],[65,13,81],[74,65,81],[13,74]],[[79,39],[73,79,82],[41,48,39],[82,41,73],[48,41]],[[57,76],[66,57,43],[61,76,68],[43,80,66],[38,68,80]],[[2,3],[67,46,2],[3,42,67],[2,46,42],[67,42]],[[40,77],[49,77,40],[44,40,49],[77,44,49],[49,44]]],LEAD={"0":17,"1":45,"2":37,"3":28,"7":33}
 const M=STAGE.list.map(q=>{const g=RG[q.r],[a,b,z]=STEP[q.j];return{n:q.n,r:q.r,j:q.j,den:q.den?g.boss??LEAD[q.r]:null,lo:g.lo+a,hi:g.lo+b,bg:'../assets/vn/'+q.bg+'.webp',z:HAB[q.r][q.j],d:g.d,st:q,
   map:{W:q.W,pads:q.pads,ground:q.ground,surf:q.surf.map(([x,y,w])=>[x,y,w]),look:{grass:['#e9fb8e','#a9e455','#62c043','#2f8f45','#1c5f45'],bare:1,big:[],mix:['lamp'],top:['lamp'],seed:1,gap:9e9,tree:[0]}}}})
 // ลิงก์ตรวจมอนสเตอร์ ?map&see=<เลข> : ทุกแมพเจอเฉพาะตัวนั้น แยกแชนแนล ไม่กระทบผู้เล่นอื่น
 const SEE=[30,34,35,37,38,39,41,44,46,52,55,56,57,58,59,65,71,74,78,84,29,31,40,42,43,47,49,51,54,61,63,66,67,68,69,72,73,75,77,79,82,83,45,53,60,76,48,64,70].find(k=>+(/[?&]see=(\d+)/.exec(location.search)||[])[1]===k);if(SEE)M.forEach(m=>{if(m.den==null&&m.z?.length)m.z=[SEE]})
-const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map,a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
+const mons=i=>[...new Set([...M[i].z,...(M[i].den!=null?[M[i].den]:[])])],slots=i=>{const m=M[i].map;if(M[i].st?.room)return 18;const a=m.W+m.surf.reduce((q,s)=>q+s[2],0)*.45;return Math.max(14,Math.min(SLOTS,Math.round(a/(m.W<4000?230:260))))}
 // ---- เมืองนัดพบ: อยู่ท้ายรายการ ไม่มีมอนสเตอร์ · npc: k ภาพ x ตำแหน่ง do สิ่งที่ทำเมื่อคุย ----
 const TW=3000,T=M.length,PORT=[2160,2480,2800],GY=700
 // ฉากเมือง: ชิ้นภาพใน town/atlas.webp [x,y,w,h] · FT = ระยะจากฐานอาคารถึงแนวเท้า
@@ -113,7 +113,7 @@ const wm=document.createElement('section');wm.className='scr';wm.id='wm';wm.hidd
 // หน้าแผนที่โลก/แผนที่ย่อยอยู่ใน wmap/index.html เปิดเป็นชั้นทับจอ ตัวละครยังอยู่ในแมพเดิมและยังเชื่อมต่ออยู่
 let wf=null,wOn=false;const ex=()=>{sweep();if(HFX.embed)parent.postMessage('garden:exit',location.origin);else location.href='/'}
 function wstate(){return{lv:GG.level(),here:cur>=0&&open?cur:D.m,town:T,inmap:open,nick:HFX.Net.nick||'ผู้เล่น',h:D.h,built:RG.length,name:HERO[D.h].name}}
-function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=11';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
+function world(){lv=GG.level();if(!wf){wf=document.createElement('iframe');wf.id='wmf';wf.title='แผนที่โลก';wf.src='wmap/?v=12';wf.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:#0a1540';document.body.append(wf)}
  wf.hidden=false;wOn=true;if(open){HFX.clear();S.phase='pause'}wf.contentWindow?.WM?.open(wstate());wf.focus()}
 function wshut(){if(!wf||!wOn)return;wf.hidden=true;wOn=false;if(open)S.phase='fight';window.focus()}
 window.WMAP={state:wstate,go(i){if(!can(i))return;if(open&&cur===i){wshut();return}wshut();HFX.audio();go(i)},close(){if(open)wshut();else ex()},exit:ex,
@@ -128,7 +128,7 @@ async function invite(){if(!P.c)setParty(newCode());auto_=false;const u=location
 const img=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});let busy=false
 async function go(i,side_=0){if(busy||!can(i))return;busy=true;const from=open?cur:-1;const L=$('#ld');L.hidden=false;tx(L.querySelector('span'),'กำลังเข้า '+M[i].n);await new Promise(r=>setTimeout(r,60))
  try{sweep();if(cur!==i){const m=M[i];if(m.scene&&!bim)[bim,tlm]=await Promise.all([img('frame/bub.webp'),img('frame/tail.webp')]);if(m.scene&&!tip)[tim,til,nim,tip]=await Promise.all(['atlas','tiles','npc','props'].map(n=>img('town/'+n+'.webp')));const[bgi]=await Promise.all([img(m.sky||m.bg),window.MH?.need(i===T?[]:mons(i))]);HFX.look(m,bgi);cur=i}if(i===T&&!vim)vim=await img('town/voss.webp');if(window.SK2)await SK2.ready(D.h);
-  D.m=sel=i;denT=now()+2500;save();lv=GG.level();S.mp=mp;mp.safe=i===T;Game.mapSetup(D.h,i===T?DUM.length:slots(i));const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<T?(gates().find(g=>M[g.to].r===M[from].r)?.x??PORT[1])-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();if(i===T){DUM.forEach((x,j)=>{const f=S.F[j+1];Game.mapMon(f,{k:0,s:0,x,lv,elite:false,hp:Math.round(mobHP(lv)),atk:1});Object.assign(f,{dum:1,dn:0,ox:x,inv:0,f:1});f.d.name='หุ่นซ้อม'});try{if(sessionStorage.getItem('hf-at')){me.x=1545;me.f=1;sessionStorage.removeItem('hf-at')}}catch(e){}}window.LEARN?.sync();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else SEE?join(9):join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
+  D.m=sel=i;denT=now()+2500;save();lv=GG.level();S.mp=mp;mp.safe=i===T;mp.room=M[i].st?.room||0;Game.mapSetup(D.h,i===T?DUM.length:slots(i));const me=S.me;GG.level();me.nick=HFX.Net.nick||'';me.x=i===T?from>=0&&from<T?(gates().find(g=>M[g.to].r===M[from].r)?.x??PORT[1])-vr(75,120):vr(930,1530):side_?W-vr(140,260):vr(140,260);me.y=groundY(me.x);me.f=side_||i===T&&from>=0?-1:1;me.inv=2;me.sp=spMax();if(i===T){DUM.forEach((x,j)=>{const f=S.F[j+1];Game.mapMon(f,{k:0,s:0,x,lv,elite:false,hp:Math.round(mobHP(lv)),atk:1});Object.assign(f,{dum:1,dn:0,ox:x,inv:0,f:1});f.d.name='หุ่นซ้อม'});try{if(sessionStorage.getItem('hf-at')){me.x=1545;me.f=1;sessionStorage.removeItem('hf-at')}}catch(e){}}window.LEARN?.sync();R_=i===T?[]:S.F.slice(1).map((f,j)=>({f,t:j*.12}));document.documentElement.classList.add('co','mp');open=true;hp0=0;const jo=J&&J.m===i?J:null;J=null;{const u=$('#hp u');requestAnimationFrame(()=>{$('#msp').style.width=u.offsetWidth+'px'})}if(jo){setParty(jo.c);join(jo.ch)}else SEE?join(9):join();HFX.enter();HFX.cam.x=me.x;VFX.reset();panel('')
   $('#mg').hidden=true;Game.ban(M[i].n,i===T?'จุดนัดพบ · ไม่มีมอนสเตอร์':M[i].den!=null?'ห้องจ่าฝูง · เลเวล '+M[i].hi:RG[M[i].r].n+' · เลเวล '+M[i].lo+'-'+M[i].hi,-1)}catch(e){console.error(e);world()}
  L.hidden=true;busy=false}
 function out(){$('#mn').hidden=true;HFX.menu(false);world()}
@@ -140,7 +140,7 @@ const mineOf=f=>MY[f.i]?.g===f.gen?MY[f.i].v:0,theirs=(o,f)=>{const q=o.d?.[f.i]
 const bank=f=>{const d=Math.ceil(f.hx-f.hp);if(d>0){MY[f.i]=MY[f.i]?.g===f.gen?MY[f.i]:{g:f.gen,v:0};MY[f.i].v+=d;f.hx=f.hp;f.ag=8;f.tk=S.me;f.cq=0;dirty=true}}
 function put_(f,q){const E=q.elite;Game.mapMon(f,{k:q.k,s:q.s,x:q.x,lv:q.lv,elite:E,hp:Math.round(mobHP(q.lv)*(E?7:1)),atk:Math.round(mobATK(q.lv)*(E?1.8:1))});Object.assign(f,{gen:q.gen,base:q.base,hx:f.full,tk:null,cq:9,ac:0,na:null,zt:0});MY[f.i]=null;if(E)D.e=0}
 function spawn(f,elite){const m=M[cur];let best=null,bd=-1;for(let n=0;n<12;n++){const s=Math.random()<.4?0:1+(Math.random()*(surf.length-1)|0),q=surf[s],x=s?q.x+30+Math.random()*(q.w-60):200+Math.random()*(W-400),y=sy(s,x);let d=Math.abs(x-S.me.x)+Math.abs(y-S.me.y);for(const o of S.F)if(o.mob!=null&&!o.dead)d=Math.min(d,(Math.abs(o.x-x)+Math.abs(o.y-y))*1.7);if(d>bd){bd=d;best=[s,x]}}
- const[s,x]=best,Z=m.z.length,z=clamp(x/W*Z|0,0,Z-1),l=clamp(m.lo+(x/W*(m.hi-m.lo+1)|0),m.lo,m.hi),L=elite?m.hi:l
+ const[s,x]=best,Z=m.z.length,z=m.st.room?Math.random()*Z|0:clamp(x/W*Z|0,0,Z-1),l=clamp(m.lo+(x/W*(m.hi-m.lo+1)|0),m.lo,m.hi),L=elite?m.hi:l
  put_(f,{gen:(f.gen||Math.random()*8000|0)%9999+1,k:elite&&m.den!=null?m.den:m.z[z],lv:L,elite,base:0,s,x})
  if(elite)Game.ban(m.den>19?'บอสปรากฏ!':'จ่าฝูงปรากฏ!',f.d.name.replace('จ่าฝูง ','')+' · ดรอปของดีกว่าปกติ',-1)}
 // ---- ของบนพื้น: ของใครของมัน เห็นเฉพาะเจ้าของ เดินใกล้แล้วดูดเข้าตัว · ทิ้งไว้ 14 วิ จะลอยมาหาเอง ไม่มีของหาย ----
