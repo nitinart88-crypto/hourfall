@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สนามฝึก · สวนกาลเวลา</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="../../i18n/i18n.js?v=21" data-w="400,600"></script>
+<script src="../../i18n/i18n.js?v=22" data-w="400,600"></script>
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#2a1c40;color:#fff6e0;font-family:"Noto Sans Thai","Sarabun",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}button:focus-visible{outline:3px solid #fff}
@@ -50,7 +50,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}button{font:i
 #w_n{position:fixed;left:0;right:0;top:94px;margin:0 auto;width:min(420px,38vw);text-align:center;pointer-events:none;text-shadow:0 1px 3px #000,0 0 6px #000}#w_n b{display:block;font-size:23px;color:#ffe9a8;line-height:1.25}#w_n span{font-size:13px;line-height:1.35;display:block}
 #w_s{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}#w_s button{flex:0 1 150px;min-width:0;background:#1b1436ec;border:2px solid #57458c;border-radius:13px;padding:7px 4px 5px;font-size:14px;font-weight:700;line-height:1.25}#w_s button.on{border-color:#ffcf5c;background:#3a2c66;box-shadow:0 0 14px #ffcf5c77}#w_s i{display:block;width:48px;height:48px;margin:0 auto 4px;border-radius:10px;background:url(a/icon.webp) 0 0/700% 1500%}#w_s small{display:block;font-size:12px;font-weight:500;color:#cbbfea}
 @media(max-height:460px){#w_h{top:4px;padding:3px}#w_h button{font-size:10.5px;padding:1px 0}#w_h i{width:28px;height:28px}#w_t{top:58px;gap:5px}#w_t .bt_,.gp button{min-height:36px;font-size:12px;padding:0 9px}#w_n{top:58px;width:34vw}#w_n b{font-size:17px}#w_n span{font-size:11px}#w_s{bottom:5px;gap:5px}#w_s button{font-size:11px;padding:4px 2px 3px}#w_s i{width:32px;height:32px;margin-bottom:2px}#w_s small{font-size:10.5px}}
-</style></head><body><script src="../../js/nozoom.js?v=1"></script><script src="../char.js?v=20261227g"></script><canvas id="c"></canvas>
+</style></head><body><script src="../../js/keys.js?v=1"></script><script src="../../js/nozoom.js?v=1"></script><script src="../char.js?v=20261227g"></script><canvas id="c"></canvas>
 <div id="lv" class="pn L"><span>เลเวล</span></div>
 <div id="tr" class="R"><button id="b5" class="pn">ดูสกิล</button><button id="b4" class="pn">เลือกแบบท่า</button><button id="b3" class="pn">3 vs 3</button><button id="bt" class="pn" aria-pressed="false">คู่ซ้อม PvP</button><button id="bk" class="pn">จัดสกิล</button><button id="hr" class="pn"></button></div>
 <div id="help" class="pn L"><b>← →</b> เดิน · <b>Space</b> กระโดด (กดซ้ำได้) · <b>↓+Space</b> ลงแท่น<br><b>Z</b> ตี · <b>X</b> สไลด์ · <b>A S D F</b> สกิล · <b>G</b> อัลติ</div>
