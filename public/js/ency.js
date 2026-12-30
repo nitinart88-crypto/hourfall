@@ -20,7 +20,7 @@ window.Ency = (() => {
   const MAPS = D.R.map((_, r) => D.M.map((m, i) => i).filter(i => D.M[i][1] === r)); MAPS.push(D.M.map((m, i) => i).filter(i => D.M[i][1] == null))
   const monsIn = i => D.K.map((k, j) => k[1].includes(i) ? j : -1).filter(j => j >= 0)
   const lv = (a, b) => 'Lv. ' + (a === b ? a : a + '–' + b), $e = q => bodyPanel.querySelector(q)
-  const S = { hero: 0, el: -1, mon: 0, story: 0, eq: 0, slot: 0, reg: 0, map: 0, sk: 0 }
+  const S = { hero: 0, el: -1, mon: 0, story: 0, eq: 0, slot: 0, reg: 0, map: 0, sk: 0, sort: 0, rev: false }
   // ---- กรอบหน้าเต็มจอ ----
   function page(t, body, bg = '') {
     const c = CAT.find(x => x[0] === t)
@@ -32,7 +32,7 @@ window.Ency = (() => {
   const press = (q, k) => bodyPanel.querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', b.dataset.k == k))
   // ---- Heroes ----
   function hero() {
-    page('hero', `<button class=ecArt onclick="Ency.full()" aria-label="ดูภาพเต็ม"></button><aside class="ecP hp"></aside><div class=ecFil><button data-k=-1 onclick="Ency.el(-1)">ทั้งหมด</button>${ELN.map((n, k) => `<button data-k=${k} onclick="Ency.el(${k})" title="ธาตุ${n}" aria-label="ธาตุ${n}">${elm(k)}</button>`).join('')}</div><div class=ecStrip><button class="ar l" onclick="Ency.slide(-1)" aria-label="เลื่อนซ้าย"></button><div class=ecTr></div><button class="ar r" onclick="Ency.slide(1)" aria-label="เลื่อนขวา"></button></div>`, scene('bg-hero') + `<img class=ecRing src="${U}ring.webp?v=1" alt="">`)
+    page('hero', `<button class=ecArt onclick="Ency.full()" aria-label="ดูภาพเต็ม"></button><aside class="ecP hp"></aside><div class=ecFil><button data-k=-1 onclick="Ency.el(-1)">ทั้งหมด</button>${ELN.map((n, k) => `<button data-k=${k} onclick="Ency.el(${k})" title="ธาตุ${n}" aria-label="ธาตุ${n}">${elm(k)}</button>`).join('')}<div class=ecSo><button class=so onclick="Ency.sort()" aria-haspopup=true aria-expanded=false></button><div class=ecSoM hidden></div></div></div><div class=ecStrip><button class="ar l" onclick="Ency.slide(-1)" aria-label="เลื่อนซ้าย"></button><div class=ecTr></div><button class="ar r" onclick="Ency.slide(1)" aria-label="เลื่อนขวา"></button></div>`, scene('bg-hero') + `<img class=ecRing src="${U}ring.webp?v=1" alt="">`)
     strip(); reveal('.ecTr', 1); heroSide()
   }
   // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
@@ -41,9 +41,25 @@ window.Ency = (() => {
   const WIDE = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29])
   const DROP = {1: 1.4, 3: 1.4, 8: 3.6, 10: 3.0, 13: 1.6, 14: 1.2, 15: 4.0, 19: 3.6, 25: 3.0, 27: 3.6, 28: 1.2, 29: 1.4, 22: 1.6, 23: 2.4, 24: -3.0} // เลื่อนภาพลง (หน่วย u) เมื่อหัวชนแถบบน
   const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
+  // เรียงรายชื่อ: ชื่อ, ตัวเปรียบเทียบ (ค่าเริ่ม = มากไปน้อย), ป้ายสองทิศ
+  const RK = { SSR: 0, SR: 1, Rare: 2, Normal: 3 }
+  const SORT = [['มีแล้วก่อน'], ['ระดับ', (a, b) => RK[a[3]] - RK[b[3]], 'SSR → Rare', 'Rare → SSR'], ['ธาตุ', (a, b) => ELI[a[2]] - ELI[b[2]]], ['ดาว', (a, b) => b[5] - a[5], '★10 → 0', '★0 → 10']]
+  try { S.sort = SORT[+localStorage.getItem('hf-ency-sort')] ? +localStorage.getItem('hf-ency-sort') : 0 } catch {}
+  function sortBar() {
+    const [n, f, d, u] = SORT[S.sort]; $e('.so').innerHTML = `<span>เรียงตาม</span><b>${n}</b>${f ? `<i class="${S.rev ? 'up' : ''}"></i>` : ''}`
+    $e('.ecSoM').innerHTML = SORT.map(([n, f, d, u], k) => `<button data-s=${k} aria-pressed="${k === S.sort}" onclick="Ency.sort(${k})"><b>${n}</b>${d ? `<small translate=no>${k === S.sort && S.rev ? u : d}</small>` : ''}${k === S.sort && f ? `<i class="${S.rev ? 'up' : ''}"></i>` : ''}</button>`).join('')
+  }
+  // ดาว 0–10: 5 ดวง ทอง = 1–5 ชมพู = 6–10
+  const stars = n => `<span class=ecSs role=img aria-label="${n} ดาว">${[1, 2, 3, 4, 5].map(k => `<i class="${n >= 5 + k ? 'hi' : n >= k ? 'on' : ''}">★</i>`).join('')}</span>`
+  function starBox(h) {
+    if (!h.own) return ''
+    const can = h.open && h.star < 10 && h.dup >= h.cost
+    return `<div class=ecStar>${stars(h.star)}<small>${h.star >= 10 ? 'MAX' : `<span>ตัวซ้ำ</span> ${h.dup}/${h.cost}`}</small>${h.open && h.star < 10 ? can ? '<button class=can onclick="Ency.star(this)">เพิ่มดาว</button>' : '<button onclick="H.summon()">หาตัวซ้ำ</button>' : ''}</div>`
+  }
   function strip() {
-    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el); press('.ecFil button', S.el)
-    $e('.ecTr').innerHTML = l.map(([i, n, e, g, own]) => `<button data-k=${i} aria-pressed="${i === S.hero}" class="g-${g}${own ? '' : ' lock'}" onclick="Ency.hero(${i})" aria-label="${n}${own ? '' : ' · ยังไม่มี'}"><span>${face(i)}</span><em translate=no>${g}</em><b>${n}</b></button>`).join('')
+    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el), f = SORT[S.sort][1]; press('.ecFil>button', S.el); sortBar()
+    if (f) l.sort((a, b) => (S.sort === 3 ? b[4] - a[4] : 0) || f(a, b) * (S.rev ? -1 : 1) || RK[a[3]] - RK[b[3]] || b[4] - a[4])
+    $e('.ecTr').innerHTML = l.map(([i, n, e, g, own, st]) => `<button data-k=${i} aria-pressed="${i === S.hero}" class="g-${g}${own ? '' : ' lock'}" onclick="Ency.hero(${i})" aria-label="${n}${own ? '' : ' · ยังไม่มี'}"><span>${face(i)}</span><em translate=no>${g}</em>${st > 0 ? `<u class="st${st > 5 ? ' hi' : ''}" translate=no>★${st}</u>` : ''}<b>${n}</b></button>`).join('')
   }
   function heroSide() {
     const h = H.encHero(S.hero); if (S.sk >= h.sk.length) S.sk = 0
@@ -51,7 +67,7 @@ window.Ency = (() => {
     const wd = WIDE.has(S.hero); $e('#enc').classList.toggle('wd', wd); $e('.ecArt').style.setProperty('--d', DROP[S.hero] || 0); if (wd) { $e('#enc').classList.remove('nw'); $e('.ecArt').innerHTML = `<img src="${U}h/w${S.hero}.webp${HV}" alt="${h.n}">` } else {
     const im = nw ? `${U}h/${S.hero}.webp${HV}` : h.art, sh = c => `<i class=${c}><i style="background-image:url(${im})"></i></i>`
     $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">` }
-    $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}<span class=wk>แพ้ทาง ${elm(h.wk)}</span></div>
+    $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}<span class=wk>แพ้ทาง ${elm(h.wk)}</span></div>${starBox(h)}
 ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<span>${t}</span><i><u style="width:${p}%"></u></i><b>${v.toLocaleString('en-US')}</b></p>`).join('')}</div>` : `<p class=ecBio>${h.bio || ''}</p>`}
 <div class=ecSk>${h.sk.map(([p, n], k) => `<button data-k=${k} aria-pressed="${k === S.sk}" onclick="Ency.skill(${k})" title="${n}">${p}</button>`).join('')}</div><div class=ecSkT></div>
 <div class=ecGo>${h.open ? `<button class=main onclick="H.openHero(${S.hero},'Ency.open(\\'hero\\')')">ข้อมูลฮีโร่</button>` : h.own ? '' : '<span>ยังไม่มี · อัญเชิญได้</span>'}<button onclick="H.arcMotion(${S.hero})">ดูท่าทาง</button></div>`
@@ -111,6 +127,17 @@ ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<sp
     if (s !== undefined) S.reg = s; if (i !== undefined) S.map = i; world()
   }
   const act = {
+    sort(k) {
+      const m = $e('.ecSoM'), show = v => { m.hidden = !v; $e('.so').setAttribute('aria-expanded', v) }
+      if (k === undefined) { show(m.hidden); return }
+      S.rev = k === S.sort && SORT[k][1] ? !S.rev : false; S.sort = k; try { localStorage.setItem('hf-ency-sort', k) } catch {}
+      strip(); show(true); $e('.ecTr').scrollLeft = 0
+    },
+    // แตะครั้งแรกถามยืนยัน แตะอีกครั้งใช้ตัวซ้ำจริง
+    star(b) {
+      if (!b.classList.contains('ask')) { b.classList.add('ask'); b.textContent = 'ยืนยัน'; return }
+      if (H.starUp(S.hero, true)) { const x = $e('.ecTr').scrollLeft; strip(); $e('.ecTr').scrollLeft = x; heroSide(); $e('.ecSs').classList.add('pop') }
+    },
     full() { $e('#enc').classList.toggle('full') },
     hero(i) { S.hero = i; S.sk = 0; press('.ecTr button', i); heroSide() }, skill(k) { S.sk = k; press('.ecSk button', k); skT() }, el(k) { S.el = k; strip(); $e('.ecTr').scrollLeft = 0 },
     slide(d) { const t = $e('.ecTr'); t.scrollBy({ left: d * t.clientWidth * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },

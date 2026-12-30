@@ -194,7 +194,7 @@ function wear(q,n){let c=gearChoices[n],i=hi,z=s.builds[i]||0,f=frame(),cur=(f.g
 let same=cur&&(c.t===cur||Number.isInteger(cur.art)&&c.t.art===cur.art&&c.t.r===cur.r)
 if(same)f.unwearSlot(i,z,q);else if(c.from==='bag')f.applyEquip(i,z,{picks:[{k:q,t:c.t,change:true,from:'bag',index:c.index}]});else f.wearRelic(i,z,c.t)
 tone(3);hero(i);toast(same?'ถอดแล้ว':'✓ '+heroName(i)+' สวมใส่แล้ว')}
-function starUp(i){let z=s.stars[i];if(z>=10||s.dupes[i]<costs[z])return;s.dupes[i]-=costs[z];s.stars[i]++;save();sfxPlay('levelup');hero(i);toast('★ '+heroName(i)+' ดาว '+s.stars[i]+' · SP สกิล +'+({SR:2,SSR:3}[window.gg?.(i)]||1))}
+function starUp(i,stay){let z=s.stars[i];if(!s.owned.includes(i)||z>=10||s.dupes[i]<costs[z])return false;s.dupes[i]-=costs[z];s.stars[i]++;save();sfxPlay('levelup');if(stay)return true;hero(i);toast('★ '+heroName(i)+' ดาว '+s.stars[i]+' · SP สกิล +'+({SR:2,SSR:3}[window.gg?.(i)]||1))}
 function focusHero(i){if(!s.owned.includes(i))return;s.focus=i;save();hero(i);toast('ชิ้นส่วนจากการชนะจะเป็นของ '+heroName(i))}
 function heroBuild(i,z){s.builds[i]=z;save();hero(i)}
 // ข้อมูลฮีโร่ใช้ร่วมกันโดยสารานุกรมและหออัญเชิญ (หน้าคลังฮีโร่เดิมถูกแทนด้วยหน้า Heroes ในสารานุกรม 30 ธ.ค.)
@@ -209,8 +209,8 @@ let dk=deck(i,frame().kitQuiet(i,0),1);return dk.map((x,j)=>`<div class=askill>$
 function encHero(i){if(!arcMax){arcMax=[0,0,0,0,0];playableIds.forEach(h=>{let st=arcStats(h);st&&st.forEach((x,k)=>arcMax[k]=Math.max(arcMax[k],x[2]))})}
 let play=rareLike(i),L=legends[i-15],own=hasHero(i),st=play?arcStats(i):null
 let sk=play?[...deck(i,frame().kitQuiet(i,0),1).map((x,j)=>[skImg(x,46),x.name,(x.rest?'เฉพาะสะพาน':'สกิล '+(j+1))+' · CD '+x.cd+' วิ',x.note]),[skillPic(i,2),'ติดตัว','',passive(i).replace('✦ ','')]]:[[6,7,8,'สกิล 1'],[9,10,11,'สกิล 2']].map(([a,b,c,t])=>[`<i class="skp lg">${icn('menu-skills')}</i>`,L[a],t+' · CD '+L[c],L[b]]).concat([[`<i class="skp lg">${icn('resources-star')}</i>`,L[12],'ติดตัว',L[13]]])
-return {n:gn(i),g:gg(i),el:affinity[i]??0,role:arcRole(i),rk:roleKeys[arcRole(i)]||'attack',own,play,open:play&&s.owned.includes(i),lv:play&&own?heroLv(i):0,star:s.stars[i]||0,head:play?lore[2*i]:L[1],bio:play?lore[2*i+1]:L[5],art:artURL(i),st:st&&st.map(([c,t,x],k)=>[c,t,Math.round(x),Math.round(x/arcMax[k]*100)]),row:play?'':L[4],wk:weakTo[affinity[i]??0],sk}}
-const encList=()=>{let o=['SSR','SR','Rare','Normal'];return arcIds().map(i=>[i,gn(i),affinity[i]??0,gg(i),hasHero(i)]).sort((a,b)=>b[4]-a[4]||o.indexOf(a[3])-o.indexOf(b[3]))}
+return {n:gn(i),g:gg(i),el:affinity[i]??0,role:arcRole(i),rk:roleKeys[arcRole(i)]||'attack',own,play,open:play&&s.owned.includes(i),lv:play&&own?heroLv(i):0,star:s.stars[i]||0,dup:s.dupes[i]||0,cost:costs[s.stars[i]||0]||0,head:play?lore[2*i]:L[1],bio:play?lore[2*i+1]:L[5],art:artURL(i),st:st&&st.map(([c,t,x],k)=>[c,t,Math.round(x),Math.round(x/arcMax[k]*100)]),row:play?'':L[4],wk:weakTo[affinity[i]??0],sk}}
+const encList=()=>{let o=['SSR','SR','Rare','Normal'];return arcIds().map(i=>[i,gn(i),affinity[i]??0,gg(i),hasHero(i),hasHero(i)?s.stars[i]||0:-1]).sort((a,b)=>b[4]-a[4]||o.indexOf(a[3])-o.indexOf(b[3]))}
 function arcMotion(i){selected=i;gallery(i)}
 // Adventure hub
 function hub(){teamCtx(false);prey=-1;b=frame().activeSlot();let SN=storyStages.length,sd=d||0;if(s.clear[sd]>=SN&&sd<2&&!newbie())sd++
