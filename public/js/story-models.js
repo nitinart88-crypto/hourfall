@@ -8,13 +8,15 @@ const SM = (() => {
   // ท่าที่มีจังหวะของตัวเอง (at/len/hits) แทนจังหวะเดิมของโมเดล · own = มีเอฟเฟกต์ของตัวเอง
   for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.at) continue
     const [d0, d1, dx] = c.dash || [0, 1, 0]
-    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, hits: c.hits.map((t, k) => [t, 415, [215, 170, 238][k] ?? 230]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
+    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
   const clipLoad = q => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells))).then(l => l.flat())
   function clip(g, i, A, t, x, y, s, flip) {
     const q = CLIP[i], c = q[A], im = img['b' + pad(i)]; let base = 0; for (const k in q) { if (k === A) break; base += q[k].cells.length }
     t = Math.max(0, t); let f = 0; if (c.at) while (f < c.at.length - 1 && c.at[f + 1] <= t) f++; else f = Math.floor(t / c.step) % c.cells.length
-    const e = c.cells[f], b = im?.[base + f], k = c.unit * s; if (!b) return
-    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(flip ? -1 : 1, 1); g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); g.restore()
+    const e = c.cells[f], b = im?.[base + f], k = c.unit * s, flat = g.globalAlpha; if (!b) return
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(flip ? -1 : 1, 1)
+    if (c.ghost && t > c.dash[0]) for (let n = 3; n; n--) { const v = Math.min(1, Math.max(0, (c.dash[1] + 9 - t) / 9)); if (v) { g.globalAlpha = v * (.42 - .1 * n); g.drawImage(b, e[4] * k - n * 30 * s, e[5] * k, e[2] * k, e[3] * k) } }
+    g.globalAlpha = flat; g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); g.restore()
   }
   const load = k => jobs[k] || (jobs[k] = (CLIP[+k.slice(1)] && k[0] === 'b' ? clipLoad(CLIP[+k.slice(1)]) : k === 'impact' ? loadBitmap('assets/story/models/impact.webp' + V) : loadCells('assets/story/models/' + k + '.webp' + V, MOT[+k.slice(1)][k[0]])).then(i => { img[k] = i; return true }, () => { delete jobs[k]; return false }))
   const ids = l => l.filter(i => i >= 0 && i < MOT.length)
@@ -31,6 +33,10 @@ const SM = (() => {
   const pick = (i, j, support) => { if (j < 0) return 'Attack'; if (fixed[i]) return fixed[i][j]; const l = j ? ['Ultimate', 'Skill2', 'Skill1'] : ['Skill1', 'Skill2', 'Ultimate']; return l.find(a => !!act(i, a).hits.length === !support) || l[0] }
   // จับคู่ท่าในโมเดลกับสกิล 3 ช่องที่เลือก: สกิลโจมตีได้ท่าที่มีจังหวะโดน (แรงสุดได้ท่าไม้ตาย) สกิลช่วยทีมได้ท่าที่เหลือ
   const plan = (i, list) => { if (i >= MOT.length) return list.map(() => 'Skill1')
+    if (i === 0) { // Kiran: ท่าตรงกับชื่อสกิล (เข็มวินาที = แทงพุ่ง · ม่านหยุดเวลา = Skill2) สกิลอื่นที่ใส่เพิ่มใช้ท่าที่เหลือ เริ่มจากไม้ตาย
+      const out = list.map(v => v.type === 'hit' ? 'Skill1' : v.type === 'stun' ? 'Skill2' : null).map((a, q, l) => a && l.indexOf(a) === q ? a : null), left = ['Ultimate', 'Skill2', 'Skill1'].filter(a => !out.includes(a))
+      return out.map(a => a || left.shift() || 'Skill1')
+    }
     const all = ['Ultimate', 'Skill2', 'Skill1'], hit = all.filter(a => act(i, a).hits.length), left = new Set(all), out = Array(list.length)
     list.map((v, q) => ({ v, q })).filter(x => !x.v.support).sort((x, y) => y.v.r - x.v.r).forEach(({ q }, n) => { const a = hit.find(a => left.has(a)) || hit[n % hit.length] || 'Skill1'; left.delete(a); out[q] = a })
     list.forEach((v, q) => { if (!v.support) return; const l = [...left], a = l.find(a => !act(i, a).hits.length) || l.find(a => a !== 'Ultimate') || l[0] || 'Skill1'; left.delete(a); out[q] = a })
@@ -63,7 +69,7 @@ const SM = (() => {
   }
   // ox, oy = มุมซ้ายบนของเวที 800x450 บนฉาก
   function layer(g, i, A, t, ox, oy, s, L) {
-    if (L === 'Front' && A === 'Attack' && CLIP[i]?.Attack) { const k = CLIP[i].Attack.unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t); g.restore(); return }
+    if (CLIP[i]?.[A]?.fx) { if (L !== 'Front') return; const k = CLIP[i][A].unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t, A); g.restore(); return }
     const a = act(i, A), l = a.fx && a.fx[L], im = img['f' + pad(i)]; if (!l || !im) return
     const K = a.fk; let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++
     const p = K[k], n = K[k + 1] || p, u = n === p ? 0 : Math.min(1, (t - p[0]) / (n[0] - p[0]))
