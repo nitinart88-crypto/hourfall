@@ -1,36 +1,43 @@
-/* เมนูเลือกหมวดเหนือปุ่มสารานุกรม */
-#city #encyPop{position:absolute;z-index:9;left:57.8%;bottom:18.2%;margin-left:calc(max(40px,4.2cqw)/-2);display:grid;gap:max(2px,.25cqw);width:max-content;padding:0;border:0;background:none;animation:eyUp .16s ease-out}
-/* ชี้จากปุ่มขึ้นมาหาเมนูแล้วเมนูไม่หาย */
-#city #encyPop::after{content:'';position:absolute;z-index:-1;inset:-.5cqw -1cqw -4cqw}
-#city #encyPop[hidden]{display:none}@keyframes eyUp{from{opacity:0;translate:0 .8cqw}}
-#city #encyPop button{position:relative;display:flex;align-items:center;gap:.6cqw;min-height:max(40px,4.2cqw);padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:pointer;transition:translate .14s,filter .14s}
-#city #encyPop button:is(:hover,:focus-visible){background:none;outline:0;translate:.4cqw 0;filter:brightness(1.18) drop-shadow(0 0 .4cqw #ffd97a)}#city #encyPop button:focus-visible b{text-decoration:underline;text-underline-offset:.25em}
-#city #encyPop img{flex:none;width:max(40px,4.2cqw);height:max(40px,4.2cqw);object-fit:contain;filter:brightness(1.12) drop-shadow(0 0 1px #ffe9b0) drop-shadow(0 .12cqw .3cqw #050a26)}
-/* ตัวอักษรชุดเดียวกับชื่อปุ่ม Ency. (.lobLbl ใน lobby.css) */
-#city #encyPop b{font:500 max(12px,1.5cqw)/1 Georgia,'Times New Roman',serif;color:#fff7e6;letter-spacing:.03cqw;text-shadow:0 0 .3cqw #120a2c,0 0 .5cqw #120a2c,0 0 .9cqw #120a2ccc,0 .1cqw .12cqw #000}
 /* ภาพ */
 .eyM{display:block;background:url(../assets/ui/ency-mon.webp?v=1) 0 0/1000% 900% no-repeat;aspect-ratio:1}.eyE{display:block;aspect-ratio:1;background-repeat:no-repeat}
-/* หน้าต่าง */
-dialog#panel.scSmall:has(#ency){width:min(1080px,97vw)}
-#ency{display:flex;flex-direction:column;gap:8px;height:min(560px,calc(97dvh - 128px))}
-#ency nav{display:flex;gap:8px;justify-content:center;flex:none}
-.scSmall #ency nav button{display:flex;align-items:center;gap:8px;min-width:150px;justify-content:center;height:42px;padding:0 6px;border:13px solid transparent;border-image:url(../assets/ui/win/tab.webp?v=1) 58 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#dbe4ff;font-weight:600;font-size:15px;line-height:16px;cursor:pointer}
-.scSmall #ency nav button[aria-pressed=true]{border-image-source:url(../assets/ui/win/tab-on.webp?v=1);color:#ffe6a6}#ency nav small{padding:0 7px;border-radius:9px;background:#0008;font-size:12px;color:#ffe39c}
-.eyB{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}
+/* หน้าเต็มจอ · --u = 1% ของกว้าง 16:9 ที่พอดีจอ */
+dialog#panel:has(#enc){width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background:#0a0f33 url(../assets/vn/g11.webp) center/cover no-repeat!important}
+dialog#panel:has(#enc)::before,dialog#panel:has(#enc)::after{content:none!important}dialog#panel:has(#enc)>:not(#bodyPanel){display:none!important}
+dialog#panel:has(#enc) #bodyPanel{position:absolute!important;inset:0;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;background:none!important;border:0!important}
+#enc{position:absolute;inset:0;--u:min(1vw,1.78dvh);display:flex;flex-direction:column;gap:calc(1.1*var(--u));padding:calc(1.6*var(--u)) max(calc(2.4*var(--u)),env(safe-area-inset-right)) calc(1.8*var(--u)) max(calc(2.4*var(--u)),env(safe-area-inset-left));box-sizing:border-box;background:linear-gradient(#070b2acc,#0b1040b8 45%,#070b2ae6);color:#fff7e6;font-family:Mitr,'Noto Sans Thai',sans-serif}
+#enc button{font-family:inherit;cursor:pointer}#enc button:focus-visible{outline:2px solid #bfe9ff;outline-offset:2px}
+#enc header{flex:none;display:flex;align-items:center;gap:calc(1.4*var(--u));min-height:44px}
+#enc .ecBk{flex:none;width:max(44px,calc(4.2*var(--u)));height:max(44px,calc(4.2*var(--u)));padding:0;border:1.5px solid #d9ab56;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b3b8c,#0b1140);box-shadow:0 2px 8px #0008;position:relative}#enc .ecBk::before{content:'';position:absolute;left:54%;top:50%;width:26%;height:26%;border:solid #ffe6a6;border-width:0 0 3px 3px;transform:translate(-50%,-50%) rotate(45deg)}
+#enc h2{flex:1;margin:0;display:flex;align-items:baseline;gap:calc(1.1*var(--u));min-width:0}#enc h2 b{font:500 max(24px,calc(3.3*var(--u)))/1.1 Georgia,'Times New Roman',serif;letter-spacing:.02em;color:#ffe9b5;text-shadow:0 2px 6px #000}#enc h2 span{font-size:max(13px,calc(1.35*var(--u)));color:#cdd6f7}
+/* หน้าแรก: ปกหมวด 4 ใบ */
+.ecH{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1.5*var(--u));width:min(100%,calc(96*var(--u)));margin:0 auto}
+#enc .ecH button{position:relative;min-width:0;border:2px solid #d9ab56;border-radius:calc(1.1*var(--u));background:#0c1240 center 22%/cover no-repeat;box-shadow:inset 0 0 0 3px #0a0f33,inset 0 0 0 4px #ffe6a666,0 calc(.5*var(--u)) calc(1.8*var(--u)) #000a;color:#fff7e6;text-align:center;transition:translate .18s,border-color .18s,box-shadow .18s;overflow:hidden}
+#enc .ecH button::before{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(#090c2c00,#090c2ce8 72%)}
+#enc .ecH button:is(:hover,:focus-visible){translate:0 calc(-.6*var(--u));border-color:#ffe9b5;box-shadow:inset 0 0 0 3px #0a0f33,inset 0 0 0 4px #ffe6a6,0 calc(.8*var(--u)) calc(2.6*var(--u)) #000c,0 0 calc(2*var(--u)) #ffd97a66}
+.ecH b,.ecH span,.ecH small{position:absolute;left:0;right:0}.ecH b{bottom:calc(5.1*var(--u));font:500 max(17px,calc(2.5*var(--u)))/1.1 Georgia,'Times New Roman',serif;color:#ffe9b5;text-shadow:0 2px 6px #000}.ecH span{bottom:calc(2.4*var(--u));font-size:max(12px,calc(1.35*var(--u)));line-height:1.4;color:#e6ebff}
+.ecH small{right:calc(.8*var(--u));left:auto;top:calc(.8*var(--u));padding:0 calc(.8*var(--u));border-radius:9px;background:#090c2ccc;border:1px solid #d9ab5699;font-size:max(12px,calc(1.15*var(--u)));line-height:1.6;color:#ffe39c}
+/* หน้ารายการ */
+.ecC{display:flex;gap:calc(.4*var(--u))}#enc .ecC button{min-height:40px;padding:0 calc(1.1*var(--u));border:0;border-bottom:2px solid #0000;background:none;box-shadow:none;border-radius:0;color:#cdd6f7;font:500 max(13px,calc(1.45*var(--u)))/1 Georgia,'Times New Roman',serif}#enc .ecC button:hover{color:#fff}#enc .ecC button[aria-pressed=true]{color:#ffe39c;border-color:#ffcf5c}
+.ecB{flex:1;min-height:0;display:grid;grid-template-columns:minmax(118px,calc(16*var(--u))) minmax(0,1fr) minmax(230px,calc(27*var(--u)));gap:calc(1.2*var(--u))}
+.ecL{overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#c99a45 #0a1536}
+#enc .ecL button{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:max(42px,calc(3.7*var(--u)));padding:4px 10px;border:1px solid #6676b8;border-radius:8px;background:#111a4ed9;box-shadow:none;color:#dbe4ff;font-size:max(13px,calc(1.25*var(--u)));line-height:1.3;text-align:left}#enc .ecL button[aria-pressed=true]{border-color:#ffcf5c;background:linear-gradient(90deg,#7a5a20,#2c2a5c);color:#fff0c4}.ecL small{color:#ffe39c;font-size:12px}.ecL small:empty{display:none}
+/* ส่วนร่วม */
 .eyG{position:relative;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px;grid-auto-rows:max-content;align-content:start;padding:3px 6px 3px 3px;scrollbar-width:thin;scrollbar-color:#c99a45 #0a1536}
-.scSmall #ency .eyG button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:max-content;padding:5px 4px;border:1px solid #8a6a35;border-radius:7px;background:radial-gradient(circle at 50% 35%,#2c3f86,#0c1640 75%);box-shadow:inset 0 0 0 2px #060d2c;color:#e6ecff;cursor:pointer}
-.scSmall #ency .eyG button.boss{border-color:#e08a4a;background:radial-gradient(circle at 50% 35%,#7a3550,#1b1038 78%)}
-.scSmall #ency .eyG button:hover{border-color:#ffe39c}.scSmall #ency .eyG button[aria-pressed=true]{border-color:#ffe39c;box-shadow:inset 0 0 0 2px #ffcf5c,0 0 12px #ffcf5c80}.scSmall #ency .eyG button:focus-visible{outline:2px solid #bfe3ff}
+#enc .eyG button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:max-content;padding:5px 4px;border:1px solid #8a6a35;border-radius:7px;background:radial-gradient(circle at 50% 35%,#2c3f86,#0c1640 75%);box-shadow:inset 0 0 0 2px #060d2c;color:#e6ecff;cursor:pointer}
+#enc .eyG button.boss{border-color:#e08a4a;background:radial-gradient(circle at 50% 35%,#7a3550,#1b1038 78%)}
+#enc .eyG button:hover{border-color:#ffe39c}#enc .eyG button[aria-pressed=true]{border-color:#ffe39c;box-shadow:inset 0 0 0 2px #ffcf5c,0 0 12px #ffcf5c80}#enc .eyG button:focus-visible{outline:2px solid #bfe3ff}
 .eyG :is(.eyM,.eyE,.mcard){width:88%!important;height:auto!important;border-radius:5px}.eyG .eyE{width:72%!important;margin:4% 0}
 .eyG button span{width:100%;font-size:12.5px;line-height:1.25;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.5em}
 .eyS{overflow-y:auto;padding:12px 16px;border:1px solid #a07c3f;border-radius:9px;background:linear-gradient(#13205ae6,#080f33e6);box-shadow:inset 0 0 0 3px #060d2c;scrollbar-width:thin;scrollbar-color:#c99a45 #0a1536}
 .eyPic{display:grid;place-items:center;height:190px;border-radius:7px;background:radial-gradient(circle at 50% 45%,#4059b0,#121d52 70%)}.eyPic :is(.eyM,.eyE,.mcard){width:auto!important;height:176px!important;aspect-ratio:1;border-radius:6px}.eyPic .eyE{height:140px!important}.eyPic.raid{background:radial-gradient(circle at 50% 45%,#7a4db0,#1e1246 70%)}
-.scSmall #bodyPanel .eyS h3{margin:9px 0 2px;text-align:center;font-size:21px;line-height:1.3;color:#ffe6a6}.eyS h4{margin:11px 0 4px;padding-bottom:3px;border-bottom:1px solid #a07c3f80;font-size:14px;color:#e9c57c}
-.scSmall #bodyPanel .eyS p{margin:3px 0;font-size:14.5px;line-height:1.45;color:#dfe7ff}
+#enc .eyS h3{margin:9px 0 2px;text-align:center;font-size:21px;line-height:1.3;color:#ffe6a6}.eyS h4{margin:11px 0 4px;padding-bottom:3px;border-bottom:1px solid #a07c3f80;font-size:14px;color:#e9c57c}
+#enc .eyS p{margin:3px 0;font-size:14.5px;line-height:1.45;color:#dfe7ff}
 .eyTag{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.eyTag :is(span,em){padding:0 9px;border-radius:10px;background:#0a1436;border:1px solid #51659f;font-style:normal;font-size:13px}.eyTag em{border-color:#e9a75c;color:#ffd9a0}
 .eyR{display:flex;gap:8px}.eyR span{flex:1}.eyR b{color:#8ff0b0}.eyR i{font-style:normal;color:#ffe39c;min-width:44px}
 .eyW{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.eyW b{flex-basis:100%;color:#fff3d2;font-weight:600}.eyW span{padding:0 8px;border-radius:6px;background:#1c2c6b;font-size:13px}
 .eyD{display:flex;align-items:center;gap:10px}.eyD>:first-child{flex:none;width:46px;height:46px}
-.eyF{display:flex;flex-wrap:wrap;gap:5px}.scSmall #ency .eyF button{width:50px;height:50px;min-height:0;padding:2px;border:1px solid #51659f;border-radius:6px;background:#121d52;box-shadow:none;cursor:pointer}.eyF .eyM{width:100%}.scSmall #ency .eyF button:hover{border-color:#ffe39c}
-.scSmall #ency .eyGo{display:block;width:100%;margin-top:12px;min-height:46px;border:14px solid transparent;border-image:url(../assets/ui/win/btn-gold.webp?v=1) 36 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#3a1f04;font-weight:700;line-height:18px;padding:0;cursor:pointer}
-@media(max-height:480px){#ency{gap:4px;height:calc(97dvh - 92px)}.scSmall #ency nav{margin-top:-2px}.scSmall #ency nav button{height:34px;min-width:130px;border-width:10px;font-size:13px}.eyB{grid-template-columns:minmax(0,1fr) 270px;gap:8px}.eyG{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:5px}.eyG button span{font-size:11px}.eyS{padding:8px 12px}.eyPic{height:112px}.eyPic :is(.eyM,.eyE,.mcard){height:106px!important}.eyPic .eyE{height:88px!important}.scSmall #bodyPanel .eyS h3{font-size:18px;margin-top:5px}.scSmall #bodyPanel .eyS p{font-size:13.5px}.eyS h4{margin-top:7px}}
+.eyF{display:flex;flex-wrap:wrap;gap:5px}#enc .eyF button{width:50px;height:50px;min-height:0;padding:2px;border:1px solid #51659f;border-radius:6px;background:#121d52;box-shadow:none;cursor:pointer}.eyF .eyM{width:100%}#enc .eyF button:hover{border-color:#ffe39c}
+#enc .eyGo{display:block;width:100%;margin-top:12px;min-height:46px;border:14px solid transparent;border-image:url(../assets/ui/win/btn-gold.webp?v=1) 36 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#3a1f04;font-weight:700;line-height:18px;padding:0;cursor:pointer}
+/* แผนที่ */
+.eyT{display:block;width:100%;aspect-ratio:16/9;border-radius:5px;background:url(../assets/ui/ency-map.webp?v=1) 0 0/1000% 800% no-repeat}.ecB.map .eyG{grid-template-columns:repeat(auto-fill,minmax(max(150px,calc(16*var(--u))),1fr))}.ecB.map .eyG button span{min-height:0;padding:3px 0}.eyPic.map{height:auto;aspect-ratio:16/9;background-size:cover;background-position:center;border:1px solid #d9ab56}
+@media(max-height:480px){.eyG{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:5px}.eyG button span{font-size:11.5px}.eyS{padding:8px 12px}.eyPic:not(.map){height:112px}.eyPic :is(.eyM,.eyE,.mcard){height:106px!important}.eyPic .eyE{height:88px!important}#enc .eyS h3{font-size:18px;margin-top:5px}#enc .eyS p{font-size:13.5px}.eyS h4{margin-top:7px}}
