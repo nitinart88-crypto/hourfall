@@ -1,6 +1,6 @@
 // Heroes gallery screen: portraits, stats, skills, build tabs.
 // Rare portraits (HD, one cut-out per hero, from Hourfall-Rare-HD)
-const rareArt=['kiran','mava','oren','lumi','tev','veyra','bron','nima','roux','sile','ashen','tala','pico','senna','voss'].map((n,k)=>{let im=new Image();im.src='assets/heroes/art-'+String(k+1).padStart(2,'0')+'-'+n+'.webp?v=20261215';return im})
+const rareArt=['kiran','mava','oren','lumi','tev','veyra','bron','nima','roux','sile','ashen','tala','pico','senna','voss'].map((n,k)=>{let im=new Image();im.src='assets/heroes/art-'+String(k+1).padStart(2,'0')+'-'+n+'.webp?v='+(k?'20261215':'k2');return im})
 const lore=[
 'ผู้เฝ้าเข็มวินาที','คิรันเก็บนาฬิกาเรือนสุดท้ายจากเมืองที่หยุดนิ่ง เขาออกตามหาวินาทีที่หายไปเพื่อให้ระฆังเมืองดังอีกครั้ง',
 'ระฆังพิทักษ์นคร','มาวาหล่อระฆังจากโลหะใต้เมืองลอยฟ้า ทุกครั้งที่เสียงกังวาน เพื่อนร่วมทางจะได้รับการปกป้อง',

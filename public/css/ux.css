@@ -213,7 +213,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 @media(max-aspect-ratio:1/1){#story .stBoss{font-size:3cqw;padding:.4cqw .8cqw .4cqw 2cqw;gap:1cqw}#story .stBoss img{width:4.6cqw;height:4.6cqw}}
 /* Story team: pre-cut HD bust portraits, one 10×5 sheet (assets/ui/portraits.webp, 320×400 per hero id) */
 #story .team .portrait{position:relative;flex:1;min-width:0;width:auto;height:auto;aspect-ratio:4/5;margin:0;padding:0;overflow:hidden;border:1px solid #eabe7b;border-radius:.45cqw;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--el) 45%,#2a3566),#0a1025 75%);box-shadow:inset 0 0 0 1px #0008,0 .15cqw .4cqw #0009}
-#story .team .portrait>i{position:absolute;inset:0;display:block;background:url('../assets/ui/portraits.webp?v=4') no-repeat;background-size:1000% 500%}
+#story .team .portrait>i{position:absolute;inset:0;display:block;background:url('../assets/ui/portraits.webp?v=5') no-repeat;background-size:1000% 500%}
 #story .team .portrait:after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 62%,#050a18e0);pointer-events:none}
 #story .team figcaption{position:absolute;left:0;right:0;bottom:.25cqw;z-index:1;text-align:center;font:700 .95cqw/1.1 Georgia,serif;color:#ffe9b8;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-aspect-ratio:1/1){#story .team .portrait{height:auto}#story .team figcaption{font-size:2.6cqw;bottom:.8cqw}}
@@ -223,7 +223,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 .mob{display:block;width:100%;aspect-ratio:1;background:url('../assets/ui/enemies.webp') no-repeat 0 0/1200% 2500%;image-rendering:pixelated}
 .mob.anim{animation:mobIdle 1s steps(11) infinite}@keyframes mobIdle{to{background-position-x:100%}}
 .hsp{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;filter:drop-shadow(0 .4cqw .25cqw #0a081f6e)}
-.pt{display:block;position:absolute;inset:0;background:url('../assets/ui/portraits.webp?v=4') no-repeat;background-size:1000% 500%}
+.pt{display:block;position:absolute;inset:0;background:url('../assets/ui/portraits.webp?v=5') no-repeat;background-size:1000% 500%}
 @media(prefers-reduced-motion:reduce){.mob.anim{animation:none}}
 #trip #hfp{container-type:inline-size;position:relative;background:#0d1634;color:#fff;font:600 1.5cqw/1.35 'Noto Sans Thai','IBM Plex Sans Thai',Tahoma,sans-serif;border-radius:10px;overflow:hidden}
 #hfp *{box-sizing:border-box}

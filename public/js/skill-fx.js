@@ -1,5 +1,5 @@
 // Canvas effects for skills and attacks (cast animations, signature moves).
-const body29=["assets/heroes/body-01-kiran.png?v=retro1","assets/heroes/body-02-mava.png?v=retro1","assets/heroes/body-03-oren.png?v=retro1","assets/heroes/body-04-lumi.png?v=retro1","assets/heroes/body-05-tev.png?v=retro1","assets/heroes/body-06-veyra.png?v=retro1","assets/heroes/body-07-bron.png?v=retro1","assets/heroes/body-08-nima.png?v=retro1","assets/heroes/body-09-roux.png?v=retro1","assets/heroes/body-10-sile.png?v=retro1","assets/heroes/body-11-ashen.png?v=retro1","assets/heroes/body-12-tala.png?v=retro1","assets/heroes/body-13-pico.png?v=retro1","assets/heroes/body-14-senna.png?v=retro1","assets/heroes/body-15-voss.png?v=retro1"].map(src=>lateImg(src))
+const body29=["assets/heroes/body-01-kiran.png?v=k2","assets/heroes/body-02-mava.png?v=retro1","assets/heroes/body-03-oren.png?v=retro1","assets/heroes/body-04-lumi.png?v=retro1","assets/heroes/body-05-tev.png?v=retro1","assets/heroes/body-06-veyra.png?v=retro1","assets/heroes/body-07-bron.png?v=retro1","assets/heroes/body-08-nima.png?v=retro1","assets/heroes/body-09-roux.png?v=retro1","assets/heroes/body-10-sile.png?v=retro1","assets/heroes/body-11-ashen.png?v=retro1","assets/heroes/body-12-tala.png?v=retro1","assets/heroes/body-13-pico.png?v=retro1","assets/heroes/body-14-senna.png?v=retro1","assets/heroes/body-15-voss.png?v=retro1"].map(src=>lateImg(src))
 const base29='blade bash magic magic bow magic hammer magic twin magic magic bash bow magic magic bow bash magic magic magic fist magic magic magic blade twin hammer magic magic drum'.split(' ')
 const labels29={blade:'ฟันดาบ',twin:'ฟันคู่',bash:'กระแทกโล่',hammer:'ทุบหนัก',fist:'หมัด',bow:'ยิงธนู',magic:'เวทมนตร์',drum:'คลื่นกลอง'}
 const theme29=[
@@ -15,6 +15,7 @@ function normal29(i){
 }
 function style29(i,j){return j<0?normal29(i):theme29[i][j]}
 function bodyFrame29(g,i,f,x,y,k){
+ g.imageSmoothingEnabled=!i // Kiran ใหม่เป็นภาพวาด ไม่ใช่พิกเซล
  let img=body29[i];if(!img?.naturalWidth)return;const c=img.naturalWidth/10,ax=c/2,ay=c===64?62:88 // Rare retro bodies use 96px cells
  g.drawImage(img,f%10*c,Math.floor(f/10)*c,c,c,Math.round(x-ax*k),Math.round(y-ay*k),c*k,c*k)
 }
