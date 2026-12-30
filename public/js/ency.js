@@ -51,7 +51,7 @@ window.Ency = (() => {
     const wd = WIDE.has(S.hero); $e('#enc').classList.toggle('wd', wd); $e('.ecArt').style.setProperty('--d', DROP[S.hero] || 0); if (wd) { $e('#enc').classList.remove('nw'); $e('.ecArt').innerHTML = `<img src="${U}h/w${S.hero}.webp${HV}" alt="${h.n}">` } else {
     const im = nw ? `${U}h/${S.hero}.webp${HV}` : h.art, sh = c => `<i class=${c}><i style="background-image:url(${im})"></i></i>`
     $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">` }
-    $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}</div>
+    $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}<span class=wk>แพ้ทาง ${elm(h.wk)}</span></div>
 ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<span>${t}</span><i><u style="width:${p}%"></u></i><b>${v.toLocaleString('en-US')}</b></p>`).join('')}</div>` : `<p class=ecBio>${h.bio || ''}</p>`}
 <div class=ecSk>${h.sk.map(([p, n], k) => `<button data-k=${k} aria-pressed="${k === S.sk}" onclick="Ency.skill(${k})" title="${n}">${p}</button>`).join('')}</div><div class=ecSkT></div>
 <div class=ecGo>${h.open ? `<button class=main onclick="H.openHero(${S.hero},'Ency.open(\\'hero\\')')">ข้อมูลฮีโร่</button>` : h.own ? '' : '<span>ยังไม่มี · อัญเชิญได้</span>'}<button onclick="H.arcMotion(${S.hero})">ดูท่าทาง</button></div>`
@@ -105,7 +105,7 @@ ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<sp
   }
   // open(หมวด, กลุ่มย่อย, ตัวที่เลือก) · กลุ่มย่อย: mon 1 = สวน 0 = เนื้อเรื่อง, eq = ช่องสวมใส่, map = ภูมิภาค
   function open(t, s, i) {
-    if (!t || t === 'hero') return hero()
+    if (!t || t === 'hero') { if (i !== undefined) { S.hero = i; S.sk = 0; S.el = -1 } return hero() }
     if (t === 'mon') { if (s !== undefined) S.story = +!s; if (i !== undefined) S.mon = i; return mon() }
     if (t === 'eq') { if (s !== undefined) S.slot = s; if (i !== undefined) S.eq = i; return equip() }
     if (s !== undefined) S.reg = s; if (i !== undefined) S.map = i; world()

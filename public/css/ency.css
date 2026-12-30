@@ -107,3 +107,4 @@ dialog#panel:has(#enc) #bodyPanel{position:absolute!important;inset:0;width:auto
 /* ภาพแนวนอนเต็มจอ */
 .wd .ecP.hp{background:linear-gradient(160deg,#1a1d52c4,#0f1138cc);backdrop-filter:blur(3px)}.wd .ecStrip{border:0;background:linear-gradient(#0b0d2e00,#0b0d2eb3 60%);left:0;right:0;bottom:0;padding:0 var(--xr) calc(.4*var(--u)) var(--x);height:calc(11*var(--u))}
 .wd .ecRing{display:none}.wd .ecArt{right:0;top:0;-webkit-mask:none;mask:none}.wd .ecArt img{translate:0 calc(var(--d,0)*var(--u))}#enc.full.wd .ecArt img{translate:none}.wd .ecArt img{width:100%;height:100%;margin:0;object-fit:cover;object-position:12% 0;filter:none}#enc.full.wd .ecArt img{width:100%;height:100%;margin:0}#enc.full.wd .ecArt{-webkit-mask:none;mask:none}
+.hp .wk{display:inline-flex;align-items:center;gap:.4em;margin-left:.3em;font-size:max(12px,calc(1.05*var(--u)));color:#c9c4ee;white-space:nowrap}.hp .wk .ecEl{width:1.5em;height:1.5em}
