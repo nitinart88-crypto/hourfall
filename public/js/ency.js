@@ -35,17 +35,18 @@ window.Ency = (() => {
     page('hero', `<button class=ecArt onclick="Ency.full()" aria-label="ดูภาพเต็ม"></button><aside class="ecP hp"></aside><div class=ecFil><button data-k=-1 onclick="Ency.el(-1)">ทั้งหมด</button>${ELN.map((n, k) => `<button data-k=${k} onclick="Ency.el(${k})" title="ธาตุ${n}" aria-label="ธาตุ${n}">${elm(k)}</button>`).join('')}</div><div class=ecStrip><button class="ar l" onclick="Ency.slide(-1)" aria-label="เลื่อนซ้าย"></button><div class=ecTr></div><button class="ar r" onclick="Ency.slide(1)" aria-label="เลื่อนขวา"></button></div>`, scene('bg-hero') + `<img class=ecRing src="${U}ring.webp?v=1" alt="">`)
     strip(); reveal('.ecTr', 1); heroSide()
   }
-  // ฮีโร่ที่มีภาพชุดใหม่ (0–14) ขึ้นก่อน · เพิ่มภาพ SR/SSR: out/stage/enchero.py แล้วใส่เลขใน NEW
-  const NEW = new Set([...Array(15).keys()]), FACE = 15, HV = '?v=1'
-  const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / (FACE - 1) * 100}% 0"></i>` : H.encPt(i)
+  // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
+  const NEW = { has: i => i < 30 }, HV = '?v=2'
+  const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
   function strip() {
-    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el).sort((a, b) => b[4] - a[4] || NEW.has(b[0]) - NEW.has(a[0])); press('.ecFil button', S.el)
+    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el); press('.ecFil button', S.el)
     $e('.ecTr').innerHTML = l.map(([i, n, e, g, own]) => `<button data-k=${i} aria-pressed="${i === S.hero}" class="g-${g}${own ? '' : ' lock'}" onclick="Ency.hero(${i})" aria-label="${n}${own ? '' : ' · ยังไม่มี'}"><span>${face(i)}</span><em translate=no>${g}</em><b>${n}</b></button>`).join('')
   }
   function heroSide() {
     const h = H.encHero(S.hero); if (S.sk >= h.sk.length) S.sk = 0
     const nw = NEW.has(S.hero); $e('#enc').classList.toggle('nw', nw)
-    $e('.ecArt').innerHTML = `<img src="${nw ? `${U}h/h${S.hero}.webp${HV}` : h.art}" alt="${h.n}">`
+    const im = nw ? `${U}h/${S.hero}.webp${HV}` : h.art, sh = c => `<i class=${c}><i style="background-image:url(${im})"></i></i>`
+    $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">`
     $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}</div>
 ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<span>${t}</span><i><u style="width:${p}%"></u></i><b>${v.toLocaleString('en-US')}</b></p>`).join('')}</div>` : `<p class=ecBio>${h.bio || ''}</p>`}
 <div class=ecSk>${h.sk.map(([p, n], k) => `<button data-k=${k} aria-pressed="${k === S.sk}" onclick="Ency.skill(${k})" title="${n}">${p}</button>`).join('')}</div><div class=ecSkT></div>
