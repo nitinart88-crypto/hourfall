@@ -1,34 +1,28 @@
-<!DOCTYPE html><html lang="th"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><script src="js/nozoom.js?v=1"></script><script src="i18n/i18n.js?v=22" data-main></script><script>/* มือถือ/แท็บเล็ต: วางหน้าเหมือนจอคอม (กว้างอย่างน้อย 1280 px สูงราว 720) แล้วย่อให้พอดีจอ · เล่นแนวนอนเท่านั้น (js/phone.js) */(()=>{const m=document.querySelector('meta[name=viewport]'),S=screen,phone=matchMedia('(pointer:coarse)').matches&&Math.min(S.width,S.height)<900;if(!phone)return;document.documentElement.classList.add('phone');const fit=()=>{const w=Math.max(S.width,S.height),h=Math.min(S.width,S.height);m.content='width='+Math.max(1280,Math.round(720*w/h))+',viewport-fit=cover'};fit();addEventListener('orientationchange',()=>setTimeout(fit,250))})()</script><title>HOURFALL ในใจ • MiracleB</title>
+<!DOCTYPE html><html lang="th"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><script src="js/nozoom.js?v=1"></script><script src="i18n/i18n.js?v=28" data-main></script><script>/* มือถือ/แท็บเล็ต: วางหน้าเหมือนจอคอม (กว้างอย่างน้อย 1280 px สูงราว 720) แล้วย่อให้พอดีจอ · เล่นแนวนอนเท่านั้น (js/phone.js) */(()=>{const m=document.querySelector('meta[name=viewport]'),S=screen,phone=matchMedia('(pointer:coarse)').matches&&Math.min(S.width,S.height)<900;if(!phone)return;document.documentElement.classList.add('phone');const fit=()=>{const w=Math.max(S.width,S.height),h=Math.min(S.width,S.height);m.content='width='+Math.max(1280,Math.round(720*w/h))+',viewport-fit=cover'};fit();addEventListener('orientationchange',()=>setTimeout(fit,250))})()</script><title>HOURFALL ในใจ • MiracleB</title>
 <meta name="claude:search" content="HOURFALL is a browser idle RPG set in a floating clockwork city. Players pick heroes, build their skills and gear, and fight turn-based battles in a campaign, a star tower, an auto mine and a raid bridge. A side-scrolling sky garden map adds a platform adventure with Kiran and a playable 5v5 hero battle with three skills per hero, against AI or with friends in a live room. Bright anime pixel-art style with a Thai and Chinese theme song.">
 <link rel=icon href="assets/heroes/icon-01-kiran.png"><link rel=manifest href="manifest.webmanifest"><meta name=theme-color content="#050816"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><link rel=apple-touch-icon href="assets/ui/app-icon-512.png">
 <link rel=stylesheet href="css/style.css?v=20261217q">
 <link rel=stylesheet href="css/features.css?v=20261227b">
-<link rel=stylesheet href="css/ux.css?v=20261227d"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
+<link rel=stylesheet href="css/ux.css?v=20261230a"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
 <link rel=stylesheet href="css/garden.css?v=20261223j">
 <link rel=stylesheet href="css/lobby.css?v=20261230c">
 <link rel=stylesheet href="css/chapter1.css?v=20261227b">
 <link rel=stylesheet href="css/gem.css?v=14">
-<link rel=stylesheet href="css/team.css?v=20261227p">
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261222r"><link rel=stylesheet href="css/win.css?v=4"><link rel=stylesheet href="css/ency.css?v=1">
+<link rel=stylesheet href="css/team.css?v=20261230b">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261222r"><link rel=stylesheet href="css/win.css?v=4"><link rel=stylesheet href="css/ency.css?v=28"><link rel=stylesheet href="css/login.css?v=1">
 <div id=gallery hidden></div>
 <div id=dock><b>HOURFALL</b><button id=items onclick="H.atelier()">✦ ไอเทม</button><button id=back onclick="home()">⌂ กลับเมือง</button><button id=arrange onclick="H.arrange(0)">จัดทีม</button><select id=tracks aria-label="เพลง"></select><button id=play onclick="toggleMusic()">▶</button><input id=vol type=range min=0 max=100 value=60 aria-label="ระดับเพลง"><button onclick="lyrics()">♫ เนื้อเพลง</button><button onclick="config()">⚙ เสียง</button></div>
 <div id=rotate role=alert><i aria-hidden=true></i><b>หมุนโทรศัพท์เป็นแนวนอน</b><small>HOURFALL เล่นได้เฉพาะแนวนอน</small></div><main><div id=city><div id=balance></div></div><iframe id=world title="Build Studio" hidden></iframe>
 <button id=caption onclick="lyrics()"></button><div id=mini class=row></div></main>
-<div id=launch><div class=loginArt>
-<img src="assets/bg/login.webp" alt="HOURFALL หน้าเข้าสู่ระบบ: Kiran ยืนมองนครนาฬิกาลอยฟ้า">
-<button class=hot aria-label="เข้าสู่ระบบด้วย Google" style="left:4.19%;top:40.17%;width:31.46%;height:8.50%" onclick="loginSoon('Google')"></button>
-<button class=hot aria-label="เข้าสู่ระบบด้วย Apple" style="left:4.19%;top:51.12%;width:15.31%;height:7.33%" onclick="loginSoon('Apple')"></button>
-<button class=hot aria-label="เข้าสู่ระบบด้วย Discord" style="left:20.39%;top:51.12%;width:15.25%;height:7.33%" onclick="loginSoon('Discord')"></button>
-<button class=hot aria-label="เข้าสู่ระบบด้วยอีเมล" style="left:4.19%;top:60.36%;width:31.46%;height:7.23%" onclick="loginSoon('อีเมล')"></button>
-<button class="hot guest" id=guestPlay aria-label="เล่นแบบผู้เยี่ยมชม" style="left:4.19%;top:74.71%;width:31.46%;height:9.35%" onclick="enter(loginSound)" disabled><span>กำลังโหลด…</span></button>
-<button class="hot link" aria-label="ข้อกำหนดการใช้งาน" style="left:5.50%;top:87.78%;width:11.48%;height:3.61%" onclick="loginNote('ข้อกำหนดการใช้งาน')"></button>
-<button class="hot link" aria-label="นโยบายความเป็นส่วนตัว" style="left:21.17%;top:87.78%;width:13.64%;height:3.61%" onclick="loginNote('นโยบายความเป็นส่วนตัว')"></button>
-<button class="hot pill" aria-label="เลือกภาษา" style="left:75.54%;top:2.23%;width:12.80%;height:5.95%" onclick="I18N.choose()"></button>
-<button class="hot round" id=loginMute aria-label="ปิดเสียง" aria-pressed=false style="left:89.59%;top:1.81%;width:3.71%;height:6.59%" onclick="loginMuteToggle()"><i></i></button>
-<button class="hot round" aria-label="ตั้งค่า · เลือกเพลงเปิด" style="left:94.38%;top:1.81%;width:3.83%;height:6.80%" onclick="loginSettings.hidden=!loginSettings.hidden"></button>
-<script>/* ภาษาอื่น: ใช้ภาพที่ลบตัวหนังสือไทยออก แล้วเขียนทับตามภาษา */if(I18N.lang!=='th'){const a=document.querySelector('.loginArt');a.querySelector('img').src='assets/bg/login-x.webp';a.insertAdjacentHTML('beforeend','<div class=loginT aria-hidden=true><b class=h>เข้าสู่ระบบ</b><b class=g>เข้าสู่ระบบด้วย Google</b><b class=e>อีเมล</b><b class=o>หรือ</b><b class=p>เล่นแบบผู้เยี่ยมชม</b><u class=t1>ข้อกำหนดการใช้งาน</u><i>|</i><u class=t2>นโยบายความเป็นส่วนตัว</u><b class=l translate=no>'+I18N.LANGS[I18N.lang]+'</b></div>')}</script><div id=loginSettings class=loginPop hidden><b>ตั้งค่า</b><label>เพลงเปิด <select id=startSong></select></label><button onclick="loginSettings.hidden=true">ปิด</button></div>
-<div id=loginToastBox role=status></div>
-</div></div>
+<div id=launch><div class=loginArt><img src="assets/bg/login-clean.webp?v=1" alt="Kiran ยืนมองนครนาฬิกาลอยฟ้า"></div>
+<div class=lgTop><button class=lgLang id=lgLang aria-haspopup=true aria-expanded=false aria-label="เลือกภาษา" onclick="loginLang()"></button><button class=lgRd id=loginMute aria-label="ปิดเสียง" aria-pressed=false onclick="loginMuteToggle()"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" d="M3 9v6h4l5 4.5v-15L7 9z"/><path class=on fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class=off fill="none" stroke="#ff7b80" stroke-width="2.2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button class=lgRd aria-label="ตั้งค่า · เลือกเพลงเปิด" onclick="loginSettings.hidden=!loginSettings.hidden"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" fill-rule="evenodd" d="m10 2-.5 2.7-1.9.8L5.300 4 3.200 6.200l1.500 2.300-.8 1.900L1.200 11v3l2.700.5.8 1.900L3.200 18.700l2.100 2.100 2.300-1.500 1.900.8L10 22.800h3l.5-2.700 1.900-.8 2.300 1.500 2.100-2.100-1.500-2.300.8-1.900 2.700-.5v-3l-2.700-.6-.8-1.900 1.500-2.300L17.700 4l-2.300 1.500-1.900-.8L13 2zm1.500 6.700a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600"/></svg></button></div>
+<div class=lgL><img class=lgLogo src="assets/ui/logo-hourfall.webp?v=1" alt="HOURFALL"><section class=lgBox aria-labelledby=lgH><h1 id=lgH>เข้าสู่ระบบ</h1>
+<button class="lgB g" onclick="loginSoon('Google')"><svg viewBox="0 0 48 48" aria-hidden=true><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg><span>เข้าสู่ระบบด้วย Google</span></button>
+<div class=lgRow><button class=lgB onclick="loginSoon('Apple')" aria-label="เข้าสู่ระบบด้วย Apple"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" d="M12.150 6.900c-.95 0-2.410-1.080-3.960-1.040-2.040.03-3.910 1.180-4.960 3.010-2.120 3.680-.55 9.100 1.520 12.090 1.010 1.450 2.210 3.090 3.790 3.040 1.520-.07 2.090-.99 3.940-.99 1.830 0 2.350.99 3.960.95 1.640-.03 2.680-1.480 3.680-2.950 1.160-1.690 1.640-3.320 1.660-3.410-.04-.01-3.180-1.220-3.220-4.860-.03-3.040 2.480-4.490 2.600-4.560-1.430-2.090-3.620-2.320-4.390-2.380-2-.16-3.670 1.090-4.610 1.090zM15.530 3.830c.84-1.010 1.400-2.430 1.250-3.830-1.210.05-2.660.8-3.530 1.820-.78.9-1.450 2.340-1.270 3.710 1.340.1 2.720-.69 3.550-1.700"/></svg><span translate=no>Apple</span></button><button class=lgB onclick="loginSoon('Discord')" aria-label="เข้าสู่ระบบด้วย Discord"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="#7f8cff" d="M20.320 4.370a19.800 19.800 0 0 0-4.890-1.520.07.07 0 0 0-.08.04c-.21.38-.44.86-.61 1.250a18.300 18.300 0 0 0-5.490 0 12.600 12.600 0 0 0-.62-1.250.08.08 0 0 0-.08-.04 19.700 19.700 0 0 0-4.880 1.520.07.07 0 0 0-.03.03C.53 9.050-.32 13.580.1 18.060c0 .02.01.04.03.05a19.900 19.900 0 0 0 5.990 3.030.08.08 0 0 0 .08-.03c.46-.63.87-1.300 1.230-1.990a.08.08 0 0 0-.04-.11 13.100 13.100 0 0 1-1.870-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.930 1.790 8.180 1.790 12.060 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.220.65-1.870.89a.08.08 0 0 0-.04.11c.36.7.77 1.360 1.220 1.990a.08.08 0 0 0 .08.03 19.800 19.800 0 0 0 6-3.030.08.08 0 0 0 .03-.05c.5-5.180-.84-9.670-3.550-13.660a.06.06 0 0 0-.03-.03zM8.020 15.330c-1.180 0-2.160-1.090-2.160-2.420s.96-2.420 2.160-2.420c1.210 0 2.180 1.100 2.160 2.420 0 1.330-.96 2.420-2.160 2.420zm7.980 0c-1.180 0-2.160-1.090-2.160-2.420s.96-2.420 2.160-2.420c1.210 0 2.180 1.100 2.160 2.420 0 1.330-.95 2.420-2.160 2.420z"/></svg><span translate=no>Discord</span></button><button class="lgB m" onclick="loginSoon('อีเมล')" aria-label="เข้าสู่ระบบด้วยอีเมล"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" d="M2.500 5h19v14h-19zl9.500 7.500L21.500 5"/></svg><span>อีเมล</span></button></div>
+<p class=lgOr>หรือ</p><button class="lgB guest" id=guestPlay onclick="enter(loginSound)" disabled><svg viewBox="0 0 24 24" aria-hidden=true><circle cx="12" cy="7.500" r="4.500" fill="currentColor"/><path fill="currentColor" d="M3 21c0-5 4-7.500 9-7.500s9 2.500 9 7.500z"/></svg><b>เล่นแบบผู้เยี่ยมชม</b><span>กำลังโหลด…</span></button>
+<p class=lgLnk><button onclick="loginNote('ข้อกำหนดการใช้งาน')">ข้อกำหนดการใช้งาน</button><i></i><button onclick="loginNote('นโยบายความเป็นส่วนตัว')">นโยบายความเป็นส่วนตัว</button></p></section></div>
+<div id=loginSettings class=loginPop hidden><b>ตั้งค่า</b><label>เพลงเปิด <select id=startSong></select></label><button onclick="loginSettings.hidden=true">ปิด</button></div>
+<div id=loginToastBox role=status></div></div>
 <dialog id=panel><div class="row spread"><h2 id=ttl></h2><button onclick="panel.close()">✕ ปิด</button></div><div id=bodyPanel></div></dialog>
 <script src="js/save.js?v=20261223a"></script>
 <script src="js/backgrounds.js?v=20261215a"></script>
@@ -47,15 +41,15 @@
 <script src="js/skillset.js?v=20261223j"></script>
 <script src="js/skill-fx.js?v=20261218h"></script>
 <script src="js/rare-retro.js?v=20261216a"></script>
-<script src="js/lobby.js?v=20261230c"></script>
+<script src="js/lobby.js?v=20261230d"></script>
 <script src="js/normals.js?v=20261218h"></script>
 <script src="js/story-models.js?v=20261220a"></script>
 <script src="js/shotfx.js?v=20261220a"></script>
 <script src="js/shieldfx.js?v=20261220f"></script>
 <script src="js/slashfx.js?v=20261220b"></script>
 <script src="js/herofx.js?v=20261221a"></script><script src="js/ultfx.js?v=20261221d"></script>
-<script src="js/adventure.js?v=20261230a"></script>
-<script src="js/gallery.js?v=20261217x"></script>
+<script src="js/adventure.js?v=20261230n"></script>
+<script src="js/gallery.js?v=20261230a"></script>
 <script src="js/ssr.js?v=20261218h"></script>
 <script src="js/sr.js?v=20261218h"></script>
 <script src="js/normal36.js?v=20261217x"></script>
@@ -76,6 +70,6 @@
 <script src="js/scene.js?v=20261230a"></script><script src="js/lobwide.js?v=20261230c"></script>
 <script src="js/phone.js?v=20261221b"></script>
 <script src="js/nav.js?v=2"></script>
-<script src="js/login.js?v=20261227a"></script>
-<script src="js/boot.js?v=20261215b"></script><script src="js/ui2.js?v=7"></script><script src="js/ency-data.js?v=1"></script><script src="js/ency.js?v=1"></script>
+<script src="js/login.js?v=20261230a"></script>
+<script src="js/boot.js?v=20261215b"></script><script src="js/ui2.js?v=7"></script><script src="js/ency-data.js?v=2"></script><script src="js/ency.js?v=26"></script>
 </html>

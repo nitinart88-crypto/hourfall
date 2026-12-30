@@ -474,7 +474,7 @@ const glyph25=j=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentCol
 function gallery(i=selected){
  panel.close();gf='ทั้งหมด';element25=-1;order25=0
  $('gallery').hidden=false
- $('gallery').innerHTML=`<header><button onclick="endGallery();H.archive(gi)" aria-label="กลับคลังฮีโร่">‹</button><b>HEROES</b><span id=purse>◉　${coins.toLocaleString('en-US')}</span><button onclick="mail()" aria-label="จดหมาย">${glyph25(6)}</button><button onclick="endGallery();home()" aria-label="Lobby">${glyph25(4)}</button></header>
+ $('gallery').innerHTML=`<header><button onclick="endGallery();Ency.open('hero',0,gi)" aria-label="กลับหน้าฮีโร่">‹</button><b>HEROES</b><span id=purse>◉　${coins.toLocaleString('en-US')}</span><button onclick="mail()" aria-label="จดหมาย">${glyph25(6)}</button><button onclick="endGallery();home()" aria-label="Lobby">${glyph25(4)}</button></header>
  <div id=commands></div><div id=identity></div>
  <div id=showcase><canvas id=portrait width=600 height=690></canvas><canvas id=storm28 width=600 height=600 hidden></canvas><div id=spritePod><button id=prev22 aria-label="ท่าก่อนหน้า">‹</button><button id=center22 title="แตะเพื่อเปลี่ยนท่า"><canvas id=sprite22 width=160 height=160></canvas><span id=move22></span></button><button id=next22 aria-label="ท่าถัดไป">›</button></div></div>
  <div id=folio></div>

@@ -13,6 +13,25 @@ function loginMuteToggle() {
   loginToast(loginSound ? 'เปิดเสียงแล้ว' : 'ปิดเสียงแล้ว · เข้าเกมแบบเงียบ')
 }
 
+// ---- ภาษา: ธงกับชื่อภาษา กดแล้วเลือกจากรายการได้ทันที ----
+const FLAG = {
+  th: '<path fill="#f7f7fb" d="M0 0h24v24H0z"/><path fill="#d6303a" d="M0 0h24v4H0zm0 20h24v4H0z"/><path fill="#2b3578" d="M0 8h24v8H0z"/>',
+  ko: '<path fill="#fbfbfe" d="M0 0h24v24H0z"/><g transform="rotate(-33 12 12)"><path fill="#d43344" d="M6.500 12a5.500 5.500 0 0 1 11 0z"/><path fill="#1f4c9c" d="M6.500 12a5.500 5.500 0 0 0 11 0z"/><circle cx="9.250" cy="12" r="2.750" fill="#d43344"/><circle cx="14.750" cy="12" r="2.750" fill="#1f4c9c"/></g><path stroke="#22252e" stroke-width="1" d="m3.600 7.800 2.700-3.700m-1.500 4.600 2.700-3.700m9 0 2.700 3.700m-1.500-4.600 2.700 3.700M3.600 16.200l2.700 3.700m-1.500-4.600 2.700 3.700m9 0 2.700-3.700m-1.500 4.600 2.700-3.700"/>',
+  zh: '<path fill="#de2b2f" d="M0 0h24v24H0z"/><path fill="#ffdc3c" d="m8.600 6.200 1.300 3.800h4l-3.200 2.400 1.200 3.900-3.300-2.400-3.300 2.400 1.200-3.900L3.300 10h4zM15.500 4.800l1.600.5 1-1.300v1.700l1.600.5-1.600.6v1.700l-1-1.400-1.600.6.9-1.400zM18 9.300l1.300 1 1.400-.9-.6 1.600 1.300 1-1.600.1-.5 1.600-.6-1.600h-1.600l1.300-1zM17.300 14.800l1.400.8 1.100-1.200-.3 1.600 1.500.7-1.600.3-.2 1.600-.8-1.500-1.600.3 1.200-1.100z"/>'
+}, flag = k => `<i class=lgFl aria-hidden=true><svg viewBox="0 0 24 24">${FLAG[k]}</svg></i>`
+$('lgLang').innerHTML = flag(I18N.lang) + `<span translate=no>${I18N.LANGS[I18N.lang]}</span>`
+function loginLang() {
+  const b = $('lgLang'), old = document.querySelector('.lgMenu'), shut = () => { document.querySelector('.lgMenu')?.remove(); b.setAttribute('aria-expanded', false); removeEventListener('pointerdown', out, true); removeEventListener('keydown', esc, true) }
+  function out(e) { if (!e.target.closest('.lgMenu,#lgLang')) shut() }
+  function esc(e) { if (e.key === 'Escape') { shut(); b.focus() } }
+  if (old) return shut()
+  loginSettings.hidden = true
+  const m = document.createElement('div'); m.className = 'lgMenu'; m.setAttribute('role', 'menu'); m.setAttribute('translate', 'no')
+  m.innerHTML = Object.entries(I18N.LANGS).map(([k, n]) => `<button role=menuitemradio aria-checked="${k === I18N.lang}" lang="${k}" data-l="${k}">${flag(k)}<span>${n}</span></button>`).join('')
+  m.onclick = e => { const l = e.target.closest('button')?.dataset.l; if (!l) return; if (l === I18N.lang) return shut(); I18N.set(l); const u = new URL(location.href); u.searchParams.delete('lang'); u.href === location.href ? location.reload() : location.replace(u) }
+  b.after(m); b.setAttribute('aria-expanded', true); addEventListener('pointerdown', out, true); addEventListener('keydown', esc, true); m.querySelector('[aria-checked=true]').focus({ preventScroll: true })
+}
+
 // ---- Living login art: only three things move — the scarf (shader, mask1 red), falling sakura and distant shooting stars ----
 ;(() => {
   const art = document.querySelector('.loginArt'), still = art?.querySelector('img')
@@ -33,7 +52,7 @@ function loginMuteToggle() {
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const textures = [I18N.lang === 'th' ? 'assets/bg/login.webp' : 'assets/bg/login-x.webp', 'assets/bg/login-mask1.png']
+    const textures = [still.getAttribute('src'), 'assets/bg/login-mask1.png']
     let loaded = 0
     textures.forEach((src, k) => {
       const im = new Image(); im.onload = () => {
