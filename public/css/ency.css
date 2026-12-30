@@ -93,7 +93,7 @@ dialog#panel:has(#enc) #bodyPanel{position:absolute!important;inset:0;width:auto
 
 /* ฮีโร่ภาพชุดใหม่ (มีฉากในตัว): ฉากเบลอเต็มจอ + ภาพคมขอบละลาย · แตะภาพ = ดูเต็มสูง */
 #enc .ecArt{padding:0;border:0;background:none;outline-offset:-4px}
-.ecFc{position:absolute;inset:0;background:url(../assets/ui/enc/h/faces.webp?v=12) 0 0/3000% auto no-repeat}
+.ecFc{position:absolute;inset:0;background:url(../assets/ui/enc/h/faces.webp?v=13) 0 0/3000% auto no-repeat}
 /* สามแผ่นเฉียงจากภาพเดียวกัน: กลาง = ตัวฮีโร่ ซ้าย/ขวา = ซูมชุดและของประจำตัว */
 .nw .ecRing{display:none}.nw .ecArt{right:0;bottom:calc(13.4*var(--u));display:block;-webkit-mask:none;mask:none;background:#0b0d2e;--c:calc((100vw - var(--xr) - 36*var(--u))/2);--w:calc(35*var(--u));--k:-8deg}
 .ecArt>i{position:absolute;top:0;bottom:0;overflow:hidden;transform:skewX(var(--k))}.ecArt>i>i{position:absolute;inset:0 -22%;transform:skewX(calc(-1*var(--k)));background:50% 0/cover no-repeat}
