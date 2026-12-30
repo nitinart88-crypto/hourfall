@@ -1,4 +1,4 @@
-// สารานุกรม: ปุ่มแถบล่างของเมือง (js/lobwide.js) → หน้าเต็มจอเลือกหมวด Heroes / Monsters / Equipment / World
+// สารานุกรม: ปุ่มแถบล่างของเมือง (js/lobwide.js) → เข้าหน้า Heroes ทันที สลับหมวดด้วยแท็บด้านบน (Monsters / Equipment / World)
 // หน้าตาตามแบบ UI 4 หน้าของผู้ใช้ (30 ธ.ค.) · ข้อมูลฮีโร่จาก H.encHero ใน js/adventure.js · ข้อมูลและภาพ: out/stage/ency.py ency2.py encmon.py encui.py
 window.Ency = (() => {
   const D = window.ENCY_D, U = 'assets/ui/enc/'
@@ -24,28 +24,28 @@ window.Ency = (() => {
   // ---- กรอบหน้าเต็มจอ ----
   function page(t, body, bg = '') {
     const c = CAT.find(x => x[0] === t)
-    pop('encyF', 'สารานุกรม', `<div id=enc class="u-${t || 'home'}">${bg}<header><button class=ecBk onclick="${t ? 'Ency.open()' : 'panel.close()'}" aria-label="${t ? 'กลับหน้าสารานุกรม' : 'กลับเมือง'}"></button><h2><b translate=no>${c ? c[1] : 'Encyclopedia'}</b><span>${c ? c[2] : 'สารานุกรม'}</span></h2>${t ? `<nav class=ecC>${CAT.map(([k, en, th]) => `<button aria-pressed="${k === t}" onclick="Ency.open('${k}')" title="${th}"><span>${ico('t-' + k)}<b translate=no>${en}</b></span></button>`).join('')}</nav>` : ''}</header>${body}</div>`)
+    pop('encyF', 'สารานุกรม', `<div id=enc class="u-${t || 'home'}">${bg}<header><button class=ecBk onclick="panel.close()" aria-label="กลับเมือง"></button><h2><b translate=no>${c ? c[1] : 'Encyclopedia'}</b><span>${c ? c[2] : 'สารานุกรม'}</span></h2>${t ? `<nav class=ecC>${CAT.map(([k, en, th]) => `<button aria-pressed="${k === t}" onclick="Ency.open('${k}')" title="${th}"><span>${ico('t-' + k)}<b translate=no>${en}</b></span></button>`).join('')}</nav>` : ''}</header>${body}</div>`)
   }
   const scene = (n, stage) => `<div class=ecBg style="background-image:url(${U}${n}.webp?v=1)"></div>${stage ? `<div class=ecSt><img class=ring src="${U}ring.webp?v=1" alt=""><img class=dais src="${U}dais.webp?v=1" alt=""><div class=ecBig></div></div>` : ''}`
-  function home() {
-    page('', `<div class=ecH>${CAT.map(([k, en, th, n]) => `<button onclick="Ency.open('${k}')" style="background-image:url(assets/ui/enc-${k}.webp?v=2)"><b translate=no>${en}</b><span>${th}</span><small>${n()}</small></button>`).join('')}</div>`, scene('bg-eq'))
-    $e('.ecH button').focus({ preventScroll: true })
-  }
   // เลื่อนรายการให้เห็นตัวที่เลือก
   const reveal = (q, x) => { const b = $e(q + ' [aria-pressed=true]'), p = b?.parentNode; if (!b) return; if (x) p.scrollLeft = b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2; else p.scrollTop = b.offsetTop - p.clientHeight / 2 + b.offsetHeight / 2 }
   const press = (q, k) => bodyPanel.querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', b.dataset.k == k))
   // ---- Heroes ----
   function hero() {
-    page('hero', `<div class=ecArt></div><aside class="ecP hp"></aside><div class=ecFil><button data-k=-1 onclick="Ency.el(-1)">ทั้งหมด</button>${ELN.map((n, k) => `<button data-k=${k} onclick="Ency.el(${k})" title="ธาตุ${n}" aria-label="ธาตุ${n}">${elm(k)}</button>`).join('')}</div><div class=ecStrip><button class="ar l" onclick="Ency.slide(-1)" aria-label="เลื่อนซ้าย"></button><div class=ecTr></div><button class="ar r" onclick="Ency.slide(1)" aria-label="เลื่อนขวา"></button></div>`, scene('bg-hero') + `<img class=ecRing src="${U}ring.webp?v=1" alt="">`)
+    page('hero', `<button class=ecArt onclick="Ency.full()" aria-label="ดูภาพเต็ม"></button><aside class="ecP hp"></aside><div class=ecFil><button data-k=-1 onclick="Ency.el(-1)">ทั้งหมด</button>${ELN.map((n, k) => `<button data-k=${k} onclick="Ency.el(${k})" title="ธาตุ${n}" aria-label="ธาตุ${n}">${elm(k)}</button>`).join('')}</div><div class=ecStrip><button class="ar l" onclick="Ency.slide(-1)" aria-label="เลื่อนซ้าย"></button><div class=ecTr></div><button class="ar r" onclick="Ency.slide(1)" aria-label="เลื่อนขวา"></button></div>`, scene('bg-hero') + `<img class=ecRing src="${U}ring.webp?v=1" alt="">`)
     strip(); reveal('.ecTr', 1); heroSide()
   }
+  // ฮีโร่ที่มีภาพชุดใหม่ (0–14) ขึ้นก่อน · เพิ่มภาพ SR/SSR: out/stage/enchero.py แล้วใส่เลขใน NEW
+  const NEW = new Set([...Array(15).keys()]), FACE = 15, HV = '?v=1'
+  const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / (FACE - 1) * 100}% 0"></i>` : H.encPt(i)
   function strip() {
-    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el); press('.ecFil button', S.el)
-    $e('.ecTr').innerHTML = l.map(([i, n, e, g, own]) => `<button data-k=${i} aria-pressed="${i === S.hero}" class="g-${g}${own ? '' : ' lock'}" onclick="Ency.hero(${i})" aria-label="${n}${own ? '' : ' · ยังไม่มี'}"><span>${H.encPt(i)}</span><em translate=no>${g}</em><b>${n}</b></button>`).join('')
+    const l = H.encList().filter(h => S.el < 0 || h[2] === S.el).sort((a, b) => b[4] - a[4] || NEW.has(b[0]) - NEW.has(a[0])); press('.ecFil button', S.el)
+    $e('.ecTr').innerHTML = l.map(([i, n, e, g, own]) => `<button data-k=${i} aria-pressed="${i === S.hero}" class="g-${g}${own ? '' : ' lock'}" onclick="Ency.hero(${i})" aria-label="${n}${own ? '' : ' · ยังไม่มี'}"><span>${face(i)}</span><em translate=no>${g}</em><b>${n}</b></button>`).join('')
   }
   function heroSide() {
     const h = H.encHero(S.hero); if (S.sk >= h.sk.length) S.sk = 0
-    $e('.ecArt').innerHTML = `<img src="${h.art}" alt="${h.n}">`
+    const nw = NEW.has(S.hero); $e('#enc').classList.toggle('nw', nw)
+    $e('.ecArt').innerHTML = `<img src="${nw ? `${U}h/h${S.hero}.webp${HV}` : h.art}" alt="${h.n}">`
     $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}</div>
 ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<span>${t}</span><i><u style="width:${p}%"></u></i><b>${v.toLocaleString('en-US')}</b></p>`).join('')}</div>` : `<p class=ecBio>${h.bio || ''}</p>`}
 <div class=ecSk>${h.sk.map(([p, n], k) => `<button data-k=${k} aria-pressed="${k === S.sk}" onclick="Ency.skill(${k})" title="${n}">${p}</button>`).join('')}</div><div class=ecSkT></div>
@@ -100,13 +100,13 @@ ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<sp
   }
   // open(หมวด, กลุ่มย่อย, ตัวที่เลือก) · กลุ่มย่อย: mon 1 = สวน 0 = เนื้อเรื่อง, eq = ช่องสวมใส่, map = ภูมิภาค
   function open(t, s, i) {
-    if (!t) return home()
-    if (t === 'hero') return hero()
+    if (!t || t === 'hero') return hero()
     if (t === 'mon') { if (s !== undefined) S.story = +!s; if (i !== undefined) S.mon = i; return mon() }
     if (t === 'eq') { if (s !== undefined) S.slot = s; if (i !== undefined) S.eq = i; return equip() }
     if (s !== undefined) S.reg = s; if (i !== undefined) S.map = i; world()
   }
   const act = {
+    full() { $e('#enc').classList.toggle('full') },
     hero(i) { S.hero = i; S.sk = 0; press('.ecTr button', i); heroSide() }, skill(k) { S.sk = k; press('.ecSk button', k); skT() }, el(k) { S.el = k; strip(); $e('.ecTr').scrollLeft = 0 },
     slide(d) { const t = $e('.ecTr'); t.scrollBy({ left: d * t.clientWidth * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) },
     mon(k) { S.mon = k; press('.ecGr button', k); monSide() }, eq(k) { S.eq = k; press('.ecGr button', k); eqSide() }, map(k) { S.map = k; press('.ecCards button', k); mapSide() },
@@ -117,5 +117,5 @@ ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<sp
   const leave = t => { from = t }, PAGE = { mon: 'สมุดมอนสเตอร์' }
   const p0 = window.pop
   window.pop = function (type, name) { const r = p0.apply(this, arguments); if (from) { if (name === PAGE[from]) { const b = bodyPanel.querySelector('.stBack,header button[aria-label^="กลับ"],header button[aria-label="ย้อนกลับ"]'); if (b) b.setAttribute('onclick', `Ency.open('${from}')`) } else from = '' } return r }
-  return { open, leave, tap: home, ...act }
+  return { open, leave, tap: open, ...act }
 })()
