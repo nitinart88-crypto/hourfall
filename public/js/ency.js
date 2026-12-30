@@ -36,10 +36,10 @@ window.Ency = (() => {
     strip(); reveal('.ecTr', 1); heroSide()
   }
   // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
-  const NEW = { has: i => i < 30 }, HV = '?v=11'
+  const NEW = { has: i => i < 30 }, HV = '?v=12'
   // ฮีโร่ที่มีภาพแนวนอนเต็มจอแล้ว (h/w{เลข}.webp) ใช้แทนภาพตั้ง
-  const WIDE = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
-  const DROP = {1: 1.4, 3: 1.4, 8: 3.6, 10: 3.0, 13: 1.6, 14: 1.2} // เลื่อนภาพลง (หน่วย u) เมื่อหัวชนแถบบน
+  const WIDE = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+  const DROP = {1: 1.4, 3: 1.4, 8: 3.6, 10: 3.0, 13: 1.6, 14: 1.2, 15: 4.0} // เลื่อนภาพลง (หน่วย u) เมื่อหัวชนแถบบน
   const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
   function strip() {
     const l = H.encList().filter(h => S.el < 0 || h[2] === S.el); press('.ecFil button', S.el)
