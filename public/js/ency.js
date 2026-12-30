@@ -36,9 +36,9 @@ window.Ency = (() => {
     strip(); reveal('.ecTr', 1); heroSide()
   }
   // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
-  const NEW = { has: i => i < 30 }, HV = '?v=7'
+  const NEW = { has: i => i < 30 }, HV = '?v=8'
   // ฮีโร่ที่มีภาพแนวนอนเต็มจอแล้ว (h/w{เลข}.webp) ใช้แทนภาพตั้ง
-  const WIDE = new Set([0, 1, 2, 3, 5])
+  const WIDE = new Set([0, 1, 2, 3, 4, 5, 7])
   const DROP = {1: 1.4, 3: 1.4} // เลื่อนภาพลง (หน่วย u) เมื่อหัวชนแถบบน
   const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
   function strip() {
