@@ -69,7 +69,7 @@ const SM = (() => {
   }
   // ox, oy = มุมซ้ายบนของเวที 800x450 บนฉาก
   function layer(g, i, A, t, ox, oy, s, L) {
-    if (CLIP[i]?.[A]?.fx) { if (L !== 'Front') return; const k = CLIP[i][A].unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t, A); g.restore(); return }
+    if (CLIP[i]?.[A]?.fx) { if (L !== 'Front' && L !== 'Back') return; const k = CLIP[i][A].unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t, A, L === 'Back'); g.restore(); return }
     const a = act(i, A), l = a.fx && a.fx[L], im = img['f' + pad(i)]; if (!l || !im) return
     const K = a.fk; let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++
     const p = K[k], n = K[k + 1] || p, u = n === p ? 0 : Math.min(1, (t - p[0]) / (n[0] - p[0]))
