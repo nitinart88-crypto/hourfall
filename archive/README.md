@@ -7,3 +7,4 @@
 - `assets/monsters/boss/*-fx.png` เอฟเฟกต์บอสชุดเก่า
 - `assets/story/` หีบและหน้าปกบทเก่า · `assets/ui/`, `assets/bg/`, `garden/gear/` พื้นหลังและไอคอนที่เลิกใช้
 - `assets/heroes/body-01-kiran-hd.webp` ภาพตัว Kiran แบบเก่า
+- `assets/story/models/k-idle.webp`, `k-attack.webp`, `assets/heroes/kiran-chibi2.webp` Kiran มีดคู่รุ่นหัวใหญ่ (ท่ายืนและคอมโบกลางอากาศ)
