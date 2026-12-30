@@ -45,14 +45,14 @@ body:has(#city:not([hidden]))::before{content:'';position:fixed;inset:-60px;z-in
 @media(prefers-reduced-motion:reduce){#city .lobGlow,#city #lobBanner em{animation:none;opacity:.25}#city #lobBanner em{opacity:1}#city .lobPetal{display:none}}
 /* ล็อบบี้จอกว้าง (js/lobwide.js): ฉากเต็มจอ ปุ่มชิดมุมจอ */
 #city{width:100vw!important;max-width:none!important;height:100dvh!important;aspect-ratio:auto!important;margin:0!important;background:#0b1633!important;overflow:hidden;container-type:normal}
-#lobArt{position:absolute;left:50%;top:50%;width:max(100%,calc(100dvh*2.2236));aspect-ratio:1870/841;transform:translate(-50%,-50%);background:url(../assets/bg/city-lobby-wide.webp?v=1) center/100% 100%;z-index:0}
+#lobArt{position:absolute;left:0;top:50%;width:max(100%,calc(100dvh*2.2236));aspect-ratio:1870/841;transform:translate(0,-50%);background:url(../assets/bg/city-lobby-wide.webp?v=2) center/100% 100%;z-index:0}
 #lobArtIn{position:absolute;left:10.053%;top:.119%;width:79.893%;aspect-ratio:1672/941;container-type:inline-size}
 #lobL,#lobR{position:absolute;top:50%;width:min(100%,calc(100dvh*1.7768));aspect-ratio:1672/941;transform:translateY(-50%);container-type:inline-size;pointer-events:none;z-index:1}
 #lobL{left:0;background:linear-gradient(90deg,#0b0a1e80,#0b0a1e38 9%,#0b0a1e00 15%)}#lobR{right:0;z-index:2}
 #lobL::before,#lobR::before{content:'';position:absolute;inset:0;background:url(../assets/bg/city-lobby-ui.webp?v=7) 0 0/100% 100% no-repeat;pointer-events:none}
 #lobL::before{clip-path:inset(0 50% 0 0)}#lobR::before{clip-path:inset(0 0 0 50%)}
 #lobL>:not(.lobGlow):not(.lobPetal),#lobR>:not(.lobGlow):not(.lobPetal){pointer-events:auto}
-body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lobby-wide.webp?v=1)}
+body:has(#city:not([hidden]))::before{background-image:url(../assets/bg/city-lobby-wide.webp?v=2)}
 #city button .lobLbl.bot{left:50%;top:85%;transform:translate(-50%,-50%);font-size:1.12cqw}
 #city button .lobLbl.adv{top:87.5%;font-style:italic;font-size:1.3cqw;color:#ffe08a;text-shadow:0 0 .35cqw #3a1a00,0 0 .8cqw #2a1000cc,0 .08cqw .1cqw #000}
 /* ไอคอนวาดมือ (assets/ui/lob) ตามแบบ HOURFALL-Painted-Lobby */
