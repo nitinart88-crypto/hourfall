@@ -3,18 +3,18 @@
 <link rel=icon href="assets/heroes/icon-01-kiran.png"><link rel=manifest href="manifest.webmanifest"><meta name=theme-color content="#050816"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><link rel=apple-touch-icon href="assets/ui/app-icon-512.png">
 <link rel=stylesheet href="css/style.css?v=20261217q">
 <link rel=stylesheet href="css/features.css?v=20261227b">
-<link rel=stylesheet href="css/ux.css?v=20261230a"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
-<link rel=stylesheet href="css/garden.css?v=20261223j">
-<link rel=stylesheet href="css/lobby.css?v=20261230c">
-<link rel=stylesheet href="css/chapter1.css?v=20261227b">
-<link rel=stylesheet href="css/gem.css?v=14">
-<link rel=stylesheet href="css/team.css?v=20261230b">
-<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261222r"><link rel=stylesheet href="css/win.css?v=4"><link rel=stylesheet href="css/ency.css?v=28"><link rel=stylesheet href="css/login.css?v=1">
+<link rel=stylesheet href="css/ux.css?v=k1230d"><style>#hfp .hbPlace:hover:not(:disabled),#hfp .hbPlace:focus-visible{outline:0!important;filter:none}</style>
+<link rel=stylesheet href="css/garden.css?v=k1230f">
+<link rel=stylesheet href="css/lobby.css?v=k1230b">
+<link rel=stylesheet href="css/chapter1.css?v=k1230e">
+<link rel=stylesheet href="css/gem.css?v=k1230a">
+<link rel=stylesheet href="css/team.css?v=k1230a">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,600;0,700;1,900&family=Marcellus&family=Noto+Sans+Thai:wght@500;600;700&display=swap"><link rel=stylesheet href="css/scene.css?v=20261222r"><link rel=stylesheet href="css/win.css?v=4"><link rel=stylesheet href="css/ency.css?v=29"><link rel=stylesheet href="css/login.css?v=1">
 <div id=gallery hidden></div>
 <div id=dock><b>HOURFALL</b><button id=items onclick="H.atelier()">✦ ไอเทม</button><button id=back onclick="home()">⌂ กลับเมือง</button><button id=arrange onclick="H.arrange(0)">จัดทีม</button><select id=tracks aria-label="เพลง"></select><button id=play onclick="toggleMusic()">▶</button><input id=vol type=range min=0 max=100 value=60 aria-label="ระดับเพลง"><button onclick="lyrics()">♫ เนื้อเพลง</button><button onclick="config()">⚙ เสียง</button></div>
 <div id=rotate role=alert><i aria-hidden=true></i><b>หมุนโทรศัพท์เป็นแนวนอน</b><small>HOURFALL เล่นได้เฉพาะแนวนอน</small></div><main><div id=city><div id=balance></div></div><iframe id=world title="Build Studio" hidden></iframe>
 <button id=caption onclick="lyrics()"></button><div id=mini class=row></div></main>
-<div id=launch><div class=loginArt><img src="assets/bg/login-clean.webp?v=1" alt="Kiran ยืนมองนครนาฬิกาลอยฟ้า"></div>
+<div id=launch><div class=loginArt><img src="assets/bg/login-clean.webp?v=2" alt="Kiran ยืนมองนครนาฬิกาลอยฟ้า"></div>
 <div class=lgTop><button class=lgLang id=lgLang aria-haspopup=true aria-expanded=false aria-label="เลือกภาษา" onclick="loginLang()"></button><button class=lgRd id=loginMute aria-label="ปิดเสียง" aria-pressed=false onclick="loginMuteToggle()"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" d="M3 9v6h4l5 4.5v-15L7 9z"/><path class=on fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.4a8 8 0 0 1 0 11.2"/><path class=off fill="none" stroke="#ff7b80" stroke-width="2.2" stroke-linecap="round" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button class=lgRd aria-label="ตั้งค่า · เลือกเพลงเปิด" onclick="loginSettings.hidden=!loginSettings.hidden"><svg viewBox="0 0 24 24" aria-hidden=true><path fill="currentColor" fill-rule="evenodd" d="m10 2-.5 2.7-1.9.8L5.300 4 3.200 6.200l1.500 2.300-.8 1.900L1.200 11v3l2.700.5.8 1.900L3.200 18.700l2.100 2.100 2.300-1.500 1.900.8L10 22.800h3l.5-2.700 1.900-.8 2.300 1.500 2.100-2.100-1.500-2.300.8-1.900 2.700-.5v-3l-2.700-.6-.8-1.900 1.500-2.300L17.700 4l-2.300 1.500-1.900-.8L13 2zm1.500 6.700a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600"/></svg></button></div>
 <div class=lgL><img class=lgLogo src="assets/ui/logo-hourfall.webp?v=1" alt="HOURFALL"><section class=lgBox aria-labelledby=lgH><h1 id=lgH>เข้าสู่ระบบ</h1>
 <button class="lgB g" onclick="loginSoon('Google')"><svg viewBox="0 0 48 48" aria-hidden=true><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg><span>เข้าสู่ระบบด้วย Google</span></button>
@@ -26,7 +26,7 @@
 <dialog id=panel><div class="row spread"><h2 id=ttl></h2><button onclick="panel.close()">✕ ปิด</button></div><div id=bodyPanel></div></dialog>
 <script src="js/save.js?v=20261223a"></script>
 <script src="js/backgrounds.js?v=20261215a"></script>
-<script src="js/music.js?v=20261216a"></script>
+<script src="js/music.js?v=k1230a"></script>
 <script src="js/item-art.js?v=20261218h"></script>
 <script src="js/ch3.js?v=20261225za"></script>
 <script src="js/ch45.js?v=7"></script>
@@ -39,37 +39,37 @@
 <script src="js/ch2mon.js?v=20261225a"></script>
 <script src="js/boss.js?v=20261221b"></script>
 <script src="js/skillset.js?v=20261223j"></script>
-<script src="js/skill-fx.js?v=20261218h"></script>
+<script src="js/skill-fx.js?v=k1230a"></script>
 <script src="js/rare-retro.js?v=20261216a"></script>
-<script src="js/lobby.js?v=20261230d"></script>
+<script src="js/lobby.js?v=k1230b"></script>
 <script src="js/normals.js?v=20261218h"></script>
-<script src="js/story-models.js?v=20261220a"></script>
+<script src="js/story-models.js?v=k1230a"></script>
 <script src="js/shotfx.js?v=20261220a"></script>
 <script src="js/shieldfx.js?v=20261220f"></script>
 <script src="js/slashfx.js?v=20261220b"></script>
 <script src="js/herofx.js?v=20261221a"></script><script src="js/ultfx.js?v=20261221d"></script>
-<script src="js/adventure.js?v=20261230n"></script>
-<script src="js/gallery.js?v=20261230a"></script>
+<script src="js/adventure.js?v=k1230a"></script>
+<script src="js/gallery.js?v=k1230a"></script>
 <script src="js/ssr.js?v=20261218h"></script>
 <script src="js/sr.js?v=20261218h"></script>
 <script src="js/normal36.js?v=20261217x"></script>
 <script src="js/codex.js?v=20261221a"></script>
 <script src="js/bag.js?v=20261223j"></script>
 <script src="js/bridge.js?v=20261223n"></script>
-<script src="js/gear.js?v=20270113"></script>
+<script src="js/gear.js?v=k1230a"></script>
 <script src="js/raid.js?v=20261223j"></script>
-<script src="js/gem.js?v=17"></script>
+<script src="js/gem.js?v=k1230a"></script>
 <script src="js/ux.js?v=20261229a"></script>
-<script src="js/story-data.js?v=20261223a"></script>
-<script src="js/story.js?v=20261227b"></script>
+<script src="js/story-data.js?v=k1230e"></script>
+<script src="js/story.js?v=k1230g"></script>
 <script src="js/keys.js?v=1" data-ui></script><script src="js/tutor.js?v=20261226a"></script>
 <script src="js/daily.js?v=20261223c"></script>
-<script src="js/loading.js?v=20261229c"></script>
+<script src="js/loading.js?v=k1230e"></script>
 <script src="js/quest.js?v=20261230a"></script>
 <script src="garden/char.js?v=20261227g"></script><script src="js/garden.js?v=20261228a"></script>
 <script src="js/scene.js?v=20261230a"></script><script src="js/lobwide.js?v=20261230c"></script>
 <script src="js/phone.js?v=20261221b"></script>
 <script src="js/nav.js?v=2"></script>
-<script src="js/login.js?v=20261230a"></script>
-<script src="js/boot.js?v=20261215b"></script><script src="js/ui2.js?v=7"></script><script src="js/ency-data.js?v=2"></script><script src="js/ency.js?v=26"></script>
+<script src="js/login.js?v=k1230c"></script>
+<script src="js/boot.js?v=20261215b"></script><script src="js/ui2.js?v=8"></script><script src="js/ency-data.js?v=2"></script><script src="js/ency.js?v=27"></script>
 </html>

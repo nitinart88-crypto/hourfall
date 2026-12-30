@@ -8,7 +8,7 @@ const SM = (() => {
   // เก็บไว้ในหน่วยความจำไม่เกิน 8 ฮีโร่ล่าสุด
   let used = []
   const keep = l => { used = [...new Set([...ids(l), ...used])]; for (const i of used.splice(Math.max(8, l.length))) for (const k of ['b' + pad(i), 'f' + pad(i)]) if (img[k]) { freeCells(img[k]); delete img[k]; delete jobs[k] } }
-  const need = l => (keep(l), Promise.race([Promise.all([load('impact'), ...ids(l).flatMap(i => [load('b' + pad(i)), load('f' + pad(i))])]), new Promise(r => setTimeout(r, 15000))]))
+  const need = l => (keep(l), ids(l).forEach(oneImg), Promise.race([Promise.all([load('impact'), ...ids(l).flatMap(i => [load('b' + pad(i)), load('f' + pad(i))])]), new Promise(r => setTimeout(r, 15000))]))
   const ok = i => i < MOT.length && !!img['b' + pad(i)]
   // ขนาดต่อตัว ให้ตอนยืนสูงเท่ากัน (ไม่นับร่ม ไม้เท้า) · Bron เป็นยักษ์หิน จึงใหญ่กว่าเพื่อนเล็กน้อย
   const SC = [1.03, .98, 1.07, .97, 1, 1.06, .95, 1.02, 1.02, 1.03, 1.07, 1.05, 1.03, 1.05, 1.06], sz = i => .43 * SC[i]
@@ -23,7 +23,25 @@ const SM = (() => {
     list.forEach((v, q) => { if (!v.support) return; const l = [...left], a = l.find(a => !act(i, a).hits.length) || l.find(a => a !== 'Ultimate') || l[0] || 'Skill1'; left.delete(a); out[q] = a })
     return out }
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.pos[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
+  // ฮีโร่ที่มีภาพจิบินิ่งภาพเดียว (รอเจ้าของส่งท่าเคลื่อนไหว): ขยับทั้งตัวตามจังหวะโดนเดิม ไม่ขยับข้อต่อ · h = ความสูงในหน่วยโมเดล, fx = จุดกลางเท้า (สัดส่วนกว้าง)
+  const ONE = { 0: { src: 'assets/heroes/kiran-chibi.webp?v=1', h: 250, fx: .615 } }
+  const oneImg = i => { const o = ONE[i]; if (!o) return null; if (!o.im) { o.im = new Image(); o.im.src = o.src } return o.im }
+  function onePose(a, A, t) {
+    const S = Math.sin, P2 = Math.PI * 2, T = a.loop ? t % a.len : Math.min(t, a.len)
+    if (A === 'Idle') return [0, 0, 0, 1 + .016 * S(t * .06)]
+    if (A === 'Walk' || A === 'Run') { const q = T / a.len, r = A === 'Run'; return [0, -(r ? 20 : 11) * Math.abs(S(q * P2)), (r ? .13 : .03) + .045 * S(q * P2), 1 + .02 * S(q * P2 * 2)] }
+    if (A === 'Hit') { const q = Math.min(1, T / a.len), e = S(Math.PI * q); return [0, 0, -.2 * e, 1 - .05 * e] }
+    if (A === 'Death') { const q = Math.min(1, T / 34), e = q * q; return [0, 0, -1.5 * e, 1] }
+    let w = 0, h = 0; const G = (c, d) => Math.exp(-(((T - c) / d) ** 2)); for (const z of a.hits.length ? a.hits : [[a.len * .5]]) { w = Math.max(w, G(z[0] - 11, 5)); h = Math.max(h, G(z[0] + 1, 5)) }
+    w *= 1 - h; return [-14 * w + 26 * h, 0, -.2 * w + .32 * h, 1 - .07 * w + .03 * h]
+  }
+  function one(g, i, A, t, x, y, s, flip) {
+    const im = oneImg(i), o = ONE[i]; if (!im || !im.naturalWidth) return !!im
+    const a = act(i, A), p = at(i, A, t), [dx, dy, r, sy] = onePose(a, A, Math.max(0, t)), loop = A === 'Idle' || A === 'Walk' || A === 'Run', h = o.h * s, w = h * im.naturalWidth / im.naturalHeight
+    g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y + (loop || A === 'Death' ? 0 : (p[2] - 378) * s)); g.scale(flip ? -1 : 1, 1); g.translate(dx * s, dy * s); g.rotate(r); g.scale(1, sy); g.drawImage(im, -w * o.fx, -h, w, h); g.restore(); return true
+  }
   function body(g, i, A, t, x, y, s, flip) {
+    if (ONE[i]) { one(g, i, A, t, x, y, s, flip); return }
     const p = at(i, A, t), c = MOT[i].b[p[0]], im = img['b' + pad(i)]?.[p[0]], k = s / S; if (!c || !im) return
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y + (A === 'Idle' || A === 'Walk' || A === 'Run' ? 0 : (p[2] - 378) * s)); g.scale(flip ? -1 : 1, A === 'Idle' ? 1 + .012 * Math.sin(t * .052) : 1)
     const z = Math.abs(g.getTransform().a) || 1, q = v => Math.round(v * z) / z // วางตรงพิกเซลจอ ภาพไม่เบลอ

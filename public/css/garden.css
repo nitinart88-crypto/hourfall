@@ -15,7 +15,7 @@
 #garden .gdBack::after{content:"";position:absolute;inset:-6px -14px -10px -14px}
 .gdModes{position:absolute;left:50%;top:calc(108*var(--u) + max(0px,(100dvh - 941*var(--u))*.42));transform:translateX(-50%);display:flex;gap:calc(clamp(8*var(--u),(100vw - 1650*var(--u))/5 + 8*var(--u),48*var(--u)))}
 #garden .gdCard{position:relative;flex:none;width:calc(488*var(--u));height:calc(822*var(--u));padding:0;border:0;border-radius:0;color:#fff;background:0 0/100% 100% no-repeat;box-shadow:none;transition:transform .16s,filter .16s;filter:drop-shadow(0 calc(5*var(--u)) calc(8*var(--u)) #1d2f7a99)}
-#garden .gdCard.coop{background-image:url(../garden/ui/card-coop.webp)}#garden .gdCard.pvp{background-image:url(../garden/ui/card-pvp.webp)}#garden .gdCard.adventure{background-image:url(../garden/ui/card-adventure.webp)}
+#garden .gdCard.coop{background-image:url(../garden/ui/card-coop.webp)}#garden .gdCard.pvp{background-image:url(../garden/ui/card-pvp.webp)}#garden .gdCard.adventure{background-image:url(../garden/ui/card-adventure.webp?v=2)}
 .gdCard>*{position:absolute;left:0;right:0;text-align:center;transform:translateY(-50%);white-space:nowrap;line-height:1.4}
 .gdCard b{top:calc(561*var(--u));font-size:calc(42*var(--u));text-shadow:0 2px 3px #0d0830}
 .gdCard small{top:calc(636*var(--u));font-size:calc(28*var(--u));font-weight:600;color:#e9e2ff}

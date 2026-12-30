@@ -4,9 +4,9 @@
 // เดิม · งาน = Promise หรือ path ของภาพ · ใช้ตอนกดเข้าเกม และตอนเข้าศึกที่ต้องรอโหลดโมเดล (เกิน delay ms)
 // วางตัวเองในกล่อง <dialog> ที่เปิดอยู่บนสุด (หน้าต่างแบบ modal บังของนอกกล่อง)
 const Loading = (() => {
-  const ART = [['kiran', '72% 30%'], ['market', '50% 45%'], ['nima', '30% 55%']]
+  const ART = [['kiran', '30% 25%'], ['nima', '30% 55%']]
   // ภาพจิ๋วเบลอ ใช้รองระหว่างภาพจริงยังโหลดไม่เสร็จ (ไม่ให้เห็นจอดำ)
-  const TINY = {'kiran':'UklGRnABAABXRUJQVlA4IGQBAADwBwCdASooABcAPrVMnkunJCKhqqoA4BaJaACD5Imo/7dU/oHgCfBHVrgJUD3JjzCY61V/67btF/cTckXrY0Ie/EEo1H/69cgA/uyBbEa9ZoVh10wkcOqvkj1s0mkbObptXEqVC6iY03XMbRjg+CX7cRApX8/AnEsQrNk1YF17+6Vy/xc3NJoxNLcx/MuwQV/gULykY3foOrWTRSSY07YKLGZg7uOVN/SUZLelzRrv6GCkpWF8Mh3PGnLp48vywmpiFWj9850xn8nj9jxtFcohXqd23sgD4CqsLVCeudEQ9CIdXXiKsL4ILeS5JQfqeRq2z7esktsxhXwlO37umSi80RUqQL9UkwMU8istwQ4y3aoRi3le9oiOAu8IfEdTWxhWYCTEmaNZwMRToAmBeQOMLtDDg2CuPMG+VsykXhx1LCr6gdtDIN5YqpkOROzr5p+1lnvhgjNNj+FnEScTg73q1fLAAA==','market':'UklGRqYBAABXRUJQVlA4IJoBAABQCQCdASooABcAPrVOoEwnJCMiKqgA4BaJbACdM4T/ryc8BtvPEz9bfTAN57X4K3dAB7oiRdllccSy77wxFWJ6StQRGuz821kyqvgpV/tDzV8q0AD2noKWb6iAQ+INKpEFlF12TP2y31tKm25Y5XAjaLStrGzfM1mQ56uyHvrVic+V+gAM15d0H25OtrUwwk3Hg50miwKICuiAassvYCqWtyZY9s/PZrH3JT5trH6Epn5pQi/TRTAlyouVjoqUUVLMYZUsgm5G9xoD3eXQkdFD7ZDVCydxKQRmo6J3NegmI7wM+uKwl/icmi+gTx3yAz3bMOQqu3kqOwj29txQ3gul8EkdDxMY7o4IKGrSGBg6Yjsb3WDhclySOj31W9YcuzvOXWvEg5iwqyeb/4YTHbTO+E6mm6cMW4ePSjw/Pf6CumGKHXIrpZ/OoTgInMyU+rxJ98Kdrm3NwAJ44d3pGfOtTtFfwf+Nu88vj4RpmMZqAy+/UQqJGCP7dbEztYJQCpZ9kzqY0CcwCODpgXJnM1jmEwHWZQF04GAAAA==','nima':'UklGRloBAABXRUJQVlA4IE4BAABwBwCdASooABcAPrVMnkunJCKhqqoA4BaJbACxHzQ/+8AgwJUD3kktyyvb9gB+2FgueFk1/2/d7nZo/a3wjgHSKIpmxgD+S/U8qVuUdDRZzb711WHAn5tEiv7pAFGInz0B53wbOVUESwY0vQWm3YrD07rRA2Ot7bGM0RikXyQW0Dmgk8RWo+zAQFKhUvqs9F+5l8JG5l7R+O5f00hNLr2uN2w0p7uR7KGZRLG7rbTlsGPZ0LwEZ+4hly5cgCc1G1t1k1n2qEWTi/1B7R/BAmePPlHYzbLAnaiHzSOh944B4U2oa76/nbcarOZBUqxw3sDCx0xUi9QvZPJQblXjQp1imcSvif6NcyfSUtt9LG+Zpuf42rMewJDKeSvZ2GJg29RAE+Hj99WXIccwRPtnTlO2786Rg1diWcofWQRsqP2Mt+abU/yEAHKauUOMgAAA'}
+  const TINY = {'kiran':'UklGRmIBAABXRUJQVlA4IFYBAADwBwCdASooABYAPrVKoEunJCMhqrgMAOAWiWIAuzL+snJqiMAlUTbwKInyGafXcBG9o+LfVqI9Nu6S1J/YxqbPpAOOurmT4WAA/tzuDNtx5NQYpRkhgePuBYIUAiqS/q3TLxF+fcdc/lrgri/sYc1DJvL47QuLAwc2y/RgPK2MqkjWiWBIpg5oZn2CEbkR64y3ADZ1YWVN+6geME85nNE+WGtwzDlkL8Oc6qTc8N89UPRJ8aZD2ERcM6E3eNPGOfbscVrZi0S74IelQEa6dnnhFA2joxLJSgZegR6f4iUf+IsCVR4RsS2LAOUQHFK6u00Bii3sZlWNrZebPXRZsQrYwv4OjXuy6lKbUFyXFAa/RGbgoCYPgE3PBxXYAjEJZQ5eAURKfWsqW4LlSpYnf20jOUA34dxXYs/GY+PIOD/cqsk9T2l00JRPFDOwEgBcN/zVzmAAAAA=','market':'UklGRqYBAABXRUJQVlA4IJoBAABQCQCdASooABcAPrVOoEwnJCMiKqgA4BaJbACdM4T/ryc8BtvPEz9bfTAN57X4K3dAB7oiRdllccSy77wxFWJ6StQRGuz821kyqvgpV/tDzV8q0AD2noKWb6iAQ+INKpEFlF12TP2y31tKm25Y5XAjaLStrGzfM1mQ56uyHvrVic+V+gAM15d0H25OtrUwwk3Hg50miwKICuiAassvYCqWtyZY9s/PZrH3JT5trH6Epn5pQi/TRTAlyouVjoqUUVLMYZUsgm5G9xoD3eXQkdFD7ZDVCydxKQRmo6J3NegmI7wM+uKwl/icmi+gTx3yAz3bMOQqu3kqOwj29txQ3gul8EkdDxMY7o4IKGrSGBg6Yjsb3WDhclySOj31W9YcuzvOXWvEg5iwqyeb/4YTHbTO+E6mm6cMW4ePSjw/Pf6CumGKHXIrpZ/OoTgInMyU+rxJ98Kdrm3NwAJ44d3pGfOtTtFfwf+Nu88vj4RpmMZqAy+/UQqJGCP7dbEztYJQCpZ9kzqY0CcwCODpgXJnM1jmEwHWZQF04GAAAA==','nima':'UklGRloBAABXRUJQVlA4IE4BAABwBwCdASooABcAPrVMnkunJCKhqqoA4BaJbACxHzQ/+8AgwJUD3kktyyvb9gB+2FgueFk1/2/d7nZo/a3wjgHSKIpmxgD+S/U8qVuUdDRZzb711WHAn5tEiv7pAFGInz0B53wbOVUESwY0vQWm3YrD07rRA2Ot7bGM0RikXyQW0Dmgk8RWo+zAQFKhUvqs9F+5l8JG5l7R+O5f00hNLr2uN2w0p7uR7KGZRLG7rbTlsGPZ0LwEZ+4hly5cgCc1G1t1k1n2qEWTi/1B7R/BAmePPlHYzbLAnaiHzSOh944B4U2oa76/nbcarOZBUqxw3sDCx0xUi9QvZPJQblXjQp1imcSvif6NcyfSUtt9LG+Zpuf42rMewJDKeSvZ2GJg29RAE+Hj99WXIccwRPtnTlO2786Rg1diWcofWQRsqP2Mt+abU/yEAHKauUOMgAAA'}
   const TIPS = [
     'แถวหน้าโดนศัตรูตีก่อน วางตัวที่ทนที่สุดไว้ข้างหน้า',
     'ตีถูกธาตุ ดาเมจ +20% · แตะรูปศัตรูบนแผนที่เพื่อดูธาตุ',
@@ -34,7 +34,7 @@ const Loading = (() => {
   function open(label) {
     gen++; exit.hidden = true; exitAt = performance.now() + 3000
     const [k, pos] = ART[art = (art + 1) % ART.length]
-    el.querySelector('.lBg').style.cssText = `background-image:url(assets/loading/${k}.webp?v=1),url(data:image/webp;base64,${TINY[k]});background-position:${pos}`
+    el.querySelector('.lBg').style.cssText = `background-image:url(assets/loading/${k}.webp?v=2),url(data:image/webp;base64,${TINY[k]});background-position:${pos}`
     what.textContent = label || ''; shown = want = 0; draw(); nextTip(); home(); el.hidden = false; el.classList.remove('out')
     clearInterval(timer); timer = setInterval(() => { home(); if (exit.hidden && performance.now() > exitAt && [...runs].some(q => q.opened && q.scope && q.scope !== 'boot')) exit.hidden = false; if (Math.random() < .06) nextTip() }, 200)
   }
@@ -59,14 +59,14 @@ const Loading = (() => {
   const chMap = () => { let c = 1; try { c = Math.min(window.CH3 ? 6 : 2, Math.floor(H.st().clear[0] / 30) + 1) } catch {} return ['', 'assets/story/map.webp?v=3', 'assets/story/map2.webp?v=9', ...[3, 4, 5, 6].map(k => `assets/story/map${k}.webp?v=2`)][c] }
   function boot() {
     let fresh = false; try { fresh = H.needsStarter() } catch {}
-    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=1', window.I18N && I18N.lang !== 'th' ? 'assets/bg/city-lobby-ui-' + I18N.lang + '.webp?v=2' : 'assets/bg/city-lobby-ui.webp?v=6', 'assets/monsters/cards.webp',
+    return run([itemArt.load(), window.SFX?.loading, document.fonts?.ready, 'assets/bg/city-lobby-wide.webp?v=2', window.I18N && I18N.lang !== 'th' ? 'assets/bg/city-lobby-ui-' + I18N.lang + '.webp?v=3' : 'assets/bg/city-lobby-ui.webp?v=7', 'assets/monsters/cards.webp',
       ...(fresh ? [] : [I18N.lang === 'th' ? 'assets/ui/hub.webp?v=4' : `assets/ui/hub-${I18N.lang}.webp`]),
-      ...(fresh ? ['assets/vn/s01.webp', 'assets/vn/K.webp', 'assets/vn/ui-dialogue.webp', 'assets/vn/ui-act.webp'] : [I18N.lang === 'th' ? chMap() : chMap().replace(/\.webp.*/, `-${I18N.lang}.webp`)])], { min: 1800, max: 12000, scope: 'boot', label: fresh ? 'กำลังเปิดบทที่ 1 · วินาทีที่หายไป' : 'กำลังเข้าสู่นครเหนือเมฆ' })
+      ...(fresh ? ['assets/vn/s01.webp', 'assets/vn/K.webp?v=6', 'assets/vn/ui-dialogue.webp', 'assets/vn/ui-act.webp'] : [I18N.lang === 'th' ? chMap() : chMap().replace(/\.webp.*/, `-${I18N.lang}.webp`)])], { min: 1800, max: 12000, scope: 'boot', label: fresh ? 'กำลังเปิดบทที่ 1 · วินาทีที่หายไป' : 'กำลังเข้าสู่นครเหนือเมฆ' })
   }
   // สะพานนิรันดร์: ทุกครั้งที่ผู้เล่นกดเข้า ขึ้นหน้าโหลดอย่างน้อย 1 วิ (ไประลอกต่อเองไม่ต้อง)
   { const was = window.runBridge; if (was) { window.runBridge = (...a) => { if (window.runBridge.auto || was.auto) return was(...a); return run([lateImg.all(), SM.need(H.bridgeTeam()), 'assets/bg/battle-bridge.webp'], { min: 1000, max: 8000, scope: 'page', label: 'กำลังไปสะพานนิรันดร์…' }).then(ok => ok && was(...a)) } } }
   // โหลดภาพหน้าโหลดไว้ตั้งแต่หน้าล็อกอิน
-  setTimeout(() => ART.forEach(([k]) => img(`assets/loading/${k}.webp?v=1`)), 1200)
+  setTimeout(() => ART.forEach(([k]) => img(`assets/loading/${k}.webp?v=2`)), 1200)
   return { run, boot, img, cancel, busy: scope => [...runs].some(q => q.scope === scope), get open() { return !el.hidden } }
 })()
 window.Loading = Loading

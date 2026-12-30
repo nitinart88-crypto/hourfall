@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 #me{left:calc(12px + var(--safe-l));top:calc(10px + var(--safe-t));display:grid;grid-template-columns:62px auto;gap:4px 10px;align-items:center}
-#face{width:62px;height:62px;border-radius:14px;border:3px solid var(--gold);background:#3d6fb5 url(pvp/faces-card.webp?v=1) 0 0/1500% 100%;box-shadow:0 3px 0 #8a5a1e,0 5px 14px #0006}
+#face{width:62px;height:62px;border-radius:14px;border:3px solid var(--gold);background:#3d6fb5 url(pvp/faces-card.webp?v=2) 0 0/1500% 100%;box-shadow:0 3px 0 #8a5a1e,0 5px 14px #0006}
 #me b{font-weight:500;font-size:16px}#me p{margin:0;display:flex;gap:7px;align-items:center}#me>div:nth-child(2),#coins{background:var(--plate);border-radius:12px;padding:4px 12px;width:max-content}
 #coins{grid-column:1/3;display:flex;gap:14px;font-size:17px}#coins span{display:flex;gap:4px;align-items:center}
 #quest{grid-column:1/3;background:var(--plate);border-radius:10px;padding:7px 12px 8px;max-width:230px;font-size:13.5px;text-align:start}
@@ -136,7 +136,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 12px;font
 #slide{right:4px;bottom:104px;width:66px;height:66px}.sli{width:46px;height:46px;background:url(pvp/icons.webp) -598px 0/966px 46px no-repeat}html:not(.touch) #act .sli{margin-bottom:6px}#act .wait .sli{opacity:.3}#act #s2 .ki{width:86%;height:86%}html:not(.touch) #act #s2 .ki{margin:0}
 #act kbd{bottom:-5px;background:#1b1436;border-radius:7px;padding:0 7px}
 .sq{background:var(--k-round-normal) center/100% 100%!important;border:0!important;width:50px;height:50px}.sq .ki{width:32px;height:32px}
-#face{border:0;border-radius:0;background:none;position:relative;box-shadow:none;width:70px;height:70px}#face::before{content:"";position:absolute;inset:8%;background:#3d6fb5 url(pvp/faces-card.webp?v=1) 0 0/1500% 100%}#face::after{content:"";position:absolute;inset:0;background:var(--k-frame-rare) center/100% 100%}
+#face{border:0;border-radius:0;background:none;position:relative;box-shadow:none;width:70px;height:70px}#face::before{content:"";position:absolute;inset:8%;background:#3d6fb5 url(pvp/faces-card.webp?v=2) 0 0/1500% 100%}#face::after{content:"";position:absolute;inset:0;background:var(--k-frame-rare) center/100% 100%}
 #quest{background:none;border-radius:0;padding:12px 18px 14px;max-width:250px;border-image:var(--k-panel-gem) 40 fill/18px stretch}#quest.done{background:none;filter:drop-shadow(0 0 7px #c8f56a)}
 #pots{background:none;padding:0}#pots button{border:0;width:54px;height:54px;background:var(--k-round-pressed) center/100% 100%}
 dialog{border:0;border-radius:0;background:none;color:var(--cream);border-image:var(--k-panel-gear) 52 fill/44px stretch;box-shadow:none;padding:16px 14px 18px;filter:drop-shadow(0 12px 30px #000a)}dialog header{background:none;padding:6px 14px 4px 26px;font-size:21px;position:static}.in{padding:8px 26px 16px}
@@ -158,20 +158,21 @@ dialog{border:0;border-radius:0;background:none;color:var(--cream);border-image:
 @media(max-width:560px){#quest{display:block;position:fixed;left:12px;top:calc(252px + var(--safe-t));max-width:200px}#top .sq{width:44px;height:44px}#top{gap:4px}}
 
 /* หน้าเริ่มเล่นใหม่ · --a = 1 หน่วยของภาพ 1672x941 ภาพเต็มจอเสมอ ตัวหนังสือเกาะตำแหน่งในภาพ */
-#start{--a:max(100vw/1672,100dvh/941);--ty:clamp(100dvh - 941*var(--a),-40*var(--a),0px);--tx:0px;display:block;padding:0;overflow:hidden;background:#6fa8ee url(ui/adv-start.webp) var(--tx) var(--ty)/calc(1672*var(--a)) calc(941*var(--a)) no-repeat}
+#start{--a:max(100vw/1672,100dvh/941);--ty:clamp(100dvh - 941*var(--a),-40*var(--a),0px);--tx:0px;display:block;padding:0;overflow:hidden;background:#6fa8ee url(ui/adv-start.webp?v=2) var(--tx) var(--ty)/calc(1672*var(--a)) calc(941*var(--a)) no-repeat}
 #start .sg{position:absolute;left:var(--tx);top:var(--ty);width:calc(1672*var(--a));height:calc(941*var(--a))}#start .sg>*{position:absolute;margin:0;text-align:center;transform:translate(-50%,-50%);left:calc(460*var(--a))}
 #start h2{top:calc(326*var(--a));white-space:nowrap;font:600 calc(94*var(--a))/1.35 Mitr,sans-serif;color:#ffe9ad;-webkit-text-stroke:0;text-shadow:0 3px 6px #0a0630,0 0 calc(26*var(--a)) #ffb84a66}
 #start p{top:calc(520*var(--a));width:calc(612*var(--a));max-width:none;font-size:calc(26*var(--a));line-height:1.4;color:#fff;text-shadow:0 1px 3px #0a0630;text-wrap:balance}
+html.L-ko #start p{font-size:calc(22*var(--a));line-height:1.3}
 #start #play{top:calc(665*var(--a));width:calc(622*var(--a));height:calc(134*var(--a));min-width:0;min-height:0;padding:0;border:0;border-radius:calc(44*var(--a));background:none!important;box-shadow:none;color:#fff;font-size:calc(56*var(--a));font-weight:600;text-shadow:0 2px 3px #8a3200,0 0 3px #8a3200}
 #start #play:hover{background:radial-gradient(#fff6 ,#fff0 70%)!important}#start #play:active{transform:translate(-50%,-48%)}#start #play:disabled{filter:none;font-size:calc(42*var(--a));-webkit-backdrop-filter:grayscale(.75) brightness(.8);backdrop-filter:grayscale(.75) brightness(.8)}
 #start #hint{top:calc(764*var(--a));margin:0;padding:calc(4*var(--a)) calc(24*var(--a));border-radius:99px;background:#110d3ac4;color:#fff;font-size:calc(26*var(--a));opacity:1;white-space:nowrap}#start #hint:empty{display:none}
 #start #leave{left:calc(133*var(--a));top:calc(99*var(--a));width:calc(116*var(--a));height:calc(116*var(--a));min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}#start #leave:hover{background:#ffe08a33}#start button:focus-visible{outline:3px solid #ffe08a}
 /* จอเกือบจัตุรัส (iPad): เห็นภาพครบ ขอบบนล่างเป็นภาพเดียวกันแบบเบลอ */
-@media(max-aspect-ratio:155/100){#start{--a:calc(100vw/1672);--ty:calc((100dvh - 941*var(--a))/2);background:none}#start::before{content:"";position:absolute;inset:-40px;background:url(ui/adv-start.webp) center/cover;filter:blur(22px)}#start .sg{background:url(ui/adv-start.webp) 0 0/100% 100%;-webkit-mask:linear-gradient(#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(#0000,#000 7%,#000 93%,#0000)}}
+@media(max-aspect-ratio:155/100){#start{--a:calc(100vw/1672);--ty:calc((100dvh - 941*var(--a))/2);background:none}#start::before{content:"";position:absolute;inset:-40px;background:url(ui/adv-start.webp?v=2) center/cover;filter:blur(22px)}#start .sg{background:url(ui/adv-start.webp?v=2) 0 0/100% 100%;-webkit-mask:linear-gradient(#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(#0000,#000 7%,#000 93%,#0000)}}
 </style>
 <div class="hud" id="msg" aria-live="polite"></div>
 <div id="start"><div class="sg"><h2>ตามรอยเวลา</h2><p>ซากุระบานค้างอยู่ในชั่วโมงเดียว Kiran ต้องเก็บเวลาคืนจากมอนสเตอร์ทีละเกาะ แล้วโค่นบอสท้ายด่าน</p><button id="play" disabled>กำลังโหลด 0%</button><small id="hint"></small><button id="leave" aria-label="กลับหน้าเลือกโหมด"></button></div></div>
 <dialog id="dlg"><header><span id="dt"></span><button class="x" id="dx" aria-label="ปิด">×</button></header><div class="in" id="db"></div></dialog>
 <audio id="bgm" loop preload="none" src="../assets/music/hourfall-th.mp3"></audio>
-<script src="world.js"></script><script src="reward.js?v=1"></script><script src="gear.js?v=20270113"></script><script src="hats.js?v=1"></script><script src="auras.js?v=2"></script><script src="glasses.js?v=3"></script><script src="wings.js?v=4"></script><script src="adventure.js?v=20270137"></script><script src="mmo.js?v=20270113"></script><script src="btnsize.js?v=20261227h"></script>
+<script src="world.js"></script><script src="reward.js?v=1"></script><script src="gear.js?v=20270113"></script><script src="hats.js?v=4"></script><script src="auras.js?v=2"></script><script src="glasses.js?v=6"></script><script src="wings.js?v=7"></script><script src="adventure.js?v=k1230i"></script><script src="mmo.js?v=20270113"></script><script src="btnsize.js?v=20261227h"></script>
 </body></html>

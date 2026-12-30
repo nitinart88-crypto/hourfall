@@ -161,7 +161,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 <div id="tools"><button id="bAuto" aria-pressed="false"><i></i><em>อัตโนมัติ</em></button><button id="bLog" aria-pressed="false"><i></i><em>ย้อนหลัง</em></button><button id="bSkip"><i></i><em>ข้าม</em></button></div>
 <div id="act" class="cover" hidden></div><div id="pop" class="cover" hidden></div><div id="log" class="cover" hidden></div></section>`
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
-  const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp'
+  const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp' + (/^k\d/.test(n) ? '?v=2' : '')
   const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6, X: 8 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WRD' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
   const PLAN = { 'คู่หู': 1, 'หัวหอก': 2, 'คู่บุก': 3, 'สามประสาน': 4 }
   let I = 0, phase = 0, at = 0, L = [], hist = [], left = '', right = '', token = 0, busy = 0, typing = null, timer = 0, auto = false, skipWait = null, cb = null, replay = false, got = {}
@@ -175,8 +175,8 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
   function dress(id, c, m) {
     const e = $(id); e.style.aspectRatio = VN[c] ? VN[c] + '/1394' : ''
     if (ART[c]) { e.className = 'who vn'; e.style.backgroundImage = `url(${ART[c]})`; e.style.backgroundSize = '100% auto'; e.style.backgroundPosition = 'center top' }
-    else if (VN[c]) { e.className = 'who vn'; e.style.backgroundSize = ''; e.style.backgroundImage = `url(assets/vn/${c}.webp?v=4)`; e.style.backgroundPosition = MOOD[mood(m)] }
-    else { e.className = 'who'; e.style.backgroundSize = ''; e.style.backgroundImage = `url(assets/vn/${c}.webp?v=4)`; e.style.backgroundPosition = '' }
+    else if (VN[c]) { e.className = 'who vn'; e.style.backgroundSize = ''; e.style.backgroundImage = `url(assets/vn/${c}.webp?v=6)`; e.style.backgroundPosition = MOOD[mood(m)] }
+    else { e.className = 'who'; e.style.backgroundSize = ''; e.style.backgroundImage = `url(assets/vn/${c}.webp?v=6)`; e.style.backgroundPosition = '' }
   }
   const people_ = l => new Set(l.flatMap(q => q[0] === '*' ? (typeof q[2] === 'string' ? [q[2][0]] : []) : CAST[who(q[0])] && !NOPIC.includes(q[0]) ? [who(q[0])] : []))
 
@@ -210,7 +210,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
     if (m === -1) { $('stage').classList.add('tilt'); $('flash').className = ''; void $('flash').offsetWidth; $('flash').className = 'go'; snd('sk_ward', .8) }
     else if (typeof m === 'number') { $('mon').hidden = false; const c2 = m >= 25; $('mon').style.backgroundImage = c2 ? `url(assets/monsters/ch2/${m > 40 ? `mob${CH3.sheet(m)}.webp?v=1` : 'mob2.webp?v=3'})` : ''; $('mon').style.backgroundSize = c2 ? '800% 1600%' : ''; $('mon').style.backgroundPositionY = (c2 ? (m > 40 ? CH3.row(m) : m - 25) / 15 : m / 19) * 100 + '%'; const q = CH3.STILL?.[m]; $('mon').classList.toggle('still', !!q); if (q) { $('mon').style.backgroundImage = `url(${q[0]})`; $('mon').style.backgroundSize = 'contain' } snd('boss_roar', .45) } else if (talk) $('mon').hidden = true
     const F = $('face'); F.hidden = full || !talk || NOPIC.includes(c); if (!full && F.hidden) B.classList.add('noface')
-    if (!F.hidden) { const r = ROW.indexOf(c); if (r >= 0) { F.style.backgroundImage = 'url(assets/vn/faces.webp?v=4)'; F.style.backgroundSize = '400% 900%'; F.style.backgroundPosition = 'nshd'.indexOf(mood(m)) / 3 * 100 + '% ' + r / 8 * 100 + '%' } else { F.style.backgroundImage = `url(assets/vn/${c}.webp?v=4)`; F.style.backgroundSize = VN[c] ? '560% auto' : ''; F.style.backgroundPosition = VN[c] ? (f => Array.isArray(f) ? f[{ s: 1, t: 1, h: 2, x: 2, f: 2, d: 3 }[mood(m)] || 0] : f)(CH3.FACE[c]) : '' } }
+    if (!F.hidden) { const r = ROW.indexOf(c); if (r >= 0) { F.style.backgroundImage = 'url(assets/vn/faces.webp?v=6)'; F.style.backgroundSize = '400% 900%'; F.style.backgroundPosition = 'nshd'.indexOf(mood(m)) / 3 * 100 + '% ' + r / 8 * 100 + '%' } else { F.style.backgroundImage = `url(assets/vn/${c}.webp?v=6)`; F.style.backgroundSize = VN[c] ? '560% auto' : ''; F.style.backgroundPosition = VN[c] ? (f => Array.isArray(f) ? f[{ s: 1, t: 1, h: 2, x: 2, f: 2, d: 3 }[mood(m)] || 0] : f)(CH3.FACE[c]) : '' } }
     if (inKey) { if (talk && !key[2].includes(c)) { right = c; dress('wr', c, m); B.classList.add('right') } else $('wr').className = 'who none' }
     else if (boss) { $('wl').classList.toggle('off', !!left); $('wr').classList.toggle('off', !!right); B.classList.add('mid') }
     else if (full && talk && !NOPIC.includes(c)) {
@@ -230,14 +230,14 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
   // ---------- จบฉาก: รับเพื่อน ปลดล็อกแผน แล้วไปต่อ ----------
   const box = (i, t, d) => `<div class="plan"><i class="pi" style="background-position:${i / 6 * 100}% 0"></i><div><b>${t}</b><p>${d}</p></div></div>`
   const extra = o => (o.plan ? box(PLAN[o.plan[0]], `ปลดล็อกแผน "${o.plan[0]}"`, `${o.plan[1]}<br>${o.plan[2]}`) : '') + (o.note ? box(6, ...o.note) : '')
-  const gate = (c, o, res) => `<h2>เข้าร่วมทีม</h2><div class="gate"><div class="lb"></div><div class="fr"></div><div class="hl${VN[c] ? '' : ' cd'}"><i style="background-image:url(${ART[c] || `assets/vn/${c}.webp?v=4`});${VN[c] ? `width:${(VN[c] * 1.015 / 10.14).toFixed(1)}%;left:50%;right:auto;translate:-50% 0;background-position:${ART[c] ? 'center top;background-size:100% auto' : '100% 0'}` : ''}"></i></div><div class="rb" style="color:${CAST[c][1]}">${CAST[c][0]}</div></div><div class="rs">${res === 'dupe' ? `<p class="dup">มี ${CAST[c][0]} อยู่แล้ว ได้ตัวซ้ำ ×1 ไว้อัปดาว</p>` : ''}${extra(o)}<br><button class="btn" data-go="end">ไปต่อ</button></div>`
+  const gate = (c, o, res) => `<h2>เข้าร่วมทีม</h2><div class="gate"><div class="lb"></div><div class="fr"></div><div class="hl${VN[c] ? '' : ' cd'}"><i style="background-image:url(${ART[c] || `assets/vn/${c}.webp?v=6`});${VN[c] ? `width:${(VN[c] * 1.015 / 10.14).toFixed(1)}%;left:50%;right:auto;translate:-50% 0;background-position:${ART[c] ? 'center top;background-size:100% auto' : '100% 0'}` : ''}"></i></div><div class="rb" style="color:${CAST[c][1]}">${CAST[c][0]}</div></div><div class="rs">${res === 'dupe' ? `<p class="dup">มี ${CAST[c][0]} อยู่แล้ว ได้ตัวซ้ำ ×1 ไว้อัปดาว</p>` : ''}${extra(o)}<br><button class="btn" data-go="end">ไปต่อ</button></div>`
   function pop_(h, join) { $('pop').innerHTML = `<div class="card${join ? ' join' : ''}">${h}</div>`; $('pop').hidden = false; $('pop').scrollTop = 0; $('pop').querySelector('button')?.focus({ preventScroll: true }) }
   function done() {
     clearTimeout(timer); clearInterval(typing); typing = null; let o = STORY[I][3] || {}; at = L.length; $('box').hidden = true
     if (replay) return !phase && o.after && H.st().clear[0] > I ? pop_('<h2>จบฉากก่อนสู้</h2><button class="btn" data-go="after">ดูฉากหลังชนะ</button><button class="btn q" data-go="end">ปิด</button>') : close()
     const late = !!o.after, mine = late === !!phase // ของรางวัลของด่านที่มีฉากหลังชนะ ให้หลังชนะ
     if (!mine) return close()
-    if (o.ask && !H.st().got?.[o.ask.id]) return pop_(`<h2>${o.ask.t}</h2><p>${o.ask.d}</p><div class="pick four">${[...o.ask.o].map(c => `<button data-a="${c}"><i style="background-image:url(assets/vn/${c}.webp?v=4);background-repeat:no-repeat;background-size:auto 210%;background-position:${(q => (50 * (q - .6) / (2 * q - .6)).toFixed(1))(VN[c] / 1394 * 1.05)}% 0"></i><span><b style="color:${CAST[c][1]}">${CAST[c][0]}</b></span></button>`).join('')}</div>`)
+    if (o.ask && !H.st().got?.[o.ask.id]) return pop_(`<h2>${o.ask.t}</h2><p>${o.ask.d}</p><div class="pick four">${[...o.ask.o].map(c => `<button data-a="${c}"><i style="background-image:url(assets/vn/${c}.webp?v=6);background-repeat:no-repeat;background-size:auto 210%;background-position:${(q => (50 * (q - .6) / (2 * q - .6)).toFixed(1))(VN[c] / 1394 * 1.05)}% 0"></i><span><b style="color:${CAST[c][1]}">${CAST[c][0]}</b></span></button>`).join('')}</div>`)
     if (o.sus) { const s = H.st(), k = o.sus, w = STORY.find(q => q[3]?.ask?.id === k)?.[3].ask; if (w && s.got?.[k] === 1) { s.got[k] = 3; s.gem += w.gem; H.save() }
       if (w && s.got?.[k]) o = { ...o, note: [o.note[0], (s.got[k] === 3 ? `คุณทายเงาปลอมถูก รับ ${w.gem} เพชร` : 'เงาปลอมหลอกคุณได้สำเร็จ ไว้แก้มือบทหน้า') + '<br>' + o.note[1]] } }
     if (o.choose && !H.st().got?.comp) { const R = { O: ['จอมเวท', 'โจมตีหมู่'], L: ['ฮีล', 'ฟื้น HP ให้ทั้งทีม'], T: ['ซัพพอร์ต', 'เร่งทีมให้ไว'] }

@@ -69,7 +69,7 @@
 
 
 /* login screen (js/login.js) */
-#launch{background:#0b1224 url(../assets/bg/login-blur.webp) center/cover}
+#launch{background:#0b1224 url(../assets/bg/login-blur.webp?v=2) center/cover}
 #launch:before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.55)}
 #launch>.loginArt{position:relative;width:min(100vw,calc(100vh*1672/941));aspect-ratio:1672/941;padding:0;border:0;border-radius:0;background:none;box-shadow:0 0 80px #000a;max-width:none}
 .loginArt>img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -213,7 +213,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 @media(max-aspect-ratio:1/1){#story .stBoss{font-size:3cqw;padding:.4cqw .8cqw .4cqw 2cqw;gap:1cqw}#story .stBoss img{width:4.6cqw;height:4.6cqw}}
 /* Story team: pre-cut HD bust portraits, one 10×5 sheet (assets/ui/portraits.webp, 320×400 per hero id) */
 #story .team .portrait{position:relative;flex:1;min-width:0;width:auto;height:auto;aspect-ratio:4/5;margin:0;padding:0;overflow:hidden;border:1px solid #eabe7b;border-radius:.45cqw;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--el) 45%,#2a3566),#0a1025 75%);box-shadow:inset 0 0 0 1px #0008,0 .15cqw .4cqw #0009}
-#story .team .portrait>i{position:absolute;inset:0;display:block;background:url('../assets/ui/portraits.webp?v=4') no-repeat;background-size:1000% 500%}
+#story .team .portrait>i{position:absolute;inset:0;display:block;background:url('../assets/ui/portraits.webp?v=5') no-repeat;background-size:1000% 500%}
 #story .team .portrait:after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 62%,#050a18e0);pointer-events:none}
 #story .team figcaption{position:absolute;left:0;right:0;bottom:.25cqw;z-index:1;text-align:center;font:700 .95cqw/1.1 Georgia,serif;color:#ffe9b8;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-aspect-ratio:1/1){#story .team .portrait{height:auto}#story .team figcaption{font-size:2.6cqw;bottom:.8cqw}}
@@ -223,7 +223,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 .mob{display:block;width:100%;aspect-ratio:1;background:url('../assets/ui/enemies.webp') no-repeat 0 0/1200% 2500%;image-rendering:pixelated}
 .mob.anim{animation:mobIdle 1s steps(11) infinite}@keyframes mobIdle{to{background-position-x:100%}}
 .hsp{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;filter:drop-shadow(0 .4cqw .25cqw #0a081f6e)}
-.pt{display:block;position:absolute;inset:0;background:url('../assets/ui/portraits.webp?v=4') no-repeat;background-size:1000% 500%}
+.pt{display:block;position:absolute;inset:0;background:url('../assets/ui/portraits.webp?v=5') no-repeat;background-size:1000% 500%}
 @media(prefers-reduced-motion:reduce){.mob.anim{animation:none}}
 #trip #hfp{container-type:inline-size;position:relative;background:#0d1634;color:#fff;font:600 1.5cqw/1.35 'Noto Sans Thai','IBM Plex Sans Thai',Tahoma,sans-serif;border-radius:10px;overflow:hidden}
 #hfp *{box-sizing:border-box}
@@ -301,6 +301,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 /* Icon sheet (Hourfall-Preview icons: menu, stats, roles, resources, slots …) */
 .icn{display:inline-block;flex:none;width:1.9cqw;aspect-ratio:1;background:url(../assets/ui/icons.webp) 0 0/900% 500% no-repeat;vertical-align:middle}
 .skp{display:block;width:100%;aspect-ratio:1;background:url(../assets/ui/skills-rare.webp) 0 0/300% 800% no-repeat;border-radius:inherit}
+.skp.leg{background-image:url(../assets/ui/skills-legend.webp?v=2);background-size:300% 1500%}
 :is(#story,#hfp) .stRes .icn{width:2cqw}
 #tabbar button .icn{width:30px;display:block}#tabbar button span:has(.icn){font-size:0;line-height:0}
 /* Hero page */
@@ -1048,8 +1049,8 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 @media(max-aspect-ratio:1/1){#story .team .portrait>i{inset:0 0 4cqw}#story .team figcaption{bottom:0;height:4cqw;font-size:2.8cqw}}
 
 /* หน้าแพ้ · js/adventure.js defeatPage · พิกัดอิงภาพ 1672x941 */
-#hfp.p-lose{--bg:url(../assets/story/lose.webp?v=3);font-family:Georgia,"Noto Serif Thai","Noto Sans Thai",serif!important}
-#hfp .lzWide{position:relative;aspect-ratio:1672/941;background:var(--bg) 0 0/100% 100% no-repeat}
+#hfp.p-lose{--bg:url(../assets/story/lose.webp?v=4);--sp:url(../assets/story/lose-bg.webp?v=1);font-family:Georgia,"Noto Serif Thai","Noto Sans Thai",serif!important}
+#hfp .lzWide{position:relative;aspect-ratio:1672/941}
 #hfp .lzTall{display:none}
 #hfp .lzWide>b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.2;color:#fff3d2;text-shadow:0 .12cqw .3cqw #040a28}
 #hfp .lzE{left:72.5%;top:4.6%;font-size:1.55cqw}#hfp .lzG{left:84.6%;top:4.6%;font-size:1.55cqw}#hfp .lzD{left:95.7%;top:4.6%;font-size:1.3cqw}
@@ -1057,14 +1058,14 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 #hfp .lzHot{position:absolute;z-index:4;min-height:0;padding:0;border:0;border-radius:1cqw;background:none;box-shadow:none;cursor:pointer;transition:background .15s,box-shadow .15s}#hfp .lzHot.round{border-radius:50%}
 #hfp .lzHot:hover{background:#ffffff1f;box-shadow:0 0 1.6cqw #ffe7a888}#hfp .lzHot:active{background:#00000026}#hfp .lzHot:focus-visible{outline:.2cqw solid #fff3c4}
 @media(max-aspect-ratio:1/1){#hfp .lzWide{display:none}#hfp .lzTall{display:block;background:#12379a}
-#hfp .lzTop{position:relative;height:84cqw;overflow:hidden;background:var(--bg) no-repeat;background-size:242.3% auto;background-position:0 -12.6cqw}
+#hfp .lzTop{position:relative;height:84cqw;overflow:hidden;background:var(--sp) 0 0/auto 100% no-repeat}
 #hfp .lzTop>b{position:absolute;left:0;right:0;bottom:0;padding:5cqw 0 1.6cqw;text-align:center;font-size:5cqw;color:#ffe9b4;background:linear-gradient(#0000,#0b1c5ce0)}
 #hfp .lzMid{position:relative;height:75cqw;background:var(--bg) no-repeat;background-size:285.8% auto;background-position:-148.7cqw -15.4cqw}
 #hfp .lzMid .lzStage{position:absolute;left:49%;top:57.1cqw;transform:translate(-50%,-50%);white-space:nowrap;font-size:4.4cqw;color:#ffe9b4;text-shadow:0 1px 3px #040a28}
 #hfp .lzBtn{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding:3cqw}#hfp .lzBtn button{min-height:44px;font-size:4cqw;border-radius:2cqw}#hfp .lzBtn .go{grid-column:1/-1;font-size:4.8cqw}}
 
 /* หน้าชนะ · js/adventure.js winPage · พิกัดอิงภาพ 1672x941 ข้อความทั้งหมดวาดสด */
-#hfp.p-win{--bg:url(../assets/story/win.webp);aspect-ratio:1672/941;background:var(--bg) 0 0/100% 100% no-repeat!important;font-family:"Noto Sans Thai",Sarabun,"IBM Plex Sans Thai",Tahoma,sans-serif!important;-webkit-font-smoothing:antialiased}
+#hfp.p-win{--bg:url(../assets/story/win.webp?v=3);--sp:url(../assets/story/win-bg.webp?v=1);aspect-ratio:1672/941;background:none!important;font-family:"Noto Sans Thai",Sarabun,"IBM Plex Sans Thai",Tahoma,sans-serif!important;-webkit-font-smoothing:antialiased}
 #hfp .wzArt{position:absolute;inset:0}#hfp .wzArt>b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.2;color:#fff3d2;font-family:Georgia,serif;text-shadow:0 .12cqw .25cqw #040a28}
 #hfp.p-win .lzE{left:72.7%;top:4.4%}#hfp.p-win .lzG{left:84.8%;top:4.4%}#hfp.p-win .lzD{left:95.9%;top:4.4%}#hfp.p-win .lzName{left:20.6%;top:92.3%;font-size:2.2cqw;letter-spacing:.08cqw;color:#ffe9b4}
 #hfp .wzTop,#hfp .wzHero,#hfp .wzTitle{display:none}
@@ -1087,7 +1088,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 #hfp .wzBtns button:hover{background:#ffffff1f}#hfp .wzBtns button:active{background:#00000026}#hfp.p-win button:focus-visible{outline:.2cqw solid #fff3c4;outline-offset:-.2cqw}
 @keyframes wzUp{from{transform:scale(1.18);filter:brightness(1.6)}}
 @media(max-aspect-ratio:1/1){#hfp.p-win{aspect-ratio:auto;background:#12379a!important;padding-bottom:3cqw}#hfp .wzArt{display:none}#hfp .wzTop{display:flex}#hfp .wzHero,#hfp .wzTitle{display:block}
-#hfp .wzHero{position:relative;height:62cqw;background:var(--bg) no-repeat;background-size:248% auto;background-position:0 -11.6cqw}#hfp .wzHero b{position:absolute;left:0;right:0;bottom:0;padding:5cqw 0 1cqw;text-align:center;font:700 5cqw Georgia,serif;color:#ffe9b4;background:linear-gradient(#0000,#0b1c5ce0)}
+#hfp .wzHero{position:relative;height:62cqw;background:var(--sp) 0 0/auto 100% no-repeat}#hfp .wzHero b{position:absolute;left:0;right:0;bottom:0;padding:5cqw 0 1cqw;text-align:center;font:700 5cqw Georgia,serif;color:#ffe9b4;background:linear-gradient(#0000,#0b1c5ce0)}
 #hfp .wzTitle{height:37cqw;background:var(--bg) no-repeat;background-size:300% auto;background-position:-156.6cqw -14.5cqw}#hfp .wzStage{position:absolute;left:50%;top:auto;transform:translate(-50%,-7.5cqw);font-size:4cqw}
 #hfp .wzTeam,#hfp .wzLoot{position:static;width:auto;height:auto;margin:2cqw 3cqw 0;border:1px solid #f0cf7a;border-radius:2cqw;background:linear-gradient(#0d3a84,#123b7c)}#hfp .wzTeam{grid-template-rows:none}#hfp .wzTeam header{padding:1.6cqw 2.4cqw}#hfp .wzTeam header b{font-size:4cqw}#hfp .wzTeam header span{font-size:3.4cqw}
 #hfp .wzRow{grid-template-columns:12cqw 21cqw 1fr 20cqw;gap:2cqw;padding:1.4cqw 2cqw}#hfp .wzFace{width:12cqw;height:10cqw;border-width:1px;border-radius:1.6cqw}#hfp .wzName{flex-direction:column;gap:0;font-size:4cqw;line-height:1.25}#hfp .wzName small{font-size:3cqw}#hfp .wzBar>span:first-child{font-size:2.9cqw}#hfp .wzTrack{height:2.6cqw}#hfp .wzRow>.gain{font-size:3.4cqw}#hfp .wzRow>.up{height:7cqw;border-width:1px;border-radius:1.4cqw;font-size:3cqw}
@@ -1212,7 +1213,19 @@ dialog#panel:has(#war){width:100vw!important;max-width:100vw!important;height:10
 .loginT .h{left:20.45%;top:34.6%;transform:translate(-50%,-50%);font-size:2.75cqw;color:#fff3d6;text-shadow:0 .1cqw .3cqw #000a}.loginT .g{left:13.1%;top:44.4%;color:#20232c}.loginT .e{left:19.9%;top:64%}.loginT .o{left:20.6%;top:71.1%;transform:translate(-50%,-50%);font-size:1.5cqw;font-weight:500}
 .loginT .p{left:13.6%;top:79.5%;font-size:2.1cqw;text-shadow:0 .1cqw .3cqw #00302acc}.loginT u,.loginT i{top:89.6%;font-size:1.25cqw;font-weight:500;font-style:normal;color:#b9dcff;text-underline-offset:.25cqw}.loginT .t1{left:11.2%;transform:translate(-50%,-50%)}.loginT .t2{left:28%;transform:translate(-50%,-50%)}.loginT i{left:19.2%}.loginT .l{left:79.7%;top:5.2%;font-size:1.5cqw}.L-zh .loginT .l{font-size:1.38cqw}
 
-html.L-ko #trip #hfp.sm{--bg:url(../assets/story/map-ko.webp)}html.L-ko #trip #hfp.sm.ch2{--bg:url(../assets/story/map2-ko.webp)}html.L-ko #trip #hfp.sm.ch3{--bg:url(../assets/story/map3-ko.webp)}html.L-ko #trip #hfp.sm.ch4{--bg:url(../assets/story/map4-ko.webp)}html.L-ko #trip #hfp.sm.ch5{--bg:url(../assets/story/map5-ko.webp)}html.L-ko #trip #hfp.sm.ch6{--bg:url(../assets/story/map6-ko.webp)}html.L-ko #hfp.p-win{--bg:url(../assets/story/win-ko.webp?v=2)}html.L-ko #hfp.p-lose{--bg:url(../assets/story/lose-ko.webp)}
-html.L-zh #trip #hfp.sm{--bg:url(../assets/story/map-zh.webp)}html.L-zh #trip #hfp.sm.ch2{--bg:url(../assets/story/map2-zh.webp)}html.L-zh #trip #hfp.sm.ch3{--bg:url(../assets/story/map3-zh.webp)}html.L-zh #trip #hfp.sm.ch4{--bg:url(../assets/story/map4-zh.webp)}html.L-zh #trip #hfp.sm.ch5{--bg:url(../assets/story/map5-zh.webp)}html.L-zh #trip #hfp.sm.ch6{--bg:url(../assets/story/map6-zh.webp)}html.L-zh #hfp.p-win{--bg:url(../assets/story/win-zh.webp?v=2)}html.L-zh #hfp.p-lose{--bg:url(../assets/story/lose-zh.webp)}
+html.L-ko #trip #hfp.sm{--bg:url(../assets/story/map-ko.webp)}html.L-ko #trip #hfp.sm.ch2{--bg:url(../assets/story/map2-ko.webp)}html.L-ko #trip #hfp.sm.ch3{--bg:url(../assets/story/map3-ko.webp)}html.L-ko #trip #hfp.sm.ch4{--bg:url(../assets/story/map4-ko.webp)}html.L-ko #trip #hfp.sm.ch5{--bg:url(../assets/story/map5-ko.webp)}html.L-ko #trip #hfp.sm.ch6{--bg:url(../assets/story/map6-ko.webp)}html.L-ko #hfp.p-win{--bg:url(../assets/story/win-ko.webp?v=3)}html.L-ko #hfp.p-lose{--bg:url(../assets/story/lose-ko.webp?v=2)}
+html.L-zh #trip #hfp.sm{--bg:url(../assets/story/map-zh.webp)}html.L-zh #trip #hfp.sm.ch2{--bg:url(../assets/story/map2-zh.webp)}html.L-zh #trip #hfp.sm.ch3{--bg:url(../assets/story/map3-zh.webp)}html.L-zh #trip #hfp.sm.ch4{--bg:url(../assets/story/map4-zh.webp)}html.L-zh #trip #hfp.sm.ch5{--bg:url(../assets/story/map5-zh.webp)}html.L-zh #trip #hfp.sm.ch6{--bg:url(../assets/story/map6-zh.webp)}html.L-zh #hfp.p-win{--bg:url(../assets/story/win-zh.webp?v=3)}html.L-zh #hfp.p-lose{--bg:url(../assets/story/lose-zh.webp?v=2)}
 html.L-ko{--rec:"추천"}html.L-zh{--rec:"推荐"}
 html.L-ko #hfp.hb{--bg:url(../assets/ui/hub-ko.webp)}html.L-zh #hfp.hb{--bg:url(../assets/ui/hub-zh.webp)}
+
+/* ผลการต่อสู้เต็มจอ: ฉาก Kiran อยู่ที่กรอบใหญ่ · ปุ่ม กรอบ ตรา เป็นชั้นใส (tools: result.py) วางกลางจอ */
+#hfp.p-win,#hfp.p-lose{border:0;box-shadow:none}#hfp.p-lose{background:none!important}
+@media(min-aspect-ratio:1/1){
+dialog#panel:not(.scSmall):is(:has(#hfp.p-win),:has(#hfp.p-lose)){width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0;padding:0!important;border:0!important;border-radius:0;overflow:hidden;display:grid;place-items:center;background:#0b1a3c url(../assets/story/win-bg.webp?v=1) 0 22%/cover no-repeat!important}
+dialog#panel:not(.scSmall):has(#hfp.p-lose){background:#04102a url(../assets/story/lose-bg.webp?v=1) 0 70%/cover no-repeat!important}
+dialog#panel:is(:has(#hfp.p-win),:has(#hfp.p-lose))::before{content:none!important;display:none!important}#hfp.p-win,#hfp.p-lose{overflow:visible!important}
+dialog#panel:is(:has(#hfp.p-win),:has(#hfp.p-lose)) #bodyPanel{width:min(100vw,calc(100dvh*1.7768))!important;margin:0!important}
+dialog#panel:is(:has(#hfp.p-win),:has(#hfp.p-lose)) :is(#bodyPanel,#trip){background:none!important;border:0!important;overflow:visible!important}
+#hfp :is(.wzArt,.lzWide){isolation:isolate}#hfp :is(.wzArt,.lzWide)::before{content:'';position:absolute;z-index:-2;left:-50vw;right:-50vw;top:-30vh;height:calc(30vh + 4.62cqw);background:linear-gradient(#0a1c50,#12327e);border-bottom:.12cqw solid #f1d48c;box-shadow:0 .3cqw 1.2cqw #0006}
+#hfp.p-lose .lzWide::before{background:linear-gradient(#050d26,#0b1d49)}
+#hfp :is(.wzArt,.lzWide)::after{content:'';position:absolute;inset:0;z-index:-1;background:var(--bg) 0 0/100% 100% no-repeat}}
