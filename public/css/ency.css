@@ -1,10 +1,10 @@
 /* เมนูเลือกหมวดเหนือปุ่มสารานุกรม */
-#city #encyPop{position:absolute;z-index:9;left:57.8%;bottom:18.5%;transform:translateX(-50%);display:grid;gap:.35cqw;width:max(178px,17cqw);padding:.5cqw;box-sizing:border-box;border:1.3cqw solid transparent;border-image:url(../assets/ui/win/win.webp?v=1) 80 fill/2.2cqw stretch;filter:drop-shadow(0 .6cqw 1.4cqw #000b);animation:eyUp .16s ease-out}
+#city #encyPop{position:absolute;z-index:9;left:57.8%;bottom:18.5%;transform:translateX(-50%);display:grid;gap:.35cqw;width:max(196px,19.2cqw);padding:.5cqw;box-sizing:border-box;border:1.3cqw solid transparent;border-image:url(../assets/ui/win/win.webp?v=1) 80 fill/2.2cqw stretch;filter:drop-shadow(0 .6cqw 1.4cqw #000b);animation:eyUp .16s ease-out}
 #city #encyPop[hidden]{display:none}@keyframes eyUp{from{opacity:0;translate:0 .8cqw}}
-#city #encyPop button{position:relative;display:grid;grid-template-columns:max(34px,3.4cqw) 1fr;grid-template-rows:auto auto;column-gap:.8cqw;align-items:center;min-height:max(40px,4cqw);padding:.2cqw .5cqw;border:0;border-radius:.5cqw;background:none;box-shadow:none;text-align:left;color:#fff0c4;cursor:pointer}
+#city #encyPop button{position:relative;display:grid;grid-template-columns:max(46px,4.6cqw) 1fr;grid-template-rows:auto auto;column-gap:.8cqw;align-items:center;min-height:max(48px,4.8cqw);padding:.2cqw .5cqw;border:0;border-radius:.5cqw;background:none;box-shadow:none;text-align:left;color:#fff0c4;cursor:pointer}
 #city #encyPop button+button::before{content:'';position:absolute;left:4%;right:4%;top:-.2cqw;height:1px;background:linear-gradient(90deg,transparent,#d9ab56,transparent)}
 #city #encyPop button:is(:hover,:focus-visible){background:linear-gradient(90deg,#d9a44a52,#d9a44a0a);outline:0}
-#city #encyPop :is(img,.eyM){grid-row:1/3;width:max(34px,3.4cqw);height:max(32px,3.2cqw);object-fit:contain}#city #encyPop .eyM{width:max(32px,3.2cqw)}
+#city #encyPop :is(img,.eyM){grid-row:1/3;width:max(46px,4.6cqw);height:max(46px,4.6cqw);object-fit:contain;filter:brightness(1.18) drop-shadow(0 0 .25cqw #ffd98a66)}#city #encyPop .eyM{width:max(32px,3.2cqw)}
 #city #encyPop b{align-self:end;font:700 max(14px,1.35cqw)/1.15 Georgia,serif;letter-spacing:.02em;text-shadow:0 .1cqw .2cqw #000}#city #encyPop small{align-self:start;font-size:max(12px,1cqw);line-height:1.3;color:#cdd8f7}
 /* ภาพ */
 .eyM{display:block;background:url(../assets/ui/ency-mon.webp?v=1) 0 0/1000% 900% no-repeat;aspect-ratio:1}.eyE{display:block;aspect-ratio:1;background-repeat:no-repeat}
