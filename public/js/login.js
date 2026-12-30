@@ -44,7 +44,7 @@ function loginLang() {
     const fs = `precision mediump float;varying vec2 uv;uniform sampler2D img,m1;uniform float t;
     void main(){
       // only the scarf moves: a wave runs from the neck to the tip and grows along the cloth
-      float s=texture2D(m1,uv).r,k=max(0.,.777-uv.x);
+      float s=texture2D(m1,uv).r,k=max(0.,.718-uv.x);
       vec2 d=s*vec2(.004*sin(t*4.6-k*24.)+.0015*sin(t*9.3-k*47.), .011*sin(t*4.6-k*24.+.8)+.004*sin(t*7.7-k*39.));
       gl_FragColor=vec4(texture2D(img,uv-d).rgb,1.);
     }`
@@ -52,7 +52,7 @@ function loginLang() {
     const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
     const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const textures = [still.getAttribute('src'), 'assets/bg/login-mask1.png']
+    const textures = [still.getAttribute('src'), 'assets/bg/login-mask1.png?v=2']
     let loaded = 0
     textures.forEach((src, k) => {
       const im = new Image(); im.onload = () => {
@@ -87,7 +87,7 @@ function loginLang() {
       gl.viewport(0, 0, 1672, 941); gl.uniform1f(gl.getUniformLocation(prog, 't'), t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       g2.clearRect(0, 0, 1672, 941)
       // a shooting star far away every few seconds, travelling down-left like the painted ones
-      if ((nextMeteor -= dt) <= 0) { nextMeteor = 2.5 + rnd(4.5); meteors.push({ x: 900 + rnd(720), y: 15 + rnd(150), life: 0, len: 50 + rnd(70), speed: 380 + rnd(260) }) }
+      if ((nextMeteor -= dt) <= 0) { nextMeteor = 2.5 + rnd(4.5); meteors.push({ x: 640 + rnd(290), y: 15 + rnd(110), life: 0, len: 50 + rnd(70), speed: 380 + rnd(260) }) }
       meteors = meteors.filter(m => (m.life += dt) < .9)
       for (const m of meteors) {
         const k = m.life / .9, x = m.x - m.speed * m.life * .87, y = m.y + m.speed * m.life * .5, a = Math.sin(Math.PI * k)

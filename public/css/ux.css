@@ -69,7 +69,7 @@
 
 
 /* login screen (js/login.js) */
-#launch{background:#0b1224 url(../assets/bg/login-blur.webp) center/cover}
+#launch{background:#0b1224 url(../assets/bg/login-blur.webp?v=2) center/cover}
 #launch:before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px) brightness(.55)}
 #launch>.loginArt{position:relative;width:min(100vw,calc(100vh*1672/941));aspect-ratio:1672/941;padding:0;border:0;border-radius:0;background:none;box-shadow:0 0 80px #000a;max-width:none}
 .loginArt>img{position:absolute;inset:0;width:100%;height:100%;display:block}
