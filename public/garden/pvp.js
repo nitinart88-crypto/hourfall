@@ -367,7 +367,7 @@ function aiSkill(f,i,o,E,P,ad,dy,low,hN,eng){const s=SKo(f,i),[rx,ry]=s.r,inr=!s
  case 101:go=C(205)>=2||late&&inr;break;case 104:go=ad<f.d.r&&dy<150&&eng>=1;break
  case 105:go=E.filter(e=>(e.fz>0||e.slow>0)&&Math.hypot(e.x-f.x,e.y-f.y)<330).length>0||S.ents.some(b=>b.k===8&&b.by===f&&b.t>.8&&E.some(e=>Math.hypot(e.x-b.x,e.y-b.y)<100))||C(100)>=2||late&&C(100)>0;break
  case 106:go=thr&&(eng>=1||me<.7);break;case 107:go=E.some(e=>e.sl&&Math.hypot(e.x-f.x,e.y-f.y)<140)||C(140)>=2||thr&&me<.6;break
- case 109:go=me<.5&&thr||C(110)>=2||late&&ad<110;break;case 110:go=thr&&ad<85&&dy<55;break
+ case 109:go=me<.5&&thr||C(110)>=2||late&&ad<110;break;
  case 114:go=inr&&ad>60&&(o.hp<o.full*.65||o.d.rg==='r'&&P.filter(p=>Math.hypot(p.x-f.x,p.y-f.y)<200).length>1||late);break
  default:go=inr}
  if(go)use(f,i,s.self?null:o);return go}
@@ -944,7 +944,7 @@ $('#mk').onclick=()=>{note='';beep('go',.5);Net.open();drawRoom()};$('#rstart').
 $('#rm').onclick=e=>{const s=e.target.closest('.sr'),h=e.target.closest('#rh_ button');if(s&&!s.disabled){beep('tick',.4);Net.ask(+s.dataset.s,-1)}if(h&&!h.disabled){beep('tick',.4);Net.ask(-1,+h.dataset.h)}drawRoom()}
 const netVs=(sl,slot)=>{menu(false);vsShow(sl.slice(0,5).map(x=>x.h),sl.slice(5).map(x=>x.h),slot,sl.map(x=>x.p?Net.nameOf(x.p):''))}
 Net.init();VFX.set(vq,calm)
-window.PVP={S,Game,setTeam(h){team=[h,...[0,3,2,4,12,11,1].filter(x=>x!==h)].slice(0,5);me=h;foe=Game.rival(team)},drawRoom,netVs,netFight:()=>enter(),netLobby(){Net.lobby();if(scr==='hud'||scr==='vs'){menu(false);show('room')}else drawRoom()},netLeft(f,msg){S.phase='idle';menu(false);note=msg||'';show('room')},team:()=>team,me:()=>me,Game,show,fight,versus,result,get scr(){return scr}}
+window.PVP={S,Game,setTeam(h){team=[h,...[0,3,2,4,12,11,1].filter(x=>x!==h)].slice(0,5);me=h;foe=Game.rival(team)},drawRoom,netVs,netFight:()=>enter(),netLobby(){Net.lobby();if(scr==='hud'||scr==='vs'){menu(false);show('room')}else drawRoom()},netLeft(f,msg){S.phase='idle';menu(false);note=msg||'';show('room')},team:()=>team,me:()=>me,show,fight,versus,result,get scr(){return scr}}
 
 // ======== โหมดลองสกิล: เลือกฮีโร่ ยืนตีหุ่น 3 ตัว ไม่ตาย คูลดาวน์ไว ========
 const TRY={on:0,h:0,fast:1,move:0}

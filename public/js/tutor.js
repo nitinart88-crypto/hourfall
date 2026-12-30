@@ -223,7 +223,7 @@ const Tutor = (() => {
     const o = inner ? world.getBoundingClientRect() : { left: 0, top: 0 }
     return { t, off: st.go && t.disabled, x: r.left + o.left, y: r.top + o.top, w: r.width, h: r.height }
   }
-  const stepPage = st => st.page || null
+  
   function place(f, st) {
     const home_ = panel.open ? panel : document.body; if (el.parentNode !== home_) home_.append(el)
     const W = innerWidth, Hh = innerHeight, pad = 6

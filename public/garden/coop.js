@@ -492,7 +492,7 @@ function aiSkill(f,i,o,E,P,ad,dy,low,hN,eng){const s=SKo(f,i),[rx,ry]=s.r,inr=!s
  case 101:go=C(205)>=2||late&&inr;break;case 104:go=ad<f.d.r&&dy<150&&eng>=1;break
  case 105:go=E.filter(e=>(e.fz>0||e.slow>0)&&Math.hypot(e.x-f.x,e.y-f.y)<330).length>0||S.ents.some(b=>b.k===8&&b.by===f&&b.t>.8&&E.some(e=>Math.hypot(e.x-b.x,e.y-b.y)<100))||C(100)>=2||late&&C(100)>0;break
  case 106:go=thr&&(eng>=1||me<.7);break;case 107:go=E.some(e=>e.sl&&Math.hypot(e.x-f.x,e.y-f.y)<140)||C(140)>=2||thr&&me<.6;break
- case 109:go=me<.5&&thr||C(110)>=2||late&&ad<110;break;case 110:go=thr&&ad<85&&dy<55;break
+ case 109:go=me<.5&&thr||C(110)>=2||late&&ad<110;break;
  case 114:go=inr&&ad>60&&(o.hp<o.full*.65||o.d.rg==='r'&&P.filter(p=>Math.hypot(p.x-f.x,p.y-f.y)<200).length>1||late);break
  default:go=inr}
  if(go)use(f,i,s.self?null:o);return go}
@@ -531,18 +531,8 @@ function step(dt){if(S.phase==='count'){S.cnt-=dt;const c=Math.ceil(S.cnt-.4);if
   const A=f.at;if(A){A.t+=dt;if(A.mv)mobMove(f,A,dt);else if(A.i<0){const h=f.d.hits;if(A.n<h&&A.t>=A.p*A.d+A.n*.06){if(A.n===0&&front(f)&&f.mob==null&&!S.quiet)add({k:43,fx:1,x:f.x+f.f*SWX,y:f.y-36,r:swR(f,A.last),f:f.f,by:f,team:f.team,l:.28});A.n++;if(front(f)&&f.mob==null?swing(f,A,h):!A.o.dead&&Math.abs(A.o.x-f.x)<f.d.r+70){hurt(A.o,f.d.atk*f.d.bw*1.1/h*(A.last?LAST(f):1)*(A.n===1?stealthHit(f):1),f,A.last&&A.n===h&&front(f)?{kb:220}:{});if(A.n===1){if(S.mp&&f===S.me)S.mp.hit();if(!S.mp)f.cd=f.cd.map((c,i)=>i===0&&f.wp?c:c-.35);if(f.hst>0){const z=foes(f).filter(e=>e!==A.o&&Math.hypot(e.x-A.o.x,e.y-A.o.y)<150)[0];if(z){fx(16,A.o.x,A.o.y-34,1,f,.2,z.x,z.y-34);hurt(z,M(f,42),f)}}}}}}else if(!A.done&&A.t>=A.p*A.d){A.done=1;cast(f,A)}if(A.t>=A.d)f.at=null}
   if(!f.pup)phys(f,dt,cc,mine)}
  if(S.time>=L){S.time=L;S.phase='end';if(!S.quiet)S.hook.end?.()}}
-// ความเร็วก้าวจริงของมอนที่ใช้ภาพเคลื่อนไหว (หน่วยโลก/วิ ที่จังหวะปกติ) วัดจากเท้าในภาพ · เดินเล่นเร่ง 2.4 เท่า ไล่ตาม 3.6 เท่า เท้าจึงไม่ลื่น
-window.GAIT={30:19.4,34:25.2,35:15.9,37:16.3,38:19.3,39:21.6,41:8.5,44:17.6,46:16.2,52:21.2,55:14.5,56:13.4,57:18.6,58:13.2,59:22.5,65:24.7,71:12.0,74:14.1,78:26.7,84:18.9,29:10.2,82:22.8,51:16.8,67:11.1,54:18.5,79:13.8,83:13.6,49:12.2,72:15.5,63:16.9,40:18.1,61:24.6,68:23.8,69:20.0,66:26.2,47:11.9,73:20,31:16,43:16,42:30,75:30,77:30,45:14,60:30,76:12.4,53:13.3,48:10,64:10,70:10,80:22,81:34,25:10,62:10.1,20:6.1,21:14.4,0:24,5:5.6,6:4.3,7:24,1:11.0,8:4.5,9:26,2:5.0,3:20,10:30,4:12.5,11:22,12:20,13:5,16:8,14:20,15:4.5,17:4.5,18:5.7,19:5}
-window.gaitS=(f,run)=>{const u=GAIT[f.mob];return u?Math.max(u*(f.elite?1.8:1)*(run?3.6:2.4),run?(f.elite?86:72):f.elite?34:27):run?120:66} // ความเร็วขั้นต่ำ: มอนก้าวสั้นก็ต้องเดินและไล่ทัน (ช่วงที่เร็วกว่าก้าวใช้จังหวะกระโจน ใน monhd.js)
-const gaitV=(f,v)=>f.mob!=null&&!f.boss&&GAIT[f.mob]&&f.dir?Math.sign(v)*Math.min(Math.abs(v),gaitS(f,Math.abs(f.dir)>.6)):v
-// มอนไม่ยืนทับกัน: เดินเล่นเจอเพื่อนให้หันหลังเดินหลบ · ไล่ผู้เล่นให้ต่อแถวตามความเร็วตัวหน้า (ไม่ใช้แรงดัน เพราะจะไถลถอยหลัง)
-function mobGap(f,dt){if(f.mob==null||f.boss||f.dum||f.s<0||f.at||f.fo||S.mp?.guest)return 1;let n=null,b=1e9;for(const p of S.F)if(p!==f&&p.mob!=null&&!p.dead&&p.s===f.s){const a=Math.abs(p.x-f.x);if(a<b){b=a;n=p}}
- const gap=n&&(f.elite||n.elite)?52:34;if(b>=gap*1.4){f.wq=0;return 1}const side=Math.sign(n.x-f.x)||(f.i>n.i?-1:1),chase=Math.abs(f.dir)>.6;f.nb=side;f.nt=S.time;if(b>=gap)return 1
- if(chase){if(Math.sign(f.dir)!==side||f.wq>1.2)return 1;if(b<gap*.6&&(n.at||f.i>n.i)){f.wq=(f.wq||0)+dt;return 0}return n.at?1:Math.min(1,.35+Math.abs(n.vx)/90)} // รอเกิน 1.2 วิ ให้เดินผ่านไปได้
- if(f.tk||f.tg||Math.sign(f.dir)===-side||!f.dir&&b>gap*.6)return 1;const s=surf[f.s],room=side>0?f.x-Math.max(60,s.x+24):Math.min(W-60,s.x+s.w-24)-f.x;if(room<30||S.time-(f.gt??-9)<1.2){f.dir=0;return 1}
- f.gt=S.time;f.wd=-side;f.wt=Math.max(f.wt||0,.8+R()*.8);f.dir=-side*.42;return 1}
 // เดิน ตก และลงพื้น (เครื่องเพื่อนใช้ตัวเดียวกันเพื่อขยับตัวเองทันที)
-function phys(f,dt,cc,mine){const slow_=cc?1:mobGap(f,dt),ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(1+(f.g?.mv||0)/100)*(f.cn>0||f.rt>0?0:1)*(f.x2?SK2.fast(f):1),mv=cc||f.at&&f.at.m===9?0:f.at?(mine?f.dir*sp*.55:0):gaitV(f,f.dir*sp)*slow_
+function phys(f,dt,cc,mine){const slow_=cc?1:MonMove.gap(f,dt),ox=f.x,sp=(f.d.role===0?142:front(f)?170:158)*(f.buff>0?1.15:1)*(f.slow>0?.6:1)*(f.hide>0?1.3:1)*(f.sw>0?1.55:1)*(1+(f.g?.mv||0)/100)*(f.cn>0||f.rt>0?0:1)*(f.x2?SK2.fast(f):1),mv=cc||f.at&&f.at.m===9?0:f.at?(mine?f.dir*sp*.55:0):MonMove.cap(f,f.dir*sp)*slow_
   if(f.s>=0){if(f.fo)f.vx=f.fo.vx;else f.vx+=(mv-f.vx)*Math.min(1,dt*(mine?14:10))
    if(f.mob!=null&&!f.boss){if(f.dir&&!f.at&&!f.fo&&!cc&&f.vx*f.dir<0)f.vx=0} // กลับตัวแล้วไม่ไถลถอยหลัง
    else if(!f.at&&!cc&&!mine&&!f.fo)for(const p of S.F)if(p!==f&&!p.dead&&p.s===f.s&&Math.abs(p.x-f.x)<(p.team===f.team?34:22))f.vx+=(Math.sign(f.x-p.x)||(f.h>p.h?1:-1))*(p.team===f.team?170:70)*dt*4
@@ -1088,7 +1078,7 @@ $('#mk').onclick=()=>{note='';beep('go',.5);Net.open();drawRoom()};$('#rstart').
 $('#rm').onclick=e=>{const s=e.target.closest('.sr'),h=e.target.closest('#rh_ button');if(s&&!s.disabled){beep('tick',.4);Net.ask(+s.dataset.s,-1)}if(h&&!h.disabled){beep('tick',.4);Net.ask(-1,+h.dataset.h)}drawRoom()}
 const netVs=(sl,slot)=>{menu(false);vsShow(sl.slice(0,5).map(x=>x.h),sl.slice(5).map(x=>x.h),slot,sl.map(x=>x.p?Net.nameOf(x.p):''))}
 if(!MAPM)Net.init();VFX.set(vq,calm)
-window.PVP={S,Game,setTeam(h){team=[h,...[0,3,2,4,12,11,1].filter(x=>x!==h)].slice(0,5);me=h;foe=Game.rival(team)},drawRoom,netVs,netFight:()=>enter(),netLobby(){Net.lobby();if(scr==='hud'||scr==='vs'){menu(false);show('room')}else drawRoom()},netLeft(f,msg){S.phase='idle';menu(false);note=msg||'';show('room')},team:()=>team,me:()=>me,Game,show,fight,versus,result,get scr(){return scr}}
+window.PVP={S,Game,setTeam(h){team=[h,...[0,3,2,4,12,11,1].filter(x=>x!==h)].slice(0,5);me=h;foe=Game.rival(team)},drawRoom,netVs,netFight:()=>enter(),netLobby(){Net.lobby();if(scr==='hud'||scr==='vs'){menu(false);show('room')}else drawRoom()},netLeft(f,msg){S.phase='idle';menu(false);note=msg||'';show('room')},team:()=>team,me:()=>me,show,fight,versus,result,get scr(){return scr}}
 
 // ======== โหมดลองสกิล: เลือกฮีโร่ ยืนตีหุ่น 3 ตัว ไม่ตาย คูลดาวน์ไว ========
 const TRY={on:0,h:0,fast:1,move:0}

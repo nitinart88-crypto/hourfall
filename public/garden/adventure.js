@@ -52,14 +52,14 @@ const distTo={};function dist(to){if(distTo[to])return distTo[to];const d=surf.m
 // ---- สถานะ ----
 const P={x:260,y:700,vx:0,vy:0,f:1,s:0,rope:null,st:'idle',t:0,hp:1,mp:1,jumps:0,combo:0,ct:0,at:null,inv:0,hurt:0,dead:0,cd:[0,0,0],pcd:[0,0],drop:0,coy:0,sq:0,hitDone:0,regen:0,afk:0}
 let mons=[],fx=[],nums=[],drops=[],ghosts=[],parts=[],shots=[],boss=null,time=0,shake=0,stop=0,run=false,paused=true,auto=false,cam={x:0,y:0},flash=0,freeze=0
-const key={l:0,r:0,u:0,d:0,j:0,a:0},press={}
+const key={l:0,r:0,u:0,d:0,j:0,a:0}
 P.hp=mhp();P.mp=mmp()
 const stg=()=>STAGES[S.stage%8],scale=()=>Math.pow(1.5,S.stage)
 function spawn(first){const set=stg()[1],k=set[Math.random()*set.length|0];let i=0,n=0;do{i=Math.random()*surf.length|0;n++}while(n<12&&(mons.filter(m=>m.s===i).length>=(surf[i].ground?7:Math.max(1,surf[i].w/85|0))||(!first&&i===P.s)))
  const s=surf[i],x=rnd(s.x+30,s.x+s.w-30),hp=Math.round(52*scale()*(k%3===0?.85:1.1));mons.push({k,s:i,x,y:sy(i,x),f:Math.random()<.5?1:-1,hp,max:hp,t:rnd(0,9),w:rnd(0,3),mv:0,hit:0,kb:0,cd:rnd(0,2),ang:0,born:first?1:0,h:k===17||k===4||k===8?46:52,atk:0,die:0})}
 function fill(){while(mons.length<26)spawn(1)}
 function msg(a,b=''){const d=document.createElement('div');d.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;d.append(s)}$('#msg').replaceChildren(d)}
-let logN=[];function log(t){const d=document.createElement('div');d.textContent=t;const L=$('#log');L.append(d);while(L.children.length>4)L.firstChild.remove();setTimeout(()=>d.remove(),4000)}
+function log(t){const d=document.createElement('div');d.textContent=t;const L=$('#log');L.append(d);while(L.children.length>4)L.firstChild.remove();setTimeout(()=>d.remove(),4000)}
 
 // ---- การต่อสู้ ----
 const QUEST=[['ล้มมอนสเตอร์ 15 ตัว',()=>S.qk,15],['อัปพลังโจมตี 2 ครั้ง',()=>S.up[0],2],['ไปให้ถึงเลเวล 4',()=>S.lv,4],['ชนะบอสด่านแรก',()=>S.won,1],['อัปสกิลใดก็ได้ถึง Lv.3',()=>Math.max(...S.sk),3],['ไปให้ถึงด่าน 4',()=>S.stage+1,4],['ไปให้ถึงเลเวล 15',()=>S.lv,15],['ชนะบอสครบ 8 ด่าน',()=>S.won,8]]
@@ -150,7 +150,7 @@ function mob(m,dt){m.t+=dt;m.born=Math.min(1,(m.born||0)+dt*2.5);m.hit=Math.max(
  if(v){const nx=m.x+m.f*v*dt;if(nx<s.x+18||nx>s.x+s.w-18){if(m.ang>0&&same)v=0;else m.f*=-1}else m.x=nx}m.vis=lerp(m.vis||0,v>0?1:0,dt*8);m.y=sy(m.s,m.x)}
 
 // ---- ออโต้ ----
-let T=null,tT=0,plan=null,stuck=0,lx=0
+let T=null,tT=0,plan=null
 function ai(dt){key.l=key.r=key.u=key.d=key.a=0;if(P.dead)return
  if(P.hp<mhp()*.4)potion(0);if(P.mp<mmp()*.25)potion(1)
  tT-=dt;const F=foes().filter(m=>!m.die);if(!T||T.die||tT<=0||!F.includes(T)){tT=1.2;let b=1e9;const o=T;T=null;const cs=P.s<0?0:P.s;F.forEach(m=>{const c=dist(m.s)[cs]*230+Math.abs(m.x-P.x)*(m.s===cs?1:.5)+(m===o?-90:0);if(c<b){b=c;T=m}});}
