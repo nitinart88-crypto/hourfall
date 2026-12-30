@@ -161,7 +161,7 @@ h1,h2,.serif{font-family:"Noto Serif Thai",Georgia,serif}
 <div id="tools"><button id="bAuto" aria-pressed="false"><i></i><em>อัตโนมัติ</em></button><button id="bLog" aria-pressed="false"><i></i><em>ย้อนหลัง</em></button><button id="bSkip"><i></i><em>ข้าม</em></button></div>
 <div id="act" class="cover" hidden></div><div id="pop" class="cover" hidden></div><div id="log" class="cover" hidden></div></section>`
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches
-  const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp'
+  const url = n => 'assets/vn/' + (typeof n === 'string' ? n : 's' + String(n).padStart(2, '0')) + '.webp' + (/^k\d/.test(n) ? '?v=2' : '')
   const HERO = { K: 0, M: 1, O: 2, L: 3, T: 4, N: 7, Q: 11, P: 12, E: 13, I: 9, V: 14, H: 10, Y: 5, B: 6, X: 8 }, MOOD = { n: '0 0', s: '100% 0', t: '100% 0', h: '0 100%', x: '0 100%', f: '0 100%', d: '100% 100%' }, ROW = 'KMNLTOPQU', NOPIC = 'WRD' // NOPIC ยังไม่มีภาพ: ไม่แสดงรูปและหน้า
   const PLAN = { 'คู่หู': 1, 'หัวหอก': 2, 'คู่บุก': 3, 'สามประสาน': 4 }
   let I = 0, phase = 0, at = 0, L = [], hist = [], left = '', right = '', token = 0, busy = 0, typing = null, timer = 0, auto = false, skipWait = null, cb = null, replay = false, got = {}
