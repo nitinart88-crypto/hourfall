@@ -8,13 +8,14 @@ const SM = (() => {
   // ท่าที่มีจังหวะของตัวเอง (at/len/hits) แทนจังหวะเดิมของโมเดล · own = มีเอฟเฟกต์ของตัวเอง
   for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.hits) continue
     const [d0, d1, dx] = c.dash || [0, 1, 0]
-    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
+    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, ex: c.move ? c.move[c.move.length - 1][1] * c.unit : 0, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
   const clipLoad = q => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells))).then(l => l.flat())
   function clip(g, i, A, t, x, y, s, flip) {
     const q = CLIP[i], c = q[A], im = img['b' + pad(i)]; let base = 0; for (const k in q) { if (k === A) break; base += q[k].cells.length }
     t = Math.max(0, t); let f = 0; if (c.at) while (f < c.at.length - 1 && c.at[f + 1] <= t) f++; else f = Math.floor(t / c.step) % c.cells.length
     const e = c.cells[f], b = im?.[base + f], k = c.unit * s, flat = g.globalAlpha; if (!b) return
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(flip ? -1 : 1, 1)
+    if (c.move) { const m = KIRAN_MOVE(c, t); for (let n = 3; n; n--) { const o = KIRAN_MOVE(c, t - n * 1.7), d = Math.hypot(m[0] - o[0], m[1] - o[1]); if (d > 26 * n) { g.globalAlpha = flat * (.4 - .1 * n); g.drawImage(b, (e[4] + o[0]) * k, (e[5] - o[1]) * k, e[2] * k, e[3] * k) } } g.globalAlpha = flat; g.translate(m[0] * k, -m[1] * k) } // เงาความเร็วตามเส้นทาง
     if (c.ghost && t > c.dash[0]) for (let n = 3; n; n--) { const v = Math.min(1, Math.max(0, (c.dash[1] + 9 - t) / 9)); if (v) { g.globalAlpha = v * (.42 - .1 * n); g.drawImage(b, e[4] * k - n * 30 * s, e[5] * k, e[2] * k, e[3] * k) } }
     g.globalAlpha = flat; g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); g.restore()
   }
@@ -86,5 +87,7 @@ const SM = (() => {
   const top = i => { if (CLIP[i]) return 113; const c = MOT[i].b[at(i, 'Idle', 0)[0]]; return Math.min(130, -c[5] / S * sz(i)) } // ความสูงตัวละครบนสนาม ใช้วางป้ายชื่อ
   // กรอบตัวละครท่ายืน (หน่วยสนาม จากจุดเท้า) [ซ้าย, บน, กว้าง, สูง] ใช้วางโล่โดมให้พอดีตัว
   const box = i => { const c = MOT[i]?.b[at(i, 'Idle', 0)[0]], k = sz(i) / S; return c ? [c[4] * k, c[5] * k, c[2] * k, c[3] * k] : null }
-  return { top, box, need, ok, act, pick, plan, at, body, layer, impact, slash, sz }
+  // ระยะที่ตัวเลื่อนไปข้างหน้าระหว่างท่า (หน่วยสนาม) ใช้เลื่อนเงาพื้นให้ตามตัว
+  const shift = (i, A, t) => { const c = CLIP[i]?.[A]; return c?.move ? KIRAN_MOVE(c, t)[0] * c.unit * sz(i) : 0 }
+  return { shift, top, box, need, ok, act, pick, plan, at, body, layer, impact, slash, sz }
 })()

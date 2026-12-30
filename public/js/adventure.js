@@ -605,7 +605,7 @@ return {u,pose,x,y,scale,h}}).sort((l,r)=>l.y-r.y)
 retroPose(g,a,snap,false);if(a.pose?.nm)SM.layer(g,a.pose.u.i,a.pose.A,a.pose.t,a.pose.ox,a.pose.oy,SM.sz(a.pose.u.i),'Back')
 for(let {u,pose,x,y,scale,h} of all){
 let active=u===a.actor||u===a.target||!auto&&!a.busy&&a.aimed?.includes(u)
-g.save();g.translate(x,y)
+g.save();g.translate(x+(a.pose?.act&&a.pose.u===u?SM.shift(u.i,a.pose.A,a.pose.t):0),y)
 g.scale(h/78,h/78)
 g.save();g.translate(dark?(x-480)*.018:3,bigU(u)?-3.5:-1);g.scale(1,.28)
 g.drawImage(footShade(dark),-48,-48,96,96);g.scale(.72,.62);g.drawImage(footShade(true),-52,-50,96,96);g.restore() // ชั้นใน = เงาสัมผัสพื้นใต้เท้า ไม่ให้ดูลอย
@@ -750,20 +750,20 @@ async function motionNM(a,u,v,j,n,onHit){let nmKey=normal29(u.i)
  let skill=u.skills[j],support=!!skill?.support,A=j<0?'Attack':u.acts[j],M=SM.act(u.i,A),z=SM.sz(u.i),p0=M.pos[0],H0=M.hits.map(h=>h[0])
  let ev=support||!H0.length?[Math.round(M.len*.5)]:H0.length>=n?H0.slice(-n):[...H0,...Array.from({length:n-H0.length},(_,k)=>H0[H0.length-1]+9*(k+1))]
  while(ev.length<n)ev.push(ev[ev.length-1]+9)
- let far=range29(nmKey),stay=support||far,reach=((M.hits[0]?.[1]??575)-p0[1])*z,G=far?null:groupSpot(a,skill),X=stay?u.x:G?G.x-40:v.x-reach-(bigU(v)?22:6),Y=stay?u.y:G?G.y:v.y,rate=(j<0?1.55:A==='Ultimate'?1.3:1.4)*60,cut=M.cut?Math.max(M.cut,ev[ev.length-1]+20):Math.min(M.len+20,Math.max(ev[ev.length-1]+(support?50:42),0))
+ let far=range29(nmKey),stay=support||far,reach=((M.hits[0]?.[1]??575)-p0[1])*z,G=far?null:groupSpot(a,skill),X=stay?u.x:G?G.x-40-(M.ex||0)*z:v.x-reach-(bigU(v)?22:6),Y=stay?u.y:G?G.y:v.y,rate=(j<0?1.55:A==='Ultimate'?1.3:1.4)*60,cut=M.cut?Math.max(M.cut,ev[ev.length-1]+20):Math.min(M.len+20,Math.max(ev[ev.length-1]+(support?50:42),0))
  sfxBy(u);let snd=skill?skillSounds[skill.type]||'sk_hit':attackSound(nmKey),lead=(sfxLead[snd]||0)*rate*speed,sw=0,sh=0,stop=0,foot=0;if(skill)sfxPlay('cast',{vol:.75,pan:panX(u.x)})
  let last=performance.now(),step=async()=>{await new Promise(requestAnimationFrame);let now=performance.now(),d=Math.min(.1,(now-last)/1000)*speed;last=now;if(stop>0){stop-=d;return 0}return paused?0:d}
  let go=async(x0,y0,x1,y1,fl,leap=false)=>{let D=Math.hypot(x1-x0,y1-y0),T=Math.max(leap?.34:.16,D/1100),q=0,c=0;if(D<8)return;while(live(a)&&q<1){q=Math.min(1,q+(await step())/T);c=q*T*90;if(c-foot>=11||!foot){foot=c||.1;sfxPlay('step_run',{vol:.5,gap:40,pan:panX(x0+(x1-x0)*q)})}a.pose={u,nm:true,A:'Run',t:c,x:x0+(x1-x0)*q,y:y0+(y1-y0)*q-(leap?Math.sin(Math.PI*q)*Math.min(150,40+D*.25):0),ox:0,oy:0,fl,targets:[]}}}
  await go(u.x,u.y,X,Y,X<u.x-4,!!G);if(G&&live(a)){shake(4);sfxPlay('step_run',{vol:.8,pan:panX(X)})}
  let t=0,k=0,ox=X-p0[1]*z,oy=Y-378*z
  // อัลติ DAWN: เริ่มเอฟเฟกต์ให้จังหวะดาเมจแรกตรงกับเหตุการณ์ในภาพ (รอท่าเริ่มถ้าเอฟเฟกต์ต้องก่อตัวนานกว่า)
- let dawn=A==='Ultimate'&&!u.foe&&typeof UltFX!=='undefined'&&UltFX.has(u.i)
+ let dawn=A==='Ultimate'&&!u.foe&&!M.own&&typeof UltFX!=='undefined'&&UltFX.has(u.i)
  if(dawn){let L=a.team.filter(living),tm=UltFX.D[u.i].w==='team',px0=tm?L.reduce((q,x)=>q+x.x,0)/Math.max(1,L.length):G?G.x:v.x,py0=tm?L.reduce((q,x)=>q+x.y,0)/Math.max(1,L.length)+30:(G?G.y:v.y)+4,S=tm?285:(G?.front||bigU(v)?340:300)
   let hitS=Math.max(0,(ev[0]-lead/speed*0))/rate,gap=hitS-UltFX.ev(u.i);UltFX.play(a,u.i,px0,py0,S,Math.max(0,gap)/speed*1000)
   if(gap<0){let w=0;while(live(a)&&w<-gap){w+=await step();a.pose={u,nm:true,act:true,A,t:0,x:G||far?X:ox+p0[1]*z,y:Y,ox:G||far?X-p0[1]*z:ox,oy,targets:[]}}}
   a.dawn=true}
  while(live(a)&&t<cut){t+=(await step())*rate;let p=SM.at(u.i,A,t);a.pose=G||far?{u,nm:true,act:true,A,t,x:X,y:Y,ox:X-p[1]*z,oy,targets:[]}:{u,nm:true,act:true,A,t,x:ox+p[1]*z,y:Y,ox,oy,targets:[]};while(sw<(skill?1:ev.length)&&t>=ev[sw]-lead){sfxPlay(snd,{vol:skill?1:.85,gap:0,pan:panX(v.x)});sw++}if(far&&j<0)while(sh<ev.length&&t>=ev[sh]-22){ShotFX.launch(a,affinity[u.i]??4,X+34,Y-62,v.x-(bigU(v)?34:12),v.y-(bigU(v)?80:52),22/(rate*speed)*1000);sh++}while(k<ev.length&&t>=ev[k]){a.hit={k,n:ev.length,ult:A==='Ultimate'};if(u.i===0&&!M.own&&!support&&!dawn&&typeof SlashFX!=='undefined')SlashFX.hit(a,v.x-6,v.y-(bigU(v)?78:50),k,bigU(v));onHit(k++);a.hit=null;if(!support){let fin=k===ev.length;stop=fin?(A==='Ultimate'?.11:.07):.035;shake(fin?(A==='Ultimate'?10:skill?6:4):2)}}}
- a.dawn=false;foot=0;if(live(a)){let p=SM.at(u.i,A,cut),bx=G?X:ox+p[1]*z;await go(bx,Y,u.x,u.y,u.x<bx,!!G)}
+ a.dawn=false;foot=0;if(live(a)){let p=SM.at(u.i,A,cut),bx=(G?X:ox+p[1]*z)+(M.ex||0)*z;await go(bx,Y,u.x,u.y,u.x<bx,!!G)}
  a.pose=null}
 // มอนสเตอร์โมเดลใหม่: วิ่งเข้าระยะ → ฟันตามจำนวนจังหวะของท่า (onHit ตรงจังหวะที่โดน) → วิ่งกลับที่
 // มอนสเตอร์บทที่ 2: โจมตีปกติ / สกิล 1 / สกิล 2 / ไม้ตาย (บอสและมินิบอส) ตามรอบ · สถานะติดตอนโดนครั้งสุดท้ายของสกิล

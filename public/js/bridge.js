@@ -103,6 +103,7 @@ function nmHero(g, b, h, x, y, T, walking) {
   if (!alive(h)) { h.deadT ??= T; const d = (T - h.deadT) * 60; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (120 - d) / 30)); SM.body(g, h.i, 'Death', d, x, y, z); g.restore(); return }
   h.deadT = null
   if (v && t < v.end) {
+    const ex = SM.act(h.i, v.A).ex; if (ex) x -= ex * z * Math.max(0, Math.min(1, (t - v.end + 18) / 18)) // ถอยกลับที่เดิมหลังท่าที่พุ่งไปข้างหน้า
     const p = SM.at(h.i, v.A, t), ox = x - p[1] * z, oy = y - 378 * z, M = SM.act(h.i, v.A)
     SM.layer(g, h.i, v.A, t, ox, oy, z, 'Back'); SM.body(g, h.i, v.A, t, x, y, z)
     h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.own && !M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }

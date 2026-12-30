@@ -10,6 +10,14 @@ const KIRAN_CLIP = {
   Attack: { src: 'assets/story/models/k-attack2.webp?v=1', unit: .605, at: [0,4,8,13,19,28,31,34,43,47,51,55,59,62,65,74,80,89,92,95,98,112,118], len: 124, hits: [31,62,95], hx: 415, hy: [215, 170, 238], fx: 1, dash: [89, 95, 46], cells: [[0,0,387,415,-225,-410],[389,0,365,412,-208,-407],[756,0,373,403,-205,-398],[1131,0,365,422,-216,-417],[1498,0,417,405,-201,-400],[1917,0,413,388,-182,-383],[2332,0,469,381,-176,-375],[0,424,415,359,-170,-354],[417,424,411,399,-200,-394],[830,424,393,399,-200,-394],[1225,424,392,401,-198,-396],[1619,424,390,404,-194,-399],[2011,424,398,405,-187,-400],[2411,424,399,410,-184,-405],[0,836,411,417,-183,-412],[413,836,365,419,-199,-414],[780,836,400,415,-204,-410],[1182,836,411,418,-200,-413],[1595,836,400,412,-172,-407],[1997,836,405,417,-170,-412],[2404,836,410,408,-170,-403],[0,1257,378,420,-185,-415],[380,1257,377,420,-206,-415]] },
   Skill1: { src: 'assets/story/models/k-skill1.webp?v=1', unit: .61, at: [0,5,11,17,43,46,49,52,76,81,86,91,96,102], len: 107, hits: [52], hx: 505, hy: [272], fx: 1, dash: [43, 52, 90], ghost: 1, cells: [[0,0,378,413,-235,-408],[380,0,363,397,-235,-392],[745,0,349,385,-202,-380],[1096,0,375,375,-198,-370],[1473,0,379,386,-170,-381],[1854,0,426,387,-170,-382],[0,415,450,380,-170,-375],[452,415,459,372,-170,-367],[0,415,450,380,-170,-375],[1473,0,379,386,-170,-381],[1096,0,375,375,-198,-370],[745,0,349,385,-202,-380],[380,0,363,397,-235,-392],[0,0,378,413,-235,-408]] },
   Skill2: { src: 'assets/story/models/k-skill2.webp?v=1', unit: .605, at: [0,4,26,30,34,38,41,44,51,65,91], len: 99, hits: [34,44,53], hx: 480, hy: [240, 240, 300], fx: 1, cells: [[0,0,374,413,-212,-408],[376,0,342,356,-161,-351],[720,0,449,397,-182,-392],[1171,0,457,413,-221,-408],[0,415,493,363,-208,-358],[720,0,449,397,-182,-392],[1171,0,457,413,-221,-408],[0,415,493,363,-208,-358],[495,415,367,318,-210,-313],[864,415,368,352,-212,-347],[1234,415,371,413,-210,-407]] },
+  // ไม้ตาย: move = เส้นทางพุ่งและลอยตัว [จังหวะ, ไปข้างหน้า, สูงจากพื้น] หน่วยพิกเซลภาพ
+  Ultimate: { src: 'assets/story/models/k-ult.webp?v=1', unit: .605, at: [0,5,21,35,51,63,71,79,86,94,98,101,105,120,138,145,161,187], len: 196, hits: [72, 87, 99, 107, 146], hx: 500, hy: [250, 210, 210, 220, 290], fx: 1, move: [[0,0,0],[63,0,0],[71,150,22],[79,190,95],[88,200,150],[104,205,165],[120,202,182],[130,192,218],[138,195,218],[145,235,0]], cells: [[0,0,362,413,-196,-412],[364,0,253,415,-142,-414],[619,0,285,415,-157,-414],[906,0,354,415,-178,-414],[1262,0,408,299,-143,-297],[1672,0,448,308,-215,-306],[0,417,360,408,-175,-407],[362,417,285,371,-170,-369],[649,417,314,396,-146,-394],[965,417,406,362,-196,-361],[649,417,314,396,-146,-394],[965,417,406,362,-196,-361],[1373,417,260,365,-132,-364],[1635,417,249,341,-131,-339],[1886,417,364,393,-221,-392],[0,827,301,348,-191,-336],[303,827,307,362,-194,-351],[612,827,355,414,-192,-412]] },
+}
+const KIRAN_MOVE = (c, t) => {
+  const M = c.move; if (!M) return [0, 0]
+  let i = 0; while (i < M.length - 1 && M[i + 1][0] <= t) i++
+  const a = M[i], b = M[i + 1]; if (!b) return [a[1], a[2]]
+  const q = Math.max(0, (t - a[0]) / (b[0] - a[0])); return [a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q]
 }
 
 // เอฟเฟกต์คอมโบ: วาดทับตัวละคร จุด 0,0 = จุดเท้า หน่วย = พิกเซลของแผ่นภาพ
@@ -119,7 +127,60 @@ const KIRAN_FX = (() => {
         g.restore() }
     }
   }
+  // หน้าปัดยักษ์หลังตัว: h = เข็มยาว เข็มสั้น (เรเดียน 0 = 12 นาฬิกา)
+  function face(g, x, y, R, A, h, k2) {
+    if (A <= 0) return
+    g.save(); g.translate(x, y); const G = g.createRadialGradient(0, 0, 0, 0, 0, R); G.addColorStop(0, `rgba(14,16,48,${.5 * A})`); G.addColorStop(.9, `rgba(24,44,104,${.42 * A})`); G.addColorStop(1, 'rgba(24,44,104,0)'); g.fillStyle = G; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'
+    for (const [q, w, c, al] of [[1, 5, COPPER[1], .95], [.955, 1.6, COPPER[1], .7], [.76, 2.4, SILVER[1], .7], [.3, 2, COPPER[1], .6]]) { g.strokeStyle = `rgba(${c},${al * A})`; g.lineWidth = w; g.beginPath(); g.arc(0, 0, R * q, 0, TAU); g.stroke() }
+    for (let i = 0; i < 60; i++) { const w = i * TAU / 60, big = i % 5 === 0; g.save(); g.rotate(w); g.fillStyle = `rgba(${big ? '255,240,200' : SILVER[1]},${(big ? .95 : .45) * A})`; if (big) { g.beginPath(); g.moveTo(0, -R * .93); g.lineTo(R * .02, -R * .86); g.lineTo(0, -R * .79); g.lineTo(-R * .02, -R * .86); g.fill() } else g.fillRect(-1, -R * .93, 2, R * .05); g.restore() }
+    for (const [w, l, th] of [[h, .8, .028], [k2, .52, .042]]) { g.save(); g.rotate(w); g.fillStyle = `rgba(255,244,214,${A})`; g.beginPath(); g.moveTo(0, R * .1); g.lineTo(R * th, -R * .1); g.lineTo(0, -R * l); g.lineTo(-R * th, -R * .1); g.fill(); g.restore() }
+    g.restore()
+  }
+  function star(g, x, y, r, A) { if (A <= 0) return; streak(g, x, y, 0, r, 5 * A + 1, COPPER, A); streak(g, x, y, Math.PI / 2, r * 1.3, 5 * A + 1, COPPER, A); streak(g, x, y, .78, r * .5, 3 * A, SILVER, A); streak(g, x, y, -.78, r * .5, 3 * A, SILVER, A) }
+  // ไม้ตาย: รวมพลัง → พุ่งฟันงัดขึ้นฟ้า → คอมโบกลางอากาศ → หยุดเวลาบนยอด → ทิ้งตัวปักมีดคู่
+  function finale(g, t, back) {
+    const c = KIRAN_CLIP.Ultimate, [h1, h2, h3, h4, h5] = c.hits, [mx, my] = KIRAN_MOVE(c, t), e = t - h5, LX = 252, cv = Math.max(0, c.len - 3 - t)
+    if (back) {
+      const q = cl((t - 21) / 42), out = cl((t - 63) / 14)
+      if (t > 21 && out < 1) face(g, 8, -215, 225 * (.75 + .25 * ease(cl((t - 21) / 12))) * (1 + .5 * ease(out)), cl((t - 21) / 9) * (1 - out), -14 * (1 - q) ** 2, -1.2 * (1 - q) ** 2)
+      if (t > 5 && t < 78) floorClock(g, 130 + 80 * cl((t - 5) / 40), cl((t - 5) / 10) * cl((78 - t) / 12) * .8, (t - 5) ** 2 * .006, false)
+      const p = cl((t - 116) / 14), z = cl((h5 + 12 - t) / 12); if (t > 116 && z > 0) face(g, 200, -400, 285 * (.7 + .3 * ease(p)) * (1 + .35 * (1 - z)), p * z, -10 * (1 - cl((t - 116) / 20)) ** 2, -2 * (1 - cl((t - 116) / 20)) ** 2)
+      const s = t - 94; if (s > 0 && s < 18) { const B = cl(s / 3) * cl((18 - s) / 7); ring(g, mx, -178 - my, 215 + s * 3, .34, s * .8, 50, COPPER, B, true); ring(g, mx, -150 - my, 205 + s * 3, .34, s * .8 + Math.PI, 44, SILVER, B, true) }
+      if (e >= 0) {
+        g.save(); g.translate(LX, 0); floorClock(g, 200 + 260 * ease(cl(e / 9)), cl(e / 3) * cl(cv / 14), -1.57, true)
+        for (let k = 0; k < 4; k++) { const u = cl((e - k * 3) / 22); if (u <= 0 || u >= 1) continue; g.save(); g.scale(1, .3); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${k % 2 ? COPPER[1] : SILVER[1]},${.95 * (1 - u)})`; g.lineWidth = 24 * (1 - u) + 2; g.beginPath(); g.arc(0, 0, 60 + 560 * ease(u), 0, TAU); g.stroke(); g.restore() }
+        const K = ease(cl(e / 5)), A = cl(cv / 14); g.scale(1, .3); g.lineJoin = 'round' // รอยร้าวเรืองแสง
+        for (let i = 0; i < 11; i++) { const w = i * TAU / 11 + .3 * Math.sin(i * 7), L = (190 + 150 * ((i * 37 % 10) / 10)) * K; for (const [lw, col, al] of [[13, '14,10,30', .7], [5, COPPER[0], .8], [2, '255,240,210', .95]]) { g.strokeStyle = `rgba(${col},${al * A})`; g.lineWidth = lw; g.beginPath(); g.moveTo(Math.cos(w) * 26, Math.sin(w) * 26); for (let j = 1; j < 5; j++) { const v = w + (j % 2 ? .13 : -.09) * (i % 2 ? 1 : -1); g.lineTo(Math.cos(v) * L * j / 4, Math.sin(v) * L * j / 4) } g.stroke() } }
+        g.restore()
+      }
+      return
+    }
+    // รวมพลังที่ปลายมีดชูฟ้า
+    if (t > 21 && t < 52) { const q = cl((t - 21) / 14), X = t < 35 ? 50 : 100, Y = -408; g.save(); g.globalCompositeOperation = 'lighter'
+      for (let i = 0; i < 18; i++) { const p = ((t - 21) / 13 + i / 18) % 1, w = i * 2.399, d = 190 * (1 - p) ** 1.4; g.fillStyle = `rgba(${i % 2 ? COPPER[1] : SILVER[1]},${p * q})`; g.beginPath(); g.arc(X + Math.cos(w) * d, Y + Math.sin(w) * d, 1.5 + 2.8 * p, 0, TAU); g.fill() }
+      g.restore(); const b = t - 35; star(g, X, Y, b < 0 ? 26 + 16 * q : 60 + 80 * ease(cl(b / 4)), b < 0 ? q * .7 : cl((17 - b) / 13)); if (b >= 0 && b < 14) { g.save(); g.globalCompositeOperation = 'lighter'; const p = b / 14; g.strokeStyle = `rgba(${COPPER[1]},${1 - p})`; g.lineWidth = 6 * (1 - p) + 1; g.beginPath(); g.arc(X, Y, 20 + 130 * ease(p), 0, TAU); g.stroke(); g.restore() } }
+    dust(g, t - 63, -110); dust(g, t - 65, -30); dust(g, t - 67, 60)
+    const v = t - 62; if (v > 0 && v < 20) for (let i = 0; i < 8; i++) streak(g, -60 + i % 4 * 55 + v * 8, -60 - i * 38, -.12, (80 + i % 3 * 40) * cl(v / 4), 3, i % 2 ? SILVER : COPPER, cl((20 - v) / 12) * .8)
+    arc(g, t - h1 + 4, mx + 40, -190 - my, 232, 1.25, -1.45, 56, COPPER); sparks(g, t - h1, 340, -230, 14, -.9, COPPER, 1)
+    arc(g, t - h2 + 4, mx + 30, -200 - my, 226, -1.6, 1.0, 52, SILVER); sparks(g, t - h2, 420, -300, 14, .5, SILVER, 6)
+    const s = t - 94; if (s > 0 && s < 18) { const B = cl(s / 3) * cl((18 - s) / 7); ring(g, mx, -178 - my, 215 + s * 3, .34, s * .8, 50, COPPER, B); ring(g, mx, -150 - my, 205 + s * 3, .34, s * .8 + Math.PI, 44, SILVER, B) }
+    sparks(g, t - h3, 430, -330, 12, 0, COPPER, 3)
+    dial(g, t - h4, 385, -345); const x = t - h4 + 1; if (x >= 0 && x < 18) { const L = 90 + 170 * ease(cl(x / 4)), B = cl((18 - x) / 11), w = 17 * B + 2; streak(g, 385, -345, .72, L, w, COPPER, B); streak(g, 385, -345, -.72, L, w, SILVER, B) }
+    sparks(g, t - h4, 385, -345, 20, 0, COPPER, 9); sparks(g, t - h4, 385, -345, 12, 0, SILVER, 14)
+    if (t > 122 && t < 139) { const q = cl((t - 122) / 8) * cl((139 - t) / 4); star(g, mx - 92, -275 - my, 80 * q, q); star(g, mx + 112, -262 - my, 80 * q, q) }
+    // ทิ้งตัว: หางแสงคู่
+    const y = t - 138; if (y > 0 && y < 12) { const B = cl((12 - y) / 6), L = 300 * ease(cl(y / 6)); streak(g, 178, -L * .98, 1.28, L, 20 * B + 2, SILVER, B); streak(g, 232, -L * .98, 1.28, L, 20 * B + 2, COPPER, B) }
+    if (e >= 0) {
+      const B = cl((24 - e) / 20); if (B > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const G = g.createRadialGradient(LX, -40, 0, LX, -40, 260); G.addColorStop(0, `rgba(255,246,220,${.85 * B * cl((10 - e) / 8)})`); G.addColorStop(.3, `rgba(255,170,80,${.5 * B})`); G.addColorStop(1, 'rgba(60,120,255,0)'); g.fillStyle = G; g.fillRect(LX - 260, -300, 520, 400); g.restore()
+        streak(g, 233, -180, Math.PI / 2, 120 + 260 * ease(cl(e / 4)), 4 + 20 * B, SILVER, B); streak(g, 288, -180, Math.PI / 2, 120 + 260 * ease(cl(e / 4)), 4 + 20 * B, COPPER, B) }
+      for (const [n, k, sd] of [[26, COPPER, 41], [20, SILVER, 57]]) sparks(g, e, LX, -14, n, -Math.PI / 2, k, sd); dust(g, e, 180); dust(g, e - 2, 90)
+      const F = cl(e / 6) * cl(cv / 14); if (F > 0) { g.save(); g.translate(LX, 0); g.globalCompositeOperation = 'lighter'
+        for (let i = 0; i < 34; i++) { const w = i * 2.399, d = 90 + (i * 61 % 360), X = Math.cos(w) * d, Y = -20 - (i * 47 % 330) * ease(cl(e / 9)) - e * .25, z = 6 + i % 4 * 3; g.fillStyle = `rgba(${i % 3 ? SILVER[1] : COPPER[1]},${(.45 + .4 * (i % 2)) * F})`; g.beginPath(); g.moveTo(X, Y - z * 1.8); g.lineTo(X + z * .7, Y); g.lineTo(X, Y + z * 1.8); g.lineTo(X - z * .7, Y); g.fill() }
+        g.restore() }
+    }
+  }
   return function (g, t, A, back) {
+    if (A === 'Ultimate') return finale(g, t, back)
     if (A === 'Skill2') return veil(g, t, back)
     if (back) return
     if (A === 'Skill1') return second(g, t)
