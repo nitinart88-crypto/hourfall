@@ -145,9 +145,9 @@ function mob(m,dt){m.t+=dt;m.born=Math.min(1,(m.born||0)+dt*2.5);m.hit=Math.max(
  const s=surf[m.s];m.x=clamp(m.x+m.kb*dt,s.x+16,s.x+s.w-16);m.kb*=Math.pow(.004,dt);m.cd-=dt
  const dx=P.x-m.x,same=P.s===m.s||Math.abs(P.y-m.y)<26;let v=0
  if(m.atk>0){m.atk-=dt;if(m.atk<.22&&!m.did){m.did=1;if(Math.abs(dx)<54&&Math.abs(P.y-m.y)<50)hurtP(13*Math.pow(1.3,S.stage),m.x,m)}if(m.atk<=0)m.cd=rnd(1.1,2)}
- else if(m.ang>0&&same&&!P.dead){m.f=dx>0?1:-1;if(Math.abs(dx)>34)v=62;else if(m.cd<=0&&m.hit<=0){m.atk=.5;m.did=0}}
+ else if(m.ang>0&&same&&!P.dead){if(Math.abs(dx)>8)m.f=dx>0?1:-1;if(Math.abs(dx)>34)v=62;else if(m.cd<=0&&m.hit<=0){m.atk=.5;m.did=0}}
  else{m.w-=dt;if(m.w<=0){m.w=rnd(1,3.4);m.mv=Math.random()<.65;if(Math.random()<.5)m.f*=-1}if(m.mv)v=26;if(Math.abs(dx)<22&&same&&!P.dead&&m.cd<=0){m.atk=.5;m.did=0}}
- if(v){const nx=m.x+m.f*v*dt;if(nx<s.x+18||nx>s.x+s.w-18)m.f*=-1;else m.x=nx}m.vis=lerp(m.vis||0,v>0?1:0,dt*8);m.y=sy(m.s,m.x)}
+ if(v){const nx=m.x+m.f*v*dt;if(nx<s.x+18||nx>s.x+s.w-18){if(m.ang>0&&same)v=0;else m.f*=-1}else m.x=nx}m.vis=lerp(m.vis||0,v>0?1:0,dt*8);m.y=sy(m.s,m.x)}
 
 // ---- ออโต้ ----
 let T=null,tT=0,plan=null,stuck=0,lx=0

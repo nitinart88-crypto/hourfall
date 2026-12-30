@@ -161,8 +161,8 @@ function ground(g,T){for(const e of G_){if(e.t<0)continue;const d=e.d,c=d.t==='c
   g.restore()}}
 // มอนทุกเลเวลเข้าหาเองเมื่อเห็นผู้เล่น · เข้าหาเองพร้อมกันไม่เกิน 5 ตัวต่อคน (ตัวที่ถูกตีสวนได้ไม่จำกัด)
 const MFLY_=new Set([0,3,7,9,10,11,12,26,50]),crowd=p=>S.F.reduce((n,o)=>n+(o.tk===p&&!o.dead),0)
-const mp={
- tick(dt){const w=now();lastTick=w;host=isHost(w);fall(dt);
+const mp={guest:false,
+ tick(dt){const w=now();lastTick=w;host=isHost(w);mp.guest=!host;fall(dt);
   for(const o of gh.values())place(o,w);
   for(const r of R_){const f=r.f;if(f.dead){if(host){r.t-=dt;if(M[cur].den!=null&&r===R_[0]){if(w>denT)spawn(f,true);continue}if(r.t<=0){spawn(f,M[cur].den==null&&D.e>=ELITE&&!S.F.some(f=>f.elite&&!f.dead));r.t=vr(4,7)}}continue}
    if(f.mob==null)continue;bank(f)
@@ -174,12 +174,12 @@ const mp={
  // เจ้าภาพ: ไล่คนที่ตีหรือเข้าใกล้ อยู่บนแท่นตัวเอง · เครื่องอื่นเดินตามเจ้าภาพ
  calm(f,dt){if(f.dum){f.dir=0;f.dn=Math.max(0,(f.dn||0)-dt);const e=f.ox-f.x;if(Math.abs(e)>1)f.x+=e*Math.min(1,dt*3);f.idl=f.hit>0?0:(f.idl||0)+dt;if(f.idl>3)f.hp=f.full;return true}if(f.s<0)return true;const q=surf[f.s],lo=Math.max(60,q.x+24),hi=Math.min(W-60,q.x+q.w-24)
   // สัญญาณเจ้าภาพขาดเกิน 0.45 วิ: เดินเล่นต่อเองไปก่อน · เกิน 1.2 วิ: คิดเองเต็มตัว (ไล่และตีคนบนเครื่องนี้)
-  const walk=()=>{f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,1,0,-1,1][Math.random()*5|0]}if(f.x<lo)f.wd=1;else if(f.x>hi)f.wd=-1;f.dir=(f.wd||0)*.42;return true}
+  const walk=()=>{f.wt-=dt;if(f.wt<=0){f.wt=vr(1,3.2);f.wd=[-1,1,0,-1,1][Math.random()*5|0];if(f.wd===f.nb&&S.time-(f.nt??-9)<.6)f.wd=-f.wd}if(f.x<lo||f.x>hi){f.wd=f.x<lo?1:-1;f.wt=Math.max(f.wt,1)}f.dir=(f.wd||0)*.42;return true}
   if(!host&&(f.nq=f.na?now()-f.na.T:now()-(f.n0||=now()))<1200){const n=f.na;if(f.nq>450)return walk();if(n){const run=n.v>45;f.wd=n.d;const age=Math.min(.4,(now()-n.T)/1000),tx_=n.x+n.d*gaitS(f,run)*age,e=tx_-f.x;if(n.s===f.s){f.x+=e*Math.min(1,dt*(Math.abs(e)>160?20:5));f.dir=n.d*(run?.8:.42)}else{f.s=f.ls=n.s;f.x=n.x;f.y=sy(n.s,n.x)}if(n.f)f.f=n.f}return true}
   const P=S.F.filter(p=>p.mob==null&&!p.dead&&!(p.hide>0)),fly=f.d.rg==='r';f.ag-=dt;if(f.tk&&(!P.includes(f.tk)||Math.abs(f.tk.x-f.x)>680))f.tk=null
   if(!f.tk||f.ag<=0){f.tk=null;let b=1e9;for(const p of P){const a=Math.abs(p.x-f.x);if(a<(f.elite?340:MFLY_.has(f.mob)?290:260)&&Math.abs(p.y-f.y)<64&&a<b&&(f.elite||p===f.tkl||crowd(p)<5)){b=a;f.tk=p}}f.tkl=f.tk;if(f.tk)f.ag=3}
-  const o=f.tk;if(o){f.cq=0;const dx=o.x-f.x,a=Math.abs(dx),dy=Math.abs(o.y-f.y);if(a<f.d.r&&dy<(fly?150:46)){f.f=dx<0?-1:1;if(f.acd<=0&&!(o.inv>0)){Game.attack(f,o);f.ac=(f.ac||0)+1;f.tid=o.pup?o.pid:room?.me()||'';return true}}
-   if(a>f.d.r*(fly?.7:.75))f.dir=Math.sign(dx)*.8;if(f.x<lo&&f.dir<0||f.x>hi&&f.dir>0)f.dir=0;return true}
+  const o=f.tk;if(o){f.cq=0;const dx=o.x-f.x,a=Math.abs(dx),dy=Math.abs(o.y-f.y);if(a<f.d.r&&dy<(fly?150:46)){if(a>10)f.f=dx<0?-1:1;if(f.acd<=0&&!(o.inv>0)){Game.attack(f,o);f.ac=(f.ac||0)+1;f.tid=o.pup?o.pid:room?.me()||'';return true}}
+   if(a>f.d.r*(fly?.7:.75)||o.s===f.s&&a>16&&dy>=(fly?150:46))f.dir=Math.sign(dx)*.8;if(f.x<lo&&f.dir<0||f.x>hi&&f.dir>0)f.dir=0;return true}
   f.cq=(f.cq||0)+dt;if(f.cq>5&&f.hp<f.full){f.base-=Math.ceil(f.full*.25*dt);if(left(f)>f.full)f.base+=left(f)-f.full|0}
   return walk()},
  // เลเวลต่างกันมาก: ตีตัวสูงกว่าเบาลง ตัวสูงกว่าตีเราแรงขึ้น
