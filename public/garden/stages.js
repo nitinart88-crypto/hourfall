@@ -32,7 +32,11 @@ const halls=(W,g,{n=4,dy=128,w=[420,620],gap=[90,150]},r)=>{const o=[];let top=M
 // ทางเฉียงไขว้กันเป็นตัว X ต่อเนื่องทั้งแมพ
 const diag=(W,g,{h=5,w=170,dx=205,dy=106},r)=>{const o=[],P_=(h-1)*dx*2;for(const f of[0,1])for(let i=0,x=150+(f?dx*.0:0);x<W-w-90;i++,x+=dx){const c=i%((h-1)*2),k=c<h?c:(h-1)*2-c,lv=f?h-1-k:k;if(f&&Math.abs(h-1-2*k)<1)continue;o.push([Math.round(x),Math.round(gY(g,x+w/2)-122-lv*dy),w,lv])}return o}
 // ห้องปาร์ตี้: ห้องแคบทรงสูง ชั้นยาวเกือบเต็มห้อง ช่องบันไดสลับซ้ายขวา · ชั้นยาว: ทุกชั้นยาวเท่าพื้นล่าง
-const RW=1040,FH=118,rooms=(W,n)=>Array.from({length:n},(_,i)=>[i%2?150:0,700-FH*(i+1),W-150,'D']),longs=(W,g,n,dy=128)=>{const y=Math.min(...g.map(q=>q[1]))-dy+4;return Array.from({length:n},(_,i)=>[60,Math.round(y-i*dy),W-120,'D'])}
+const RW=1040,FH=118,rooms=(W,n,v=0)=>{const o=[];for(let i=0;i<n;i++){const y=700-FH*(i+1),D=(x,w,d=0)=>o.push([x,y-d,w,'D'])
+ if(v===1)i%2?D(150,W-300):(D(0,W/2-85),D(W/2+85,W/2-85)) // ช่องกลางสลับช่องข้าง
+ else if(v===2)i%2?(D(0,250),D(370,W-370)):(D(0,W-370),D(W-250,250)) // ปล่องเยื้องซ้ายขวา
+ else if(v===3){D(0,290);D(375,290,36);D(750,290,72)} // บันไดสามขั้นทุกชั้น
+ else D(i%2?150:0,W-150)}return o},longs=(W,g,n,cut=0,dy=128)=>{const y=Math.min(...g.map(q=>q[1]))-dy+4;return Array.from({length:n},(_,i)=>{const Y=Math.round(y-i*dy);if(!cut)return[[60,Y,W-120,'D']];const c=Math.round(W*(i%2?.68:.32));return[[60,Y,c-80-60,'D'],[c+80,Y,W-60-c-80,'D']]}).flat()}
 // แท่นทั่วไปกว้างขึ้น ให้มีที่ยืนพอสำหรับสกิลพุ่ง
 const wide=s=>({...s,w:(s.w||[190,290]).map((v,i)=>Math.max(i?600:420,Math.round(v*1.9))),gap:(s.gap||[110,220]).map(v=>Math.round(v*.8))})
 // วงนาฬิกา: แท่น 12 ชั่วโมงรอบวง + เกาะกลาง
@@ -45,94 +49,94 @@ const stones=(W,r)=>{const o=[];for(let x=150;x<W-220;){const w=300+r()*130|0;o.
 // ---- แดน: sk วัสดุ plat แท่นต่อชั้น mix ของประดับ top ของบนแท่น amb ละออง mid แนวหลังไกล ----
 const F=[
 {sk:'meadow',plat:['isle'],mix:['cherry','cherry','green','bush','fence','lamp','flower','flower','rockS'],top:['bushP','flower','lamp'],amb:'petal',mid:'trees',subs:[
- {n:'ชานสวนซากุระ',bg:'s01',W:4300,g:W=>G.road(W),s:{rows:1,skip:.45,w:[200,300],gap:[260,420]},big:[['prop','dome',760],['prop','tent',2050],['prop','dome',3300]]},
- {n:'ลำธารกลีบบาน',bg:'s57',W:3200,g:W=>G.road(W),long:2,sk:'bloom',big:[['falls',[[620,90],[1750,120],[2700,80]],'#8fdcff'],['prop','bell',1300]],mix:['cherry','bushP','flower','lamp','rockS','cherry']},
- {n:'เนินวงนาฬิกา',bg:'s06',W:8600,g:W=>G.combo(W,[['f',3],['h',12,150,2],['u',5,170],['f',6],['h',10,110,2],['d',6,170],['v',1,0],['w',12,70,2],['t',7,240,3],['f',5],['T',7,240,3],['f',4]]),s:{rows:2,skip:.38,w:[200,320],gap:[190,360]},big:[['ring',1500,250,380],['ring',4300,150,460],['ring',7300,230,360],['cogs',[[560,600,120],[2900,420,140],[5900,560,150]]],['prop','tent',3420],['prop','dome',6300]],mix:['green','cherry','bush','flower','rockS','grass','fence']},
- {n:'สวนหลังบ้านโดม',bg:'s51',W:4200,g:W=>G.flat(W),room:4,big:[['room']],sk:'cream',mix:['bushP','flower','lamp','cherry'],plat:['roof','plank','isle'],rc:'#1fa2a6',wc:'#fff0d8'},
+ {n:'ชานสวนซากุระ',bg:'g01',W:4300,g:W=>G.road(W),s:{rows:1,skip:.45,w:[200,300],gap:[260,420]},big:[['prop','dome',760],['prop','tent',2050],['prop','dome',3300]]},
+ {n:'ลำธารกลีบบาน',amb:'petal+ray',bg:'s57',W:3200,g:W=>G.road(W),long:2,sk:'bloom',big:[['falls',[[620,90],[1750,120],[2700,80]],'#8fdcff'],['prop','bell',1300]],mix:['cherry','bushP','flower','lamp','rockS','cherry']},
+ {n:'เนินวงนาฬิกา',amb:'leaf',bg:'s06',W:8600,g:W=>G.combo(W,[['f',3],['h',12,150,2],['u',5,170],['f',6],['h',10,110,2],['d',6,170],['v',1,0],['w',12,70,2],['t',7,240,3],['f',5],['T',7,240,3],['f',4]]),s:{rows:2,skip:.38,w:[200,320],gap:[190,360]},big:[['ring',1500,250,380],['ring',4300,150,460],['ring',7300,230,360],['cogs',[[560,600,120],[2900,420,140],[5900,560,150]]],['prop','tent',3420],['prop','dome',6300]],mix:['green','cherry','bush','flower','rockS','grass','fence']},
+ {n:'สวนหลังบ้านโดม',amb:'bubble',bg:'g02',W:4200,g:W=>G.flat(W),room:4,big:[['room']],sk:'cream',mix:['bushP','flower','lamp','cherry'],plat:['roof','plank','isle'],rc:'#1fa2a6',wc:'#fff0d8'},
  {n:'รังจ่าหอย',bg:'s52',W:2300,g:W=>G.bowl(W,130),s:{rows:2,gap:[150,240]},den:1,big:[['shells']],mix:['rockS','bushP','cherry','grass']}]},
 {sk:'cream',plat:['slab'],mix:['gold','lamp','colA','bell','bush','urn','rail','flower'],top:['bell','lamp','urn','flower'],amb:'gold',mid:'spires',subs:[
- {n:'บันไดระฆังเช้า',bg:'s05',W:3200,g:W=>G.up(W,320),s:{rows:1,skip:.15},sk:'creamS',big:[['prop','bell',420],['prop','bell',2500]],mix:['colA','lamp','urn','bush']},
- {n:'ซุ้มวิสทีเรีย',bg:'s34',W:8000,g:W=>G.combo(W,[['f',8],['w',10,30,2],['t',4,120,2],['f',12],['T',4,120,2],['w',10,30,2],['f',8]]),s:{rows:2,skip:.12,w:[420,620],gap:[130,220]},big:[['arches','#efe2f8','wist']],mix:['wist','wist','bushP','lamp','flower','fence']},
- {n:'ลานโคมคราม',bg:'s07',W:3800,g:W=>G.flat(W),long:3,plat:['lant'],big:[['strings','#7fd0ff']],mix:['blue','colA','rail','urn']},
+ {n:'บันไดระฆังเช้า',amb:'gold+ray',bg:'s05',W:3200,g:W=>G.up(W,320),s:{rows:1,skip:.15},sk:'creamS',big:[['prop','bell',420],['prop','bell',2500]],mix:['colA','lamp','urn','bush']},
+ {n:'ซุ้มวิสทีเรีย',amb:'petal',bg:'s34',W:8000,g:W=>G.combo(W,[['f',8],['w',10,30,2],['t',4,120,2],['f',12],['T',4,120,2],['w',10,30,2],['f',8]]),s:{rows:2,skip:.12,w:[420,620],gap:[130,220]},big:[['arches','#efe2f8','wist']],mix:['wist','wist','bushP','lamp','flower','fence']},
+ {n:'ลานโคมคราม',amb:'meteor',bg:'s07',W:3800,g:W=>G.flat(W),long:3,plat:['lant'],big:[['strings','#7fd0ff']],mix:['blue','colA','rail','urn']},
  {n:'ห้องกลไกระฆัง',bg:'s04',W:3400,g:W=>G.flat(W),room:4,big:[['room'],['cogs',[[230,250,130],[830,340,150]]]],mix:['bell','cogP','barrel'],plat:['gear'],sk:'brass',top:['lamp','barrel']},
  {n:'ยอดหอระฆังใหญ่',bg:'s02',W:2300,g:W=>G.peak(W,170),s:{rows:1,gap:[170,260]},den:1,sk:'creamS',big:[['bigbell',1150]],mix:['colA','lamp','urn']}]},
 {sk:'forest',plat:['branch'],mix:['teal','teal','green','shroomS','bush','mint','grass','rockS'],top:['shroomS','mint','grass'],amb:'fly',mid:'wood',subs:[
- {n:'ทางโคมเขียว',bg:'s23',W:4100,g:W=>G.road(W),s:{rows:1,skip:.3,w:[210,320],gap:[230,380]},big:[['strings','#8fffb8']],mix:['teal','mint','bush','grass','teal','shroomS']},
- {n:'ดงเห็ดเรืองแสง',bg:'s24',W:5200,g:W=>G.combo(W,[['f',3],['w',14,60,4],['h',8,180,1],['w',12,60,3],['f',3]]),s:{rows:4,w:[180,270],gap:[110,200],skip:.16},plat:['shroom','shroom','branch','shroom'],mix:['shroomS','shroomS','teal','grass','mint']},
- {n:'ซุ้มหินเก่า',bg:'s48',W:3300,g:W=>G.flat(W),room:4,big:[['room']],mix:['teal','bush','rockS','mint'],sk:'ruin',plat:['slab']},
- {n:'โพรงใต้ราก',bg:'s38',W:4000,g:W=>G.road(W),long:3,plat:['branch'],sk:'root',big:[['cave','#2a3a34',1]],mix:['shroomS','mint','rockS','crysS','shroomS']},
- {n:'ต้นนาฬิกาพันปี',bg:'s27',W:2600,g:W=>G.hills(W,30,2),tower:[19,165],den:1,plat:['branch'],big:[['trunk','tree']],mix:['shroomS','grass','mint','bush'],top:['shroomS','grass']}]},
+ {n:'ทางโคมเขียว',amb:'fly+ray',bg:'s23',W:4100,g:W=>G.road(W),s:{rows:1,skip:.3,w:[210,320],gap:[230,380]},big:[['strings','#8fffb8']],mix:['teal','mint','bush','grass','teal','shroomS']},
+ {n:'ดงเห็ดเรืองแสง',amb:'spark',bg:'g03',W:5200,g:W=>G.combo(W,[['f',3],['w',14,60,4],['h',8,180,1],['w',12,60,3],['f',3]]),s:{rows:4,w:[180,270],gap:[110,200],skip:.16},plat:['shroom','shroom','branch','shroom'],mix:['shroomS','shroomS','teal','grass','mint']},
+ {n:'ซุ้มหินเก่า',amb:'leaf',bg:'g04',W:3300,g:W=>G.flat(W),room:4,big:[['room']],mix:['teal','bush','rockS','mint'],sk:'ruin',plat:['slab']},
+ {n:'โพรงใต้ราก',amb:'mist',bg:'s38',W:4000,g:W=>G.road(W),long:3,plat:['branch'],sk:'root',big:[['cave','#2a3a34',1]],mix:['shroomS','mint','rockS','crysS','shroomS']},
+ {n:'ต้นนาฬิกาพันปี',amb:'rain',bg:'s27',W:2600,g:W=>G.hills(W,30,2),tower:[19,165],den:1,plat:['branch'],big:[['trunk','tree']],mix:['shroomS','grass','mint','bush'],top:['shroomS','grass']}]},
 {sk:'wood',plat:['plank'],mix:['barrel','crate','lamp','rail','barrel','cogP'],top:['barrel','lamp','crate'],amb:'dust',mid:'towers',subs:[
  {n:'ท่าเรือเมฆ',bg:'s15',W:3300,g:W=>G.flat(W),room:4,big:[['room']],mix:['barrel','crate','lamp']},
- {n:'สะพานเครน',bg:'s53',W:9400,g:W=>G.sag(W,46,8),thin:26,under:'truss',s:{rows:2,skip:.42,w:[200,320],gap:[260,460]},big:[['bridge',8]],mix:['lamp','rail','rail','barrel']},
- {n:'ดาดฟ้าโคมทราย',bg:'s42',W:2900,g:W=>G.deck(W),thin:90,under:'hull',s:{rows:2,w:[180,260],gap:[150,260]},big:[['ship']],mix:['barrel','crate','rail','lamp','hourS'],wind:1},
- {n:'อู่เรือเหาะ',bg:'s12',W:3800,g:W=>G.flat(W),long:3,sk:'dark',big:[['scaf'],['cogs',[[600,420,110],[2380,380,130],[3700,300,120]]]],mix:['crate','barrel','pipeP','cogP','lamp']},
+ {n:'สะพานเครน',amb:'leaf',bg:'s53',W:9400,g:W=>G.sag(W,46,8),thin:26,under:'truss',s:{rows:2,skip:.42,w:[200,320],gap:[260,460]},big:[['bridge',8]],mix:['lamp','rail','rail','barrel']},
+ {n:'ดาดฟ้าโคมทราย',amb:'gold',bg:'s42',W:2900,g:W=>G.deck(W),thin:90,under:'hull',s:{rows:2,w:[180,260],gap:[150,260]},big:[['ship']],mix:['barrel','crate','rail','lamp','hourS'],wind:1},
+ {n:'อู่เรือเหาะ',amb:'dust+ray',bg:'s12',W:3800,g:W=>G.flat(W),long:3,sk:'dark',big:[['scaf'],['cogs',[[600,420,110],[2380,380,130],[3700,300,120]]]],mix:['crate','barrel','pipeP','cogP','lamp']},
  {n:'หัวสะพานอัสดง',bg:'s08',W:2300,g:W=>G.arc(W,170),thin:44,under:'arch',s:{rows:1,gap:[190,280]},den:1,sk:'street',big:[],mix:['lamp','rail','barrel']}]},
 {sk:'temple',plat:['stone'],mix:['colV','colV','blue','rockS','urn','wist','crysS'],top:['blue','crysS','urn'],amb:'mist',mid:'spires',subs:[
- {n:'บ่อหินก้าว',bg:'s22',W:3200,g:W=>G.flat(W),long:2,sk:'water',big:[['falls',[[420,120],[1300,90],[2050,150],[2850,100]],'#bfe4ff']],mix:['rockS','blue','rockS','crysS']},
- {n:'ระเบียงม่านน้ำ',bg:'s09',W:5600,g:W=>G.combo(W,[['f',3],['t',10,520,5],['f',5],['T',9,360,4],['f',3],['t',6,200,2],['f',3]]),s:{rows:1,skip:.1},big:[['falls',[[900,170],[1900,200],[3000,240],[4300,170],[5100,130]],'#9fdcff']],plat:['slab']},
+ {n:'บ่อหินก้าว',amb:'bubble',bg:'s22',W:3200,g:W=>G.flat(W),long:2,sk:'water',big:[['falls',[[420,120],[1300,90],[2050,150],[2850,100]],'#bfe4ff']],mix:['rockS','blue','rockS','crysS']},
+ {n:'ระเบียงม่านน้ำ',amb:'mist+ray',bg:'s09',W:5600,g:W=>G.combo(W,[['f',3],['t',10,520,5],['f',5],['T',9,360,4],['f',3],['t',6,200,2],['f',3]]),s:{rows:1,skip:.1},big:[['falls',[[900,170],[1900,200],[3000,240],[4300,170],[5100,130]],'#9fdcff']],plat:['slab']},
  {n:'หลังมังกรม่านน้ำ',bg:'s17',W:6400,g:W=>G.drake(W),thin:150,under:'belly',s:{rows:1,skip:.3,w:[200,280],gap:[300,440]},sk:'drake',plat:['cloud'],big:[['dragon','water',1.15,[.24,.62]]],mix:[],wind:1},
  {n:'โถงโคมคราม',bg:'s41',W:4200,g:W=>G.flat(W),room:5,big:[['room'],['strings','#7fd8ff']],mix:['blue','urn','crysS'],plat:['lant']},
  {n:'แท่นบูชาน้ำตก',bg:'s31',W:2300,g:W=>G.peak(W,200),s:{rows:1,gap:[180,260]},den:1,big:[['falls',[[1150,260]],'#d8ecff']],mix:['colV','blue','crysS']}]},
 {sk:'mine',plat:['crys'],mix:['crys','crysS','crys','barrel','blue','cogP','rockS'],top:['crysS','blue','barrel'],amb:'spark',mid:'rocks',subs:[
- {n:'ปากเหมือง',bg:'s03',W:3200,g:W=>G.down(W,260),s:{rows:1,skip:.15},plat:['plank'],mix:['barrel','crate','crysS','blue','rockS']},
+ {n:'ปากเหมือง',amb:'rain',bg:'s03',W:3200,g:W=>G.down(W,260),s:{rows:1,skip:.15},plat:['plank'],mix:['barrel','crate','crysS','blue','rockS']},
  {n:'รางรถผลึก',bg:'s18',W:9800,g:W=>G.combo(W,[['f',3],['h',9,220,2],['u',5,260],['w',8,60,2],['d',5,260],['h',10,160,3],['u',4,140],['v',7,140,1],['d',4,140],['f',3]]),thin:34,under:'truss',rail:1,s:{rows:2,skip:.35,gap:[240,400]},sk:'dark',plat:['plank'],big:[['cave','#1f2c58']],mix:['blue','crysS']},
  {n:'ถ้ำประกายฟ้า',bg:'s58',W:4000,g:W=>G.road(W),long:3,sk:'crystal',plat:['crys'],big:[['cave','#1c3470',1]],mix:['crys','crys','crysS','crysV']},
- {n:'ห้องเฟืองลึก',bg:'s37',W:2900,g:W=>G.flat(W),room:4,big:[['room'],['cogs',[[230,300,140],[830,230,140]]]],plat:['gear'],sk:'brass',mix:['cogP','pipeP','crysS','blue']},
+ {n:'ห้องเฟืองลึก',amb:'dust',bg:'s37',W:2900,g:W=>G.flat(W),room:4,big:[['room'],['cogs',[[230,300,140],[830,230,140]]]],plat:['gear'],sk:'brass',mix:['cogP','pipeP','crysS','blue']},
  {n:'หัวใจผลึก',bg:'s40',W:2300,g:W=>G.bowl(W,150),s:{rows:2,gap:[170,260]},den:1,sk:'crystal',big:[['heart']],mix:['crys','crysS','crysV']}]},
 {sk:'book',plat:['shelf','tome','tome'],mix:['books','candle','colG','violet','books','urn'],top:['books','candle'],amb:'page',mid:'shelves',subs:[
- {n:'โถงชั้นหนังสือ',bg:'s25',W:4000,g:W=>G.flat(W),long:3,plat:['shelf','tome','tome','shelf'],big:[['lib']]},
- {n:'บันไดวนไร้จบ',bg:'s29',W:2600,g:W=>G.flat(W),tower:[20,150],sk:'gothic',plat:['slab'],big:[['trunk','spire','#6f5a94','#b8a0e0']],mix:['candle','books','violet']},
- {n:'ห้องหมึกหก',bg:'s26',W:4000,g:W=>G.road(W),s:{rows:1,skip:.35,w:[200,280],gap:[260,420]},sk:'ink',plat:['tome'],big:[['inks'],['arches','#8a72b4','wist']],mix:['urn','books','candle','violet']},
- {n:'หน้าต่างจันทร์',bg:'s35',W:4600,g:W=>G.flat(W),room:5,big:[['room']],mix:['lamp','urn'],isles:{n:5,w:[260,420]},plat:['tome'],sk:'gothic'},
+ {n:'โถงชั้นหนังสือ',bg:'g11',W:4000,g:W=>G.flat(W),long:3,plat:['shelf','tome','tome','shelf'],big:[['lib']]},
+ {n:'บันไดวนไร้จบ',amb:'soul',bg:'s29',W:2600,g:W=>G.flat(W),tower:[20,150],sk:'gothic',plat:['slab'],big:[['trunk','spire','#6f5a94','#b8a0e0']],mix:['candle','books','violet']},
+ {n:'ห้องหมึกหก',amb:'rain',bg:'s26',W:4000,g:W=>G.road(W),s:{rows:1,skip:.35,w:[200,280],gap:[260,420]},sk:'ink',plat:['tome'],big:[['inks'],['arches','#8a72b4','wist']],mix:['urn','books','candle','violet']},
+ {n:'หน้าต่างจันทร์',amb:'snow',bg:'s35',W:4600,g:W=>G.flat(W),room:5,big:[['room']],mix:['lamp','urn'],isles:{n:5,w:[260,420]},plat:['tome'],sk:'gothic'},
  {n:'ห้องหนังสือต้องห้าม',bg:'s56',W:2300,g:W=>G.peak(W,170),s:{rows:1,gap:[180,260]},den:1,sk:'gothic',plat:['tome'],big:[['lib']],mix:['candle','colG','books']}]},
 {sk:'sand',plat:['slab','slab'],mix:['cactus','cactus','urn','rockS','palm','bones','hourS'],top:['urn','lamp','cactus'],amb:'sand',mid:'dunes',subs:[
- {n:'โอเอซิสยามบ่าย',bg:'s13',W:3700,g:W=>G.dunes(W,50,4),s:{rows:1,skip:.3,gap:[220,380]},plat:['plank'],big:[['prop','tent',900],['prop','tent',2500]],mix:['palm','palm','urn','cactus','grass','lamp']},
+ {n:'โอเอซิสยามบ่าย',amb:'gold+ray',bg:'g05',W:3700,g:W=>G.dunes(W,50,4),s:{rows:1,skip:.3,gap:[220,380]},plat:['plank'],big:[['prop','tent',900],['prop','tent',2500]],mix:['palm','palm','urn','cactus','grass','lamp']},
  {n:'เนินทรายไหล',bg:'s06',bgT:'#e0a050',W:10400,g:W=>G.combo(W,[['f',2],['h',14,230,2],['u',5,150],['h',10,190,1],['d',6,150],['w',10,70,2],['h',16,280,2],['f',2]]),s:{rows:1,skip:.5,gap:[260,420]},big:[['prop','tent',2650],['prop','tent',6900]],mix:['cactus','rockS','bones','urn']},
- {n:'ซากท่อทองเหลือง',bg:'s52',bgT:'#d89a58',W:4000,g:W=>G.road(W),long:3,plat:['pipe'],mix:['pipeP','pipeP','cogP','cactus','barrel']},
+ {n:'ซากท่อทองเหลือง',bg:'g20',W:4000,g:W=>G.road(W),long:3,plat:['pipe'],mix:['pipeP','pipeP','cogP','cactus','barrel']},
  {n:'น้ำตกทราย',bg:'s50',W:3000,g:W=>G.flat(W),room:4,big:[['room'],['falls',[[260,100],[780,120]],'#ffdc8a']],mix:['urn','hourS','rockS'],plat:['stone']},
  {n:'นาฬิกาทรายยักษ์',bg:'s46',W:2300,g:W=>G.bowl(W,110),s:{rows:2,gap:[190,270]},den:1,big:[['hour']],mix:['urn','hourS','bones']}]},
 {sk:'star',plat:['jelly'],mix:['star','star','crysS','blue','rockS'],top:['star','crysS'],amb:'star',mid:'none',subs:[
- {n:'หาดแสงดาว',bg:'s16',W:3800,g:W=>G.road(W),long:2,mix:['star','crysS','palm','rockS']},
- {n:'สะพานกลุ่มดาว',bg:'s36',W:8400,g:W=>G.combo(W,[['f',2],['h',12,300,1],['v',1,0],['h',10,180,2],['h',14,420,1],['f',2]]),thin:30,under:'glass',s:{rows:2,skip:.3,gap:[240,400]},plat:['cloud'],cl:'#cfe0ff',big:[['constel']],mix:['star']},
+ {n:'หาดแสงดาว',amb:'meteor',bg:'s16',W:3800,g:W=>G.road(W),long:2,mix:['star','crysS','palm','rockS']},
+ {n:'สะพานกลุ่มดาว',amb:'star+meteor',bg:'s36',W:8400,g:W=>G.combo(W,[['f',2],['h',12,300,1],['v',1,0],['h',10,180,2],['h',14,420,1],['f',2]]),thin:30,under:'glass',s:{rows:2,skip:.3,gap:[240,400]},plat:['cloud'],cl:'#cfe0ff',big:[['constel']],mix:['star']},
  {n:'ประภาคารจันทร์',bg:'s32',W:2600,g:W=>G.flat(W),room:5,big:[['room']],mix:['blue','rockS','star'],sk:'isle',plat:['slab']},
- {n:'สวนแมงกะพรุน',bg:'s11',W:6000,g:W=>G.hills(W,50,4),thin:80,under:'isle',isles:{n:6,w:[420,640],gap:[130,200]},plat:['jelly'],sk:'isle',big:[['jellies']],mix:['star','crysV','crysS']},
- {n:'วังวนดาราจักร',bg:'s33',W:2700,g:W=>G.bowl(W,130),thin:70,under:'isle',s:{rows:3,gap:[150,240]},den:1,big:[['ring',1350,230,300,'#9fc4ff']],mix:['star','crysS']}]},
+ {n:'สวนแมงกะพรุน',amb:'bubble',bg:'s11',W:6000,g:W=>G.hills(W,50,4),thin:80,under:'isle',isles:{n:6,w:[420,640],gap:[130,200]},plat:['jelly'],sk:'isle',big:[['jellies']],mix:['star','crysV','crysS']},
+ {n:'วังวนดาราจักร',amb:'snow',bg:'s33',W:2700,g:W=>G.bowl(W,130),thin:70,under:'isle',s:{rows:3,gap:[150,240]},den:1,big:[['ring',1350,230,300,'#9fc4ff']],mix:['star','crysS']}]},
 {sk:'forge',plat:['chain'],mix:['red','anvil','rockS','crysR','barrel','pipeP','anchor'],top:['red','crysR'],amb:'ember',mid:'rocks',subs:[
  {n:'สะพานลาวา',bg:'s19',W:3900,g:W=>G.terr(W,50,6),thin:46,under:'arch',s:{rows:1,skip:.3,gap:[240,400]},sk:'iron',big:[['lava']],mix:['red','red','barrel']},
- {n:'ลานทั่งเหล็ก',bg:'s20',W:3100,g:W=>G.terr(W,120,5),s:{rows:2},big:[['anvils']],mix:['anvil','red','barrel','anvil','pipeP']},
+ {n:'ลานทั่งเหล็ก',amb:'spark',bg:'g12',W:3100,g:W=>G.terr(W,120,5),s:{rows:2},big:[['anvils']],mix:['anvil','red','barrel','anvil','pipeP']},
  {n:'โรงหลอมโซ่',bg:'s30',W:3800,g:W=>G.flat(W),long:3,plat:['chain'],sk:'iron',big:[['chains',12]],mix:['pipeP','anvil','red','barrel']},
- {n:'เตาแกนไฟ',bg:'s19',bgT:'#a8402a',W:2900,g:W=>G.flat(W),room:4,big:[['room'],['falls',[[520,140]],'#ff8a3a']],sk:'iron',mix:['red','crysR','rockS']},
+ {n:'เตาแกนไฟ',bg:'s20',W:2900,g:W=>G.flat(W),room:4,big:[['room'],['falls',[[520,140]],'#ff8a3a']],sk:'iron',mix:['red','crysR','rockS']},
  {n:'หลังมังกรศิลา',bg:'s54',W:4600,g:W=>G.drake(W),thin:160,under:'belly',s:{rows:1,skip:.3,w:[200,270],gap:[300,440]},den:1,sk:'fire',plat:['cloud'],cl:'#ffc8a0',big:[['dragon','stone',1.25,[.42]]],mix:[],wind:1}]},
 {sk:'pine',plat:['isle'],mix:['pine','pineL','pine','bushB','sword','rockS','lamp'],top:['bushB','sword','lamp'],amb:'fog',mid:'pines',subs:[
- {n:'ชายป่าหมอก',bg:'s21',W:9000,g:W=>G.combo(W,[['f',5],['w',10,60,3],['t',5,200,2],['f',8],['v',7,200,1],['f',5],['T',5,200,2],['h',9,130,2],['f',5]]),s:{rows:2,skip:.4,gap:[240,420]},mix:['pine','pineL','pineL','bushB','lamp','rockS']},
- {n:'เนินดาบเก่า',bg:'s28',W:3500,g:W=>G.flat(W),room:4,big:[['room']],sk:'ruin',mix:['sword','rockS','bushB'],plat:['sword']},
- {n:'ทะเลสาบดำ',bg:'s27',bgT:'#22406e',W:3400,g:W=>G.flat(W),stones:1,sk:'water',plat:['slab'],wt:'#2a4a74',big:[],mix:['rockS','ghost','bushB']},
+ {n:'ชายป่าหมอก',amb:'fog+leaf',bg:'s21',W:9000,g:W=>G.combo(W,[['f',5],['w',10,60,3],['t',5,200,2],['f',8],['v',7,200,1],['f',5],['T',5,200,2],['h',9,130,2],['f',5]]),s:{rows:2,skip:.4,gap:[240,420]},mix:['pine','pineL','pineL','bushB','lamp','rockS']},
+ {n:'เนินดาบเก่า',amb:'snow',bg:'s28',W:3500,g:W=>G.flat(W),room:4,big:[['room']],sk:'ruin',mix:['sword','rockS','bushB'],plat:['sword']},
+ {n:'ทะเลสาบดำ',amb:'rain',bg:'g13',W:3400,g:W=>G.flat(W),stones:1,sk:'water',plat:['slab'],wt:'#2a4a74',big:[],mix:['rockS','ghost','bushB']},
  {n:'สะพานส่งน้ำร้าง',bg:'s60',W:4200,g:W=>G.road(W),long:2,sk:'ruin',plat:['slab'],mix:['colS','lamp','bushB','colS']},
- {n:'ลานหอนจันทร์',bg:'s36',bgT:'#1f3a6e',W:2300,g:W=>G.peak(W,230),s:{rows:1,gap:[190,270]},den:1,big:[],mix:['pine','dead','rockS']}]},
+ {n:'ลานหอนจันทร์',amb:'snow+meteor',bg:'g16',W:2300,g:W=>G.peak(W,230),s:{rows:1,gap:[190,270]},den:1,big:[],mix:['pine','dead','rockS']}]},
 {sk:'rust',plat:['pipe'],mix:['pipeP','cogP','barrel','crate','lamp','rail'],top:['lamp','barrel','cogP'],amb:'dust',mid:'towers',subs:[
- {n:'ประตูเมืองสนิม',bg:'s60',bgT:'#9a6a44',W:3200,g:W=>G.up(W,220),s:{rows:1,skip:.15},mix:['cogP','pipeP','barrel','lamp']},
- {n:'ถนนไขลาน',bg:'s43',bgT:'#6b4a34',W:4600,g:W=>G.road(W),long:3,sk:'street',plat:['roof','plank'],rc:'#8a4a3a',wc:'#b89a78',mix:['lamp','barrel','rail','crate']},
+ {n:'ประตูเมืองสนิม',amb:'ember',bg:'g07',W:3200,g:W=>G.up(W,220),s:{rows:1,skip:.15},mix:['cogP','pipeP','barrel','lamp']},
+ {n:'ถนนไขลาน',amb:'rain',bg:'g06',W:4600,g:W=>G.road(W),long:3,sk:'street',plat:['roof','plank'],rc:'#8a4a3a',wc:'#b89a78',mix:['lamp','barrel','rail','crate']},
  {n:'โรงเก็บเรือเหาะ',bg:'s44',W:3000,g:W=>G.flat(W),room:4,big:[['room'],['cogs',[[230,260,130],[830,360,140]]]],mix:['crate','pipeP','barrel']},
- {n:'หอนาฬิกาหยุดเดิน',bg:'s49',bgT:'#8a6a4a',W:2600,g:W=>G.flat(W),tower:[17,150],sk:'street',plat:['gear'],big:[['trunk','spire','#a8865c','#e8b64c']],mix:['cogP','lamp','barrel']},
- {n:'ลานยักษ์จักรกล',bg:'s39',bgT:'#7a5438',W:2300,g:W=>G.terr(W,80,3),s:{rows:1,gap:[190,270]},den:1,big:[['cogs',[[420,300,200],[1150,220,260],[1900,320,190]]]],mix:['cogP','pipeP']}]},
+ {n:'หอนาฬิกาหยุดเดิน',amb:'dust+ray',bg:'g14',W:2600,g:W=>G.flat(W),tower:[17,150],sk:'street',plat:['gear'],big:[['trunk','spire','#a8865c','#e8b64c']],mix:['cogP','lamp','barrel']},
+ {n:'ลานยักษ์จักรกล',bg:'g15',W:2300,g:W=>G.terr(W,80,3),s:{rows:1,gap:[190,270]},den:1,big:[['cogs',[[420,300,200],[1150,220,260],[1900,320,190]]]],mix:['cogP','pipeP']}]},
 {sk:'void',plat:['stone'],mix:['ghost','dead','crysV','rockS','bones','chainP'],top:['ghost','crysV'],amb:'soul',mid:'rocks',subs:[
- {n:'ลานหน้าปราสาทเงา',bg:'s60',bgT:'#4a2f7a',W:5000,g:W=>G.combo(W,[['f',3],['t',9,480,4],['f',4],['T',5,240,2],['f',3],['t',5,240,2],['f',3],['T',8,480,4],['f',3]]),s:{rows:1,skip:.1},mix:['dead','ghost','colV','dead'],sk:'gothic',big:[['castle',[[700,.8],[2150,1],[3950,.95]]]]},
- {n:'สะพานสู่ปราสาท',bg:'s30',bgT:'#5a2f86',W:3900,g:W=>G.sag(W,120,2),thin:30,under:'blade',s:{rows:1,skip:.3,gap:[240,400]},plat:['sword'],big:[['castle',[[500,.75],[3420,1]]],['shears']],mix:['ghost','ghost','chainP']},
+ {n:'ลานหน้าปราสาทเงา',amb:'rain',bg:'g08',W:5000,g:W=>G.combo(W,[['f',3],['t',9,480,4],['f',4],['T',5,240,2],['f',3],['t',5,240,2],['f',3],['T',8,480,4],['f',3]]),s:{rows:1,skip:.1},mix:['dead','ghost','colV','dead'],sk:'gothic',big:[['castle',[[700,.8],[2150,1],[3950,.95]]]]},
+ {n:'สะพานสู่ปราสาท',bg:'g21',W:3900,g:W=>G.sag(W,120,2),thin:30,under:'blade',s:{rows:1,skip:.3,gap:[240,400]},plat:['sword'],big:[['castle',[[500,.75],[3420,1]]],['shears']],mix:['ghost','ghost','chainP']},
  {n:'โถงโคมวิญญาณ',bg:'s25',bgT:'#2a1650',W:3000,g:W=>G.flat(W),room:5,big:[['room'],['strings','#c08aff']],sk:'gothic',mix:['ghost','crysV','bones'],plat:['lant'],lc:'#c08aff'},
- {n:'คุกใต้ปราสาท',bg:'s58',bgT:'#2c1a58',W:3800,g:W=>G.flat(W),long:3,big:[['chains',9],['strings','#c08aff']],sk:'gothic',mix:['crysV','bones','ghost']},
- {n:'บัลลังก์คราส',bg:'s59',W:2300,g:W=>G.bowl(W,170),s:{rows:1,gap:[190,270]},den:1,big:[['eclipse'],['nest']],mix:['bones','ghost','dead']}]},
+ {n:'คุกใต้ปราสาท',bg:'g17',W:3800,g:W=>G.flat(W),long:3,big:[['chains',9],['strings','#c08aff']],sk:'gothic',mix:['crysV','bones','ghost']},
+ {n:'บัลลังก์คราส',amb:'ember',bg:'s59',W:2300,g:W=>G.bowl(W,170),s:{rows:1,gap:[190,270]},den:1,big:[['eclipse'],['nest']],mix:['bones','ghost','dead']}]},
 {sk:'rose',plat:['slab'],mix:['colR','banR','statue','lamp','urn','bushP'],top:['urn','lamp','banR'],amb:'gold',mid:'spires',subs:[
  {n:'ลานรับแสงแรก',bg:'s02',bgT:'#e8a08a',W:3800,g:W=>G.road(W),long:2,big:[['arches','#ffdccf','gold']],mix:['colR','statue','urn','bushP','lamp']},
- {n:'ระเบียงธงแดง',bg:'s39',W:4800,g:W=>G.pyr(W,640,8),s:{rows:1,gap:[150,260]},mix:['banR','banR','colR','lamp']},
- {n:'สวนโมเสกสุริยะ',bg:'s01',bgT:'#f0a878',W:3300,g:W=>G.flat(W),room:4,big:[['room']],mix:['gold','bushP','urn'],plat:['cloud'],cl:'#fff0e4'},
- {n:'บันไดพันขั้น',bg:'s10',W:9200,g:W=>G.combo(W,[['f',3],['u',12,460],['f',3],['u',12,460],['f',3],['u',13,520],['f',4]]),s:{rows:1,skip:.35,w:[220,320],gap:[200,360]},sk:'roseS',mix:['colR','lamp','statue','banR']},
+ {n:'ระเบียงธงแดง',amb:'petal',bg:'s39',W:4800,g:W=>G.pyr(W,640,8),s:{rows:1,gap:[150,260]},mix:['banR','banR','colR','lamp']},
+ {n:'สวนโมเสกสุริยะ',amb:'leaf',bg:'g10',W:3300,g:W=>G.flat(W),room:4,big:[['room']],mix:['gold','bushP','urn'],plat:['cloud'],cl:'#fff0e4'},
+ {n:'บันไดพันขั้น',amb:'gold+ray',bg:'s10',W:9200,g:W=>G.combo(W,[['f',3],['u',12,460],['f',3],['u',12,460],['f',3],['u',13,520],['f',4]]),s:{rows:1,skip:.35,w:[220,320],gap:[200,360]},sk:'roseS',mix:['colR','lamp','statue','banR']},
  {n:'ห้องบัลลังก์',bg:'s49',W:2300,g:W=>G.peak(W,150),s:{rows:1,gap:[190,270]},den:1,sk:'roseS',big:[],mix:['banR','colR','statue']}]},
 {sk:'gold',plat:['gear'],mix:['cogP','colK','lamp','hourS','bell'],top:['hourS','lamp'],amb:'gold',mid:'none',subs:[
- {n:'วงแหวนชั้นนอก',bg:'s02',bgT:'#d89a3a',W:10000,g:W=>G.arc(W,1100),thin:60,under:'ringd',s:{rows:2,skip:.35,gap:[240,380]},big:[['ring',5000,120,620],['ring',2200,260,360],['ring',7800,260,360]],mix:['colK','lamp','hourS']},
- {n:'ทางเดินเฟือง',bg:'s18',W:4000,g:W=>G.road(W),long:3,big:[['cogs',[[380,300,200],[1200,200,140],[2000,330,260],[2900,260,190],[3650,200,200]]]],mix:['cogP','cogP','lamp']},
- {n:'ม่านทรายทอง',bg:'s50',W:3000,g:W=>G.flat(W),room:4,big:[['room'],['falls',[[260,100],[780,110]],'#ffe08a']],mix:['hourS','lamp'],sk:'core',plat:['slab']},
- {n:'หลังมังกรกระจก',bg:'s32',bgT:'#a8a0f0',W:7600,g:W=>G.drake(W),thin:150,under:'belly',s:{rows:1,skip:.25,w:[200,280],gap:[280,420]},sk:'glass',plat:['cloud'],big:[['dragon','glass',1.3,[.2,.5,.78]]],mix:[],wind:1},
+ {n:'วงแหวนชั้นนอก',amb:'petal',bg:'g09',W:10000,g:W=>G.arc(W,1100),thin:60,under:'ringd',s:{rows:2,skip:.35,gap:[240,380]},big:[['ring',5000,120,620],['ring',2200,260,360],['ring',7800,260,360]],mix:['colK','lamp','hourS']},
+ {n:'ทางเดินเฟือง',bg:'g18',W:4000,g:W=>G.road(W),long:3,big:[['cogs',[[380,300,200],[1200,200,140],[2000,330,260],[2900,260,190],[3650,200,200]]]],mix:['cogP','cogP','lamp']},
+ {n:'ม่านทรายทอง',amb:'sand',bg:'g19',W:3000,g:W=>G.flat(W),room:4,big:[['room'],['falls',[[260,100],[780,110]],'#ffe08a']],mix:['hourS','lamp'],sk:'core',plat:['slab']},
+ {n:'หลังมังกรกระจก',amb:'snow',bg:'s45',bgT:'#8a80e8',W:7600,g:W=>G.drake(W),thin:150,under:'belly',s:{rows:1,skip:.25,w:[200,280],gap:[280,420]},sk:'glass',plat:['cloud'],big:[['dragon','glass',1.3,[.2,.5,.78]]],mix:[],wind:1},
  {n:'แกนเวลาสุดท้าย',bg:'s47',W:2400,g:W=>G.peak(W,200),thin:90,under:'isle',s:{rows:1,gap:[190,280]},den:1,sk:'core',big:[['ring',1200,240,460],['cogs',[[380,420,150],[2020,420,150]]]],mix:['colK','hourS']}]}]
 
 // ---- ชิ้นใหญ่ ----
@@ -187,7 +191,7 @@ const later=[];const BIG={
  eclipse:m=>({back(g,T,on){const x=m.W/2;if(!on(x-460,920))return;g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,170,150,x,170,430);q.addColorStop(0,'#ffd0f0');q.addColorStop(.2,'#d05cff90');q.addColorStop(1,'#6a2fd000');g.fillStyle=q;g.fillRect(x-440,-270,880,880);g.strokeStyle='#ffb0f050';g.lineWidth=6;for(let i=0;i<24;i++){const a=i*TAU/24+T*.03,l=230+40*Math.sin(T*1.3+i*2);g.beginPath();g.moveTo(x+Math.cos(a)*185,170+Math.sin(a)*185);g.lineTo(x+Math.cos(a)*l,170+Math.sin(a)*l);g.stroke()}g.restore();g.fillStyle='#140a26';g.beginPath();g.arc(x,170,172,0,TAU);g.fill()}}),
  nest:m=>{const a=art(1500,220,750,120,g=>{const r=rng(8);for(let i=0;i<230;i++){const t=r()*2-1,x=t*690,y=-20-Math.abs(t)**2*70+r()*70,c=['#5a4068','#7a5a80','#3f2c50','#9a7a9a'][r()*4|0],l=60+r()*70,q=(r()-.5)*.7;const X=Math.cos(q)*l,Y=Math.sin(q)*l;L(g,[x-X/2,y-Y/2,x+X/2,y+Y/2],INK,9);L(g,[x-X/2,y-Y/2,x+X/2,y+Y/2],c,5)}});return{back(g,T,on){if(on(m.W/2-760,1520))put(g,a,m.W/2,m.Y(m.W/2)+30)}}}}
 // ---- ห้องปาร์ตี้: ผนังสองข้าง ซุ้มเสาหลังแต่ละชั้น และเชิงเทินบนสุด ----
-const ROOM_=m=>{const S=m.S,W=m.W,n=m.surf.length,c=S.t[1],c2=S.t[2]||c,h1=S.e[1][0].slice?.(0,7)||'#ccbbaa',h2=(typeof S.e[1][1]==='string'?S.e[1][1]:h1).slice(0,7),top=700-FH*n-150
+const ROOM_=m=>{const S=m.S,W=m.W,n=m.room,c=S.t[1],c2=S.t[2]||c,h1=S.e[1][0].slice?.(0,7)||'#ccbbaa',h2=(typeof S.e[1][1]==='string'?S.e[1][1]:h1).slice(0,7),top=700-FH*n-150
  const bay=art(W/5+2,FH+4,1,FH+2,g=>{const w=W/5;g.beginPath();g.moveTo(0,-FH-1);g.lineTo(w,-FH-1);g.lineTo(w,0);g.lineTo(w-22,0);g.lineTo(w-22,-62);g.quadraticCurveTo(w-26,-FH+16,w/2,-FH+8);g.quadraticCurveTo(26,-FH+16,22,-62);g.lineTo(22,0);g.lineTo(0,0);g.closePath();g.fillStyle=pat(g,[S.t[0],lt(c,-.22),lt(c2,-.22)]);g.fill();g.fillStyle=GR(g,0,-FH,0,0,'#120a2688','#120a2644');g.fill();g.strokeStyle=INK;g.lineWidth=3.5;g.beginPath();g.moveTo(w-22,0);g.lineTo(w-22,-62);g.quadraticCurveTo(w-26,-FH+16,w/2,-FH+8);g.quadraticCurveTo(26,-FH+16,22,-62);g.lineTo(22,0);g.stroke();g.strokeStyle=lt(h2,-.15);g.lineWidth=2.4;g.beginPath();g.moveTo(w-17,0);g.lineTo(w-17,-62);g.quadraticCurveTo(w-20,-FH+11,w/2,-FH+3);g.quadraticCurveTo(20,-FH+11,17,-62);g.lineTo(17,0);g.stroke();for(const x of[0,w])B(g,x-11,-FH,22,FH,3,GR(g,x-11,0,x+11,0,lt(c2,.05),lt(c,-.12),lt(c,-.42)),INK,3)})
  const wall=art(432,1300,0,0,g=>{g.fillStyle=pat(g,[S.t[0],lt(c,-.12),lt(c2,-.12)]);g.fillRect(0,0,432,1300);g.fillStyle=GR(g,0,0,432,0,'#120a2600','#120a26c8');g.fillRect(0,0,432,1300);for(let y=60;y<1300;y+=FH*2){glow(g,150,y+70,60,h2,.35);B(g,128,y+30,44,84,[22,22,4,4],'#1a1030',INK,4);B(g,134,y+36,32,72,[16,16,3,3],GR(g,0,y+36,0,y+108,lt(h2,.5),lt(h2,-.3)),null)}B(g,-3,-4,30,1310,2,GR(g,0,0,27,0,lt(h1,.15),lt(h1,-.1),lt(h1,-.4)),INK,4)})
  const cap=art(W/5+4,64,2,44,g=>{const w=W/5;for(let x=0;x<w-4;x+=w/4)B(g,x+w/16,-38,w/8,30,3,pat(g,[S.t[0],lt(c,-.05),lt(c2,-.05)]),INK,3);B(g,-2,-12,w+4,26,2,GR(g,0,-12,0,14,lt(h1,.2),lt(h1,-.3)),INK,3.5);L(g,[0,-3,w,-3],h2,3)})
@@ -217,8 +221,14 @@ const MID={
  dunes(g,c,r){for(let k=0;k<3;k++){g.fillStyle=lt(c,.12-k*.1);g.beginPath();g.moveTo(0,40);for(let x=0;x<=1500;x+=20)g.lineTo(x,-120+k*50-Math.sin(x*TAU/1500*(2+k)+k)*50);g.lineTo(1500,40);g.fill()}},
  shelves(g,c,r){for(let i=0;i<7;i++){const x=i*214;g.fillStyle=lt(c,-.1);g.fillRect(x+10,-420,180,470);for(let j=0;j<8;j++)for(let k=0;k<14;k++){g.fillStyle=lt(c,(r()-.3)*.4);g.fillRect(x+18+k*12,-410+j*56+r()*14,10,40)}}}}
 // ---- ละอองในอากาศ ----
-const AMB={petal:['#ffb0d4','#ffe0ee',26,-34,36],gold:['#ffe08a','#fff6c8',24,12,-16],fly:['#b8ff9a','#eaffc8',26,10,-6],dust:['#ffdca8','#fff0d0',18,26,4],mist:['#d8f0ff','#ffffff',20,16,-10],spark:['#8fdcff','#e8faff',24,8,-14],page:['#fff3da','#e8d8ff',16,-22,22],sand:['#ffe0a0','#ffd070',40,170,14],star:['#cfe4ff','#ffffff',30,4,-5],ember:['#ff9a3a','#ffe08a',34,14,-52],fog:['#cfe0ff','#eaf2ff',18,18,3],soul:['#d08aff','#f0d0ff',24,10,-24]}
-const amb=(k,g,T,cx,cy,VW,VH)=>{const[a,b,n,vx,vy]=AMB[k];for(let i=0;i<n;i++){const s=i*127.1,x=cx+(((s*7.3+T*vx*(1+i%4*.25)-cx*.9)%(VW+80))+VW+80)%(VW+80)-40+Math.sin(T+i)*12,y=cy+(((s*3.7+T*vy*(1+i%3*.3)-cy*.9)%(VH+60))+VH+60)%(VH+60)-30;g.globalAlpha=.35+.45*Math.abs(Math.sin(T*1.3+i*1.7));g.fillStyle=i%3?a:b;if(k==='petal'||k==='page'){g.save();g.translate(x,y);g.rotate(T*(1+i%3)+i);if(k==='page')g.fillRect(-6,-4,12,8);else{g.beginPath();g.ellipse(0,0,6,3.4,0,0,TAU);g.fill()}g.restore()}else if(k==='sand'){g.fillRect(x,y,22+i%4*9,1.6)}else{const q=2+i%3*.8;g.beginPath();g.arc(x,y,q,0,TAU);g.fill();if(k!=='dust'&&k!=='mist'){g.globalAlpha*=.3;g.beginPath();g.arc(x,y,q*3,0,TAU);g.fill()}}}g.globalAlpha=1}
+const AMB={petal:['#ffb0d4','#ffe0ee',26,-34,36],gold:['#ffe08a','#fff6c8',24,12,-16],fly:['#b8ff9a','#eaffc8',26,10,-6],dust:['#ffdca8','#fff0d0',18,26,4],mist:['#d8f0ff','#ffffff',20,16,-10],spark:['#8fdcff','#e8faff',24,8,-14],page:['#fff3da','#e8d8ff',16,-22,22],sand:['#ffe0a0','#ffd070',40,170,14],star:['#cfe4ff','#ffffff',30,4,-5],ember:['#ff9a3a','#ffe08a',34,14,-52],fog:['#cfe0ff','#eaf2ff',18,18,3],soul:['#d08aff','#f0d0ff',24,10,-24],leaf:['#ffb24a','#9fdc6a',20,-40,42],rain:['#cfe6ff','#eaf6ff',70,-150,900],snow:['#ffffff','#e0f0ff',46,-22,46],bubble:['#bff2ff','#ffffff',18,8,-30],meteor:['#ffffff','#cfe4ff',26,3,-4],ray:['#fff2c0','#ffe0a0',5,0,0]}
+const amb=(k,g,T,cx,cy,VW,VH)=>{if(k.includes('+')){for(const q of k.split('+'))amb(q,g,T,cx,cy,VW,VH);return}const[a,b,n,vx,vy]=AMB[k]
+ // ลำแสง: แถบแสงเฉียงจางๆ ค่อยๆ สว่างสลับกัน
+ if(k==='ray'){g.save();g.globalCompositeOperation='screen';for(let i=0;i<n;i++){const w=70+i%3*46,x=cx+((i*.23+.06)*VW-cx*.06%VW+VW*2)%(VW*1.3)-VW*.1,q=.07+.06*Math.sin(T*.5+i*1.9),G0=g.createLinearGradient(0,cy,0,cy+VH*.85);G0.addColorStop(0,a);G0.addColorStop(1,a+'00');g.globalAlpha=Math.max(0,q);g.fillStyle=G0;g.beginPath();g.moveTo(x,cy-4);g.lineTo(x+w,cy-4);g.lineTo(x+w*1.7-VH*.42,cy+VH*.85);g.lineTo(x-VH*.42,cy+VH*.85);g.fill()}g.restore();g.globalAlpha=1;return}
+ // ดาวตกเป็นครั้งคราว
+ if(k==='meteor'&&T){const c=T%7,s=Math.floor(T/7);if(c<.7){const p=c/.7,x=cx+VW*(.35+(s*.37)%.6)-p*260,y=cy+VH*(.06+(s*.23)%.2)+p*110,G0=g.createLinearGradient(x,y,x+130,y-55);G0.addColorStop(0,'#ffffff');G0.addColorStop(1,'#ffffff00');g.globalAlpha=Math.sin(p*3.14)*.9;g.strokeStyle=G0;g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+130,y-55);g.stroke();g.globalAlpha=1}}
+ if(k==='rain'){g.strokeStyle=a;g.lineWidth=1.3;g.globalAlpha=.42;g.beginPath();for(let i=0;i<n;i++){const s=i*127.1,x=cx+(((s*7.3+T*vx-cx)%(VW+80))+VW+80)%(VW+80)-40,y=cy+(((s*3.7+T*vy*(1+i%3*.15)-cy)%(VH+60))+VH+60)%(VH+60)-30;g.moveTo(x,y);g.lineTo(x-3.4,y+17+i%3*5)}g.stroke();g.globalAlpha=1;return}
+ for(let i=0;i<n;i++){const s=i*127.1,x=cx+(((s*7.3+T*vx*(1+i%4*.25)-cx*.9)%(VW+80))+VW+80)%(VW+80)-40+Math.sin(T+i)*12,y=cy+(((s*3.7+T*vy*(1+i%3*.3)-cy*.9)%(VH+60))+VH+60)%(VH+60)-30;g.globalAlpha=.35+.45*Math.abs(Math.sin(T*1.3+i*1.7));g.fillStyle=i%3?a:b;if(k==='bubble'){const q=3+i%4*1.8;g.strokeStyle=a;g.lineWidth=1.3;g.beginPath();g.arc(x,y,q,0,TAU);g.stroke();g.beginPath();g.arc(x-q*.35,y-q*.35,q*.25,0,TAU);g.fill()}else if(k==='petal'||k==='page'||k==='leaf'){g.save();g.translate(x,y);g.rotate(T*(1+i%3)+i);if(k==='page')g.fillRect(-6,-4,12,8);else{g.beginPath();g.ellipse(0,0,6,3.4,0,0,TAU);g.fill()}g.restore()}else if(k==='sand'){g.fillRect(x,y,22+i%4*9,1.6)}else{const q=2+i%3*.8;g.beginPath();g.arc(x,y,q,0,TAU);g.fill();if(k!=='dust'&&k!=='mist'&&k!=='snow'){g.globalAlpha*=.3;g.beginPath();g.arc(x,y,q*3,0,TAU);g.fill()}}}g.globalAlpha=1}
 
 // ---- ประกอบฉาก ----
 function build(m,bg){
@@ -272,6 +282,6 @@ function under(g,m,on,bot){const u=m.under,Y=m.Y,st=u==='arch'||u==='ringd'?300:
   else if(u==='arch'||u==='ringd'){const c=m.S.e[1][0].slice(0,7);g.fillStyle=INK;g.fillRect(x-32,y,64,960-y);g.fillStyle=lt(c,-.22);g.fillRect(x-27,y,54,960-y);g.fillStyle=lt(c,.08);g.fillRect(x-27,y,14,960-y);if(x<m.W){g.beginPath();g.moveTo(x+27,y-2);g.lineTo(x+st-27,y2-2);g.lineTo(x+st-27,y2+110);g.quadraticCurveTo(x+st/2,(y+y2)/2-70,x+27,y+110);g.closePath();g.fillStyle=lt(c,-.32);g.fill();g.strokeStyle=INK;g.lineWidth=4;g.stroke()}}
   else if(u==='blade'||u==='glass'){if(x>m.W)continue;g.strokeStyle=u==='glass'?'#bfe4ff80':'#d8b0ff80';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+30,y+26);g.lineTo(x+60,Math.min(y,y2)+2);g.stroke()}}}
 // ---- รายการแมพทั้งหมด ----
-const list=F.flatMap((f,r)=>f.subs.map((s,j)=>{const W=s.room?RW:s.W,g=s.g(W),seed=r*50+j*7+3,q=rng(seed);let surf=s.room?rooms(W,s.room):s.long?longs(W,g,s.long):s.tower?tower(W,...s.tower):s.climb?climb(W,...s.climb):s.stones?stones(W,q):s.halls?halls(W,g,s.halls,q):s.diag?diag(W,g,s.diag,q):s.rings?ringP(W,g,s.rings,q):s.isles?isles(W,g,s.isles,q):tiers(W,g,wide(s.s),q);const pads=s.room?[W/2]:s.climb||s.tower?[W/2-420,W/2+420]:W>5000?Array.from({length:Math.min(9,Math.round(W/1150))},(_,i,n=Math.min(9,Math.round(W/1150)))=>W*(i+.5)/n):[W*.22,W*.5,W*.78].slice(0,W<2500?2:3);return{r,j,n:s.n,bg:s.bg,bgT:s.bgT,W,ground:g,surf,pads:pads.map(Math.round),sk:s.sk||f.sk,plat:s.plat||f.plat,mix:s.mix||f.mix,top:s.top||f.top,amb:s.amb||f.amb,mid:s.mid||f.mid,big:s.big||[],thin:s.thin||0,under:s.under,den:!!s.den,rail:s.rail,wind:s.wind,cl:s.cl,rc:s.rc,wc:s.wc,lc:s.lc,wt:s.wt,seed,room:s.room||0,long:s.long||0}}))
+const list=F.flatMap((f,r)=>f.subs.map((s,j)=>{const W=s.room?RW:s.W,g=s.g(W),seed=r*50+j*7+3,q=rng(seed);let surf=s.room?rooms(W,s.room,s.rv??r%4):s.long?longs(W,g,s.long,r%2):s.tower?tower(W,...s.tower):s.climb?climb(W,...s.climb):s.stones?stones(W,q):s.halls?halls(W,g,s.halls,q):s.diag?diag(W,g,s.diag,q):s.rings?ringP(W,g,s.rings,q):s.isles?isles(W,g,s.isles,q):tiers(W,g,wide(s.s),q);const pads=s.room?[W/2]:s.climb||s.tower?[W/2-420,W/2+420]:W>5000?Array.from({length:Math.min(9,Math.round(W/1150))},(_,i,n=Math.min(9,Math.round(W/1150)))=>W*(i+.5)/n):[W*.22,W*.5,W*.78].slice(0,W<2500?2:3);return{r,j,n:s.n,bg:s.bg,bgT:s.bgT,W,ground:g,surf,pads:pads.map(Math.round),sk:s.sk||f.sk,plat:s.plat||f.plat,mix:s.mix||f.mix,top:s.top||f.top,amb:s.amb||f.amb,mid:s.mid||f.mid,big:s.big||[],thin:s.thin||0,under:s.under,den:!!s.den,rail:s.rail,wind:s.wind,cl:s.cl,rc:s.rc,wc:s.wc,lc:s.lc,wt:s.wt,seed,room:s.room||0,long:s.long||0}}))
 return{list,build,gY}
 })()
