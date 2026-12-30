@@ -105,7 +105,7 @@ function nmHero(g, b, h, x, y, T, walking) {
   if (v && t < v.end) {
     const p = SM.at(h.i, v.A, t), ox = x - p[1] * z, oy = y - 378 * z, M = SM.act(h.i, v.A)
     SM.layer(g, h.i, v.A, t, ox, oy, z, 'Back'); SM.body(g, h.i, v.A, t, x, y, z)
-    h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }
+    h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee && !M.own) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }
     return
   }
   h.vis = null
