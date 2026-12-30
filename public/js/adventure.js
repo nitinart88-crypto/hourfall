@@ -202,8 +202,8 @@ let arcMax=null
 const arcIds=()=>[...Array.from({length:30},(_,i)=>i),...normalIds]
 const arcRole=i=>rareLike(i)?frame().heroRole(i):legends[i-15][2]
 function arcStats(i){try{let v=frame().kitQuiet(i,0).values;return [['hp','HP',v[2]],['atk','ATK',v[0]],['matk','MATK',v[15]],['def','DEF',v[1]],['spd','SPD',v[3]]]}catch(e){return null}}
-// ไอคอนสกิล SR/SSR (out/stage/legskill.py): แถว = ฮีโร่ 15–29, คอลัมน์ = สกิล 1 / สกิล 2 / ติดตัว · ฮีโร่ที่ยังไม่มีภาพใช้ไอคอนกลาง
-const legNoArt=[27,28,29],legPic=(i,j)=>i<30&&!legNoArt.includes(i)?`<i class="skp leg" style="background-position:${j/2*100}% ${(i-15)/14*100}%"></i>`:`<i class="skp lg">${icn(j<2?'menu-skills':'resources-star')}</i>`
+// ไอคอนสกิล SR/SSR (out/stage/legskill.py): แถว = ฮีโร่ 15–29, คอลัมน์ = สกิล 1 / สกิล 2 / ติดตัว
+const legPic=(i,j)=>i<30?`<i class="skp leg" style="background-position:${j/2*100}% ${(i-15)/14*100}%"></i>`:`<i class="skp lg">${icn(j<2?'menu-skills':'resources-star')}</i>`
 // Skill list for any hero 0–49 (Rare/Normal from the battle deck, SR/SSR from the legend data): used by คลังฮีโร่ and หออัญเชิญ.
 function heroSkills(i){if(!rareLike(i)){let L=legends[i-15];return [[6,7,8,'สกิล 1'],[9,10,11,'สกิล 2']].map(([a,b,c,t],j)=>`<div class=askill>${legPic(i,j)}<div><b>${L[a]}</b><small>${t} · CD ${L[c]} · ${L[b]}</small></div></div>`).join('')+`<div class=askill>${legPic(i,2)}<div><b>ติดตัว · ${L[12]}</b><small>${L[13]}</small></div></div>`}
 let dk=deck(i,frame().kitQuiet(i,0),1);return dk.map((x,j)=>`<div class=askill>${skImg(x,46)}<div><b style="color:${x.color}">${x.name}</b><small>${x.rest?'เฉพาะสะพาน':'สกิล '+(j+1)} · CD ${x.cd} วิ · ${x.note}</small></div></div>`).join('')+`<div class=askill>${skillPic(i,2)}<div><b>ติดตัว</b><small>${passive(i).replace('✦ ','')}</small></div></div>`}

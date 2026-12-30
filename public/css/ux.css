@@ -301,7 +301,7 @@ dialog:has(#story),dialog:has(#hfp){width:min(1700px,99vw,calc((100dvh - 24px)*1
 /* Icon sheet (Hourfall-Preview icons: menu, stats, roles, resources, slots …) */
 .icn{display:inline-block;flex:none;width:1.9cqw;aspect-ratio:1;background:url(../assets/ui/icons.webp) 0 0/900% 500% no-repeat;vertical-align:middle}
 .skp{display:block;width:100%;aspect-ratio:1;background:url(../assets/ui/skills-rare.webp) 0 0/300% 800% no-repeat;border-radius:inherit}
-.skp.leg{background-image:url(../assets/ui/skills-legend.webp?v=1);background-size:300% 1500%}
+.skp.leg{background-image:url(../assets/ui/skills-legend.webp?v=2);background-size:300% 1500%}
 :is(#story,#hfp) .stRes .icn{width:2cqw}
 #tabbar button .icn{width:30px;display:block}#tabbar button span:has(.icn){font-size:0;line-height:0}
 /* Hero page */
