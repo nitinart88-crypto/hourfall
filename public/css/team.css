@@ -92,3 +92,5 @@ dialog:has(#hfp.p-team){overflow-y:auto}dialog:has(#hfp.p-team) #bodyPanel,dialo
 
 html.L-ko .tmKit,html.L-ko #hfp.p-team .tmChange,html.L-ko #hfp.p-team .tmBattle{background-image:url(../assets/ui/team-kit-ko.webp?v=1)}
 html.L-zh .tmKit,html.L-zh #hfp.p-team .tmChange,html.L-zh #hfp.p-team .tmBattle{background-image:url(../assets/ui/team-kit-zh.webp?v=1)}
+/* scene.css ตั้งพื้นสีทึบแบบ !important ให้ทุกหน้าเต็มจอ: หน้าจัดทีมต้องใช้ภาพของตัวเอง */
+dialog#panel:not(.scSmall):has(#hfp.p-team){background:#0c1038 url(../assets/ui/team-bg.webp?v=1) center/cover no-repeat!important}dialog#panel:not(.scSmall):has(#hfp.p-team)::before{content:none}
