@@ -5,10 +5,15 @@ const SM = (() => {
   const S = 1, V = '?v=3', img = {}, jobs = {}, pad = n => String(n).padStart(2, '0')
   // ฮีโร่ที่มีท่าเคลื่อนไหวจริงแล้ว (ชื่อท่า → แผ่นภาพ) · ท่าที่ยังไม่มีใช้ภาพนิ่ง ONE ด้านล่าง
   const CLIP = { 0: KIRAN_CLIP }
+  // ท่าที่มีจังหวะของตัวเอง (at/len/hits) แทนจังหวะเดิมของโมเดล · own = มีเอฟเฟกต์ของตัวเอง
+  for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.at) continue
+    const [d0, d1, dx] = c.dash || [0, 1, 0]
+    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, hits: c.hits.map((t, k) => [t, 415, [215, 170, 238][k] ?? 230]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
   const clipLoad = q => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells))).then(l => l.flat())
   function clip(g, i, A, t, x, y, s, flip) {
     const q = CLIP[i], c = q[A], im = img['b' + pad(i)]; let base = 0; for (const k in q) { if (k === A) break; base += q[k].cells.length }
-    const f = Math.floor(Math.max(0, t) / c.step) % c.cells.length, e = c.cells[f], b = im?.[base + f], k = c.unit * s; if (!b) return
+    t = Math.max(0, t); let f = 0; if (c.at) while (f < c.at.length - 1 && c.at[f + 1] <= t) f++; else f = Math.floor(t / c.step) % c.cells.length
+    const e = c.cells[f], b = im?.[base + f], k = c.unit * s; if (!b) return
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(flip ? -1 : 1, 1); g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); g.restore()
   }
   const load = k => jobs[k] || (jobs[k] = (CLIP[+k.slice(1)] && k[0] === 'b' ? clipLoad(CLIP[+k.slice(1)]) : k === 'impact' ? loadBitmap('assets/story/models/impact.webp' + V) : loadCells('assets/story/models/' + k + '.webp' + V, MOT[+k.slice(1)][k[0]])).then(i => { img[k] = i; return true }, () => { delete jobs[k]; return false }))
@@ -58,6 +63,7 @@ const SM = (() => {
   }
   // ox, oy = มุมซ้ายบนของเวที 800x450 บนฉาก
   function layer(g, i, A, t, ox, oy, s, L) {
+    if (L === 'Front' && A === 'Attack' && CLIP[i]?.Attack) { const k = CLIP[i].Attack.unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t); g.restore(); return }
     const a = act(i, A), l = a.fx && a.fx[L], im = img['f' + pad(i)]; if (!l || !im) return
     const K = a.fk; let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++
     const p = K[k], n = K[k + 1] || p, u = n === p ? 0 : Math.min(1, (t - p[0]) / (n[0] - p[0]))

@@ -636,7 +636,7 @@ if(!pose&&a.walk==null)aura(g,u,t)
 }
 if(a.pose){
  let {u,x,y,key,p,targets,seed}=a.pose
- if(a.pose.mm){if(a.pose.A==='Attack'||MM.c2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(M.own)return;if(!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
+ if(a.pose.mm){if(a.pose.A==='Attack'||MM.c2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(!M.own&&!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
 }
 for(let {u,pose,x,y,h} of all){
 if(pose||a.walk!=null||a.inAt||!living(u))continue
