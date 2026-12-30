@@ -46,7 +46,7 @@ window.Ency = (() => {
     if (show === undefined) show = !box || box.hidden
     if (show && !box) {
       box = document.createElement('div'); box.id = 'encyPop'; box.setAttribute('role', 'menu')
-      box.innerHTML = [['hero', 'HERO', 'ฮีโร่', '<img src="assets/ui/lob/ic-hero.webp?v=1" alt="">'], ['mon', 'MONSTER', 'มอนสเตอร์', '<img src="assets/ui/lob/ic-monster.webp?v=1" alt="">'], ['eq', 'EQUIPMENT', 'อุปกรณ์', '<img src="assets/ui/lob/ic-equip.webp?v=1" alt="">']].map(([k, n, t, pic]) => `<button role=menuitem data-k=${k}>${pic}<b>${n}</b><small>${t}</small></button>`).join('')
+      box.innerHTML = [['hero', 'HERO', 'ฮีโร่', '<img src="assets/ui/lob/ic-hero.webp?v=1" alt="">'], ['mon', 'MONSTER', 'มอนสเตอร์', '<img src="assets/ui/lob/ic-monster.webp?v=1" alt="">'], ['eq', 'EQUIPMENT', 'อุปกรณ์', '<img src="assets/ui/lob/ic-equip.webp?v=1" alt="">']].map(([k, n, t, pic]) => `<button role=menuitem data-k=${k} title="${t}">${pic}<b>${n}</b></button>`).join('')
       box.onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k) return; menu(false); k === 'hero' ? H.archive() : open(k) }
       b.parentNode.append(box); hover(box)
     }
