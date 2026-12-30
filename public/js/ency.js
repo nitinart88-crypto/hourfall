@@ -36,7 +36,7 @@ window.Ency = (() => {
     strip(); reveal('.ecTr', 1); heroSide()
   }
   // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
-  const NEW = { has: i => i < 30 }, HV = '?v=4'
+  const NEW = { has: i => i < 30 }, HV = '?v=5'
   // ฮีโร่ที่มีภาพแนวนอนเต็มจอแล้ว (h/w{เลข}.webp) ใช้แทนภาพตั้ง
   const WIDE = new Set([0, 1])
   const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
@@ -47,7 +47,7 @@ window.Ency = (() => {
   function heroSide() {
     const h = H.encHero(S.hero); if (S.sk >= h.sk.length) S.sk = 0
     const nw = NEW.has(S.hero); $e('#enc').classList.toggle('nw', nw)
-    const wd = WIDE.has(S.hero); $e('#enc').classList.toggle('wd', wd); if (wd) { $e('#enc').classList.remove('nw'); $e('.ecArt').innerHTML = `<img src="${U}h/w${S.hero}.webp${HV}" alt="${h.n}">` } else {
+    const wd = WIDE.has(S.hero); $e('#enc').classList.toggle('wd', wd); $e('#enc').classList.toggle('lo', S.hero === 1); if (wd) { $e('#enc').classList.remove('nw'); $e('.ecArt').innerHTML = `<img src="${U}h/w${S.hero}.webp${HV}" alt="${h.n}">` } else {
     const im = nw ? `${U}h/${S.hero}.webp${HV}` : h.art, sh = c => `<i class=${c}><i style="background-image:url(${im})"></i></i>`
     $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">` }
     $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}</div>

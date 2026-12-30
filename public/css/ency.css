@@ -93,13 +93,17 @@ dialog#panel:has(#enc) #bodyPanel{position:absolute!important;inset:0;width:auto
 
 /* ฮีโร่ภาพชุดใหม่ (มีฉากในตัว): ฉากเบลอเต็มจอ + ภาพคมขอบละลาย · แตะภาพ = ดูเต็มสูง */
 #enc .ecArt{padding:0;border:0;background:none;outline-offset:-4px}
-.ecFc{position:absolute;inset:0;background:url(../assets/ui/enc/h/faces.webp?v=4) 0 0/3000% auto no-repeat}
+.ecFc{position:absolute;inset:0;background:url(../assets/ui/enc/h/faces.webp?v=5) 0 0/3000% auto no-repeat}
 /* สามแผ่นเฉียงจากภาพเดียวกัน: กลาง = ตัวฮีโร่ ซ้าย/ขวา = ซูมชุดและของประจำตัว */
 .nw .ecRing{display:none}.nw .ecArt{right:0;bottom:calc(13.4*var(--u));display:block;-webkit-mask:none;mask:none;background:#0b0d2e;--c:calc((100vw - var(--xr) - 36*var(--u))/2);--w:calc(35*var(--u));--k:-8deg}
 .ecArt>i{position:absolute;top:0;bottom:0;overflow:hidden;transform:skewX(var(--k))}.ecArt>i>i{position:absolute;inset:0 -22%;transform:skewX(calc(-1*var(--k)));background:50% 0/cover no-repeat}
 .ecArt .sc{left:calc(var(--c) - var(--w)/2);width:var(--w);border:solid var(--gold);border-width:0 2px;box-shadow:0 0 0 calc(.35*var(--u)) #0b0d2e,0 0 calc(3*var(--u)) calc(.6*var(--u)) #000a;animation:ecUp .28s ease-out}.ecArt .sc>i{inset:0 calc(-3*var(--u));background-size:100% auto;background-position:50% 0}
 .ecArt .sl{left:calc(-6*var(--u));width:calc(var(--c) - var(--w)/2 + 6*var(--u))}.ecArt .sr{left:calc(var(--c) + var(--w)/2);right:calc(-6*var(--u))}
 .ecArt .sl>i{background-size:auto 210%;background-position:40% 88%}.ecArt .sr>i{background-size:cover;background-position:50% 72%}.ecArt :is(.sl,.sr)::after{content:'';position:absolute;inset:0;background:#0b0d2e9c}
-#enc.full :is(header,.ecP,.ecFil,.ecStrip){visibility:hidden}#enc.full .ecArt{inset:0;-webkit-mask:none;mask:none;z-index:6}#enc.full .ecArt img{width:auto;height:100%;align-self:center}#enc.full.nw .ecArt{--c:50vw;--w:50dvh;--k:0deg}#enc.full.nw .sc>i{inset:0}
+#enc.full :is(header,.ecP,.ecFil,.ecStrip){visibility:hidden}#enc.full .ecArt.ecArt{inset:0;-webkit-mask:none;mask:none;z-index:6}#enc.full .ecArt img{width:auto;height:100%;align-self:center}#enc.full.nw .ecArt{bottom:0;--c:50vw;--w:50dvh;--k:0deg}#enc.full.nw .sc>i{inset:0}
+/* หน้าฮีโร่: แถบล่างเตี้ยและแผงแคบลง ให้เห็นภาพมากขึ้น */
+.u-hero .ecStrip{height:calc(10.4*var(--u))}#enc.u-hero .ecTr button{width:calc(6.8*var(--u));height:calc(8.3*var(--u))}#enc.u-hero .ecTr button[aria-pressed=true]{width:calc(7.9*var(--u));height:calc(9.6*var(--u))}.u-hero .ecFil{bottom:calc(11.9*var(--u))}
+.u-hero .ecP.hp{width:calc(31*var(--u));min-width:320px;bottom:auto;max-height:calc(100dvh - var(--h) - 13.4*var(--u));padding-inline:calc(1.7*var(--u));padding-bottom:calc(1.5*var(--u))}.u-hero .ecRing{left:calc(50vw - 14*var(--u))}.u-hero .ecArt{right:calc(var(--xr) + 30*var(--u))}#enc.nw .ecArt{right:0;bottom:calc(11.2*var(--u));--c:calc((100vw - var(--xr) - 30*var(--u))/2);--w:calc(38*var(--u))}
 /* ภาพแนวนอนเต็มจอ */
-.wd .ecRing{display:none}.wd .ecArt{right:0;-webkit-mask:linear-gradient(#000 78%,#0004);mask:linear-gradient(#000 78%,#0004)}.wd .ecArt img{width:100%;height:100%;margin:0;object-fit:cover;object-position:12% 0;filter:none}#enc.full.wd .ecArt img{width:100%;height:100%;margin:0}#enc.full.wd .ecArt{-webkit-mask:none;mask:none}
+.wd .ecP.hp{background:linear-gradient(160deg,#1a1d52c4,#0f1138cc);backdrop-filter:blur(3px)}.wd .ecStrip{border:0;background:linear-gradient(#0b0d2e00,#0b0d2eb3 60%);left:0;right:0;bottom:0;padding:0 var(--xr) calc(.4*var(--u)) var(--x);height:calc(11*var(--u))}
+.wd .ecRing{display:none}.wd .ecArt{right:0;top:0;-webkit-mask:none;mask:none}.wd.lo .ecArt{top:var(--h)}.wd .ecArt img{width:100%;height:100%;margin:0;object-fit:cover;object-position:12% 0;filter:none}#enc.full.wd .ecArt img{width:100%;height:100%;margin:0}#enc.full.wd .ecArt{-webkit-mask:none;mask:none}
