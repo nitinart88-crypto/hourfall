@@ -101,3 +101,5 @@ dialog#panel:has(#enc) #bodyPanel{position:absolute!important;inset:0;width:auto
 .ecArt .sl{left:calc(-6*var(--u));width:calc(var(--c) - var(--w)/2 + 6*var(--u))}.ecArt .sr{left:calc(var(--c) + var(--w)/2);right:calc(-6*var(--u))}
 .ecArt .sl>i{background-size:auto 210%;background-position:40% 88%}.ecArt .sr>i{background-size:cover;background-position:50% 72%}.ecArt :is(.sl,.sr)::after{content:'';position:absolute;inset:0;background:#0b0d2e9c}
 #enc.full :is(header,.ecP,.ecFil,.ecStrip){visibility:hidden}#enc.full .ecArt{inset:0;-webkit-mask:none;mask:none;z-index:6}#enc.full .ecArt img{width:auto;height:100%;align-self:center}#enc.full.nw .ecArt{--c:50vw;--w:50dvh;--k:0deg}#enc.full.nw .sc>i{inset:0}
+/* ภาพแนวนอนเต็มจอ */
+.wd .ecRing{display:none}.wd .ecArt{right:0;-webkit-mask:linear-gradient(#000 78%,#0004);mask:linear-gradient(#000 78%,#0004)}.wd .ecArt img{width:100%;height:100%;margin:0;object-fit:cover;object-position:12% 0;filter:none}#enc.full.wd .ecArt img{width:100%;height:100%;margin:0}#enc.full.wd .ecArt{-webkit-mask:none;mask:none}

@@ -37,6 +37,8 @@ window.Ency = (() => {
   }
   // ภาพฮีโร่ชุดใหม่ครบ 30 ตัว (เลข 0–29): out/stage/enchero.py · ฮีโร่ที่เพิ่มทีหลังใช้ภาพเดิมของเกมไปก่อน
   const NEW = { has: i => i < 30 }, HV = '?v=2'
+  // ภาพแนวนอนเต็มจอ (h/w{ชื่อ}.webp) ใช้แทนภาพตั้งเมื่อมี
+  const WIDE = window.ENCY_W = { 0: '0b' }
   const face = i => NEW.has(i) ? `<i class=ecFc style="background-position:${i / 29 * 100}% 0"></i>` : H.encPt(i)
   function strip() {
     const l = H.encList().filter(h => S.el < 0 || h[2] === S.el); press('.ecFil button', S.el)
@@ -45,8 +47,9 @@ window.Ency = (() => {
   function heroSide() {
     const h = H.encHero(S.hero); if (S.sk >= h.sk.length) S.sk = 0
     const nw = NEW.has(S.hero); $e('#enc').classList.toggle('nw', nw)
+    const wd = WIDE[S.hero]; $e('#enc').classList.toggle('wd', !!wd); if (wd) { $e('#enc').classList.remove('nw'); $e('.ecArt').innerHTML = `<img src="${U}h/w${wd}.webp${HV}" alt="${h.n}">` } else {
     const im = nw ? `${U}h/${S.hero}.webp${HV}` : h.art, sh = c => `<i class=${c}><i style="background-image:url(${im})"></i></i>`
-    $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">`
+    $e('.ecArt').innerHTML = nw ? sh('sl') + sh('sr') + sh('sc') : `<img src="${im}" alt="${h.n}">` }
     $e('.ecP').innerHTML = `<h3>${h.n}</h3><p class=ecSub>${h.head || ''}</p><div class=ecTag><span class="rar g-${h.g}" translate=no>${h.g}</span><span class=rol>${H.icn ? H.icn('roles-' + h.rk) : ''}${h.role}</span>${elm(h.el)}</div>
 ${h.st ? `<div class=ecStat>${h.st.map(([c, t, v, p]) => `<p>${ico('v-' + c)}<span>${t}</span><i><u style="width:${p}%"></u></i><b>${v.toLocaleString('en-US')}</b></p>`).join('')}</div>` : `<p class=ecBio>${h.bio || ''}</p>`}
 <div class=ecSk>${h.sk.map(([p, n], k) => `<button data-k=${k} aria-pressed="${k === S.sk}" onclick="Ency.skill(${k})" title="${n}">${p}</button>`).join('')}</div><div class=ecSkT></div>
