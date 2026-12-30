@@ -4,7 +4,7 @@ const MOT=[{"name":"Kiran","b":[[1762,826,234,256,-117,-252],[1021,826,236,258,-
 const SM = (() => {
   const S = 1, V = '?v=3', img = {}, jobs = {}, pad = n => String(n).padStart(2, '0')
   // ฮีโร่ที่มีท่าเคลื่อนไหวจริงแล้ว: ยืน (25 ภาพ/วิ) และโจมตีปกติ (คอมโบกลางอากาศ 3 จังหวะ มีเอฟเฟกต์ในภาพ) · ท่าอื่นยังใช้ ONE ด้านล่าง
-  const CLIP = { 0: KIRAN_CLIP }, CK = 250 / 268, IDLE_T = 2.4, ATK_T = 1.6 // CK = พิกเซลภาพ → หน่วยโมเดล · _T = จังหวะเกมต่อ 1 ภาพ
+  const CLIP = { 0: KIRAN_CLIP }, CK = 264 / 268, IDLE_T = 2.4, ATK_T = 1.6 // CK = พิกเซลภาพ → หน่วยโมเดล · _T = จังหวะเกมต่อ 1 ภาพ
   { const a = MOT[0].acts.Attack, r = KIRAN_CLIP.attack.root, len = Math.round((r.length - 1) * ATK_T), H = [24, 38, 60]
     Object.assign(a, { len, cut: len, own: true, hits: H.map((f, k) => [Math.round(f * ATK_T), 455, [250, 262, 300][k]]), pos: Array.from({ length: len }, (_, t) => [0, 227 + r[Math.min(r.length - 1, Math.floor(t / ATK_T))] * CK, 378]) }) }
   function clip(g, i, A, t, x, y, s, flip) {
@@ -34,7 +34,7 @@ const SM = (() => {
     return out }
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.pos[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
   // ฮีโร่ที่มีภาพจิบินิ่งภาพเดียว (รอเจ้าของส่งท่าเคลื่อนไหว): ขยับทั้งตัวตามจังหวะโดนเดิม ไม่ขยับข้อต่อ · h = ความสูงในหน่วยโมเดล, fx = จุดกลางเท้า (สัดส่วนกว้าง)
-  const ONE = { 0: { src: 'assets/heroes/kiran-chibi2.webp?v=1', h: 250, fx: .471 } }
+  const ONE = { 0: { src: 'assets/heroes/kiran-chibi2.webp?v=2', h: 273, fx: .471 } }
   const oneImg = i => { const o = ONE[i]; if (!o) return null; if (!o.im) { o.im = new Image(); o.im.src = o.src } return o.im }
   function onePose(a, A, t) {
     const S = Math.sin, P2 = Math.PI * 2, T = a.loop ? t % a.len : Math.min(t, a.len)
@@ -73,7 +73,7 @@ const SM = (() => {
   function impact(g, x, y, e, s) { const im = img.impact, i = Math.floor(e / 2); if (!im || i < 0 || i > 15) return; g.save(); g.imageSmoothingEnabled = true; g.globalCompositeOperation = 'lighter'; g.drawImage(im, i % 4 * 320, (i >> 2) * 320, 320, 320, x - 160 * s, y - 160 * s, 320 * s, 320 * s); g.restore() }
   // ท่าโจมตีของ Kiran ไม่มีแผ่นเอฟเฟกต์มาด้วย จึงวาดรอยดาบสีทองตามจังหวะโดน
   function slash(g, x, y, e, k, s) { if (e < -6 || e > 14) return; const u = (e + 6) / 20; g.save(); g.translate(x, y); g.rotate([-.6, .7, -1.5][k % 3]); g.scale(s, s * .55); g.globalAlpha = Math.sin(Math.PI * Math.min(1, u)); g.lineCap = 'round'; for (const [w, c] of [[20, '#ff9b2f'], [11, '#ffd96b'], [4, '#fffbe0']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(-40, 0, 95, -1.5 + u * 1.1, -.3 + u * 1.5); g.stroke() } g.restore() }
-  const top = i => { const c = MOT[i].b[at(i, 'Idle', 0)[0]]; return Math.min(130, -c[5] / S * sz(i)) } // ความสูงตัวละครบนสนาม ใช้วางป้ายชื่อ
+  const top = i => { if (CLIP[i]) return 115; const c = MOT[i].b[at(i, 'Idle', 0)[0]]; return Math.min(130, -c[5] / S * sz(i)) } // ความสูงตัวละครบนสนาม ใช้วางป้ายชื่อ
   // กรอบตัวละครท่ายืน (หน่วยสนาม จากจุดเท้า) [ซ้าย, บน, กว้าง, สูง] ใช้วางโล่โดมให้พอดีตัว
   const box = i => { const c = MOT[i]?.b[at(i, 'Idle', 0)[0]], k = sz(i) / S; return c ? [c[4] * k, c[5] * k, c[2] * k, c[3] * k] : null }
   return { top, box, need, ok, act, pick, plan, at, body, layer, impact, slash, sz }
