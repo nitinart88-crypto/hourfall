@@ -6,7 +6,7 @@ const SM = (() => {
   // ฮีโร่ที่มีท่าเคลื่อนไหวจริงแล้ว (ชื่อท่า → แผ่นภาพ) · ท่าที่ยังไม่มีใช้ภาพนิ่ง ONE ด้านล่าง
   const CLIP = { 0: KIRAN_CLIP }
   // ท่าที่มีจังหวะของตัวเอง (at/len/hits) แทนจังหวะเดิมของโมเดล · own = มีเอฟเฟกต์ของตัวเอง
-  for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.at) continue
+  for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.hits) continue
     const [d0, d1, dx] = c.dash || [0, 1, 0]
     Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
   const clipLoad = q => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells))).then(l => l.flat())
