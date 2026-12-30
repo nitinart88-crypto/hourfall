@@ -4,12 +4,12 @@ const MOT=[{"name":"Kiran","b":[[1762,826,234,256,-117,-252],[1021,826,236,258,-
 const SM = (() => {
   const S = 1, V = '?v=3', img = {}, jobs = {}, pad = n => String(n).padStart(2, '0')
   // ฮีโร่ที่มีท่าเคลื่อนไหวจริงแล้ว (ชื่อท่า → แผ่นภาพ) · ท่าที่ยังไม่มีใช้ภาพนิ่ง ONE ด้านล่าง
-  const CLIP = { 0: KIRAN_CLIP }
+  const CLIP = { 0: KIRAN_CLIP, ...HERO_CLIPS }
   // ท่าที่มีจังหวะของตัวเอง (at/len/hits) แทนจังหวะเดิมของโมเดล · own = มีเอฟเฟกต์ของตัวเอง
   for (const i in CLIP) for (const A in CLIP[i]) { const c = CLIP[i][A]; if (!c.hits) continue
     const [d0, d1, dx] = c.dash || [0, 1, 0]
-    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, ex: c.move ? c.move[c.move.length - 1][1] * c.unit : 0, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
-  const clipLoad = q => KIRAN_FX.load().then(() => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells)))).then(l => l.flat())
+    Object.assign(MOT[i].acts[A], { len: c.len, cut: c.len, own: true, shot: c.shot, cast: c.cast, ex: c.move ? c.move[c.move.length - 1][1] * c.unit : 0, fx: null, hits: c.hits.map((t, k) => [t, c.hx, c.hy[k]]), pos: Array.from({ length: c.len }, (_, t) => [0, 227 + dx * Math.min(1, Math.max(0, (t - d0) / (d1 - d0))), 378]) }) }
+  const clipLoad = (q, i) => (HERO_FX[i]?.load() || Promise.resolve()).then(() => Promise.all(Object.values(q).map(c => loadCells(c.src, c.cells)))).then(l => l.flat())
   function clip(g, i, A, t, x, y, s, flip) {
     const q = CLIP[i], c = q[A], im = img['b' + pad(i)]; let base = 0; for (const k in q) { if (k === A) break; base += q[k].cells.length }
     t = Math.max(0, t); let f = 0; if (c.at) while (f < c.at.length - 1 && c.at[f + 1] <= t) f++; else f = Math.floor(t / c.step) % c.cells.length
@@ -19,7 +19,7 @@ const SM = (() => {
     if (c.ghost && t > c.dash[0]) for (let n = 3; n; n--) { const v = Math.min(1, Math.max(0, (c.dash[1] + 9 - t) / 9)); if (v) { g.globalAlpha = v * (.42 - .1 * n); g.drawImage(b, e[4] * k - n * 30 * s, e[5] * k, e[2] * k, e[3] * k) } }
     g.globalAlpha = flat; g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); g.restore()
   }
-  const load = k => jobs[k] || (jobs[k] = (CLIP[+k.slice(1)] && k[0] === 'b' ? clipLoad(CLIP[+k.slice(1)]) : k === 'impact' ? loadBitmap('assets/story/models/impact.webp' + V) : loadCells('assets/story/models/' + k + '.webp' + V, MOT[+k.slice(1)][k[0]])).then(i => { img[k] = i; return true }, () => { delete jobs[k]; return false }))
+  const load = k => jobs[k] || (jobs[k] = (CLIP[+k.slice(1)] && k[0] === 'b' ? clipLoad(CLIP[+k.slice(1)], +k.slice(1)) : k === 'impact' ? loadBitmap('assets/story/models/impact.webp' + V) : loadCells('assets/story/models/' + k + '.webp' + V, MOT[+k.slice(1)][k[0]])).then(i => { img[k] = i; return true }, () => { delete jobs[k]; return false }))
   const ids = l => l.filter(i => i >= 0 && i < MOT.length)
   // เก็บไว้ในหน่วยความจำไม่เกิน 8 ฮีโร่ล่าสุด
   let used = []
@@ -34,6 +34,7 @@ const SM = (() => {
   const pick = (i, j, support) => { if (j < 0) return 'Attack'; if (fixed[i]) return fixed[i][j]; const l = j ? ['Ultimate', 'Skill2', 'Skill1'] : ['Skill1', 'Skill2', 'Ultimate']; return l.find(a => !!act(i, a).hits.length === !support) || l[0] }
   // จับคู่ท่าในโมเดลกับสกิล 3 ช่องที่เลือก: สกิลโจมตีได้ท่าที่มีจังหวะโดน (แรงสุดได้ท่าไม้ตาย) สกิลช่วยทีมได้ท่าที่เหลือ
   const plan = (i, list) => { if (i >= MOT.length) return list.map(() => 'Skill1')
+    if (HERO_CLIPS[i]) return list.map(v => v.support ? 'Skill2' : 'Skill1').map((a, q, l) => l.indexOf(a) < q && HERO_CLIPS[i].Ultimate ? 'Ultimate' : a) // แผ่นท่าใหม่: สกิล 1 = โจมตี · สกิล 2 = ช่วยทีม · ซ้ำกัน = ใบหลังใช้ไม้ตาย
     if (i === 0) { // Kiran: ท่าตรงกับชื่อสกิล (เข็มวินาที = แทงพุ่ง · ม่านหยุดเวลา = Skill2) สกิลอื่นที่ใส่เพิ่มใช้ท่าที่เหลือ เริ่มจากไม้ตาย
       const out = list.map(v => v.type === 'hit' ? 'Skill1' : v.type === 'stun' ? 'Skill2' : null).map((a, q, l) => a && l.indexOf(a) === q ? a : null), left = ['Ultimate', 'Skill2', 'Skill1'].filter(a => !out.includes(a))
       return out.map(a => a || left.shift() || 'Skill1')
@@ -44,7 +45,7 @@ const SM = (() => {
     return out }
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.pos[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
   // ฮีโร่ที่มีภาพจิบินิ่งภาพเดียว (รอเจ้าของส่งท่าเคลื่อนไหว): ขยับทั้งตัวตามจังหวะโดนเดิม ไม่ขยับข้อต่อ · h = ความสูงในหน่วยโมเดล, fx = จุดกลางเท้า (สัดส่วนกว้าง)
-  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 } }
+  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 }, 13: { src: 'assets/heroes/senna-chibi.webp?v=1', h: 253, fx: .523 } }
   const oneImg = i => { const o = ONE[i]; if (!o) return null; if (!o.im) { o.im = new Image(); o.im.src = o.src } return o.im }
   function onePose(a, A, t) {
     const S = Math.sin, P2 = Math.PI * 2, T = a.loop ? t % a.len : Math.min(t, a.len)
@@ -70,7 +71,7 @@ const SM = (() => {
   }
   // ox, oy = มุมซ้ายบนของเวที 800x450 บนฉาก
   function layer(g, i, A, t, ox, oy, s, L) {
-    if (CLIP[i]?.[A]?.fx) { if (L !== 'Front' && L !== 'Back') return; const k = CLIP[i][A].unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); KIRAN_FX(g, t, A, L === 'Back'); g.restore(); return }
+    if (CLIP[i]?.[A]?.fx) { if (L !== 'Front' && L !== 'Back') return; const k = CLIP[i][A].unit * s; g.save(); g.translate(ox + at(i, A, t)[1] * s, oy + 378 * s); g.scale(k, k); HERO_FX[i](g, t, A, L === 'Back'); g.restore(); return }
     const a = act(i, A), l = a.fx && a.fx[L], im = img['f' + pad(i)]; if (!l || !im) return
     const K = a.fk; let k = 0; while (k < K.length - 1 && K[k + 1][0] <= t) k++
     const p = K[k], n = K[k + 1] || p, u = n === p ? 0 : Math.min(1, (t - p[0]) / (n[0] - p[0]))
