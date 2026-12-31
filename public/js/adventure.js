@@ -501,7 +501,7 @@ const hitPlan=i=>{let w=normal29(i),[n,k]=['hammer','bash','magic'].includes(w)?
 const skillHits=(u,j,v)=>v.support?1:Math.max(v.e.hits||1,SM.act(u.i,u.acts[j]).hits.length)
 // ใช้ท่าจริง: v = สกิล (ไม่มี = โจมตีปกติ, k = ส่วนแบ่งต่อครั้ง) · list = เป้าที่เลือกไว้ตอนเริ่มท่า · part = จังหวะที่ k จาก n
 function cast(a,u,list,v,part=null,k=1,dx=0){a.origin=u.i;a.seed=u.i*3+(v?.q??-1);a.dx=dx
-if(v&&!u.foe&&a.nm&&!a.dawn&&typeof HeroFX!=='undefined'&&(!part||part.k===0||!v.support)){let key=HeroFX.pick(v.type,affinity[u.i],normal29(u.i),u.i,v.slot);if(key&&!(u.i===0&&v.type==='hit'))HeroFX.play(a,key,list.filter(x=>x&&x.hp>0),bigU)}
+if(v&&!u.foe&&a.nm&&!a.dawn&&typeof HeroFX!=='undefined'&&(!part||part.k===0||!v.support)){let key=HeroFX.pick(v.type,affinity[u.i],normal29(u.i),u.i,v.slot);if(HERO_CLIPS[u.i]?.Skill2&&v.support)list.forEach((x,q)=>x&&x.hp>0&&HeroShot.add(a,u.i,'heal',x.x,x.y,x.x,x.y+4,90+q*90,q));else if(key&&!(u.i===0&&v.type==='hit')&&!(HERO_CLIPS[u.i]&&(v.type==='wave'||u.acts[v.q]==='Ultimate'||HERO_FX[u.i].area)))HeroFX.play(a,key,list.filter(x=>x&&x.hp>0),bigU)}
 a.sk=v?{key:v.fx,color:v.color}:{key:normal29(u.i),color:ecol[affinity[u.i]]}
 if(!v){let f=list[0],last=!part||part.k===part.n-1;BR.strike(a,u,f,BR.basicRate(u)*k,BR.mainStat(u),{});if(last){f.guard=false;BR.drones(a,u,living(f)?f:null)}}
 else if(v.support)BR.support(a,u,v);else BR.attack(a,u,v,list,part)
@@ -600,7 +600,7 @@ let p=(now/(4500+z%6*500)+z*.083)%1
 g.fillStyle=m===2?'#ffb44f':'#c7c5ff';g.globalAlpha=.68*Math.sin(p*Math.PI)
 g.fillRect((z*83+15*Math.sin(p*5+z))%960,156-152*p,1+z%3,2+z%2)}
 g.globalAlpha=1}
-for(let h of a.nm?[...a.team,...a.foes]:a.foes.filter(f=>MM.ok(f.i))){if(h.seen!=null&&h.hp<h.seen){h.hitAt=now;if(!h.hp){h.deadAt=now;if(a.nm)sfxPlay(h.foe?'kill':'hero_down',{pan:panX(h.x),gap:60})}else h.deadAt=null}h.seen=h.hp}
+for(let h of a.nm?[...a.team,...a.foes]:a.foes.filter(f=>MM.ok(f.i))){if(h.seen!=null&&h.hp<h.seen){h.hitAt=now;if(!h.hp){h.deadAt=now;if(a.nm)sfxPlay(h.foe?'kill':'hero_down',{pan:panX(h.x),gap:60})}}if(h.hp>0)h.deadAt=null;h.seen=h.hp}
 if(a.pose?.nm&&a.pose.A==='Ultimate'){g.fillStyle='#0c083050';g.fillRect(0,0,960,480)}
 const all=[...a.team,...a.foes].filter(u=>living(u)||(u.deadAt&&(u.foe?now-u.deadAt<(MM.ok(u.i)?1150:420):now-u.deadAt<2300&&SM.ok(u.i)))).map(u=>{
 let pose=a.pose?.u===u?a.pose:null,x=pose?.x??u.x,y=pose?.y??u.y
@@ -612,7 +612,7 @@ return {u,pose,x,y,scale,h}}).sort((l,r)=>l.y-r.y)
 retroPose(g,a,snap,false);if(a.pose?.nm)SM.layer(g,a.pose.u.i,a.pose.A,a.pose.t,a.pose.ox,a.pose.oy,SM.sz(a.pose.u.i),'Back')
 for(let {u,pose,x,y,scale,h} of all){
 let active=u===a.actor||u===a.target||!auto&&!a.busy&&a.aimed?.includes(u)
-g.save();g.translate(x,y)
+g.save();g.translate(x+(a.pose?.act&&a.pose.u===u?SM.shift(u.i,a.pose.A,a.pose.t):0),y)
 g.scale(h/78,h/78)
 g.save();g.translate(dark?(x-480)*.018:3,bigU(u)?-3.5:-1);g.scale(1,.28)
 g.drawImage(footShade(dark),-48,-48,96,96);g.scale(.72,.62);g.drawImage(footShade(true),-52,-50,96,96);g.restore() // ชั้นใน = เงาสัมผัสพื้นใต้เท้า ไม่ให้ดูลอย
@@ -643,7 +643,7 @@ if(!pose&&a.walk==null)aura(g,u,t)
 }
 if(a.pose){
  let {u,x,y,key,p,targets,seed}=a.pose
- if(a.pose.mm){if(a.pose.A==='Attack'||MM.c2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
+ if(a.pose.mm){if(a.pose.A==='Attack'||MM.c2(u.i))MM.fx(g,u.i,a.pose.t,x,y,MM.sz(u.i,u.scale||1),a.pose.A)}else if(a.pose.nm){let o=a.pose,M=SM.act(o.u.i,o.A),z=SM.sz(o.u.i);SM.layer(g,o.u.i,o.A,o.t,o.ox,o.oy,z,'Front');if(o.act)M.hits.forEach((h,k)=>{let X=o.ox+h[1]*z,Y=o.oy+Math.min(h[2],330)*z;if(!M.own&&!M.fx)SM.slash(g,X,Y,o.t-h[0],k,.62);SM.impact(g,X,Y,o.t-h[0],.38)})}else if(a.pose.retro)retroPose(g,a,snap,true);else for(let v of targets)cast29(g,['stun','freeze','blizzard','break','poison','burn','crush','seal','clock','sunder','drill','venom','bolt','slow','eclipse'].includes(key)?(range29(key)?'magic':'blade'):key,u.i,p,x+(u.foe?-18:18),y-(bigU(u)?80:39),v.x,v.y-(bigU(v)?75:37),1,seed,!!u.foe)
 }
 for(let {u,pose,x,y,h} of all){
 if(pose||a.walk!=null||a.inAt||!living(u))continue
@@ -668,7 +668,7 @@ g.beginPath();g.moveTo(-5,cy+R-1);g.lineTo(5,cy+R-1);g.lineTo(0,cy+R+6);g.closeP
 else if(isActor||isTarget){let bob=Math.sin(t*.8)*2;g.fillStyle=isActor?(pk==='heal'?'#60ffab':pk==='ward'?'#5adfff':'#ffd686'):'#ff5b6b';g.beginPath();g.moveTo(-7,-27+bob);g.lineTo(7,-27+bob);g.lineTo(0,-18+bob);g.closePath();g.fill()}
 if(st){g.textAlign='center';g.font='bold 11px system-ui';g.lineWidth=3;g.strokeStyle='#0b1222';g.strokeText(st,0,isActor||isTarget?-31:-19);g.fillStyle=u.foe?'#ffd0a0':'#78e8ff';g.fillText(st,0,isActor||isTarget?-31:-19)}
 g.restore()}
-ShotFX.draw(g,a,now);if(typeof SlashFX!=='undefined')SlashFX.draw(g,a,now,speed);if(typeof HeroFX!=='undefined')HeroFX.draw(g,a,now,speed);if(typeof UltFX!=='undefined')UltFX.draw(g,a,now,speed);a.fx=a.fx.filter(f=>now-f.at<(a.nm?1050:740));for(let f of a.fx)if(now-f.at<740)burst(g,f,(now-f.at)/740)
+ShotFX.draw(g,a,now);HeroShot.draw(g,a,now,speed);if(typeof SlashFX!=='undefined')SlashFX.draw(g,a,now,speed);if(typeof HeroFX!=='undefined')HeroFX.draw(g,a,now,speed);if(typeof UltFX!=='undefined')UltFX.draw(g,a,now,speed);a.fx=a.fx.filter(f=>now-f.at<(a.nm?1050:740));for(let f of a.fx)if(now-f.at<740)burst(g,f,(now-f.at)/740)
 if(a.nm){let last=new Map();for(let i=a.fx.length;i--;){let f=a.fx[i];if(f.combo||!/^\d/.test(f.text)||!f.u.foe)continue;if(last.has(f.u))f._old||=now;else last.set(f.u,f)}} // ตัวเลขชุดเก่าบนตัวเดียวกันจางออกเมื่อตัวใหม่ขึ้น ไม่ซ้อนกัน
 if(a.nm)for(let f of a.fx)dmgText(g,f,(now-f.at)/1050);else for(let f of a.fx)label(f.text,f.u.x+(f.dx||0),f.u.y-48-(now-f.at)*.11-(f.dy||0),f.big?26:32,f.color)
 if(a.wait)label('กำลังโหลดโมเดลฮีโร่…',480,250,22,'#fff3d6')
@@ -755,22 +755,22 @@ function groupSpot(a,skill){if(!skill||skill.support||!['a','f','b'].includes(sk
 return {x:L.reduce((s,f)=>s+f.x,0)/L.length,y:L.reduce((s,f)=>s+f.y,0)/L.length,front:L.some(bigU)}}
 async function motionNM(a,u,v,j,n,onHit){let nmKey=normal29(u.i)
  let skill=u.skills[j],support=!!skill?.support,A=j<0?'Attack':u.acts[j],M=SM.act(u.i,A),z=SM.sz(u.i),p0=M.pos[0],H0=M.hits.map(h=>h[0])
- let ev=support||!H0.length?[Math.round(M.len*.5)]:H0.length>=n?H0.slice(-n):[...H0,...Array.from({length:n-H0.length},(_,k)=>H0[H0.length-1]+9*(k+1))]
+ let ev=support||!H0.length?[M.cast??Math.round(M.len*.5)]:H0.length>=n?H0.slice(-n):[...H0,...Array.from({length:n-H0.length},(_,k)=>H0[H0.length-1]+9*(k+1))]
  while(ev.length<n)ev.push(ev[ev.length-1]+9)
- let far=range29(nmKey),stay=support||far,reach=((M.hits[0]?.[1]??575)-p0[1])*z,G=far?null:groupSpot(a,skill),X=stay?u.x:G?G.x-40:v.x-reach-(bigU(v)?22:6),Y=stay?u.y:G?G.y:v.y,rate=(j<0?1.55:A==='Ultimate'?1.3:1.4)*60,cut=Math.min(M.len+20,Math.max(ev[ev.length-1]+(support?50:42),0))
+ let far=range29(nmKey),stay=support||far,reach=((M.hits[0]?.[1]??575)-p0[1])*z,G=far?null:groupSpot(a,skill),X=stay?u.x:G?G.x-40-(M.ex||0)*z:v.x-reach-(bigU(v)?22:6),Y=stay?u.y:G?G.y:v.y,rate=(j<0?1.55:A==='Ultimate'?1.3:1.4)*60,cut=M.cut?Math.max(M.cut,ev[ev.length-1]+20):Math.min(M.len+20,Math.max(ev[ev.length-1]+(support?50:42),0))
  sfxBy(u);let snd=skill?skillSounds[skill.type]||'sk_hit':attackSound(nmKey),lead=(sfxLead[snd]||0)*rate*speed,sw=0,sh=0,stop=0,foot=0;if(skill)sfxPlay('cast',{vol:.75,pan:panX(u.x)})
  let last=performance.now(),step=async()=>{await new Promise(requestAnimationFrame);let now=performance.now(),d=Math.min(.1,(now-last)/1000)*speed;last=now;if(stop>0){stop-=d;return 0}return paused?0:d}
  let go=async(x0,y0,x1,y1,fl,leap=false)=>{let D=Math.hypot(x1-x0,y1-y0),T=Math.max(leap?.34:.16,D/1100),q=0,c=0;if(D<8)return;while(live(a)&&q<1){q=Math.min(1,q+(await step())/T);c=q*T*90;if(c-foot>=11||!foot){foot=c||.1;sfxPlay('step_run',{vol:.5,gap:40,pan:panX(x0+(x1-x0)*q)})}a.pose={u,nm:true,A:'Run',t:c,x:x0+(x1-x0)*q,y:y0+(y1-y0)*q-(leap?Math.sin(Math.PI*q)*Math.min(150,40+D*.25):0),ox:0,oy:0,fl,targets:[]}}}
  await go(u.x,u.y,X,Y,X<u.x-4,!!G);if(G&&live(a)){shake(4);sfxPlay('step_run',{vol:.8,pan:panX(X)})}
  let t=0,k=0,ox=X-p0[1]*z,oy=Y-378*z
  // อัลติ DAWN: เริ่มเอฟเฟกต์ให้จังหวะดาเมจแรกตรงกับเหตุการณ์ในภาพ (รอท่าเริ่มถ้าเอฟเฟกต์ต้องก่อตัวนานกว่า)
- let dawn=A==='Ultimate'&&!u.foe&&typeof UltFX!=='undefined'&&UltFX.has(u.i)
+ let dawn=A==='Ultimate'&&!u.foe&&!M.own&&typeof UltFX!=='undefined'&&UltFX.has(u.i)
  if(dawn){let L=a.team.filter(living),tm=UltFX.D[u.i].w==='team',px0=tm?L.reduce((q,x)=>q+x.x,0)/Math.max(1,L.length):G?G.x:v.x,py0=tm?L.reduce((q,x)=>q+x.y,0)/Math.max(1,L.length)+30:(G?G.y:v.y)+4,S=tm?285:(G?.front||bigU(v)?340:300)
   let hitS=Math.max(0,(ev[0]-lead/speed*0))/rate,gap=hitS-UltFX.ev(u.i);UltFX.play(a,u.i,px0,py0,S,Math.max(0,gap)/speed*1000)
   if(gap<0){let w=0;while(live(a)&&w<-gap){w+=await step();a.pose={u,nm:true,act:true,A,t:0,x:G||far?X:ox+p0[1]*z,y:Y,ox:G||far?X-p0[1]*z:ox,oy,targets:[]}}}
   a.dawn=true}
- while(live(a)&&t<cut){t+=(await step())*rate;let p=SM.at(u.i,A,t);a.pose=G||far?{u,nm:true,act:true,A,t,x:X,y:Y,ox:X-p[1]*z,oy,targets:[]}:{u,nm:true,act:true,A,t,x:ox+p[1]*z,y:Y,ox,oy,targets:[]};while(sw<(skill?1:ev.length)&&t>=ev[sw]-lead){sfxPlay(snd,{vol:skill?1:.85,gap:0,pan:panX(v.x)});sw++}if(far&&j<0)while(sh<ev.length&&t>=ev[sh]-22){ShotFX.launch(a,affinity[u.i]??4,X+34,Y-62,v.x-(bigU(v)?34:12),v.y-(bigU(v)?80:52),22/(rate*speed)*1000);sh++}while(k<ev.length&&t>=ev[k]){a.hit={k,n:ev.length,ult:A==='Ultimate'};if(u.i===0&&!support&&!dawn&&typeof SlashFX!=='undefined')SlashFX.hit(a,v.x-6,v.y-(bigU(v)?78:50),k,bigU(v));onHit(k++);a.hit=null;if(!support){let fin=k===ev.length;stop=fin?(A==='Ultimate'?.11:.07):.035;shake(fin?(A==='Ultimate'?10:skill?6:4):2)}}}
- a.dawn=false;foot=0;if(live(a)){let p=SM.at(u.i,A,cut),bx=G?X:ox+p[1]*z;await go(bx,Y,u.x,u.y,u.x<bx,!!G)}
+ while(live(a)&&t<cut){t+=(await step())*rate;let p=SM.at(u.i,A,t);a.pose=G||far?{u,nm:true,act:true,A,t,x:X,y:Y,ox:X-p[1]*z,oy,targets:[]}:{u,nm:true,act:true,A,t,x:ox+p[1]*z,y:Y,ox,oy,targets:[]};while(sw<(skill?1:ev.length)&&t>=ev[sw]-lead){sfxPlay(snd,{vol:skill?1:.85,gap:0,pan:panX(v.x)});sw++}if(far&&M.shot!=null&&!support){while(sh<ev.length&&t>=M.shot+sh*(ev.length>1?ev[1]-ev[0]:0)){let L=skill?(sh?[]:(u.aim||[v]).filter(x=>x&&x.hp>0)):[v];for(const x of L){let b=bigU(x),st=skill&&(skill.type==='wave'||A==='Ultimate'||HERO_FX[u.i].area);HeroShot.add(a,u.i,st?(A==='Ultimate'&&HERO_FX[u.i].nova?'nova':'storm'):skill?A:'Attack',X+58,Y-62,x.x-(st?0:b?20:6),st?x.y+4:x.y-(b?80:52),(ev[sh]-t)/(rate*speed)*1000,sh,b)}sh++}}else if(far&&j<0)while(sh<ev.length&&t>=ev[sh]-22){ShotFX.launch(a,affinity[u.i]??4,X+34,Y-62,v.x-(bigU(v)?34:12),v.y-(bigU(v)?80:52),22/(rate*speed)*1000);sh++}while(k<ev.length&&t>=ev[k]){a.hit={k,n:ev.length,ult:A==='Ultimate'};if(u.i===0&&!M.own&&!support&&!dawn&&typeof SlashFX!=='undefined')SlashFX.hit(a,v.x-6,v.y-(bigU(v)?78:50),k,bigU(v));onHit(k++);a.hit=null;if(!support){let fin=k===ev.length;stop=fin?(A==='Ultimate'?.11:.07):.035;shake(fin?(A==='Ultimate'?10:skill?6:4):2)}}}
+ a.dawn=false;foot=0;if(live(a)){let p=SM.at(u.i,A,cut),bx=(G?X:ox+p[1]*z)+(M.ex||0)*z;await go(bx,Y,u.x,u.y,u.x<bx,!!G)}
  a.pose=null}
 // มอนสเตอร์โมเดลใหม่: วิ่งเข้าระยะ → ฟันตามจำนวนจังหวะของท่า (onHit ตรงจังหวะที่โดน) → วิ่งกลับที่
 // มอนสเตอร์บทที่ 2: โจมตีปกติ / สกิล 1 / สกิล 2 / ไม้ตาย (บอสและมินิบอส) ตามรอบ · สถานะติดตอนโดนครั้งสุดท้ายของสกิล
@@ -829,6 +829,7 @@ a.busy=true;clearTimeout(a.timer);let v=u.skills[j],list=!v?[e]:v.support?BR.all
 a.mv={h:1,i:u.i,v,name:v?.name||'โจมตีปกติ',to:v?.support?'ทีมเรา':list.length>1?'ศัตรู '+list.length+' ตัว':e?monsters[e.i]:''};ui(a,heroName(u.i)+' · '+(v?.name||'โจมตี'))
 if(v){await (a.nm&&u.i<15&&cutOn()?cutIn(a,u,v,j):skillCall(a,u,v.name,v.color));if(!live(a))return}
 if(a.nm&&SM.ok(u.i)){let [hn,hp]=hitPlan(u.i),N=v?skillHits(u,j,v):hn,sum=0,foes=()=>a.foes.reduce((x,f)=>x+f.hp,0),ult=v&&u.acts[j]==='Ultimate';u.done=true;if(v)u.cd[j]=v.cd
+u.aim=v&&!v.support?list:null
 await motionNM(a,u,e,j,N,q=>{let was=foes(),fin=q===N-1,P=panX(e.x)
 if(v?.support){cast(a,u,list,v);return}
 if(v)cast(a,u,list,v,{k:q,n:N});else{if(!e.hp){if(fin)BR.drones(a,u,null);return}cast(a,u,list,null,{k:q,n:N},hp)}

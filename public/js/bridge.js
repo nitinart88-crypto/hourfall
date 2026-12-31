@@ -104,9 +104,10 @@ function nmHero(g, b, h, x, y, T, walking) {
   if (!alive(h)) { h.deadT ??= T; const d = (T - h.deadT) * 60; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (120 - d) / 30)); SM.body(g, h.i, 'Death', d, x, y, z); g.restore(); return }
   h.deadT = null
   if (v && t < v.end) {
+    const ex = SM.act(h.i, v.A).ex; if (ex) x -= ex * z * Math.max(0, Math.min(1, (t - v.end + 18) / 18)) // ถอยกลับที่เดิมหลังท่าที่พุ่งไปข้างหน้า
     const p = SM.at(h.i, v.A, t), ox = x - p[1] * z, oy = y - 378 * z, M = SM.act(h.i, v.A)
     SM.layer(g, h.i, v.A, t, ox, oy, z, 'Back'); SM.body(g, h.i, v.A, t, x, y, z)
-    h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }
+    h.over = () => { SM.layer(g, h.i, v.A, t, ox, oy, z, 'Front'); if (h.melee) M.hits.forEach((q, k) => { const X = ox + q[1] * z, Y = oy + Math.min(q[2], 330) * z; if (!M.own && !M.fx) SM.slash(g, X, Y, t - q[0], k, .55); SM.impact(g, X, Y, t - q[0], .34) }) }
     return
   }
   h.vis = null
@@ -213,7 +214,7 @@ function bridgeStep(b, dt) {
     if (target && dist <= h.range && h.wait <= 0) {
       h.wait = h.every
       h.anim = { at: b.time, len: .55, key: h.key, target, skill: false }
-      if (nmOk(h)) { nmAct(b, h, 'Attack', .33); if (!h.melee) ShotFX.launch(b.vfx, affinity[h.i] ?? 4, vx(h) + 30, h.y - 62, target.x - (target.boss ? 34 : 12), target.y - (target.boss ? 95 : 46), 330 / bridgeSpeed) }
+      if (nmOk(h)) { nmAct(b, h, 'Attack', .33); if (!h.melee && HERO_CLIPS[h.i]) HeroShot.add(b.vfx, h.i, 'Attack', vx(h) + 40, h.y - 62, target.x - (target.boss ? 20 : 6), target.y - (target.boss ? 80 : 52), 330 / bridgeSpeed, 0, !!target.boss); else if (!h.melee) ShotFX.launch(b.vfx, affinity[h.i] ?? 4, vx(h) + 30, h.y - 62, target.x - (target.boss ? 34 : 12), target.y - (target.boss ? 95 : 46), 330 / bridgeSpeed) }
       sfxBy(h); sfxPlay(attackSound(h.key), { vol: .8, pan: panAt(b, h.x) })
       b.shots.push({ from: h, to: target, at: b.time, len: .55, key: h.key, nm: nmOk(h), sound: impactSound(h.key), hit: () => { if (alive(target)) BR.strike(b, h, target, BR.basicRate(h) * (.92 + Math.random() * .16), BR.mainStat(h), {}); target.guard = false; BR.drones(b, h, alive(target) ? target : null) } })
     }
@@ -283,7 +284,7 @@ function castSkill(b, h, j, list) {
   b.fx.push({ x: vx(h), y: h.y - 120, text: v.name, color: v.color, at: b.time, big: true })
   $('bridgeReport').textContent = heroName(h.i) + ' · ' + v.name + ' · ' + v.note
   b.shots.push({ from: h, to: target || h, at: b.time, len: .9, key: v.fx, nm, skill: true, sound: skillSounds[v.type] || 'sk_hit', support: v.support, targets: list, hit: () => {
-    if (nm) { const key = HeroFX.pick(v.type, affinity[h.i], normal29(h.i), h.i, v.slot); if (key && !(h.i === 0 && v.type === 'hit')) HeroFX.play(b.vfx, key, list.filter(x => x && x.hp > 0).map(x => ({ foe: x.foe, boss: x.boss, x: vx(x), y: x.y })), x => !!x.boss) }
+    if (nm) { const key = HeroFX.pick(v.type, affinity[h.i], normal29(h.i), h.i, v.slot); const own = HERO_CLIPS[h.i] && (v.support ? 'heal' : (v.type === 'wave' || HERO_FX[h.i].area) && (h.acts[j] === 'Ultimate' && HERO_FX[h.i].nova ? 'nova' : 'storm')); if (own) list.forEach((x, q) => x && x.hp > 0 && HeroShot.add(b.vfx, h.i, own, vx(x), x.y, vx(x), x.y + 4, 90 + q * 80, q, !!x.boss)); else if (key && !(h.i === 0 && v.type === 'hit')) HeroFX.play(b.vfx, key, list.filter(x => x && x.hp > 0).map(x => ({ foe: x.foe, boss: x.boss, x: vx(x), y: x.y })), x => !!x.boss) }
     if (v.support) BR.support(b, h, v)
     else { const n = v.e.hits || 1; for (let k = 0; k < n; k++) BR.attack(b, h, v, list, { k, n }) }
     if (h.again) { h.again = 0; h.wait = 0; h.cd = h.cd.map((c, q) => q === j ? c : Math.max(0, c - 4)) } // เล่นต่อ = พร้อมโจมตีทันที
@@ -365,7 +366,7 @@ function bridgeDraw(b, now) {
   }
   // swings, projectiles and skill effects
   for (const u of b.heroes) if (alive(u) && nmOk(u) && u.vis) u.over?.()
-  g.save(); g.translate(-b.cam, 0); ShotFX.draw(g, b.vfx, now); HeroFX.draw(g, b.vfx, now, bridgeSpeed); g.restore()
+  g.save(); g.translate(-b.cam, 0); ShotFX.draw(g, b.vfx, now); HeroShot.draw(g, b.vfx, now, bridgeSpeed); HeroFX.draw(g, b.vfx, now, bridgeSpeed); g.restore()
   for (const s of b.shots) {
     if (s.nm) continue
     const p = Math.min(1, (b.time - s.at) / s.len), f = s.from, to = s.to
