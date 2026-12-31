@@ -43,7 +43,22 @@ const PICO_FX = (() => {
     if (e >= 0) { const X = 226, Y = -258; flash(g, .28 * cl(1 - e / 4)); glow(g, X, Y, 250, GR, cl(1 - e / 14)); hit(g, e, X, Y, 380, GR); hit(g, e - 2, X, Y, 260, GO, 1); wave(g, e, X + 20, Y, 190, .4, 1, 16); wave(g, e - 4, X + 90, Y, 230, .4, 1, 18); sparks(g, e, X, Y, 26, 0, GO, 9, 1.5); dust(g, e, -150, 1.6)
       for (let k = 0; k < 2; k++) { const p = (e - k * 3) / 15; if (p > 0 && p < 1) { const x = X + 800 * p * p + 40 * p, y = Y + (k ? 90 : -110) * Math.sin(p * Math.PI * .9); glow(g, x, y, 110, GR, cl((1 - p) * 4)); bolt(g, x - 40, y, x - 150 - 60 * p, y + 20 * (k ? 1 : -1), Math.floor(t / 2) + k * 5, cl((1 - p) * 4), 1.1); bolt(g, x - 40, y, x - 120, y - 24 * (k ? 1 : -1), Math.floor(t / 2) + k * 9, cl((1 - p) * 4), .7); gear(g, x, y, 62, e * .8 * (k ? -1 : 1), cl(p * 6) * cl((1 - p) * 4), .3) } } }
   }
-  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : gears)(g, t, back) }
+  function tune(g, t, back) { // ปรับจูน: ส่องแว่น ประกอบเฟือง แล้วชูประแจปล่อยพลังให้ทีม
+    const c = HERO_CLIPS[12].Skill2, T = c.at, a = T[1], m = T[5], e = t - m, q = cl((t - a) / (m - a)), end = cl((c.len - 6 - t) / 14), out = ease(cl(e / 12)), R = 215 - 60 * smooth(cl((t - T[3]) / 14)) + 250 * out
+    // เฟืองเล็ก 6 ตัวโคจรรอบตัว ครึ่งหลังอยู่หลังตัว
+    const ringG = front => { for (let k = 0; k < 6; k++) { const w = t * .055 + k * TAU / 6, s = Math.sin(w); if (s > 0 !== front) continue; const z = cl((t - a - k * 3) / 9) * cl((26 - e) / 12); if (z > 0) gear(g, Math.cos(w) * R, -225 - 95 * Math.sin(k * 2.1) - 130 * out + s * 46, (30 + 9 * (k % 3)) * ease(z) * (.85 + .15 * s), t * .11 * (k % 2 ? 1 : -1), z, .2) } }
+    if (back) {
+      clock(g, 0, 0, 150 + 90 * ease(q) + 60 * out, cl((t - a) / 10) * end, 0, 0, .3, .3 + .35 * q, -t * .014); aura(g, t, 0, 12, 1.05, cl((t - a) / 8) * cl((m + 6 - t) / 8)); glow(g, 0, -230, 380, GR, .45 * cl((t - a) / 12) * end)
+      if (e >= 0) { const A = cl(e / 5) * cl((34 - e) / 12); g.save(); g.globalAlpha *= A; clock(g, 80, -455, 190 * out, .85, 0, 0, 1, .4, t * .03); g.restore(); for (let k = 0; k < 3; k++) wave(g, e - k * 6, 0, 0, 440 + k * 130, 1, .3, 26) }
+      ringG(false); return
+    }
+    ringG(true)
+    if (t > T[1] + 3 && t < T[4]) { const A = cl((t - T[1] - 3) / 5) * cl((T[4] - t) / 4), X = t < T[2] ? 74 : t < T[3] ? 76 : 62, Y = t < T[2] ? -302 : t < T[3] ? -262 : -292; glow(g, X, Y, 70, GR, A) } // แว่นเรืองแสง
+    if (t >= T[2] && t < T[4]) { const w = t - T[2], X = t < T[3] ? 118 : 46, Y = t < T[3] ? -232 : -206; motes(g, t, X, Y, 170, cl(w / 8), 16); if (t >= T[3]) { sparks(g, (t - T[3]) % 6 * 3, X, Y, 11, -Math.PI / 2, GO, t / 6 | 0, .8); arcs(g, t, X, Y, 60, 3, 1) } glow(g, X, Y, 80, t < T[3] ? GR : GO, .8) }
+    const w = smooth(cl((t - a) / 14)), th = t * .085, orbit = [Math.sin(th) * 150, -520 + Math.cos(th * 2) * 22], b = cl((t - T[6]) / 14), [x, y] = lerp(lerp(HOME, orbit, w), HOME, smooth(b)); owl(g, x, y, 173 + 14 * w * (1 - b), -1, t * 1.6, 1, 0, b > .5 || w < .5 || Math.cos(th) > 0 ? 1 : -1)
+    if (e >= 0) { flash(g, .22 * cl(1 - e / 4)); hit(g, e, 80, -455, 460, GR); hit(g, e - 2, 80, -455, 320, GO, 1); wave(g, e, 80, -455, 300, 1, 1, 18); sparks(g, e, 80, -455, 28, -Math.PI / 2, GO, 8, 1.4); bits(g, e, 80, -440, 8, 3, .9); arcs(g, t, 80, -455, 100, 4, cl(1 - e / 20)) }
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Skill2' ? tune : gears)(g, t, back) }
   run.load = load; run.area = true
   run.orb = (g, p, t, A) => {
     load(); const b = 9 * Math.sin(t * .06)
@@ -67,9 +82,9 @@ const PICO_FX = (() => {
       const d = (e - 27) / 18; if (d > 0 && d < 1) { const x = -430 + 860 * d, y = -400 + 330 * Math.sin(d * Math.PI); put(g, x, y, .9 * Math.cos(d * Math.PI), 1, 1, () => { spr(g, 'lance', .2, 340, 130, .8 * cl((1 - d) * 4), .4); owl(g, 50, 0, 170, d < .55 ? 5 : 7, 0, cl((1 - d) * 5), d < .55 ? -.42 : 0) }) }
       if (b >= 0) { flash(g, .18 * cl(1 - b / 3)); hit(g, b, 0, -130, 480, GR); hit(g, b - 2, 0, -130, 340, GO, 1); erupt(g, b, 0, 460); wave(g, b, 0, 0, 380, 1, .3, 20); wave(g, b - 5, 0, 0, 460, 1, .3, 22); bits(g, b, 0, -120, 9, 5, 1.1); sparks(g, b, 0, -120, 26, -Math.PI / 2, GR, 5, 1.4); arcs(g, e, 0, -130, 150, 5, cl(1 - b / 16), 1.3); crack(g, 0, b, cl((T - e) / 12), 150) }
     } else if (o.kind === 'heal') { // ปรับจูน: เฟืองวงรอบตัว นกฮูกบินส่องลงมา
-      const A = cl(e / 8) * cl((T - e) / 18); clock(g, 0, 0, 130 + 34 * ease(cl(e / 12)), A, 0, 0, .3, .5, e * .03); aura(g, e, 0, 10, 1, .8 * A); wave(g, e, 0, 0, 240, 1, .3); wave(g, e - 16, 0, 0, 270, 1, .3)
+      const A = cl(e / 8) * cl((T - e) / 18); clock(g, 0, 0, 130 + 34 * ease(cl(e / 12)), A, 0, 0, .3, .5, e * .03); aura(g, e, 0, 10, .85, .38 * A); wave(g, e, 0, 0, 240, 1, .3); wave(g, e - 16, 0, 0, 270, 1, .3)
       for (let k = 0; k < 4; k++) { const w = e * .07 + k * TAU / 4; gear(g, Math.cos(w) * 128, -110 - 60 * cl(e / 30) + Math.sin(w) * 34, 27 + 6 * Math.sin(w), e * .14 * (k % 2 ? 1 : -1), A * (.65 + .35 * Math.sin(w)), .2) }
-      const x = 74 * Math.sin(e * .07), y = -372 + 60 * (1 - ease(cl(e / 14))); g.save(); g.globalCompositeOperation = 'lighter'; const G = g.createLinearGradient(0, y, 0, 0); G.addColorStop(0, `rgba(${GR[0]},${.55 * A})`); G.addColorStop(1, `rgba(${GR[0]},0)`); g.fillStyle = G; g.beginPath(); g.moveTo(x - 14, y + 20); g.lineTo(x + 14, y + 20); g.lineTo(110, 0); g.lineTo(-110, 0); g.fill(); g.restore(); glow(g, x, y, 90, GR, .8 * A); owl(g, x, y, 180, -1, e * 1.3, A, 0, Math.cos(e * .07) > 0 ? 1 : -1)
+      const x = 74 * Math.sin(e * .07), y = -372 + 60 * (1 - ease(cl(e / 14))); g.save(); g.globalCompositeOperation = 'lighter'; const G = g.createLinearGradient(0, y, 0, 0); G.addColorStop(0, `rgba(${GR[0]},${.55 * A})`); G.addColorStop(1, `rgba(${GR[0]},0)`); g.fillStyle = G; g.beginPath(); g.moveTo(x - 14, y + 20); g.lineTo(x + 14, y + 20); g.lineTo(110, 0); g.lineTo(-110, 0); g.fill(); g.restore(); glow(g, x, y, 70, GR, .8 * A); owl(g, x, y, 128, -1, e * 1.3, A, 0, Math.cos(e * .07) > 0 ? 1 : -1)
     } else { // กรงเล็บ
       for (let k = 0; k < 3; k++) slash(g, e - k * 1.6, -30 + k * 30, -10 + k * 12, 125, -2.1, .7, k === 1 ? GO : GR, 16); hit(g, e, 0, 0, 300, GR, o.n); hit(g, e - 2, 0, 0, 210, GO, 1); wave(g, e, 0, 0, 140, .5, 1, 14); sparks(g, e, 0, 0, 18, 0, GO, 3 + o.n, 1.1); arcs(g, e, 0, 0, 80, 3, cl(1 - e / 16)); bits(g, e, 0, 0, 4, 9, .7)
       const p = cl((e - 5) / 8), x = -30 + 60 * p, y = -50 - 420 * p * p; owl(g, x, y, 178, e < 6 ? 6 : 7, 0, cl((1 - p) * 2.5), e < 6 ? .1 : -.15)
