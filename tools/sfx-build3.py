@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));P=HERE+'/../public/'
 exec(open(HERE+'/sfx-build.py').read().split('# ---------- ปุ่มและหน้าจอ')[0]) # เครื่องมือผสมเสียงชุดเดิม (Mix, vf, rev, fin ...)
 PK='/home/claude/snd3/pk/';G=PK+'game-sound-effects/package/public/sounds/';F=PK+'_fastmotion_sfx/package/sounds/'
 SRC={}
-for root in(G,F):
+for root in(G,F,HERE+'/sfx-src/'):
     for d,_,fs in os.walk(root):
         for f in fs:SRC[f.rsplit('.',1)[0]]=d+'/'+f
 _c={};USED=set()
@@ -188,6 +188,53 @@ def ult(e):
 for e in EL:V['ult_'+e]=(1,lambda i,e=e:rev(ult(e),1.5,.18,{'light':6000,'wind':5500}.get(e,3000)))
 PH=butter(3,350,'hp',fs=SR,output='sos')
 def ph(x):y=sosfilt(PH,x,axis=0);p=np.convolve((y**2).sum(1),np.ones(2205)/2205,'same');return 10*np.log10(np.percentile(p[p>p.max()*.02],85)+1e-12)
+# ---------- เสียงที่เจ้าของเกมสร้างและเลือกเอง (ElevenLabs) ใช้แทนชุดบน · tools/sfx-src/ai_*.mp3 ----------
+AI=set()
+def A(n,N,f):V[n]=(N,f);AI.add(n)
+W5=(1,.95,1.05,.975,1.03)
+A('atk_blade',5,lambda i:M(.75).s('ai_sword',0,1,ss=.3,r=W5[i],cut=.62,fo=.3,pan=(-.12,.12)[i%2]).b)
+A('atk_twin',4,lambda i:M(.6).s('ai_sword',0,.85,ss=.335,r=1.16*W5[i],cut=.14,fo=.05,pan=-.3).s('ai_sword',.105,1,ss=.335,r=1.26*W5[i],cut=.4,fo=.22,pan=.3).b)
+A('sk_hit',2,lambda i:M(1.3).s('ai_sword',.05,1,ss=.3,r=(.86,.9)[i],cut=.9,fo=.4).s('ai_crit',.14,.6,ss=.48,r=1.08,cut=.55,fo=.35).b)
+A('hit_crit',3,lambda i:M(2).s('ai_crit',0,1,ss=.375,r=W5[i],cut=1.75,fo=.7).b)
+A('hit_critlite',3,lambda i:M(.6).s('ai_crit',0,1,ss=.43,r=1.14*W5[i],cut=.45,fo=.28).s('ai_sword',0,.45,ss=.36,r=1.2*W5[i],cut=.3,fo=.15).b)
+A('atk_magic_fire',3,lambda i:M(1.6).s('ai_fire',0,1,ss=.4,r=W5[i],cut=1.35,fo=.6).b)
+A('el_fire',3,lambda i:M(1.1).s('ai_fire',0,1,ss=.62,r=(1.08,1,.94)[i],cut=(.6,.8,1)[i],fo=.35).b)
+A('cast_fire',2,lambda i:M(1.2).s('ai_fire',0,1,ss=.05,r=1.35*W5[i],cut=.95,fo=.45).b)
+A('sk_burn',2,lambda i:M(2).s('ai_fire',0,1,ss=.56,r=(.96,1.02)[i],cut=1.8,fo=.8).b)
+A('ult_fire',1,lambda i:M(3.6).s('ai_crit',0,.8,ss=.5,r=.85,cut=1.8,fo=.8).s('ai_fire',0,.9,ss=.6,r=.82,cut=3,fo=1).s('ai_fire',.38,.8,ss=.6,r=.95,cut=2.4,fo=1).b)
+A('atk_magic',3,lambda i:M(1.5).s('ai_arcane',0,1,ss=.03,r=W5[i],cut=1.3,fo=.55).b)
+A('cast',2,lambda i:M(1.1).s('ai_arcane',0,1,r=(1.2,1.12)[i],cut=.95,fo=.6,hp=140).b)
+A('hit_magic',4,lambda i:M(.7).s('ai_arcane',0,1,ss=.24,r=1.18*W5[i],cut=.55,fo=.35).b)
+def el(e,i,m,at,g): # เนื้อเสียงของธาตุ วางบาง ๆ บนเสียงเวทหลัก
+    z=W5[i]
+    if e=='wind':m.s('whoosh-1',at+.05,g,True,r=.9*z,cut=1,fo=.4)
+    if e=='water':m.s('splash-3',at+.04,g,True,r=.85*z,cut=1,fo=.4)
+    if e=='earth':m.s('ground_slam-5',at,g,True,r=.75*z).add(rocks(.4,6),at+.04,g*.7)
+    if e=='light':m.s('electric-1',at,g*.8,win=.45,r=1.05*z,hp=900,fo=.25)
+    if e=='dark':m.s('breath-1',at,g,r=.5*z,lp=2400).s('portal-4',at,g*.8,r=.6,lp=1800)
+    return m
+TN={'wind':(1.12,220,0),'water':(1,0,5200),'earth':(.84,0,3200),'light':(1.2,160,0),'dark':(.76,0,2600)}
+for e,(z,hp,lp) in TN.items():
+    A('atk_magic_'+e,3,lambda i,e=e,z=z,hp=hp,lp=lp:el(e,i,M(1.6).s('ai_arcane',.23-.27/z,1,r=z*W5[i],hp=hp,lp=lp,cut=1.35,fo=.6) if .27/z<=.23 else M(1.6).s('ai_arcane',0,1,ss=.27-.23*z,r=z*W5[i],hp=hp,lp=lp,cut=1.35,fo=.6),.23,.55).b)
+    A('el_'+e,3,lambda i,e=e,z=z,hp=hp,lp=lp:el(e,i,M(1).s('ai_arcane',0,.9,ss=.24,r=z*1.1*W5[i],hp=hp,lp=lp,cut=.7,fo=.4),0,.7).b)
+    A('cast_'+e,2,lambda i,e=e,z=z,hp=hp,lp=lp:el(e,i,M(1.2).s('ai_arcane',0,1,r=z*1.12*W5[i],hp=max(hp,120),lp=lp,cut=1,fo=.6),.15,.3).b)
+A('mon_magic',3,lambda i:M(1.5).s('ai_arcane',0,1,ss=.12,r=.7*W5[i],lp=2400,cut=1.2,fo=.6).b)
+A('sk_heal',2,lambda i:M(2.4).s('ai_heal',0,1,ss=.55,r=(1.12,1.06)[i],cut=1.95,fo=.9).b)
+A('sk_mend',2,lambda i:M(1.6).s('ai_heal',0,1,ss=.7,r=(1.3,1.24)[i],cut=1.25,fo=.6).b)
+A('ui_click',5,lambda i:M(.2).s('ai_click',0,1,ss=.02,r=(1,.98,1.02,.99,1.01)[i],cut=.15,fo=.06).b)
+A('ui_hover',5,lambda i:M(.1).s('ai_click',0,1,ss=.015,r=1.3*W5[i],cut=.06,fo=.03,hp=2500).b)
+A('ui_tab',5,lambda i:M(.16).s('ai_click',0,1,ss=.02,r=1.14*(1,.98,1.02,.99,1.01)[i],cut=.11,fo=.05).b)
+A('ui_toggle',3,lambda i:M(.25).s('ai_click',0,.7,ss=.02,r=1.1,cut=.05,fo=.02).s('ai_click',.055,1,ss=.02,r=.95+.02*i,cut=.12,fo=.05).b)
+A('ui_back',2,lambda i:M(.2).s('ai_click',0,1,ss=.02,r=(.8,.78)[i],cut=.16,fo=.07,lp=7000).b)
+A('ui_confirm',3,lambda i:M(.45).s('ai_click',0,1,ss=.02,r=.88+.02*i,cut=.15,fo=.06).s('ai_click',.07,.8,ss=.02,r=1.05,cut=.15,fo=.06).s('impactWood_medium_00%d'%i,.0,.35,cut=.15).s('whoosh-fast-soft',.03,.22,r=.9).b)
+A('ui_open',3,lambda i:M(.45).s('whoosh-fast-soft',0,.35,r=.85).s('ai_click',.06,1,ss=.02,r=.92+.02*i,cut=.15,fo=.06).b)
+A('ui_deny',2,lambda i:M(.3).s('ai_click',0,1,ss=.02,r=.62,cut=.09,fo=.04,lp=3500).s('ai_click',.1,.9,ss=.02,r=.58,cut=.12,fo=.05,lp=3200).b)
+A('ui_start',2,lambda i:M(1.6).s('ai_sword',.0,.7,ss=.3,r=.9+.05*i,cut=.7,fo=.3).s('ai_crit',.12,1,ss=.48,r=.95,cut=1.3,fo=.6).b)
+_fin=fin
+def finA(x,lu=-17,hp=28,**k): # ไม่กรองเสียงแหลมทิ้ง ไม่อัดจังหวะ: คุมแค่ความดังกับยอด
+    x=sosfilt(butter(2,hp,'hp',fs=SR,output='sos'),st(x),axis=0);k=int(.001*SR);x[:k]*=np.linspace(0,1,k)[:,None];x=x*10**((lu-loud(x))/20);m=np.abs(x).max()
+    if m>1.5:x*=1.5/m # กันอัดแน่นเกิน
+    a=np.abs(x);x=np.where(a>.75,np.sign(x)*(.75+.16*np.tanh((a-.75)/.16)),x);e=np.abs(x).max(1);z=np.where(e>.0012)[0];x=x[:z[-1]+1 if len(z) else 1];k=min(len(x),int(.02*SR));x[-k:]*=np.linspace(1,0,k)[:,None];return x
 if __name__=='__main__':
     old=np.load('/home/claude/snd/all.npz');OUT.clear()
     names=[];[names.append((n if i==0 else f'{n}_{i+1}',n,i,f)) for n,(N,f) in V.items() for i in range(N)]
@@ -196,9 +243,11 @@ if __name__=='__main__':
         ref=loud(old[k].astype(np.float64)) if k in old.files else -20;ref+=-2 if k.startswith('ui_') else 0
         x=st(f(i));lo=lpf(x,170);hi=x-lo;q=np.sqrt((hi**2).mean()/((lo**2).mean()+1e-15)) # แรงต่ำไม่เกินราว 1.4 เท่าของย่านที่ลำโพงมือถือเล่นได้
         want=.45 if k.startswith(('ui_','tick','turn','step','coin','equip')) else .9 if n in('atk_blade','atk_twin','hit_light','sk_heal','sk_mend','atk_bow') else 1.4
-        if 1/q>want:x=hi+lo*(want*q)
-        x=np.tanh(1.15*x/np.abs(x).max())*1. if n.startswith(('hit_','sk_crush','atk_hammer','atk_bash','ult','cutin','go')) else x
-        if n in('boss_roar','hero_down','defeat','sk_front','ult_hit') or n.startswith('ult_'):x=x/np.abs(x).max();x=np.tanh(x*3)+.5*hpf(np.tanh(x*6),300)
+        if n in AI:fin=finA
+        else:fin=_fin
+        if 1/q>want and n not in AI:x=hi+lo*(want*q)
+        x=np.tanh(1.15*x/np.abs(x).max())*1. if n not in AI and n.startswith(('hit_','sk_crush','atk_hammer','atk_bash','ult','cutin','go')) else x
+        if n not in AI and n in('boss_roar','hero_down','defeat','sk_front','ult_hit') or n not in AI and n.startswith('ult_'):x=x/np.abs(x).max();x=np.tanh(x*3)+.5*hpf(np.tanh(x*6),300)
         y=fin(x,ref,hp=28);lim=8 if n.startswith('step') else 5
         if k in old.files:y=fin(x,ref-np.clip(.85*(ph(y)-ph(old[k].astype(np.float64))),-lim,lim+4),hp=28) # ดังเท่าชุดเดิมเมื่อฟังผ่านลำโพงมือถือ
         OUT[k]=y
@@ -220,5 +269,5 @@ if __name__=='__main__':
     T_='atk_bash atk_blade atk_bow atk_hammer atk_magic atk_twin cast finish go hit_heavy hit_light sk_burn sk_crush sk_freeze sk_heal sk_mend sk_stun sk_ward tick ui_click'.split()
     for k in T_:open(P+f'garden/train/a/{k}.mp3','wb').write(open(W+k+'.mp3','rb').read())
     open(P+'garden/train/a/crit.mp3','wb').write(open(W+'hit_critlite.mp3','rb').read())
-    open(P+'assets/sfx/CREDITS.txt','w').write('HOURFALL sound effects, set 3. Source recordings are CC0 1.0 (public domain):\nKenney (kenney.nl), authors on OpenGameArt, FSD50K CC0 clips (all via npm game-sound-effects 0.2.6), SFX Kit by Wyzowl (via npm @fastmotion/sfx 0.7.0).\nSource clips used: '+', '.join(sorted(USED))+'\n')
+    open(P+'assets/sfx/CREDITS.txt','w').write('HOURFALL sound effects, set 3. Source recordings are CC0 1.0 (public domain):\nKenney (kenney.nl), authors on OpenGameArt, FSD50K CC0 clips (all via npm game-sound-effects 0.2.6), SFX Kit by Wyzowl (via npm @fastmotion/sfx 0.7.0).\nClips named ai_* were generated by the game owner with ElevenLabs Sound Effects (elevenlabs.io).\nSource clips used: '+', '.join(sorted(USED))+'\n')
     print(len(OUT),'เสียง',[round(len(p)/1e6,2) for p in packs],'MB')

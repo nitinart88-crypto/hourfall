@@ -8,7 +8,7 @@ const SFX = {
 // ชุดเสียงใหม่ (ใช้จริงตั้งแต่ 23 ธ.ค. 2026): ?next=0 กลับไปใช้ชุดเดิมบนเครื่องนั้น · รายชื่อเสียงอยู่ใน js/sfx-bank.js (ชุดที่ 3: เสียงอัดจริงซ้อนชั้น สร้างโดย tools/sfx-build3.py)
 try { const q = location.search.match(/[?&]next=([01])/); if (q) localStorage.setItem('hf-next', q[1]); SFX.v2 = localStorage.getItem('hf-next') !== '0' && typeof SFX2 !== 'undefined' } catch { SFX.v2 = typeof SFX2 !== 'undefined' }
 window.HFNEXT = !!SFX.v2 // เสียงใหม่ + บทสอนฉบับกระชับ
-if (SFX.v2) SFX.packs = [1, 2].map(k => fetch(`assets/sfx/pack3-${k}.mp3?v=1`).then(r => r.arrayBuffer()).catch(() => null))
+if (SFX.v2) SFX.packs = [1, 2].map(k => fetch(`assets/sfx/pack3-${k}.mp3?v=2`).then(r => r.arrayBuffer()).catch(() => null))
 SFX.raw = SFX.v2 ? null : fetch('assets/sfx/pack.mp3?v=1').then(r => r.arrayBuffer()).catch(() => null)
 function sfxBus() {
   if (SFX.bus) return SFX.bus
