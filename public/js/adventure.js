@@ -593,7 +593,7 @@ let p=(now/(4500+z%6*500)+z*.083)%1
 g.fillStyle=m===2?'#ffb44f':'#c7c5ff';g.globalAlpha=.68*Math.sin(p*Math.PI)
 g.fillRect((z*83+15*Math.sin(p*5+z))%960,156-152*p,1+z%3,2+z%2)}
 g.globalAlpha=1}
-for(let h of a.nm?[...a.team,...a.foes]:a.foes.filter(f=>MM.ok(f.i))){if(h.seen!=null&&h.hp<h.seen){h.hitAt=now;if(!h.hp){h.deadAt=now;if(a.nm)sfxPlay(h.foe?'kill':'hero_down',{pan:panX(h.x),gap:60})}else h.deadAt=null}h.seen=h.hp}
+for(let h of a.nm?[...a.team,...a.foes]:a.foes.filter(f=>MM.ok(f.i))){if(h.seen!=null&&h.hp<h.seen){h.hitAt=now;if(!h.hp){h.deadAt=now;if(a.nm)sfxPlay(h.foe?'kill':'hero_down',{pan:panX(h.x),gap:60})}}if(h.hp>0)h.deadAt=null;h.seen=h.hp}
 if(a.pose?.nm&&a.pose.A==='Ultimate'){g.fillStyle='#0c083050';g.fillRect(0,0,960,480)}
 const all=[...a.team,...a.foes].filter(u=>living(u)||(u.deadAt&&(u.foe?now-u.deadAt<(MM.ok(u.i)?1150:420):now-u.deadAt<2300&&SM.ok(u.i)))).map(u=>{
 let pose=a.pose?.u===u?a.pose:null,x=pose?.x??u.x,y=pose?.y??u.y
