@@ -58,8 +58,37 @@ const PICO_FX = (() => {
     const w = smooth(cl((t - a) / 14)), th = t * .085, orbit = [Math.sin(th) * 150, -520 + Math.cos(th * 2) * 22], b = cl((t - T[6]) / 14), [x, y] = lerp(lerp(HOME, orbit, w), HOME, smooth(b)); owl(g, x, y, 173 + 14 * w * (1 - b), -1, t * 1.6, 1, 0, b > .5 || w < .5 || Math.cos(th) > 0 ? 1 : -1)
     if (e >= 0) { flash(g, .22 * cl(1 - e / 4)); hit(g, e, 80, -455, 460, GR); hit(g, e - 2, 80, -455, 320, GO, 1); wave(g, e, 80, -455, 300, 1, 1, 18); sparks(g, e, 80, -455, 28, -Math.PI / 2, GO, 8, 1.4); bits(g, e, 80, -440, 8, 3, .9); arcs(g, t, 80, -455, 100, 4, cl(1 - e / 20)) }
   }
-  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Skill2' ? tune : gears)(g, t, back) }
-  run.load = load; run.area = true
+  // ไม้ตาย: ขันน็อตโลก → เฟืองยักษ์ผุดขึ้น → ประตูนาฬิกาเปิดบนฟ้า นกฮูกยักษ์ออกมา → กระโดดทุบประแจสั่งถล่ม
+  function machine(g, t, back) {
+    const c = HERO_CLIPS[12].Ultimate, T = c.at, [mx, my] = KIRAN_MOVE(c, t), s = c.shot, e = t - s, end = cl((c.len - 6 - t) / 18), rise = ease(cl((t - T[3]) / 26)), sky = t - T[5], fade = cl((s + 16 - t) / 14)
+    const turn = .35 * smooth(cl((t - T[3]) / 10)) + .7 * smooth(cl((t - T[4]) / 12)) + (t > T[5] ? (t - T[5]) * .035 : 0)
+    if (back) {
+      night(g, 40, -360, cl((t - 6) / 18) * cl((c.len - 10 - t) / 20), t)
+      // เฟืองยักษ์ผุดจากพื้น
+      if (rise > 0 && fade > 0) { g.save(); g.beginPath(); g.rect(-2000, -3000, 4000, 3004); g.clip(); glow(g, 0, -260, 620, GR, .5 * rise * fade); for (const [x, y, R, k] of [[-335, -205, 176, -1.55], [338, -190, 160, -1.7], [0, -300, 268, 1]]) gear(g, x, y + (1 - rise) * (R * 2 + 120), R, turn * k * 1.4 + (k < 0 ? .2 : 0), fade, .1 + .2 * cl(sky / 10)); g.restore(); arcs(g, t, 0, -300, 270, 5, rise * fade * cl((t - T[4]) / 8), 1.4) }
+      clock(g, 0, 0, 170 + 130 * ease(cl((t - T[1]) / 30)) + 90 * ease(cl(e / 10)), cl((t - T[1]) / 10) * end, 0, 0, .3, .3 + .3 * rise, t * .014); aura(g, t, mx, 12 - my, 1.1, .8 * cl((t - T[1]) / 8) * cl((s - t) / 8))
+      for (const f of [T[3] + 6, T[4] + 6, T[5]]) wave(g, t - f, f < T[4] ? 92 : f < T[5] ? 192 : 0, 0, f < T[5] ? 300 : 620, 1, .3, 22)
+      // ประตูนาฬิกาบนฟ้า และนกฮูกยักษ์
+      if (sky > 0 && e < 14) { const o = ease(cl(sky / 14)), A = cl(sky / 5) * cl((14 - e) / 10), Y = -640; glow(g, 60, Y, 520 * o, GR, .7 * A); g.save(); g.globalAlpha *= A; clock(g, 60, Y, 285 * o, 1, 0, 0, 1, .45, -t * .02); g.restore(); arcs(g, t + 7, 60, Y, 280 * o, 5, A, 1.3)
+        const b = smooth(cl((sky - 8) / 22)); if (e < 0) owl(g, 60, Y + 30 - 14 * Math.sin(t * .12), 120 + 560 * b, -1, t * .75, cl((sky - 6) / 5)) }
+      if (e >= 0) { crack(g, mx + 195, e, end, 260); erupt(g, e, mx + 40, 330, .95); erupt(g, e - 3, mx + 330, 300, .95); for (let k = 0; k < 3; k++) wave(g, e - k * 5, mx + 195, 0, 400 + k * 170, 1, .3, 24) }
+      return
+    }
+    if (t < T[5]) { const q = smooth(cl((t - T[1]) / 14)), [x, y] = lerp(HOME, [70, -520], q); owl(g, x, y, 173, -1, t * (1.2 + q)) }
+    else if (sky < 10) { const q = cl(sky / 9), [x, y] = lerp([70, -520], [60, -640], q); owl(g, x, y, 173 * (1 - .5 * q), 7, 0, cl((10 - sky) / 4)); glow(g, x, y, 200, GO, q) }
+    if (t > T[1] + 3 && t < T[14]) { const f = t < T[2] ? [88, -302] : t < T[3] ? [112, -230] : t < T[4] ? [104, -230] : t < T[5] ? [112, -196] : null; if (f) glow(g, f[0], f[1], 70, GR, cl((t - T[1] - 3) / 5)) }
+    if (t >= T[2] && t < T[5]) { const k = t < T[3] ? [148, 0] : t < T[4] ? [92, t - T[3]] : [192, t - T[4]], X = k[0]; glow(g, X, -10, 110, GR, .9); motes(g, t, X, -14, 220, .9, 18); arcs(g, t, X, -20, 70, 3, 1, 1.1); if (k[1] > 3) { sparks(g, (k[1] - 3) % 7 * 3, X, -12, 16, -Math.PI / 2, GO, t / 7 | 0, 1.2); hit(g, k[1] - 5, X, -14, 240, GO) } if (t >= T[4]) crack(g, X, t - T[4] - 4, cl((T[5] - t) / 5), 150) }
+    if (sky >= 0 && sky < 24) { hit(g, sky, -56, -404, 340, GR); wave(g, sky, -56, -404, 230, 1, 1, 16); sparks(g, sky, -56, -404, 22, -Math.PI / 2, GR, 7, 1.4); if (sky > 3 && sky < 16) bolt(g, -56, -410, 60, -640, Math.floor(t / 2), cl((16 - sky) / 6), 1.8) }
+    dust(g, t - T[8], -30, 1.4)
+    if (t >= T[10] && e < 0) { const q = cl((t - T[10]) / 8), X = mx - (t < T[11] ? 95 : -165), Y = -my - (t < T[11] ? 330 : 60); glow(g, X, Y, 150, GR, q); arcs(g, t, X, Y, 85, 4, q, 1.3); if (t < T[11]) { motes(g, t, X, Y, 260, q, 24); bolt(g, 60, -640, X, Y, Math.floor(t / 2), q, 1.6) } }
+    if (e >= 0) {
+      const X = mx + 195; flash(g, .5 * cl(1 - e / 5)); hit(g, e, X, -30, 520, GR); hit(g, e - 2, X, -30, 360, GO, 1); sparks(g, e, X, -20, 34, -Math.PI / 2, GO, 21, 1.9); bits(g, e, X, -30, 11, 6, 1.4); arcs(g, t, X, -60, 150, 6, cl(1 - e / 24), 1.5); dust(g, e, mx, 1.8)
+      if (e < 16) { const p = e / 15, w = p * p; put(g, 60 + 900 * w, -640 + 150 * w, .25, 1, 1, () => { spr(g, 'lance', .2, 900, 330, .8 * cl((1 - p) * 4), .35); owl(g, 120, 0, 660, 5, 0, cl((1 - p) * 4), -.42) }) } // นกฮูกยักษ์พุ่งออกไป
+      home(g, t, c, s)
+    }
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Skill2' ? tune : A === 'Ultimate' ? machine : gears)(g, t, back) }
+  run.load = load; run.area = true; run.nova = true
   run.orb = (g, p, t, A) => {
     load(); const b = 9 * Math.sin(t * .06)
     if (A === 'Hit') { const k = Math.sin(Math.PI * cl(t / 36)); owl(g, HOME[0] + 55 * k, HOME[1] - 70 * k, 173, t < 6 ? 6 : -1, t * 2.4, 1, .25 * k); return }
@@ -73,8 +102,16 @@ const PICO_FX = (() => {
     put(g, -150, 0, 0, 1, .8, () => spr(g, 'lance', .2, 380 * (.5 + .5 * cl(p * 3)), 170, 1, .4)); owl(g, 0, 0, 178, 5, 0, 1, -.42); arcs(g, p * 40, -40, 0, 60, 2, .9); g.restore()
   }
   run.land = (g, o, e) => {
-    const T = o.kind === 'storm' ? 70 : o.kind === 'heal' ? 78 : 32; if (e >= T) return false; const z = o.big ? 1.5 : 1; g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
-    if (o.kind === 'storm') { // เฟืองยักษ์สองตัวบดเข้าหากัน แล้วนกฮูกโฉบทะลุ
+    const T = o.kind === 'nova' ? 88 : o.kind === 'storm' ? 70 : o.kind === 'heal' ? 78 : 32; if (e >= T) return false; const z = o.big ? 1.5 : 1; g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
+    if (o.kind === 'nova') { // นกฮูกยักษ์โฉบตะปบ สายฟ้าฟาด แล้วเฟืองระเบิด
+      const A = cl(e / 6) * cl((T - e) / 16), d = cl(e / 13), k = e - 13, b = e - 34, w = d * d; clock(g, 0, 0, 215 * (.6 + .4 * ease(cl(e / 9))), A, 0, 0, .3, .6, e * .05); glow(g, 0, -120, 340, GR, .6 * A)
+      for (let i = 0; i < 6; i++) { const a = e * .08 + i * TAU / 6, s = Math.sin(a), R = 235 + (b > 0 ? 380 * ease(cl(b / 20)) : 0), z = cl((e - i * 2) / 8) * (b > 0 ? cl(1 - b / 18) : 1); if (s < 0) gear(g, Math.cos(a) * R, -120 + s * 60, 52, e * .2, z, .2) }
+      if (k < 0) put(g, -620 * (1 - w), -170 - 780 * (1 - w), .9, 1, 1, () => { spr(g, 'lance', .2, 640, 250, .85 * cl(e / 4), .35); owl(g, 90, 0, 520, 5, 0, cl(e / 3), -.42) })
+      else { const p = cl((k - 14) / 18), Y = -215 - 560 * ease(p) * p; if (p < 1) owl(g, -40 * (1 - p), Y, 520, k < 13 ? 6 : 7, 0, cl((1 - p) * 2.5), .06 * Math.sin(k)); for (let i = 0; i < 4; i++) slash(g, k - i * 3, -60 + i * 40, -130 + (i % 2) * 30, 230, i % 2 ? .9 : -2.2, i % 2 ? -2 : .8, i % 2 ? GO : GR, 17); hit(g, k, 0, -130, 420, GO); wave(g, k, 0, 0, 320, 1, .3, 20); sparks(g, k, 0, -130, 24, -Math.PI / 2, GR, 9, 1.4) }
+      for (const [q, x] of [[17, -90], [23, 80], [29, 0]]) { const u = e - q; if (u >= 0 && u < 9) { bolt(g, x * 2.2, -1100, x, -10, q * 9 + (u >> 1), cl((9 - u) / 5), 3.2); erupt(g, u, x, 260, .9, 18); hit(g, u, x, -30, 240, GR) } }
+      if (b >= 0) { flash(g, .32 * cl(1 - b / 4)); crack(g, 0, b, cl((T - e) / 14), 260); for (let i = 0; i < 3; i++) wave(g, b - i * 5, 0, 0, 440 + i * 130, 1, .3, 24); erupt(g, b, -140, 380); erupt(g, b - 2, 150, 380); erupt(g, b, 0, 620); hit(g, b, 0, -140, 640, GR); hit(g, b - 2, 0, -140, 460, GO, 1); bits(g, b, 0, -140, 14, 17, 1.6); sparks(g, b, 0, -130, 34, -Math.PI / 2, GO, 31, 1.9); arcs(g, e, 0, -150, 210, 6, cl(1 - b / 22), 1.6) }
+      for (let i = 0; i < 6; i++) { const a = e * .08 + i * TAU / 6, s = Math.sin(a), R = 235 + (b > 0 ? 380 * ease(cl(b / 20)) : 0), z = cl((e - i * 2) / 8) * (b > 0 ? cl(1 - b / 18) : 1); if (s >= 0) gear(g, Math.cos(a) * R, -120 + s * 60, 58, e * .2, z, .2) }
+    } else if (o.kind === 'storm') { // เฟืองยักษ์สองตัวบดเข้าหากัน แล้วนกฮูกโฉบทะลุ
       const A = cl(e / 6) * cl((T - e) / 14), b = e - 36, p = ease(cl(e / 11)), X = 420 - 312 * p + (b > 0 ? 330 * ease(cl(b / 20)) : 5 * Math.sin(e * 2.3) * (e > 10)), al = cl(e / 4) * (b > 0 ? cl(1 - b / 18) : 1), w = e * .16 + (b > 0 ? b * .2 : 0)
       clock(g, 0, 0, 170 * (.6 + .4 * ease(cl(e / 9))), A * .95, 0, 0, .3, .45, e * .05); glow(g, 0, -110, 260, GR, .5 * A)
       gear(g, -X, -120 - (b > 0 ? 90 * cl(b / 20) : 0), 128, w, al, .2); gear(g, X, -120 - (b > 0 ? 90 * cl(b / 20) : 0), 128, -w + .22, al, .2)

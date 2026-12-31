@@ -68,7 +68,7 @@ const makeFX = (hero, CU, SI, extra = {}, skip = [], dusk = ['26,24,84', '10,9,4
     if (A <= 0) return
     const dark = disc('dark', 256, (q, r) => radial(q, r, [[0, `rgba(${dusk[0]},.80)`], [.35, `rgba(${dusk[1]},.90)`], [1, `rgba(${dusk[2]},.95)`]]))
     const rays = disc('rays', 512, (q, r) => { q.translate(r, r); for (let i = 0; i < 22; i++) { const w = i * TAU / 22 + .09 * Math.sin(i * 5), s = .012 + .022 * (i * 7 % 5) / 4, L = q.createRadialGradient(0, 0, r * .07, 0, 0, r); L.addColorStop(0, `rgba(${i % 2 ? CU[0] : SI[0]},${.10 + .10 * (i % 3 === 0)})`); L.addColorStop(1, `rgba(${SI[0]},0)`); q.fillStyle = L; q.beginPath(); q.moveTo(0, 0); q.lineTo(Math.cos(w - s) * r, Math.sin(w - s) * r); q.lineTo(Math.cos(w + s) * r, Math.sin(w + s) * r); q.fill() } })
-    g.save(); g.globalAlpha *= A; g.fillStyle = `rgba(${dusk[2]},.95)`; const R = 2200, B = 9000; g.fillRect(-B, -B, 2 * B, B + y - R); g.fillRect(-B, y + R, 2 * B, B); g.fillRect(-B, y - R, B + x - R, 2 * R); g.fillRect(x + R, y - R, B, 2 * R); g.drawImage(dark, x - R, y - R, 2 * R, 2 * R)
+    g.save(); g.globalAlpha *= A; g.fillStyle = `rgba(${dusk[2]},.95)`; const R = 2200, B = 9000; g.fillRect(-B, -B, 2 * B, B + y - R + 2); g.fillRect(-B, y + R - 2, 2 * B, B); g.fillRect(-B, y - R + 2, B + x - R + 2, 2 * R - 4); g.fillRect(x + R - 2, y - R + 2, B, 2 * R - 4); g.drawImage(dark, x - R, y - R, 2 * R, 2 * R)
     g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(t * .006); g.drawImage(rays, -1700, -1700, 3400, 3400)
     g.restore()
   }
