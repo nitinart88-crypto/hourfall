@@ -1,7 +1,7 @@
 // เอฟเฟกต์ของ Ashen: ดวงอาทิตย์เหนือมือ ดาวตก และเพลิงระเบิด · run.orb = ดวงอาทิตย์ตอนยืนและเดิน
 const ASHEN_FX = (() => {
   const SU = ['255,120,30', '255,214,120'], GO = ['255,180,50', '255,236,160'], TAU = Math.PI * 2
-  const { ease, load, spr, put, glow, hit, beam, wave, sparks, dust, clock, aura, motes, speed, crack, flash, cl } = makeFX('ashen', SU, GO, { sun: [220, 220, 16, 8], meteor: [230, 480, 6, 6], boom: [440, 440, 9, 3], clock: [500, 500, 1, 1] }, ['slash-c', 'slash-s', 'ring-c', 'ring-s', 'hand'], ['96,34,14', '40,10,10', '14,4,8'])
+  const { ease, load, spr, put, glow, hit, beam, wave, sparks, dust, clock, aura, motes, speed, crack, night, flash, cl } = makeFX('ashen', SU, GO, { sun: [220, 220, 16, 8], meteor: [230, 480, 6, 6], boom: [440, 440, 9, 3], clock: [500, 500, 1, 1] }, ['slash-c', 'slash-s', 'ring-c', 'ring-s', 'hand'], ['96,34,14', '40,10,10', '14,4,8'])
   const rnd = n => { const h = Math.sin(n * 12.9898) * 43758.5; return h - Math.floor(h) }
   // วงแหวนทองรอบดวงอาทิตย์ ครึ่งหลังวาดก่อน ครึ่งหน้าวาดทับ
   function rim(g, R, u, front, A) { g.save(); g.globalAlpha *= A; g.lineCap = 'round'; for (const [a, k, s] of [[-.32, 1.75, 1], [.5, 2.05, -1]]) { g.save(); g.rotate(a + .06 * Math.sin(u * .05 * s)); g.scale(1, .3); for (const [w, c] of [[.17, '#6b2a08'], [.10, '#ffc24a'], [.04, '#fff6cf']]) { g.strokeStyle = c; g.lineWidth = R * w; g.beginPath(); g.arc(0, 0, R * k, front ? .08 : Math.PI + .08, front ? Math.PI - .08 : TAU - .08); g.stroke() } const q = (u * .07 * s % TAU + TAU) % TAU; if (q < Math.PI === !!front) { g.fillStyle = '#fff3c0'; g.beginPath(); g.ellipse(Math.cos(q) * R * k, Math.sin(q) * R * k, R * .13, R * .4, 0, 0, 7); g.fill() } g.restore() } g.restore() }
@@ -38,8 +38,35 @@ const ASHEN_FX = (() => {
       for (let k = 0; k < 6; k++) { const u = e - 1 - k * 3.4, p = u / 13, d = [0, 210, -120, 120, -210, 40][k]; if (p > 0 && p < 1) meteor(g, -300 - d * .53 + 820 * p, -600 + d * .85 + 510 * p, .556, [250, 190, 300, 220, 260, 320][k], t + k * 3, cl(p * 6) * cl((1 - p) * 5)) } }
     const z = cl((t - c.at[7]) / 7); if (z) sun(g, 118, -312, 26 * ease(z), t, z, z)
   }
-  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : storm)(g, t, back) }
-  run.load = load; run.area = true
+  // ไม้ตาย: ก่อดวงอาทิตย์ในฝ่ามือ → ชูขึ้นฟ้าจนเป็นตะวันยักษ์ → ทิ้งลงใส่ศัตรู · [จังหวะที่, x, ความสูง, รัศมี]
+  const NV = [[0, 118, 312, 26], [1, 40, 262, 12], [2, 33, 258, 28], [3, 35, 264, 46], [4, 60, 345, 58], [5, -12, 480, 105], [6, -20, 520, 130], [7, 0, 480, 140], [8, 0, 500, 170], [9, 0, 440, 225], [10, 0, 460, 255], [11, 10, 470, 262], [12, 30, 470, 262]]
+  function hurl(g, e, t, mx, my) { // ตะวันยักษ์พุ่งไปข้างหน้า
+    const p = e / 20, w = p * p, X = mx + 30 + 760 * w, Y = -my - 470 + 330 * w, r = 262 * (1 - .45 * p); if (p < 1) { const A = cl((1 - p) * 4); put(g, X, Y, .42 - Math.PI / 2, 1.3, 1, () => { g.translate(0, -r * 1.9); spr(g, 'meteor', p * 1.9 % 1, r * 2.6, r * 5.2, .8 * A, .3) }); sun(g, X, Y, r, t, A, 0) }
+  }
+  function nova(g, t, back) {
+    const c = HERO_CLIPS[10].Ultimate, T = c.at, [mx, my] = KIRAN_MOVE(c, t), s = c.shot, e = t - s, k = T[1], up = T[8], L = T[13], end = cl((c.len - 6 - t) / 18), q = cl((t - k) / (T[4] - k)), Q = cl((t - T[4]) / (T[10] - T[4]))
+    let n = 0; while (n < NV.length - 2 && t >= T[NV[n + 1][0]]) n++
+    const a = NV[n], b = NV[n + 1], u0 = cl((t - T[a[0]]) / (T[b[0]] - T[a[0]])), u = u0 * u0 * (3 - 2 * u0), [x, y, R] = [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * u), beat = 1 + .025 * Math.sin(t * .7) * cl(q), big = t >= T[5]
+    if (back) {
+      night(g, 40, -360, cl((t - 6) / 20) * cl((c.len - 12 - t) / 22), t)
+      clock(g, 0, 0, 160 + 110 * ease(q) + 110 * Q, cl((t - k) / 10) * end, 0, 0, .3, .3 + .4 * q, t * .014); aura(g, t, mx, 10 - my, 1.1 + .25 * Q, cl((t - k) / 8) * cl((s + 6 - t) / 8))
+      for (const f of [T[4], T[7] + 6]) wave(g, t - f, 0, 0, 520, 1, .3, 24); embers(g, t, 0, 0, 620, 760, 50, cl((t - k) / 12) * end)
+      if (big && e < 0) { const X = mx + x, Y = -my - y; glow(g, X, Y, R * 2.4, SU, .5); g.save(); g.globalAlpha *= cl((t - T[8]) / 14); clock(g, X, Y, R * 1.62, .85, 0, 0, 1, .4, t * .012); clock(g, X, Y, R * 1.30, .5, 0, 0, 1, .3, -t * .02); g.restore(); sun(g, X, Y, R * beat, t * .7, 1, cl((T[8] - t) / 10)); }
+      if (e >= 0 && e < 6) hurl(g, e, t, mx, my)
+      if (t >= L) { const w = t - L; erupt(g, w, mx - 150, 260, .9); erupt(g, w - 2, mx + 190, 300, .9); wave(g, w, mx + 40, 0, 480, 1, .3, 24); crack(g, mx + 60, w, end, 200) }
+      return
+    }
+    embers(g, t + 20, 0, 40, 520, 620, 26, cl((t - k) / 12) * end)
+    if (!big) { if (t > k) motes(g, t, x, -y, 220 + 60 * q, q, 26); sun(g, x, -y, R * beat, t * (1 + q), 1, 1); if (t > T[3]) { sparks(g, (t - T[3]) % 9 * 2, x, -y, 8, -Math.PI / 2, SU, t / 9 | 0, .8) } }
+    const o = t - T[5]; if (o >= 0 && o < 22) { hit(g, o, -12, -430, 420, GO); wave(g, o, -12, -430, 300, 1, 1, 18); sparks(g, o, -12, -430, 24, -Math.PI / 2, SU, 7, 1.4) }
+    if (t >= up) dust(g, t - up, -30, 1.5)
+    if (t > T[7] && e < 0) { const w = cl((t - T[7]) / 10) * cl(-e / 4); motes(g, t, mx + x, -my - y, 460, w, 34) }
+    if (e >= 0 && e < 22) { flash(g, .4 * cl(1 - e / 4)); if (e >= 6) hurl(g, e, t, mx, my); speed(g, e, mx + 200, -my - 120, 9, 320, .42); hit(g, e, mx + 215, -my - 150, 330, GO); wave(g, e, mx + 240, -my - 160, 230, .5, 1, 16) }
+    if (t >= L) { const w = t - L; hit(g, w, mx + 205, -14, 260, SU); sparks(g, w, mx + 120, -14, 22, -Math.PI / 2, SU, 12, 1.3); dust(g, w, mx, 1.6) }
+    const z = cl((t - T[15] + 4) / 9); if (z) sun(g, mx + 126, -312, 26 * ease(z), t, z, z)
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Ultimate' ? nova : storm)(g, t, back) }
+  run.load = load; run.area = true; run.nova = true // ไม้ตายมีผลตรงเป้าของตัวเอง
 // ดวงอาทิตย์ตามมือ · โดนตี: กระเด็นจากมือแล้วกลับมา · ล้ม: ตกพื้น กลิ้ง แล้วดับ
   run.orb = (g, p, t, A) => {
     load(); if (A === 'Hit') { const k = Math.sin(Math.PI * cl((t - 2) / 34)); sun(g, 118 + 95 * k, -312 - 26 * k + 40 * k * k, 26 - 8 * k, t * 2); sparks(g, t - 3, 150, -300, 10, -.4, SU, 6, .7); return }
@@ -50,8 +77,14 @@ const ASHEN_FX = (() => {
     const x = o.x0 + (o.x1 - o.x0) * p, y = o.y0 + (o.y1 - o.y0) * p - Math.sin(p * Math.PI) * 10, w = Math.atan2(o.y1 - o.y0, o.x1 - o.x0); g.save(); g.translate(x, y); g.scale(.5, .5); put(g, 0, 0, w - Math.PI / 2, 1.25, 1, () => { const z = 330 * (.6 + .4 * cl(p * 3)); g.translate(0, -.356 * z); spr(g, 'meteor', p * 2 % 1, z * 230 / 480, z, 1, .45) }); sun(g, 0, 0, 50, p * 60, 1, 0); g.restore()
   }
   run.land = (g, o, e) => {
-    const T = o.kind === 'storm' ? 70 : o.kind === 'heal' ? 74 : 28; if (e >= T) return false; const z = o.big ? 1.5 : 1; g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
-    if (o.kind === 'storm') { // ดาวตกสามลูก ลูกสุดท้ายใหญ่สุด
+    const T = o.kind === 'nova' ? 84 : o.kind === 'storm' ? 70 : o.kind === 'heal' ? 74 : 28; if (e >= T) return false; const z = o.big ? 1.5 : 1; g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
+    if (o.kind === 'nova') { // ตะวันยักษ์ร่วงทับ ยุบตัว แล้วระเบิด
+      const A = cl(e / 6) * cl((T - e) / 16), p = cl(e / 14), w = p * p, k = e - 14, sh = cl(k / 6); clock(g, 0, 0, 200 * (.6 + .4 * ease(cl(e / 9))), A, 0, 0, .3, .6, e * .05); glow(g, 0, -90, 380, SU, .6 * A)
+      if (k < 7) { const R = 135 * (1 - .8 * sh * sh), X = -520 * (1 - w), Y = -110 - 760 * (1 - w); if (k < 0) put(g, X, Y, .97 - Math.PI / 2, 1.3, 1, () => { g.translate(0, -R * 1.9); spr(g, 'meteor', e / 14 % 1, R * 2.6, R * 5.2, .85, .3) }); sun(g, X, Y, R, e * 2, cl(e / 4), 0); if (k >= 0) motes(g, e * 2, 0, -110, 300, 1, 30) }
+      if (k >= 0) { crack(g, 0, k, cl((T - e) / 14), 260); wave(g, k, 0, 0, 300, 1, .3, 18) }
+      const b = k - 6; if (b >= 0) { flash(g, .3 * cl(1 - b / 4)); for (let i = 0; i < 3; i++) wave(g, b - i * 5, 0, 0, 440 + i * 130, 1, .3, 24); erupt(g, b, -150, 380); erupt(g, b - 2, 150, 380); erupt(g, b, 0, 620); boom(g, b, 0, -150, 760, 34); boom(g, b - 5, -170, -90, 340, 24, 1); boom(g, b - 12, 110, -330, 440, 26, 2.4); hit(g, b, 0, -130, 620, GO); sparks(g, b, 0, -120, 34, -Math.PI / 2, SU, 31, 1.9); sparks(g, b - 4, 0, -100, 24, -Math.PI / 2, GO, 47, 1.5) }
+      embers(g, e * 1.3, 0, 0, 340, 480, 46, cl((e - 14) / 8) * cl((T - e) / 16))
+    } else if (o.kind === 'storm') { // ดาวตกสามลูก ลูกสุดท้ายใหญ่สุด
       const A = cl(e / 6) * cl((T - e) / 14); clock(g, 0, 0, 170 * (.6 + .4 * ease(cl(e / 9))), A * .95, 0, 0, .3, .5, e * .05); glow(g, 0, -60, 220, SU, .5 * A)
       const D = [[2, -50, 210, 250], [13, 55, 230, 270], [24, 0, 400, 520]]
       D.forEach(([d, X, m, b], k) => { const p = (e - d) / 11, h = k === 2 ? -70 : -40, u = e - d - 11; if (p > 0 && p < 1) meteor(g, X - 330 * (1 - p), h - 620 * (1 - p), 1.08, m, e + k * 4, cl(p * 5)); if (u >= 0) { wave(g, u, X, 0, k === 2 ? 380 : 220, 1, .3, 20); erupt(g, u, X, k === 2 ? 470 : 280); boom(g, u, X, h - 30, b, k === 2 ? 30 : 22, k * 2.1); hit(g, u, X, h - 20, b * .8, GO, k); sparks(g, u, X, h, k === 2 ? 28 : 14, -Math.PI / 2, SU, 5 + k * 9, k === 2 ? 1.5 : 1); if (k === 2) { flash(g, .22 * cl(1 - u / 3)); crack(g, 0, u, cl((T - e) / 12), 170) } } })

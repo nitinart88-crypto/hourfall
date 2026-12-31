@@ -283,7 +283,7 @@ function castSkill(b, h, j, list) {
   b.fx.push({ x: vx(h), y: h.y - 120, text: v.name, color: v.color, at: b.time, big: true })
   $('bridgeReport').textContent = heroName(h.i) + ' · ' + v.name + ' · ' + v.note
   b.shots.push({ from: h, to: target || h, at: b.time, len: .9, key: v.fx, nm, skill: true, sound: skillSounds[v.type] || 'sk_hit', support: v.support, targets: list, hit: () => {
-    if (nm) { const key = HeroFX.pick(v.type, affinity[h.i], normal29(h.i), h.i, v.slot); const own = HERO_CLIPS[h.i] && (v.support ? 'heal' : (v.type === 'wave' || HERO_FX[h.i].area) && 'storm'); if (own) list.forEach((x, q) => x && x.hp > 0 && HeroShot.add(b.vfx, h.i, own, vx(x), x.y, vx(x), x.y + 4, 90 + q * 80, q, !!x.boss)); else if (key && !(h.i === 0 && v.type === 'hit')) HeroFX.play(b.vfx, key, list.filter(x => x && x.hp > 0).map(x => ({ foe: x.foe, boss: x.boss, x: vx(x), y: x.y })), x => !!x.boss) }
+    if (nm) { const key = HeroFX.pick(v.type, affinity[h.i], normal29(h.i), h.i, v.slot); const own = HERO_CLIPS[h.i] && (v.support ? 'heal' : (v.type === 'wave' || HERO_FX[h.i].area) && (h.acts[j] === 'Ultimate' && HERO_FX[h.i].nova ? 'nova' : 'storm')); if (own) list.forEach((x, q) => x && x.hp > 0 && HeroShot.add(b.vfx, h.i, own, vx(x), x.y, vx(x), x.y + 4, 90 + q * 80, q, !!x.boss)); else if (key && !(h.i === 0 && v.type === 'hit')) HeroFX.play(b.vfx, key, list.filter(x => x && x.hp > 0).map(x => ({ foe: x.foe, boss: x.boss, x: vx(x), y: x.y })), x => !!x.boss) }
     if (v.support) BR.support(b, h, v)
     else { const n = v.e.hits || 1; for (let k = 0; k < n; k++) BR.attack(b, h, v, list, { k, n }) }
     if (h.again) { h.again = 0; h.wait = 0; h.cd = h.cd.map((c, q) => q === j ? c : Math.max(0, c - 4)) } // เล่นต่อ = พร้อมโจมตีทันที
