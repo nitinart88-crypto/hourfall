@@ -45,7 +45,7 @@ const SM = (() => {
     return out }
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.pos[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
   // ฮีโร่ที่มีภาพจิบินิ่งภาพเดียว (รอเจ้าของส่งท่าเคลื่อนไหว): ขยับทั้งตัวตามจังหวะโดนเดิม ไม่ขยับข้อต่อ · h = ความสูงในหน่วยโมเดล, fx = จุดกลางเท้า (สัดส่วนกว้าง)
-  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 }, 10: { src: 'assets/heroes/ashen-chibi.webp?v=1', h: 252, fx: .6 }, 12: { src: 'assets/heroes/pico-chibi.webp?v=1', h: 246, fx: .492 }, 13: { src: 'assets/heroes/senna-chibi.webp?v=1', h: 253, fx: .523 }, 14: { src: 'assets/heroes/voss-chibi.webp?v=1', h: 251, fx: .543 } }
+  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 }, 5: { src: 'assets/heroes/veyra-chibi.webp?v=1', h: 243, fx: .71 }, 10: { src: 'assets/heroes/ashen-chibi.webp?v=1', h: 252, fx: .6 }, 12: { src: 'assets/heroes/pico-chibi.webp?v=1', h: 246, fx: .492 }, 13: { src: 'assets/heroes/senna-chibi.webp?v=1', h: 253, fx: .523 }, 14: { src: 'assets/heroes/voss-chibi.webp?v=1', h: 251, fx: .543 } }
   const oneImg = i => { const o = ONE[i]; if (!o) return null; if (!o.im) { o.im = new Image(); o.im.src = o.src } return o.im }
   function onePose(a, A, t) {
     const S = Math.sin, P2 = Math.PI * 2, T = a.loop ? t % a.len : Math.min(t, a.len)
