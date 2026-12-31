@@ -47,7 +47,11 @@ const moreSets=['ต้นไม้โลก','ปีกลม','ตาเหย
 function socketID(t,k){return t?(t.art??(recipes.findIndex(a=>a[0]===t.j)*6+k)):[18,1,14,3,28,5][k]}
 function socketArt(t,k){return gearImage(socketID(t,k)).replace(/alt="[^"]*"/,'alt=""')}
 function gearImage(id){return '<img src="'+itemArt(id)+'" alt="'+relicName(id)+'">'}
+// iconURL, relicLabel: หน้าอุปกรณ์ใน studio.js เรียกผ่าน parent
+function iconURL(id){return Number.isInteger(id)&&id>=0&&id<108?itemArt(id):''}
 function relicName(id){return recipes[Math.floor(id/6)][3].split('|')[id%6]}
+function relicLabel(t){if(!Number.isInteger(t.art)||t.art<0||t.art>=108)return ''
+return '<div><img style="vertical-align:middle;width:44px;margin-right:6px" src="'+iconURL(t.art)+'">'+relicName(t.art)+'</div>'}
 function recipe(id,r){
 const [j,,,,sub]=recipes[Math.floor(id/6)],k=id%6,meta=frame().itemMeta
 let keys=[...new Set([j,sub[k],...[ [2,4],[6,16],[1,2],[10,6],[4,5],[16,2] ][k],2,1,6,16])].slice(0,r+2)
