@@ -34,7 +34,7 @@ const SM = (() => {
   const pick = (i, j, support) => { if (j < 0) return 'Attack'; if (fixed[i]) return fixed[i][j]; const l = j ? ['Ultimate', 'Skill2', 'Skill1'] : ['Skill1', 'Skill2', 'Ultimate']; return l.find(a => !!act(i, a).hits.length === !support) || l[0] }
   // จับคู่ท่าในโมเดลกับสกิล 3 ช่องที่เลือก: สกิลโจมตีได้ท่าที่มีจังหวะโดน (แรงสุดได้ท่าไม้ตาย) สกิลช่วยทีมได้ท่าที่เหลือ
   const plan = (i, list) => { if (i >= MOT.length) return list.map(() => 'Skill1')
-    if (HERO_CLIPS[i]) return list.map(v => v.support ? 'Skill2' : 'Skill1').map((a, q, l) => l.indexOf(a) < q && HERO_CLIPS[i].Ultimate ? 'Ultimate' : a) // แผ่นท่าใหม่: สกิล 1 = โจมตี · สกิล 2 = ช่วยทีม · ซ้ำกัน = ใบหลังใช้ไม้ตาย
+    if (HERO_CLIPS[i]) return list.map(v => v.support ? 'Skill2' : 'Skill1').map((a, q, l) => l.indexOf(a) < q && HERO_CLIPS[i].Ultimate && !(a === 'Skill2' && HERO_FX[i]?.nova) ? 'Ultimate' : a) // แผ่นท่าใหม่: สกิล 1 = โจมตี · สกิล 2 = ช่วยทีม · ซ้ำกัน = ใบหลังใช้ไม้ตาย (ไม้ตายสายโจมตีไม่ใช้กับสกิลช่วยทีม)
     if (i === 0) { // Kiran: ท่าตรงกับชื่อสกิล (เข็มวินาที = แทงพุ่ง · ม่านหยุดเวลา = Skill2) สกิลอื่นที่ใส่เพิ่มใช้ท่าที่เหลือ เริ่มจากไม้ตาย
       const out = list.map(v => v.type === 'hit' ? 'Skill1' : v.type === 'stun' ? 'Skill2' : null).map((a, q, l) => a && l.indexOf(a) === q ? a : null), left = ['Ultimate', 'Skill2', 'Skill1'].filter(a => !out.includes(a))
       return out.map(a => a || left.shift() || 'Skill1')
