@@ -65,7 +65,26 @@ const ASHEN_FX = (() => {
     if (t >= L) { const w = t - L; hit(g, w, mx + 205, -14, 260, SU); sparks(g, w, mx + 120, -14, 22, -Math.PI / 2, SU, 12, 1.3); dust(g, w, mx, 1.6) }
     const z = cl((t - T[15] + 4) / 9); if (z) sun(g, mx + 126, -312, 26 * ease(z), t, z, z)
   }
-  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Ultimate' ? nova : storm)(g, t, back) }
+  function decree(g, t, back) { // ราชโองการ: หลอมดวงอาทิตย์เข้าอก แล้วตะวันขึ้นเป็นมงกุฎด้านหลัง
+    const c = HERO_CLIPS[10].Skill2, T = c.at, a = T[1], m = T[5], e = t - m, end = cl((c.len - 6 - t) / 16), q = cl((t - a) / (m - a)), out = ease(cl(e / 14)), beat = Math.max(0, Math.sin((t - T[2]) * .45)) ** 3
+    if (back) {
+      clock(g, 0, 0, 140 + 100 * ease(q) + 70 * out, cl((t - a) / 10) * end, 0, 0, .3, .3 + .35 * q, t * .014); glow(g, 0, -230, 360 + 120 * out, SU, .45 * q * end); aura(g, t, 0, 12, 1 + .3 * cl((t - T[4]) / 8), cl((t - T[2]) / 10) * end)
+      if (e >= -4) { // มงกุฎตะวัน
+        const A = cl((e + 4) / 6) * cl((c.len - 12 - t) / 12), y = -200 - 150 * out, R = 150 * out; glow(g, 0, y, 400 * out, GO, .55 * A)
+        g.save(); g.globalAlpha *= A; g.translate(0, y); g.rotate(t * .012); for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); const L = (i % 2 ? 1.62 : 2.05) * R * (1 + .04 * Math.sin(t * .3 + i)), w = (i % 2 ? .10 : .15) * R; for (const [k, col] of [[1.25, '#5a2206'], [1, '#ffb63a'], [.45, '#fff2bd']]) { g.fillStyle = col; g.beginPath(); g.moveTo(-w * k, -1.12 * R); g.lineTo(0, -L - (k > 1 ? 7 : 0)); g.lineTo(w * k, -1.12 * R); g.fill() } } g.restore()
+        g.save(); g.globalAlpha *= A; clock(g, 0, y, R * 1.22, 1, 0, 0, 1, .4, -t * .015); g.restore(); sun(g, 0, y, R * .78, t, A, 0); for (let k = 0; k < 3; k++) wave(g, e - k * 6, 0, 0, 420 + k * 140, 1, .3, 26)
+      }
+      return
+    }
+    embers(g, t, 0, 0, 330 + 160 * out, 420 + 120 * out, 40, cl((t - a) / 10) * end)
+    const p = cl((t - a) / 9), h = p * p * (3 - 2 * p), S = 1 - cl((t - T[2]) / 8) // ลูกเล็กลอยเข้าหาอก
+    if (t < T[2] + 8) sun(g, 118 - 92 * h, -312 + 62 * h, 26 * (.35 + .65 * S), t * 2, 1, 1 - h)
+    if (t >= T[2] && t < T[4]) { motes(g, t, 22, -246, 190, cl((t - T[2]) / 8), 20); glow(g, 22, -246, 90 + 70 * beat, SU, .55 + .45 * beat); for (const f of [0, 14]) wave(g, t - T[2] - f - 3, 22, -246, 150, 1, 1, 14) }
+    const o = t - T[4]; if (o >= 0 && o < 24) { hit(g, o, 22, -246, 300, GO); wave(g, o, 0, -210, 320, 1, 1, 18); sparks(g, o, -60, -220, 22, Math.PI, SU, 5, 1.4); dust(g, o, -120, 1.3) }
+    if (e >= 0) { flash(g, .25 * cl(1 - e / 4)); hit(g, e, 128, -425, 360, GO); hit(g, e - 2, 128, -425, 250, SU, 1); sparks(g, e, 128, -425, 26, -Math.PI / 2, SU, 8, 1.4); glow(g, 128, -430, 90, GO, cl(1 - e / 26)) }
+    const z = cl((t - T[7]) / 7); if (z) sun(g, 126, -312, 26 * ease(z), t, z, z)
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : A === 'Skill2' ? decree : A === 'Ultimate' ? nova : storm)(g, t, back) }
   run.load = load; run.area = true; run.nova = true // ไม้ตายมีผลตรงเป้าของตัวเอง
 // ดวงอาทิตย์ตามมือ · โดนตี: กระเด็นจากมือแล้วกลับมา · ล้ม: ตกพื้น กลิ้ง แล้วดับ
   run.orb = (g, p, t, A) => {
@@ -89,8 +108,9 @@ const ASHEN_FX = (() => {
       const D = [[2, -50, 210, 250], [13, 55, 230, 270], [24, 0, 400, 520]]
       D.forEach(([d, X, m, b], k) => { const p = (e - d) / 11, h = k === 2 ? -70 : -40, u = e - d - 11; if (p > 0 && p < 1) meteor(g, X - 330 * (1 - p), h - 620 * (1 - p), 1.08, m, e + k * 4, cl(p * 5)); if (u >= 0) { wave(g, u, X, 0, k === 2 ? 380 : 220, 1, .3, 20); erupt(g, u, X, k === 2 ? 470 : 280); boom(g, u, X, h - 30, b, k === 2 ? 30 : 22, k * 2.1); hit(g, u, X, h - 20, b * .8, GO, k); sparks(g, u, X, h, k === 2 ? 28 : 14, -Math.PI / 2, SU, 5 + k * 9, k === 2 ? 1.5 : 1); if (k === 2) { flash(g, .22 * cl(1 - u / 3)); crack(g, 0, u, cl((T - e) / 12), 170) } } })
       embers(g, e * 1.4, 0, 0, 260, 380, 34, cl((e - 12) / 8) * cl((T - e) / 14))
-    } else if (o.kind === 'heal') { // ราชโองการ: ตะวันขึ้นเหนือหัว
-      const A = cl(e / 8) * cl((T - e) / 18); clock(g, 0, 0, 130 + 40 * ease(cl(e / 12)), A, 0, 0, .3, .5, e * .03); aura(g, e, 0, 10, 1, A); wave(g, e, 0, 0, 240, 1, .3); wave(g, e - 14, 0, 0, 280, 1, .3); embers(g, e, 0, 0, 240, 420, 36, A); beam(g, 0, -340, Math.PI / 2, 110 + 90 * ease(cl(e / 14)), 40, GO, .12, A * cl((44 - e) / 14)); sun(g, 0, -120 - 240 * ease(cl(e / 20)), 34, e, A)
+    } else if (o.kind === 'heal') { // พลังตะวันแผ่ใต้เท้า + ลูกตะวันเล็กสามลูกโคจร
+      const A = cl(e / 8) * cl((T - e) / 18); clock(g, 0, 0, 130 + 40 * ease(cl(e / 12)), A, 0, 0, .3, .5, e * .03); aura(g, e, 0, 10, .85, .3 * A); for (let k = 0; k < 3; k++) wave(g, e - k * 14, 0, 0, 240 + k * 25, 1, .3); embers(g, e, 0, 0, 240, 420, 36, A)
+      for (let k = 0; k < 3; k++) { const w = e * .09 + k * TAU / 3, s = Math.sin(w); sun(g, Math.cos(w) * 128, -90 - 90 * cl(e / 50) + s * 34, 15 + 4 * s, e + k * 9, A * (.7 + .3 * s), 0) }
     } else { boom(g, e, 0, 0, 330, 26, o.n); hit(g, e, 0, 0, 340, GO, o.n); wave(g, e, 0, 0, 170, .5, 1, 14); wave(g, e - 3, 0, 0, 220, .5, 1, 16); sparks(g, e, 0, 0, 24, 0, SU, 3 + o.n, 1.2); embers(g, e * 1.5, 0, 60, 200, 220, 20, cl((28 - e) / 12)) }
     g.restore(); return true
   }
