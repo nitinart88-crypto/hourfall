@@ -230,6 +230,17 @@ A('ui_confirm',3,lambda i:M(.45).s('ai_click',0,1,ss=.02,r=.88+.02*i,cut=.15,fo=
 A('ui_open',3,lambda i:M(.45).s('whoosh-fast-soft',0,.35,r=.85).s('ai_click',.06,1,ss=.02,r=.92+.02*i,cut=.15,fo=.06).b)
 A('ui_deny',2,lambda i:M(.3).s('ai_click',0,1,ss=.02,r=.62,cut=.09,fo=.04,lp=3500).s('ai_click',.1,.9,ss=.02,r=.58,cut=.12,fo=.05,lp=3200).b)
 A('ui_start',2,lambda i:M(1.6).s('ai_sword',.0,.7,ss=.3,r=.9+.05*i,cut=.7,fo=.3).s('ai_crit',.12,1,ss=.48,r=.95,cut=1.3,fo=.6).b)
+A('hit_light',5,lambda i:M(.4).s('ai_light',0,1,ss=.168,r=W5[i],cut=.28,fo=.16).b)
+A('hit_heavy',5,lambda i:M(1).s('ai_heavy',0,1,ss=.475,r=W5[i],cut=.8,fo=.45).b)
+A('atk_fist',5,lambda i:M(.35).s('ai_light',.02,1,ss=.168,r=1.1*W5[i],cut=.2,fo=.1).s('swish-hard',.01,.25,True,r=1.2).b)
+A('atk_bash',4,lambda i:M(.9).s('whoosh-fast-medium',.03,.3,True,r=.85).s('ai_heavy',.045,1,ss=.475,r=1.12*W5[i],cut=.6,fo=.35).s('ai_light',.05,.5,ss=.168,r=.8,cut=.25,fo=.12).b)
+A('atk_hammer',4,lambda i:M(1.7).s('whoosh-medium-hard',.12,.25,True,r=.75).s('ai_hammer',.17,1,ss=.355,r=1.06*W5[i],cut=1.2,fo=.6).b)
+A('sk_crush',2,lambda i:M(2.4).s('whoosh-medium-hard',.12,.3,True,r=.75).s('ai_hammer',.17,1,ss=.355,r=(.92,.96)[i],cut=2,fo=.9).b)
+A('sk_break',2,lambda i:M(1.2).s('ai_heavy',0,1,ss=.475,r=(1.05,1.1)[i],cut=.75,fo=.4).s('porcelain-2',.08,.3,r=.75+.06*i).s('ai_light',.05,.6,ss=.168,r=.72,cut=.3,fo=.15).b)
+A('ult_hit',2,lambda i:M(2.6).s('ai_heavy',0,.8,ss=.475,r=.85,cut=.9,fo=.5).s('ai_hammer',.01,1,ss=.355,r=(.86,.9)[i],cut=2.2,fo=1).b)
+A('ult_earth',1,lambda i:M(3.6).s('ai_hammer',0,1,ss=.355,r=.8,cut=2.4,fo=1.1).s('ai_hammer',.42,.8,ss=.355,r=.9,cut=2.2,fo=1).s('ai_hammer',.84,.9,ss=.355,r=.74,cut=2.4,fo=1.2).b)
+A('boss_roar',3,lambda i:M(3.2).s('ai_roar',0,1,ss=.3,r=(1,.93,1.06)[i],cut=2.9,fo=1.3).b)
+A('mon_melee',4,lambda i:M(.8).s('ai_roar',0,.5,ss=.42+.35*i,r=1.45*W5[i],cut=.4,fo=.25).s('ai_light',.05,1,ss=.168,r=.92*W5[i],cut=.28,fo=.15).b)
 _fin=fin
 def finA(x,lu=-17,hp=28,**k): # ไม่กรองเสียงแหลมทิ้ง ไม่อัดจังหวะ: คุมแค่ความดังกับยอด
     x=sosfilt(butter(2,hp,'hp',fs=SR,output='sos'),st(x),axis=0);k=int(.001*SR);x[:k]*=np.linspace(0,1,k)[:,None];x=x*10**((lu-loud(x))/20);m=np.abs(x).max()
