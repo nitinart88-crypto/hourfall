@@ -20,7 +20,7 @@ const Raid = (() => {
   }
   const isOpen = () => H.st().clear[0] >= OPEN
   const unlocked = k => k === 0 || rd().win[k - 1] > 0
-  const G = () => Gear, setName = k => G().RSET[k].n
+  const G = () => Gear
 
   // ---------- หน้า Raid ----------
   function open(k = pick) {

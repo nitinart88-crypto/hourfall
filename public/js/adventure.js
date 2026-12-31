@@ -81,7 +81,6 @@ function starBox(k){let c=m===0?Math.floor((n-1)/30):0,star=3*Math.max(0,Math.mi
  if(star<q){sfxPlay('ui_deny');toast(`ต้องมีดาว ${q} · ตอนนี้ ${star} · รางวัล ${STAR_BOX[k].map(starTxt).join(' + ')}`);return}
  STAR_BOX[k].forEach(([x,n])=>{if(x==='coin'){coins+=n;persist()}else if(x==='gem')s.gem+=n;else if(x==='stone')Gear.data().stone+=n;else s.tickets[+x[1]]+=n})
  got[k]=1;save();sfxPlay('coin');setTimeout(()=>sfxPlay('levelup',{vol:.6}),150);map(0,d,n);toast('ได้รับ '+STAR_BOX[k].map(starTxt).join(' · '))}
-const storyDrop={1:'หยดน้ำผลึก',2:'กลีบกุหลาบกระต่าย',3:'ขนอรุณ',4:'เศษหน้ากากทอง',5:'กระดองไพลิน',6:'เฟืองทองโบราณ',7:'ขนเพลิงทับทิม',8:'กระดิ่งวิญญาณ',9:'กระดองศิลา',10:'แก่นพายุ',13:'เมือกดวงดาว',14:'เขี้ยวจันทรา',21:'มงกุฎอรุณ'}
 // Team leader stands on the chosen stage: idle frames from the leader's sheet (feet at 64,111 in a 160 cell)
 // กดด่านอื่นในหน้าเดียวกัน ฮีโร่เดินตามเส้นจุดทองไปหา (ด่านติดกัน = เดิน, ห่างตั้งแต่ 2 ช่อง = วิ่ง) · smTrail[k] = จุดบนเส้นทางระหว่างด่าน k กับด่านถัดไปในภาพ 1672x941
 const smTrail={0:[[290,725],[395,725]],1:[[500,731],[545,734],[618,727]],2:[[718,727],[790,729],[856,722]],3:[[958,699],[1008,668],[1032,618],[1028,570],[996,540]],4:[[890,502],[836,491],[786,498]],5:[[688,508],[630,511],[578,507]],6:[[474,503],[424,493],[372,487]],b:[[541,452],[573,436],[587,400],[592,366],[614,346],[638,337]],8:[[740,321],[808,327],[882,316]]}
@@ -121,7 +120,6 @@ const stockOf=k=>s.stock[k]||0
 const icoDrop=(n,t=dropNames[n-1])=>`<i class="ico idrop" role=img aria-label="${t}" title="${t}" style="background-position:${(n-1)%5*25}% ${Math.floor((n-1)/5)*25}%"></i>`
 const icoOre=(k,t=oreRecipes[k][0])=>`<i class="ico iore" role=img aria-label="${t}" title="${t}" style="background-position:${k%5*25}% ${Math.floor(k/5)*100}%"></i>`
 // การ์ดภาพมอนสเตอร์ (assets/monsters/cards.webp · 10×2 ใบ ใบละ 1:2 · ลำดับ 0-19) · mobArt = ภาพสี่เหลี่ยมจัตุรัสตัดจากการ์ด บอส 20+ ยังใช้สไปรต์
-const mcTop=[.5,.4,.3,.35,.45,.3,.4,.45,.45,.35,.3,.45,.2,.3,.3,.45,.35,.35,.4,.4]
 // ไอคอนหน้ามอนสี่เหลี่ยม assets/monsters/icons.webp (5×4 ช่อง ลำดับ 0-19)
 const mobArt=(n,t=monsters[n-1])=>n>41&&window.CH3?CH3.ico(n):n>=21&&n<=25?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/boss1/icons.webp?v=1) ${(n-21)/4*100}% 0/500% 100% no-repeat #0a1330"></i>`:n>=1&&n<=20?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/icons.webp?v=1) ${(n-1)%5/4*100}% ${(Math.floor((n-1)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:n>=26&&n<=41?`<i class="mcard ico" role=img aria-label="${t}" title="${t}" style="background:url(assets/monsters/ch2/icons2.webp?v=3) ${(n-26)%5/4*100}% ${(Math.floor((n-26)/5)/3*100).toFixed(2)}%/500% 400% no-repeat #0a1330"></i>`:mobPic(n)
 const mobCard=(n,t=monsters[n-1])=>n>=1&&n<=20?`<i class="mcard full" role=img aria-label="${t}" style="background-position:${(n-1)%10/9*100}% ${Math.floor((n-1)/10)*100}%"></i>`:''
@@ -405,7 +403,7 @@ const forms3=[{name:'เดี่ยว',front:1,size:1,info:'ลุยคนเ
 {name:'คู่บุก',front:2,size:3,info:'หน้า ATK/MATK +8% · หลัง SPD +6%',f:{atk:.08},b:{spd:.06},fs:{ATK:8,MATK:8},bs:{SPD:6},at:15,need:'ผ่าน 1-15'},
 {name:'สามประสาน',front:3,size:3,info:'หน้า HP +8%',f:{hp:.08},b:{},fs:{HP:8},bs:{},at:24,need:'ถึงด่าน 1-25'}]
 const formList=()=>s.sm?forms3:forms,formOpen=q=>!s.sm?forms[q].front<slotN():!newbie()||(q===1?s.owned.length>1:s.clear[0]>=(forms3[q].at||0))
-const formOf=()=>{let L=formList(),f=L[s.form]||L[0];return !s.sm&&f.front>=slotN()?L[slotN()-2]:f},frontOf=list=>{let f=list.filter(h=>h.front);return f.length?f:list},shapeOf=f=>f.front<teamSize()?'หน้า '+f.front+' · หลัง '+(teamSize()-f.front):'หน้า '+teamSize()
+const formOf=()=>{let L=formList(),f=L[s.form]||L[0];return !s.sm&&f.front>=slotN()?L[slotN()-2]:f},frontOf=list=>{let f=list.filter(h=>h.front);return f.length?f:list}
 const spdOf=(a,h)=>h.spd*(1+BR.val(a,h,'spd')/100)*(1-BR.val(a,h,'hslow')/100),nextUp=a=>a.team.filter(ready).sort((x,y)=>spdOf(a,y)-spdOf(a,x)||x.j-y.j)[0]
 // Stage spots: rows หน้า / หลัง follow the plan (1–4 heroes each), evenly spaced: heroes at x 420 (front) / 255 (back), monsters mirror at x 600 / 790.
 const rowYs=k=>k<=1?[272]:k===2?[227,317]:k===3?[182,272,362]:[178,243,308,373]
@@ -419,9 +417,6 @@ const gridCol=(k,x)=>(k<=1?[1]:k===2?[0,2]:[0,1,2]).slice(0,k).map(q=>[x+(q===1&
 const gridTeam=(f,b)=>{let [A,B,C]=gridHero;return f>3?[...gridCol(3,A),[B,gridY[1]],...gridCol(b,C)]:b>3?[...gridCol(f,A),...gridCol(3,B),[C,gridY[1]]]:[...gridCol(f,A),...gridCol(b,B)]}
 const gridFoes=(n,lead)=>{let [A,B]=gridFoe;if(lead)return [[A+15,gridY[1]],...gridCol(Math.min(3,n-1),B+25)];let f=Math.min(3,Math.ceil(n/2));return [...gridCol(f,A),...gridCol(Math.min(3,n-f),B)]}
 const costs=[1,2,3,5,10,15,20,30,40,50],rates={freeze:40,stun:45,blizzard:22,poison:75,burn:70,break:70,crush:50}
-function recruit(){let pool=playableIds.filter(i=>!s.owned.includes(i));if(!pool.length)return ''
-// Normal heroes come three times as often as Rare ones; a team under 5 takes the newcomer at once
-let bag=pool.flatMap(i=>isNormal(i)?[i,i,i]:[i]),id=bag[Math.floor(Math.random()*bag.length)];s.owned.push(id);if(s.team.length<5)s.team.push(id);if(s.bridge.length<4&&!s.bridge.includes(id))s.bridge.push(id);return ' · เพื่อนใหม่ '+heroName(id)+' ('+people[id].grade+')'}
 const amp=i=>1+s.stars[i]*.04,passAmp=i=>1+s.stars[i]*.02
 // Hero levels (Lv.1–80). Each level adds 2.5% HP/ATK/MATK/DEF/MDEF and 0.3% SPD (applied in studio stats() through window.heroLevel), so Lv.80 ≈ 3×.
 // EXP: every hero in a won fight gets winExp(enemy level) (mini boss ×2, boss ×3); coins buy EXP 1:1 on the hero page.
@@ -465,8 +460,6 @@ poison:['☠','พิษเพิ่มอีก 50% ของดาเมจแ
 burn:['♨','เผาเพิ่มอีก 50% ของดาเมจแรก 2 รอบ','#ff6438']}
 // Skill cooldown in real seconds: stronger skills wait longer (6–30 s). Power over 100%, hitting everyone, crowd control,
 // healing and shields each add time; the old round count adds 3 s per round. Cooldown reduction (CDR) cuts it. Range ≈ 15–30 s.
-function cdSec(type,rate,rounds,cdr=0){let bonus={wave:8,blizzard:12,crush:9,stun:5,freeze:5,heal:7,mend:4,ward:7,front:4,drain:3,poison:2,burn:2,break:3,hit:0}[type]||0
-return Math.round(Math.min(30,Math.max(6,1+Math.max(0,rate-100)*(['heal','mend','ward','front'].includes(type)?.03:.07)+bonus*1.4+rounds*3))*(1-cdr/100))}
 // สกิล 3 อันที่เลือกใน Build ที่ใช้อยู่ (js/skillset.js) · k = ชุดค่าสถานะจาก frame().kit() · ดาวเพิ่มพลังสกิล
 function deck(i,k,mult=1){let v=k.values,z=s.stars[i]
 let list=i<15?k.list.map(o=>({...skAt(i,o.slot,o.lv,amp(i)),rest:!!o.rest})):(pages[i]||[]).slice(0,2).map((str,q)=>{let [name,type,rate,cd]=str.split(' ');return {...skOld(name,type,+rate,+cd,isMagicHero(i),amp(i)),slot:q,old:q}})
@@ -887,7 +880,7 @@ setTimeout(()=>{if(!live(a))return;if(!win)n--;else if(!loop&&n<cap())n++;begin(
 $('actions').innerHTML=''
 info.msg=msg.replace(/^ชนะ! /,'');setTimeout(()=>{if(r!==a||!$('war'))return;let go=()=>victory(win,info);if(win&&ch1()&&window.Story?.after(n,go))return;go()},1100)}
 const vaults=[[7,2,8],[1,10,3,4],[15,6,16,17],[0,13,14],[5,9,11,12]]
-let vault=3,grade=0,goal=0,previous=null
+let vault=3,grade=0,goal=0
 for(let [key,val] of Object.entries(s.relics))for(let rank=0;rank<=val;rank++)s.drops[key+'-'+rank]=1
 const has=(id,q)=>!!s.drops[id+'-'+q]
 const pieces=j=>Array.from({length:6},(_,k)=>recipes.findIndex(row=>row[0]===j)*6+k)
@@ -954,7 +947,7 @@ const machines=[{name:'ตู้นาฬิกาทราย',sub:'ตั๋�
 // พัก Normal: ส่วนแบ่งของ Normal ไปอยู่ที่ Rare
 if(!NORMALS_ON)for(let M of machines){let p=M.rates.pop()[1],q=M.rates[M.rates.length-1];q[1]=+(q[1]+p).toFixed(4);M.sub=M.sub.replace('Normal – Rare','ฮีโร่ Rare')}
 const baseG=NORMALS_ON?'Normal':'Rare'
-const ticketNames=['ตั๋วแดง','ตั๋วเงิน','ตั๋วทอง'],tColor=['#ff6b5a','#cfd8ea','#ffd25c']
+const ticketNames=['ตั๋วแดง','ตั๋วเงิน','ตั๋วทอง']
 const ticketImg=(k,cls='tk')=>`<i class="${cls}" style="background-position:${k*50}% 0" role=img aria-label="${ticketNames[k]}"></i>`
 const gradePool=g=>g==='Normal'?normalIds.slice():g==='Rare'?Array.from({length:15},(_,i)=>i):Array.from({length:15},(_,i)=>15+i).filter(i=>gg(i)===g)
 const hasHero=i=>i>=15&&i<30?s.legendOwned.includes(i):s.owned.includes(i)
@@ -1095,7 +1088,7 @@ if(a.paid)return;a.paid=true
 let {q}=a.raid,{msg,id}=raidSpoils(a.raid,win)
 ui(a,msg);$('stock').innerHTML=bag()
 $('actions').innerHTML=button('กลับวิหาร','vaultPage()')+(id!==undefined?button('ดูของที่ดรอป','atelier('+id+','+q+')','gold'):'')+button(win?'เดินต่อ':'สู้ใหม่','travel()')
-if(win&&auto)setTimeout(()=>{if(live(a)&&auto)travel()},leader?4300:1200/speed)}
+if(win&&auto)setTimeout(()=>{if(live(a)&&auto)travel()},a.raid.leader?4300:1200/speed)}
 
 let rid=0,quality=0,wearer=s.team[0]
 function atelier(id=rid,r=quality,hero=wearer,msg=''){
@@ -1141,7 +1134,7 @@ return {bossCard(k){const q=CH3.M[k-CH3.BASE],o=document.createElement('div');o.
 newGame(){if(s.starter)return;s.starter=true;s.prog=1;s.tickets=[10,0,0];s.owned=[0];s.team=[0];s.form=0;s.slots=[0];s.bridge=[0];s.focus=0;s.sm=true;s.presets?.forEach(p=>{p.team=[0];p.slots=[]});save()},
 // ฮีโร่จากเนื้อเรื่อง: ตัวใหม่เริ่มที่เลเวลสูงสุดของทีม · มีอยู่แล้วได้ตัวซ้ำ 1
 join(i){s.got=s.got||{};if(s.got[i])return 'again';s.got[i]=1;if(s.owned.includes(i)){s.dupes[i]++;save();return 'dupe'}
-s.lv[i]=Math.max(1,s.lv[i]||1,s.clear[0]>=150?Math.floor(s.team.reduce((t,k)=>t+heroLv(k),0)/s.team.length)-3:1);s.owned.push(i);if(s.bridge.length<4)s.bridge.push(i);save();return 'new'}/* เพื่อนจากเนื้อเรื่องเริ่ม Lv.1 */,chooseStarter:i=>{if(!starterIds.includes(i)||s.starter)return;s.owned=[i];s.team=[i];s.slots=[];s.bridge=[i];s.focus=i;s.presets?.forEach(p=>{p.team=[i];p.slots=[]});s.starter=true;s.lv[i]=Math.max(s.lv[i],...(s.benchNormals||[]).map(q=>s.lv[q]||1));save()},uxState,play,bridgeSetup,raidSpoils,setBridge,bridgeTeam:()=>s.bridge.slice(),bridgeGoal:()=>({vault,goal,grade,wave:wave()}),inv,takeDrop,spendStones,addStones,setRoll,rolled:(id,q)=>s.rolls[id+'-'+q]||null,codexDeck,save,buildFor:i=>s.builds[i],skillName:(i,j)=>pages[i][j].split(' ')[0],starAt:i=>s.stars[i],availableGear(k){return recipes.flatMap((row,y)=>[2,1,0].filter(q=>has(y*6+k,q)).map(q=>recipe(y*6+k,q)))},chooseSet(i,j){s.builds[i]=j;save()},profile(i){let b=s.builds[i],k=frame().kit(i,b);return {b,z:s.stars[i],pos:s.team.indexOf(i),moves:[...deck(i,k,1+s.rank*.08).map(v=>[v.name,v.note+' · CD '+v.cd+' วิ']),[pages[i][2],passive(i).split(' · ').slice(1).join(' · ')]]}},currentTeam:()=>s.team.slice(),arrange:j=>{lobbyCtx();syncSlots();let h=s.team[j];party(h==null?0:s.slots.indexOf(h));fromMap="city"},boxes,openChest,switchTime,vaultPage,hunt,challenge,travel,exchange,atelier,makeGear,party,arcMotion,unteam,preset,resetTeam,hero,openHero,encHero,encList,encPt:pt,wear,starUp,focusHero,heroBuild,soon,icn,swap,select,tap,setForm,oreName:q=>oreRecipes[q]?.[0]||'แร่',dropName:n=>dropNames[n-1]||'',icoOre:q=>icoOre(q),icoDrop:n=>icoDrop(n),hub,book,smelt,craftOre,huntGo,rail,bridge:bridgePage,storyPick,start,choose,pickSkill,use,pause,resume,leave,fullscreen,accept:()=>fromMap==='city'?home():fromMap==='vault'?vaultPage():fromMap?map(m,d,n):hub(),buildAt:z=>{s.builds[s.team[pos]]=z;save();party(pos)},edit:()=>openBuild(2,s.team[pos]),tiles,monsters,mobArt,moveset,effects,trait,hub,map,book,act,start,up,slot:i=>{b=i;frame().kit(selected,b)},back:()=>map(m,d,n),next:()=>{n++;start()},forge:()=>map(2),repeat:()=>{loop=!loop;map(m,d,n)},mode:el=>{loop=!loop;el.textContent=loop?'↻ ซ้ำชั้นเดิม':'↑ ไต่ชั้น'},fast:el=>{speed=speed%3+1;uxPrefs.speed=speed;savePrefs();el.textContent='×'+speed},toggle:el=>{if(r.end)return;auto=!auto;if(!r.raid&&m!==2){uxPrefs.auto=auto;savePrefs()}el.setAttribute('aria-pressed',auto);ui(r,guide(r));bot(r)}}
+s.lv[i]=Math.max(1,s.lv[i]||1,s.clear[0]>=150?Math.floor(s.team.reduce((t,k)=>t+heroLv(k),0)/s.team.length)-3:1);s.owned.push(i);if(s.bridge.length<4)s.bridge.push(i);save();return 'new'}/* เพื่อนจากเนื้อเรื่องเริ่ม Lv.1 */,chooseStarter:i=>{if(!starterIds.includes(i)||s.starter)return;s.owned=[i];s.team=[i];s.slots=[];s.bridge=[i];s.focus=i;s.presets?.forEach(p=>{p.team=[i];p.slots=[]});s.starter=true;s.lv[i]=Math.max(s.lv[i],...(s.benchNormals||[]).map(q=>s.lv[q]||1));save()},uxState,play,bridgeSetup,raidSpoils,setBridge,bridgeTeam:()=>s.bridge.slice(),bridgeGoal:()=>({vault,goal,grade,wave:wave()}),inv,takeDrop,spendStones,addStones,setRoll,rolled:(id,q)=>s.rolls[id+'-'+q]||null,codexDeck,save,buildFor:i=>s.builds[i],skillName:(i,j)=>pages[i][j].split(' ')[0],starAt:i=>s.stars[i],availableGear(k){return recipes.flatMap((row,y)=>[2,1,0].filter(q=>has(y*6+k,q)).map(q=>recipe(y*6+k,q)))},chooseSet(i,j){s.builds[i]=j;save()},profile(i){let b=s.builds[i],k=frame().kit(i,b);return {b,z:s.stars[i],pos:s.team.indexOf(i),moves:[...deck(i,k,1+s.rank*.08).map(v=>[v.name,v.note+' · CD '+v.cd+' วิ']),[pages[i][2],passive(i).split(' · ').slice(1).join(' · ')]]}},currentTeam:()=>s.team.slice(),arrange:j=>{lobbyCtx();syncSlots();let h=s.team[j];party(h==null?0:s.slots.indexOf(h));fromMap="city"},boxes,openChest,switchTime,vaultPage,hunt,challenge,travel,exchange,atelier,makeGear,party,arcMotion,unteam,preset,resetTeam,hero,openHero,encHero,encList,encPt:pt,wear,starUp,focusHero,heroBuild,soon,icn,swap,select,tap,setForm,oreName:q=>oreRecipes[q]?.[0]||'แร่',dropName:n=>dropNames[n-1]||'',icoOre:q=>icoOre(q),icoDrop:n=>icoDrop(n),hub,book,smelt,craftOre,huntGo,rail,bridge:bridgePage,storyPick,start,choose,pickSkill,use,pause,resume,leave,fullscreen,accept:()=>fromMap==='city'?home():fromMap==='vault'?vaultPage():fromMap?map(m,d,n):hub(),buildAt:z=>{s.builds[s.team[pos]]=z;save();party(pos)},edit:()=>openBuild(2,s.team[pos]),tiles,monsters,mobArt,moveset,effects,trait,map,act,up,slot:i=>{b=i;frame().kit(selected,b)},back:()=>map(m,d,n),next:()=>{n++;start()},forge:()=>map(2),repeat:()=>{loop=!loop;map(m,d,n)},mode:el=>{loop=!loop;el.textContent=loop?'↻ ซ้ำชั้นเดิม':'↑ ไต่ชั้น'},fast:el=>{speed=speed%3+1;uxPrefs.speed=speed;savePrefs();el.textContent='×'+speed},toggle:el=>{if(r.end)return;auto=!auto;if(!r.raid&&m!==2){uxPrefs.auto=auto;savePrefs()}el.setAttribute('aria-pressed',auto);ui(r,guide(r));bot(r)}}
 })()
 
 window.H=H

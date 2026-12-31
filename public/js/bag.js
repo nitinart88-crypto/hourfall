@@ -1,7 +1,7 @@
 // Bag (Gear button): everything farmed, by category, with dismantle → reroll stones, option reroll, and auto-equip by set.
 // Gear = boss gear the player has unlocked (adventure drops) + old loose items kept in the Build Studio bag.
 const bagCats = [['all', 'ทั้งหมด'], ['drop', 'วัตถุดิบ'], ['weapon', 'อาวุธ'], ['armor', 'ชุดและเครื่องประดับ'], ['ore', 'แร่'], ['stone', 'หินตีบวก'], ['gem', 'อัญมณี'], ['box', 'กล่อง']]
-const boxLabels = ['ทองแดง', 'เงิน', 'ม่วง', 'ทอง'], boxHues = ['#c98a5a', '#c9d6e6', '#c08cff', '#ffd46a']
+const boxLabels = ['ทองแดง', 'เงิน', 'ม่วง', 'ทอง']
 let bagCat = 'all', bagPick = '', bagArmed = '', bagMsg = '', bagLast = null, bagView = 'items'
 let autoHero = -1, autoBuild = -1, autoSet = null, autoFill = true, autoPlan = null
 

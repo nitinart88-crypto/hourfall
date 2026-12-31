@@ -3,8 +3,7 @@
 // Wave setup and rewards come from the adventure module: H.bridgeSetup() and H.raidSpoils().
 const bridgeSlots = ['หน้า', 'กลาง', 'หลัง', 'หลัง 2']
 const bridgeBg = new Image(); bridgeBg.src = 'assets/bg/battle-bridge.webp'
-const bridgeGate = 'assets/bg/bridge-gate.webp'
-let bridge = null, bridgeSpeed = uxPrefs.bridgeSpeed, bridgePick = 0
+let bridge = null, bridgeSpeed = uxPrefs.bridgeSpeed
 // What happens after FINISH: 'farm' = replay the same wave, 'next' = go to the next wave, '' = back to the Lobby.
 let bridgeMode = Save.load('hf-bridge-mode', v => ['farm', 'next', ''].includes(v)) ?? ''
 function setBridgeMode(mode) {

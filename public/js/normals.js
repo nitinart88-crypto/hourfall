@@ -9,7 +9,6 @@ const rareLike = i => i < 15 || isNormal(i) // playable heroes
 const normalIds = NORMALS_ON ? normalHeroes.map((_, k) => NORMAL0 + k) : [] // ปิดไว้ใน js/save.js
 const playableIds = [...normalIds, ...Array.from({ length: 15 }, (_, i) => i)]
 const starterIds = [0, 1, 2, 3, 4] // Kiran, Mava, Oren, Lumi, Tev
-const normalRoleNames = ['โจมตี', 'แทงก์', 'จอมเวท', 'ฮีล', 'ซัพพอร์ต']
 // Battle passive: which Rare hero's passive rule each Normal uses (their text below matches it).
 const normalPassive = [6, 4, 5, 2, 0, 3, 8, 11, 13, 7, 12, 1, 0, 5, 10, 14, 4, 7, 9, 11]
 const pas = i => isNormal(i) ? normalPassive[i - NORMAL0] : i
