@@ -34,6 +34,10 @@ const SM = (() => {
   const pick = (i, j, support) => { if (j < 0) return 'Attack'; if (fixed[i]) return fixed[i][j]; const l = j ? ['Ultimate', 'Skill2', 'Skill1'] : ['Skill1', 'Skill2', 'Ultimate']; return l.find(a => !!act(i, a).hits.length === !support) || l[0] }
   // จับคู่ท่าในโมเดลกับสกิล 3 ช่องที่เลือก: สกิลโจมตีได้ท่าที่มีจังหวะโดน (แรงสุดได้ท่าไม้ตาย) สกิลช่วยทีมได้ท่าที่เหลือ
   const plan = (i, list) => { if (i >= MOT.length) return list.map(() => 'Skill1')
+    if (HERO_CLIPS[i] && HERO_FX[i]?.hex) { // ไม่มีสกิลช่วยทีม: สกิลหมู่ = สกิล 1 · สกิลพิษ/ผนึก/ดูดพลัง = สกิล 2 · ซ้ำกันใช้ไม้ตายก่อน
+      const has = a => HERO_CLIPS[i][a], used = new Set, first = list.map(v => { const a = v.type === 'wave' || !has('Skill2') ? 'Skill1' : 'Skill2'; return used.has(a) ? null : (used.add(a), a) })
+      return first.map(a => { if (a) return a; const b = ['Ultimate', 'Skill1', 'Skill2'].find(x => has(x) && !used.has(x)) || (has('Ultimate') ? 'Ultimate' : 'Skill1'); used.add(b); return b })
+    }
     if (HERO_CLIPS[i]) return list.map(v => v.support ? 'Skill2' : 'Skill1').map((a, q, l) => l.indexOf(a) < q && HERO_CLIPS[i].Ultimate && !(a === 'Skill2' && HERO_FX[i]?.nova) ? 'Ultimate' : a) // แผ่นท่าใหม่: สกิล 1 = โจมตี · สกิล 2 = ช่วยทีม · ซ้ำกัน = ใบหลังใช้ไม้ตาย (ไม้ตายสายโจมตีไม่ใช้กับสกิลช่วยทีม)
     if (i === 0) { // Kiran: ท่าตรงกับชื่อสกิล (เข็มวินาที = แทงพุ่ง · ม่านหยุดเวลา = Skill2) สกิลอื่นที่ใส่เพิ่มใช้ท่าที่เหลือ เริ่มจากไม้ตาย
       const out = list.map(v => v.type === 'hit' ? 'Skill1' : v.type === 'stun' ? 'Skill2' : null).map((a, q, l) => a && l.indexOf(a) === q ? a : null), left = ['Ultimate', 'Skill2', 'Skill1'].filter(a => !out.includes(a))
@@ -45,7 +49,7 @@ const SM = (() => {
     return out }
   const at = (i, A, t) => { const a = act(i, A); t = Math.max(0, Math.floor(t)); return a.pos[a.loop ? t % a.len : Math.min(a.len - 1, t)] }
   // ฮีโร่ที่มีภาพจิบินิ่งภาพเดียว (รอเจ้าของส่งท่าเคลื่อนไหว): ขยับทั้งตัวตามจังหวะโดนเดิม ไม่ขยับข้อต่อ · h = ความสูงในหน่วยโมเดล, fx = จุดกลางเท้า (สัดส่วนกว้าง)
-  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 }, 5: { src: 'assets/heroes/veyra-chibi.webp?v=1', h: 243, fx: .71 }, 10: { src: 'assets/heroes/ashen-chibi.webp?v=1', h: 252, fx: .6 }, 12: { src: 'assets/heroes/pico-chibi.webp?v=1', h: 246, fx: .492 }, 13: { src: 'assets/heroes/senna-chibi.webp?v=1', h: 253, fx: .523 }, 14: { src: 'assets/heroes/voss-chibi.webp?v=1', h: 251, fx: .543 } }
+  const ONE = { 0: { src: 'assets/heroes/kiran-chibi3.webp?v=1', h: 257, fx: .528 }, 5: { src: 'assets/heroes/veyra-chibi.webp?v=1', h: 243, fx: .71 }, 2: { src: 'assets/heroes/oren-chibi.webp?v=1', h: 243, fx: .607 }, 9: { src: 'assets/heroes/sile-chibi.webp?v=1', h: 248, fx: .632 }, 10: { src: 'assets/heroes/ashen-chibi.webp?v=1', h: 252, fx: .6 }, 12: { src: 'assets/heroes/pico-chibi.webp?v=1', h: 246, fx: .492 }, 13: { src: 'assets/heroes/senna-chibi.webp?v=1', h: 253, fx: .523 }, 14: { src: 'assets/heroes/voss-chibi.webp?v=1', h: 251, fx: .543 } }
   const oneImg = i => { const o = ONE[i]; if (!o) return null; if (!o.im) { o.im = new Image(); o.im.src = o.src } return o.im }
   function onePose(a, A, t) {
     const S = Math.sin, P2 = Math.PI * 2, T = a.loop ? t % a.len : Math.min(t, a.len)
