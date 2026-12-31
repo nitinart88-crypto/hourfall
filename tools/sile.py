@@ -10,6 +10,7 @@ def sm(v):v=np.array(v,float);return [[round(float(q),1) for q in (np.roll(v,1,0
 At,_=frames('50b16618');C['Attack']=save(At,'sile-attack',W=2600,q=90);print('นิ้วโจมตี',[tip(c) for c in At])
 S1,_=frames('b63220a4');C['Skill1']=save(S1,'sile-skill1',W=2600,q=90)
 S2,_=frames('a61f927e');C['Skill2']=save(S2,'sile-skill2',W=2600,q=90)
+from fringe import fix;U1,_=frames(fix('91441896','91fix000',40,200,1));U2,_=frames(fix('33d0bbde','33fix000'),ref=7,ax={0:240,1:692,2:1120,3:1520,4:250,5:656});C['Ultimate']=save(U1+U2,'sile-ult',W=3000,q=90)
 C['orbI']=sm([tip(x) for x in T]);print(C['orbI'][::4]);json.dump(C,open('/tmp/mm/sile.json','w'))
 al=np.array([np.asarray(x)[...,3]>128 for x in T]);d=[(al[i]^al[(i+1)%len(al)]).sum()/al[0].sum() for i in range(len(al))];print('ต่างกันต่อเฟรม %',[round(v*100,1) for v in d]);print('เท้าขยับ %',round((al[:,455:510]^al[0,455:510]).mean()*100,2))
 def sheetck(L,out,r=1):
@@ -19,4 +20,7 @@ def sheetck(L,out,r=1):
         for x in range(-300,400,100):d_.line([(X+330+x,Y+490),(X+330+x,Y+505)],fill='red',width=2)
         for y in range(0,401,100):d_.line([(X,Y+490-y),(X+14,Y+490-y)],fill='yellow',width=2)
     O.convert('RGB').save(out)
-sheetck(S2,'/tmp/mm/si.jpg')
+sheetck(U1,'/tmp/mm/si.jpg');sheetck(U2,'/tmp/mm/si2.jpg')
+O=Image.new('RGB',(1800,1200))
+for n,(f,b) in enumerate((('si',(230,80,430,280)),('si',(1300,590,1500,790)),('si2',(230,80,430,280)),('si2',(2010,130,2210,330)),('si2',(1450,600,1650,800)),('si2',(100,620,300,820)))):O.paste(Image.open(f'/tmp/mm/{f}.jpg').crop(b).resize((600,600)),(n%3*600,n//3*600))
+O.save('/tmp/mm/z.png')

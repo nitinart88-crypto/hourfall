@@ -1,7 +1,7 @@
 // เอฟเฟกต์ของ Sile: ผีเสื้อกระจกสี ละอองพิษม่วงกับเขียวมินต์ · run.orb = ผีเสื้อเกาะปลายนิ้ว
 const SILE_FX = (() => {
   const VI = ['196,70,250', '248,214,255'], MI = ['50,220,180', '206,255,240'], TAU = Math.PI * 2
-  const { ease, load, spr, put, glow, slash, hit, wave, sparks, dust, clock, aura, motes, flash, cl } = makeFX('sile', VI, MI, { fly: [303, 411, 8, 4], wing: [440, 840, 1, 1], clock: [500, 500, 1, 1] }, ['ring-c', 'ring-s', 'hand', 'beam-c', 'beam-s'], ['58,16,84', '26,8,48', '9,4,22'])
+  const { ease, load, spr, put, glow, slash, hit, wave, sparks, dust, clock, aura, motes, crack, night, flash, cl } = makeFX('sile', VI, MI, { fly: [303, 411, 8, 4], wing: [440, 840, 1, 1], clock: [500, 500, 1, 1] }, ['ring-c', 'ring-s', 'hand', 'beam-c', 'beam-s'], ['58,16,84', '26,8,48', '9,4,22'])
   const rnd = n => { const h = Math.sin(n * 12.9898) * 43758.5; return h - Math.floor(h) }, smooth = p => p * p * (3 - 2 * p), lerp = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p)
   // ผีเสื้อ: จุดยึด = อก · f = ภาพ 0-7 (-1 = กระพือปีกตามเวลา) · z = ความกว้างช่องภาพ · face -1 = หันซ้าย
   function fly(g, x, y, z, f, t, A = 1, rot = 0, face = 1, lit = .12) { if (A <= .02 || z < 2) return; if (f < 0) f = Math.floor(((t % 16) + 16) % 16 / 4); const k = z / 303; put(g, x, y, rot, face, 1, () => { g.translate(-84 * k, -36 * k); spr(g, 'fly', (f + .5) / 8, z, z * 411 / 303, A, lit) }) }
@@ -93,8 +93,52 @@ const SILE_FX = (() => {
     for (let i = 0; i < 9; i++) { const p = ((e - i * 5) / 26); if (p > 0 && p < 1) { const x = (rnd(i + o.n) - .5) * 230, y = 70 - 200 * p, r = 6 + 11 * rnd(i * 3); g.strokeStyle = `rgba(${MI[1]},${.9 * (1 - p)})`; g.fillStyle = `rgba(${VI[0]},${.35 * (1 - p)})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x + 8 * Math.sin(e * .2 + i), y, r * (.6 + .6 * p), 0, TAU); g.fill(); g.stroke() } } // ฟองพิษ
     scales(g, e, 0, 0, 190, 24, 5 + o.n, T); scatter(g, e - 3, 0, 0, 5, .9, 31 + o.n * 4, 44); g.restore(); return true
   }
-  const run = (g, t, A, back) => { load(); (A === 'Skill1' ? thousand : A === 'Skill2' ? venom : attack)(g, t, back) }
-  run.load = load; run.area = 'Skill1'; run.hex = true // hex = สกิล 2 เป็นสายโจมตี
+  // เศษกระจกสี: ชิ้นสามเหลี่ยมไล่สี พลิกตัวแล้วตก
+  const GL = [['#ffd9ff', '#c04cf2'], ['#d8fff2', '#2fc8a4'], ['#e6d9ff', '#7c4cf0'], ['#ffe9a8', '#e89a24']]
+  function smash(g, e, x, y, n, pow, sd = 0, T = 44, z = 34) { if (e < 0 || e >= T) return; const p = e / T, A = cl((1 - p) * 2.2); g.save(); g.lineJoin = 'round'; for (let i = 0; i < n; i++) { const a = rnd(i + sd) * TAU, v = (90 + 330 * rnd(i * 3 + sd)) * pow * ease(p), r = z * (.45 + .9 * rnd(i * 7 + sd)) * (1 - .25 * p), w = a + e * (.09 + .2 * rnd(i)) * (i % 2 ? 1 : -1), k = Math.cos(e * .2 + i * 1.3), c = GL[i % 9 === 8 ? 3 : i % 3]; g.save(); g.translate(x + Math.cos(a) * v, y + Math.sin(a) * v * .85 + 330 * p * p); g.rotate(w); g.scale(Math.abs(k) < .12 ? .12 : k, 1); g.globalAlpha = A; const G = g.createLinearGradient(-r, -r, r, r); G.addColorStop(0, c[0]); G.addColorStop(1, c[1]); g.fillStyle = G; g.strokeStyle = '#2a0a3c'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -r); g.lineTo(r * (.55 + .3 * rnd(i + 5)), r * .5); g.lineTo(-r * (.4 + .4 * rnd(i + 8)), r * .75); g.closePath(); g.stroke(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.6; g.stroke(); g.restore() } g.restore() }
+  // ลูกกลมผีเสื้อ: ฝูงหมุนเป็นทรงกลม · front = ครึ่งหน้า
+  function sphere(g, t, x, y, R, n, z, A, front) { for (let k = 0; k < n; k++) { const h = 1 - 2 * (k + .5) / n, w = k * 2.399 + t * (.13 + .03 * (k % 3)), sn = Math.sin(w), r = Math.sqrt(1 - h * h); if (sn > 0 !== front) continue; fly(g, x + Math.cos(w) * r * R, y + h * R * .95 + sn * r * R * .2, z * (.8 + .25 * sn) * (.85 + .4 * rnd(k)), -1, t * 2.2 + k * 3, A, 0, sn > 0 ? -1 : 1, .22) } }
+  // ไม้ตาย พิธีศพผีเสื้อ: ถอดแว่น ดักแด้แสง กางปีกพันบาน ลอยเรียกฝูงเป็นลูกกลม แล้วกำมือบดให้แตก
+  function funeral(g, t, back) {
+    const c = HERO_CLIPS[9].Ultimate, T = c.at, [mx, my] = KIRAN_MOVE(c, t), s = c.shot, e = t - s, end = cl((c.len - 6 - t) / 18), co = cl((t - T[4]) / 10), o = t - T[6], up = t - T[8], gone = cl((T[13] + 10 - t) / 14)
+    if (back) {
+      night(g, 40, -340, cl((t - T[1]) / 20) * cl((c.len - 10 - t) / 22), t)
+      if (t > T[3]) { const A = cl((t - T[3]) / 14) * gone, R = 300 + 60 * ease(cl(o / 12)); glow(g, 0, -300, 640, VI, .5 * A); g.save(); g.globalAlpha *= A * .92; clock(g, mx * .5, -330, R, 1, 0, 0, 1, .3 + .25 * cl(o / 10), t * .008); g.restore() }
+      clock(g, 0, 0, 160 + 120 * ease(cl((t - T[1]) / 30)) + 80 * ease(cl(o / 10)), cl((t - T[1]) / 10) * end, 0, 0, .3, .3 + .3 * co, t * .013); aura(g, t, mx, 12 - my, 1.1, .8 * cl((t - T[1]) / 8) * cl((s + 6 - t) / 8))
+      for (const f of [T[4] + 4, T[6], T[8], s]) for (let k = 0; k < 2; k++) wave(g, t - f - k * 5, f === s ? mx : 0, 0, 400 + k * 190, 1, .3, 26)
+      if (t < T[6]) sphere(g, t, 0, -215, 330 - 165 * smooth(cl((t - T[2]) / (T[5] - T[2]))), 26, 58, cl((t - T[2]) / 16), false)
+      if (o > -3) { const flap = up < 0 ? 1 : .80 + .20 * Math.cos(up * .16), op = o < 0 ? .04 : ease(cl(o / 9)) * flap * (e > 0 && e < 9 ? 1 - .45 * Math.sin(Math.PI * e / 9) : 1); wings(g, mx, -my - 262, 1010, op, cl((o + 3) / 4) * gone, .3); scales(g, o, 0, -300, 460, 60, 3, 70) }
+      if (up > 0) scales(g, up % 50, mx, -my - 120, 260, 22, 6, 50)
+      return
+    }
+    if (t < T[6]) { sphere(g, t, 0, -215, 330 - 165 * smooth(cl((t - T[2]) / (T[5] - T[2]))), 26, 58, cl((t - T[2]) / 16), true); const p = cl((t - T[1]) / 16), [x, y] = lerp([136, -292], [10, -520], smooth(p)); fly(g, x, y, Z, t < T[1] ? 0 : -1, t * 1.5) }
+    if (t > T[1] + 4 && t < T[2]) { glow(g, 58, -298, 60, MI, 1); hit(g, t - T[1] - 5, 58, -298, 110, MI) }
+    if (t >= T[3] && t < T[4]) { const k = t - T[3]; glow(g, 46, -318, 70, VI, cl(k / 3)); hit(g, k, 46, -318, 170, VI) } // ตาวาบ
+    if (co > 0 && t < T[6]) { glow(g, 0, -220, 210 + 40 * co, MI, .5 * co); motes(g, t, 0, -220, 330, co, 28) }
+    if (o >= 0 && o < 26) { flash(g, .32 * cl(1 - o / 5)); glow(g, 0, -260, 320, VI, cl(1 - o / 12)); hit(g, o, 0, -260, 460, VI); hit(g, o - 2, 0, -260, 320, MI, 1); scatter(g, o, 0, -240, 14, 1.7, 41, 30, 66); sparks(g, o, 0, -260, 30, -Math.PI / 2, MI, 5, 1.9) }
+    dust(g, t - T[8], 0, 1.5)
+    const BX = mx + 130, BY = -my - 500
+    if (t >= T[9] && e < 4) { // ลูกกลมผีเสื้อเหนือมือ
+      const q = ease(cl((t - T[9]) / (T[11] - T[9]))), w = smooth(cl((t - T[11]) / (s + 3 - T[11]))), x = BX + 420 * w * w, y = BY + 210 * w, A = cl((4 - e) / 5); glow(g, x, y, 260 * q, VI, .8 * A); glow(g, x, y, 130 * q, MI, A); for (let i = 0; i < 6; i++) puff(g, x + Math.cos(i + t * .1) * 60 * q, y + Math.sin(i * 2 + t * .08) * 50 * q, 80 * q, i % 3 === 0 ? 1 : 0, .55 * A); sphere(g, t * 1.4, x, y, 150 * q, 34, 56, A, false); sphere(g, t * 1.4, x, y, 150 * q, 34, 56, A, true); motes(g, t, x, y, 330, q * A, 26) }
+    if (e >= 0) { const X = mx + 172, Y = -my - 238; flash(g, .42 * cl(1 - e / 5)); glow(g, X, Y, 230, VI, cl(1 - e / 14)); hit(g, e, X, Y, 460, VI); hit(g, e - 2, X, Y, 320, MI, 1); wave(g, e, X, Y, 230, .8, 1, 18); sparks(g, e, X, Y, 28, 0, MI, 21, 1.8); smash(g, e, X, Y, 16, 1, 7, 40, 26); scales(g, e, X, Y, 230, 30, 9, 44); cloud(g, e, X + 60, Y, 120, 8, .6, 3, 36) }
+    const b = cl((t - T[14]) / (c.len - T[14] - 3)); if (b > 0) { const [x, y] = lerp([330, -520], [136, -292], smooth(b)); fly(g, x + 20 * Math.sin(b * 9), y, Z, b > .96 ? 0 : -1, t * 1.6, cl(b * 5), 0, b < .8 ? -1 : 1) }
+  }
+  function nova(g, o, e) { // ฝูงห่อเป็นรังไหม ปีกยักษ์หุบทับ แล้วกระจกแตกทั้งก้อน
+    const T = 92; if (e >= T) return false; const z = o.big ? 1.5 : 1, b = e - 28, A = cl(e / 5) * cl((T - e) / 18), q = smooth(cl(e / 16)); g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
+    clock(g, 0, 0, 225 * (.6 + .4 * ease(cl(e / 9))), A, 0, 0, .3, .5, e * .05); glow(g, 0, -140, 350, VI, .55 * A)
+    const S = f => { if (b < 0) sphere(g, e * 1.6, 0, -135, 330 - 195 * q, 40, 60, cl(e / 5), f) }; S(false)
+    if (b < 0) { cloud(g, e, 0, -130, 120, 9, .7, 4, 60); glow(g, 0, -135, 90 + 90 * q, MI, .8 * q); for (const [k, u] of [e, e - 14].entries()) { hit(g, u, k ? 40 : -40, -130, 280, k ? MI : VI, k); slash(g, u, 0, -130, 185, k ? 2.4 : -2.3, k ? -.7 : .8, k ? MI : VI, 16); smash(g, u, 0, -130, 6, .7, 5 + k * 9, 26, 22) } }
+    S(true)
+    if (e > 10 && b < 4) { const w = e - 10; wings(g, 0, -140, 560, w < 9 ? ease(w / 9) : 1 - .86 * smooth(cl((w - 9) / 9)), cl(w / 4) * cl((4 - b) / 4) * .92, .25) }
+    if (b >= 0) {
+      flash(g, .34 * cl(1 - b / 4)); crack(g, 0, b, cl((T - e) / 16), 260); for (const [x, h, d] of [[-150, 380, 2], [150, 380, 2], [0, 620, 0]]) put(g, x, 0, 0, 1, 1, () => { g.translate(0, -.4 * h); spr(g, 'erupt', (b - d) / 26, h, h, 1, .3) })
+      hit(g, b, 0, -140, 640, VI); hit(g, b - 2, 0, -140, 450, MI, 1); for (let k = 0; k < 3; k++) wave(g, b - k * 5, 0, 0, 430 + k * 130, 1, .3, 24); smash(g, b, 0, -140, 34, 1.45, 17, 54, 40); scatter(g, b, 0, -140, 16, 1.7, 23, 56, 72); scales(g, b, 0, -140, 330, 54, 8, 60); sparks(g, b, 0, -130, 34, -Math.PI / 2, MI, 31, 1.9)
+      const p = b / 58; if (p < 1) { fly(g, 20 * Math.sin(b * .12), -170 - 330 * ease(p), 230, b % 24 < 12 ? 0 : 3, 0, .75 * cl(b / 8) * cl((1 - p) * 2), 0, 1, .7); glow(g, 0, -170 - 330 * ease(p), 150, MI, .6 * cl((1 - p) * 2)) } // วิญญาณผีเสื้อลอยขึ้น
+    }
+    g.restore(); return true
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Skill1' ? thousand : A === 'Skill2' ? venom : A === 'Ultimate' ? funeral : attack)(g, t, back) }
+  run.load = load; run.area = 'Skill1'; run.hex = true; run.nova = true // hex = สกิล 2 เป็นสายโจมตี
   run.orb = (g, p, t, A) => { load(); perch(g, p[0], -p[1], t, A === 'Idle' ? 1 : 1.8) }
   // ผีเสื้อพุ่งนำ ฝูงเล็กตามเป็นเกลียว ทิ้งละอองพิษไว้ข้างหลัง
   run.fly = (g, o, p) => {
@@ -105,7 +149,7 @@ const SILE_FX = (() => {
     const [x, y] = pos(p); g.save(); g.translate(x, y); g.rotate(w); g.scale(.5, .5); put(g, -130, 0, 0, 1, .7, () => spr(g, 'lance', .2, 340 * (.5 + .5 * cl(p * 3)), 150, .9, .4)); glow(g, 0, 0, 110, VI, .8); fly(g, 24, 0, 172, 5, 0, 1, 0, 1, .2); g.restore()
   }
   run.land = (g, o, e) => {
-    if (o.kind === 'storm' || o.kind === 'nova') return storm(g, o, e); if (o.kind === 'Skill2') return toxic(g, o, e)
+    if (o.kind === 'nova') return nova(g, o, e); if (o.kind === 'storm') return storm(g, o, e); if (o.kind === 'Skill2') return toxic(g, o, e)
     const T = 46; if (e >= T) return false; const z = o.big ? 1.5 : 1, up = ['storm', 'nova', 'heal'].includes(o.kind) ? -110 : 0; g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z); g.translate(0, up)
     glow(g, 0, 0, 180, VI, .7 * cl(1 - e / 20)); mist(g, e, 0, 10, 150, 9, 1, o.n * 5, T); wave(g, e, 0, 0, 165, .6, 1, 15); slash(g, e, 0, 0, 130, -2.2, .7, VI, 15); slash(g, e - 2, 0, 0, 120, 2.3, -.6, MI, 15); hit(g, e, 0, 0, 310, VI, o.n); hit(g, e - 2, 0, 0, 215, MI, 1)
     { const A = cl(e / 2) * cl((17 - e) / 8); fly(g, 34, 8, 205 * (.75 + .25 * ease(cl(e / 5))) * (1 + .012 * e), 6, 0, A, 0, 1, .35) } // กางปีกเต็มตอนโดน
