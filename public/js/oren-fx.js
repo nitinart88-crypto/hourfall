@@ -1,7 +1,7 @@
 // เอฟเฟกต์ของ Oren: กระเรียนกระดาษฟ้า ยันต์ดาวเข็มทิศ วงผนึกทอง · run.orb = กระเรียนลอยเหนือฝ่ามือ
 const OREN_FX = (() => {
   const CY = ['40,150,255', '200,240,255'], GO = ['255,176,40', '255,236,170'], TAU = Math.PI * 2
-  const { ease, load, spr, put, glow, slash, hit, wave, sparks, dust, clock, aura, motes, crack, flash, cl } = makeFX('oren', CY, GO, { fly: [341, 362, 8, 4], card: [130, 230, 1, 1], clock: [500, 500, 1, 1] }, ['ring-c', 'ring-s', 'hand', 'beam-c', 'beam-s'], ['16,40,92', '8,18,52', '3,7,24'])
+  const { ease, load, spr, put, glow, slash, hit, wave, sparks, dust, clock, aura, motes, crack, night, flash, cl } = makeFX('oren', CY, GO, { fly: [341, 362, 8, 4], card: [130, 230, 1, 1], clock: [500, 500, 1, 1] }, ['ring-c', 'ring-s', 'hand', 'beam-c', 'beam-s'], ['16,40,92', '8,18,52', '3,7,24'])
   const rnd = n => { const h = Math.sin(n * 12.9898) * 43758.5; return h - Math.floor(h) }, smooth = p => p * p * (3 - 2 * p), lerp = (a, b, p) => a.map((v, i) => v + (b[i] - v) * p), DIVE = .59
   // กระเรียน: จุดยึด = กลางตัว · f = ภาพ 0-7 (-1 = กระพือปีก) · ภาพ 5 = พุ่ง หัวเอียงลง DIVE
   function crane(g, x, y, z, f, t, A = 1, rot = 0, face = 1, lit = .1) { if (A <= .02 || z < 2) return; if (f < 0) f = Math.floor(((t % 20) + 20) % 20 / 5); const k = z / 341; put(g, x, y, rot, face, 1, () => { g.translate(-15.5 * k, 4 * k); spr(g, 'fly', (f + .5) / 8, z, z * 362 / 341, A, lit) }) }
@@ -76,8 +76,54 @@ const OREN_FX = (() => {
     if (e >= 0) { const A = cl(e / 2) * cl((18 - e) / 9), x = X + 90 * smooth(cl(e / 16)); glow(g, X, Y, 170, GO, .8 * cl(1 - e / 12)); seal(g, x, Y, 150 * (1.25 - .25 * ease(cl(e / 5))), .5, A, e * .08); hit(g, e, X, Y, 290, CY); star(g, e, X, Y, 280, GO, 18); wave(g, e, X + 20, Y, 170, .5, 1, 16); wave(g, e - 5, X + 60, Y, 200, .5, 1, 18); sparks(g, e, X, Y, 20, 0, GO, 6, 1.3); flutter(g, e - 3, X, Y, 6, .7, 15, 34, 48); dust(g, e, -120, 1) }
     if (f === 6) { const k = t - T[6]; glow(g, HX, HY, 80, GO, cl(1 - k / 12)); star(g, k, HX + 6, HY, 130, GO, 14) }
   }
-  const run = (g, t, A, back) => { load(); (A === 'Skill1' ? rain : A === 'Skill2' ? write : attack)(g, t, back) }
-  run.load = load; run.area = 'Skill1'; run.hex = true
+  // ท้องฟ้าดาวกับเส้นกลุ่มดาว
+  const SKYP = [[-620, -560], [-470, -700], [-330, -590], [-180, -760], [20, -700], [210, -790], [370, -660], [540, -730], [680, -560], [-560, -330], [-420, -420], [430, -430], [590, -340], [-300, -880], [120, -930], [470, -900]], SKYL = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [9, 10], [10, 2], [11, 12], [11, 6], [3, 13], [5, 14], [7, 15]]
+  function heaven(g, t, k, A) { if (A <= .02) return; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha *= A; SKYL.forEach(([a, b], i) => { const p = cl(k * 1.8 - i * .055); if (p <= 0) return; const P = SKYP[a], Q = lerp(P, SKYP[b], p); g.strokeStyle = `rgba(${CY[0]},.55)`; g.lineWidth = 5; g.beginPath(); g.moveTo(...P); g.lineTo(...Q); g.stroke(); g.strokeStyle = `rgba(${CY[1]},.8)`; g.lineWidth = 1.6; g.stroke() }); SKYP.forEach(([x, y], i) => { const r = (15 + 13 * rnd(i)) * cl(k * 3 - i * .06) * (.8 + .25 * Math.sin(t * .12 + i * 2)); g.fillStyle = `rgba(${GO[1]},1)`; g.beginPath(); for (let j = 0; j < 8; j++) { const a = j * TAU / 8, d = j % 2 ? r * .22 : r; g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d) } g.fill() }); g.restore() }
+  // วงแหวนยันต์หลายชั้นหมุนรอบจุด · front = ครึ่งหน้า
+  function rings(g, t, x, y, R, h, n, z, A, front, open = 0) { for (let L = 0; L < 3; L++) for (let k = 0; k < n; k++) { const w = k * TAU / n + L * .5 + t * (L % 2 ? -.055 : .065), sn = Math.sin(w); if (sn > 0 !== front) continue; card(g, x + Math.cos(w) * R * (1 - .1 * L), y - h * (L - 1) + sn * R * .24, z * (.85 + .2 * sn), .08 * Math.sin(t * .1 + k), open && front ? A * cl((Math.abs(Math.cos(w)) - .5) * 5) : A, .3 + .7 * Math.abs(sn), .16) } }
+  // ฝูงกระเรียนไหลเป็นเกลียวจากจุดหนึ่งไปอีกจุด
+  function flock(g, u, A0, B0, n, gap, life, R, z, A = 1, sd = 0) { for (let k = 0; k < n; k++) { const p = (u - k * gap) / life; if (p <= 0 || p >= 1) continue; const w = k * 2.1 + p * 6 + sd, r = R * Math.sin(p * Math.PI) * (.5 + .7 * rnd(k + sd)), [x, y] = lerp(A0, B0, p); crane(g, x + Math.cos(w) * r, y + Math.sin(w) * r * .45, z * (.6 + .6 * rnd(k * 3 + sd)) * (.5 + .5 * cl(p * 4)), -1, u * 2 + k * 3, A * cl(p * 8) * cl((1 - p) * 4), -.2, Math.sin(w) < 0 ? 1 : -1, .2) } }
+  // ไม้ตาย พันกระเรียน: ปิดตำรา เปิดคัมภีร์ดาว ลอยเรียกกระเรียนยักษ์ แล้วประทับผนึกสุดท้าย
+  const BK = [[-62, -262], [-15, -235], [90, -268], [32, -240], [58, -262], [150, -296], [-113, -352], [-15, -198], [-65, -258], [-140, -252], [-40, -355], [-17, -228], [-90, -280], [-52, -290], [12, -245], [-62, -262]]
+  function thousand(g, t, back) {
+    const c = HERO_CLIPS[2].Ultimate, T = c.at, [mx, my] = KIRAN_MOVE(c, t), s = c.shot, e = t - s, f = at(c, t), [bx, by] = [mx + BK[f][0], BK[f][1] - my], end = cl((c.len - 6 - t) / 18), o = t - T[4], up = t - T[8], gone = cl((T[13] + 8 - t) / 14), G = t - T[9], CX = mx - 10, CY0 = -my - 330
+    if (back) {
+      night(g, 40, -340, cl((t - T[1]) / 20) * cl((c.len - 10 - t) / 22), t); heaven(g, t, cl((t - T[2]) / 60), cl((t - T[2]) / 12) * cl((c.len - 14 - t) / 20))
+      if (o > 0) { const k = ease(cl(o / 16)); glow(g, 0, -300, 600, CY, .5 * k * gone); g.save(); g.globalAlpha *= .9 * gone; clock(g, mx * .5, -330, 330 * k, 1, 0, 0, 1, .3 + .2 * cl(up / 10), -t * .009); g.restore() }
+      clock(g, 0, 0, 160 + 120 * ease(cl((t - T[1]) / 30)) + 80 * ease(cl(o / 10)), cl((t - T[1]) / 10) * end, 0, 0, .3, .35, t * .013); aura(g, t, mx, 12 - my, 1.1, .8 * cl((t - T[1]) / 8) * cl((s + 6 - t) / 8))
+      for (const v of [T[4], T[6], T[8], s]) for (let k = 0; k < 2; k++) wave(g, t - v - k * 5, v === s ? mx : 0, 0, 400 + k * 190, 1, .3, 26)
+      if (G > 0) { const p = ease(cl(G / 16)), fly = cl((e + 2) / 12), y = CY0 - 60 - 24 * Math.sin(t * .09); if (fly < 1) crane(g, CX + 20 + 900 * fly * fly, y - 60 * fly, 300 + 470 * p, fly > 0 ? 7 : -1, t * .55, cl(G / 6) * cl((1 - fly) * 2.5), 0, 1, .28); glow(g, CX, y, 420 * p, CY, .45 * gone) } // กระเรียนยักษ์กางปีกด้านหลัง
+      if (o > 0 && t < s + 6) rings(g, t, mx, -my - 215, 260 - 150 * (1 - ease(cl(o / 12))), 135, 7, 78, cl(o / 6) * cl((s + 6 - t) / 8), false)
+      return
+    }
+    { const p = smooth(cl((t - T[1]) / 18)), b = cl((t - T[14]) / (c.len - T[14] - 3)); if (t < T[4]) { const [x, y] = lerp(HOME, [0, -520], p); crane(g, x, y, Z, -1, t * 1.3, cl((T[4] - t) / 5)) } if (b > 0) { const [x, y] = lerp([330, -520], HOME, smooth(b)); crane(g, x + 20 * Math.sin(b * 8), y, Z, -1, t * 1.4, cl(b * 5), 0, b < .8 ? -1 : 1) } }
+    if (f >= 1 && f <= 3) { const p = cl((t - T[1]) / 30); glow(g, bx, by, 60 + 110 * p, GO, .5 + .5 * p); motes(g, t, bx, by, 260, p, 24); if (f === 3) star(g, t - T[3], 52, -318, 120, CY, 12) }
+    if (o >= 0 && o < 24) { flash(g, .32 * cl(1 - o / 5)); hit(g, o, 58, -262, 420, GO); star(g, o, 58, -262, 460, CY, 22); sparks(g, o, 58, -262, 30, -Math.PI / 2, GO, 5, 1.9); flutter(g, o, 58, -262, 16, 1.7, 21, 24, 62) }
+    if (o > 0 && t < s + 6) rings(g, t, mx, -my - 215, 260 - 150 * (1 - ease(cl(o / 12))), 135, 7, 78, cl(o / 6) * cl((s + 6 - t) / 8), true, 1)
+    if (o > 0 && e < 0) { glow(g, bx, by - 14, 95, GO, .9); flock(g, t - T[5], [bx, by - 20], [mx + 60, -my - 760], 34, 2.1, 34, 210, 84, 1, 3) } // กระเรียนบินออกจากคัมภีร์ไม่ขาดสาย
+    dust(g, t - T[8], 0, 1.5)
+    const k = t - T[11]; if (k >= 0 && e < 0) { const p = cl(k / 9); star(g, k, mx + 70, -my - 275, 150, GO, 16); glow(g, mx + 70, -my - 275, 70, GO, p); seal(g, mx + 270, -my - 210, 170 * ease(p), .42, p, t * .05) }
+    if (e >= 0) {
+      const X = mx + 215, Y = -my - 170, A = cl((22 - e) / 10); flash(g, .42 * cl(1 - e / 5)); glow(g, X, Y, 230, CY, cl(1 - e / 14)); seal(g, X + 55 + 120 * smooth(cl(e / 20)), Y - 30, 190 + 40 * ease(cl(e / 6)), .42, A, e * .09); hit(g, e, X, Y, 440, CY); star(g, e, X, Y, 460, GO, 22); wave(g, e, X, Y, 230, .7, 1, 18); wave(g, e - 5, X + 70, Y, 260, .7, 1, 18); sparks(g, e, X, Y, 28, 0, GO, 21, 1.8); flutter(g, e, X, Y, 12, 1.1, 31, 40, 58)
+      for (let n = 0; n < 18; n++) { const p = (e - n * .9) / 18; if (p <= 0 || p >= 1) continue; const z = 90 + 80 * rnd(n), x = X - 60 + 860 * p ** 1.25, y = Y - 250 * (rnd(n + 2) - .4) + 150 * p; g.save(); g.translate(x, y); g.rotate(.16); g.translate(-z * .5, 0); spr(g, 'lance', .2, z * 1.9, z * .65, .55 * cl((1 - p) * 4), .3); g.restore(); dart(g, x, y, z, .16, cl(p * 8) * cl((1 - p) * 4)) }
+    }
+  }
+  function nova(g, o, e) { // กรงยันต์สามชั้น ฝูงกระเรียนพุ่งจากทุกทิศ แล้วกระเรียนยักษ์ดิ่งลงระเบิดเป็นดาว
+    const T = 92; if (e >= T) return false; const z = o.big ? 1.5 : 1, b = e - 28, A = cl(e / 5) * cl((T - e) / 18); g.save(); g.translate(o.x1, o.y1); g.scale(.5 * z, .5 * z)
+    clock(g, 0, 0, 235 * (.6 + .4 * ease(cl(e / 9))), A, 0, 0, .3, .5, e * .04); glow(g, 0, -140, 330, CY, .5 * A); const SY = -660, sk = cl(e / 6) * cl((38 - e) / 8); glow(g, 0, SY, 320, CY, .5 * sk); seal(g, 0, SY, 250 * ease(cl(e / 9)), 1, sk, -e * .05, .42)
+    const R = b < 0 ? 330 - 150 * smooth(cl(e / 20)) : 180 + 420 * ease(cl(b / 18)), ra = cl(e / 6) * (b > 0 ? cl(1 - b / 18) : 1); rings(g, e * 1.7, 0, -140, R, 105, 6, 82, ra, false)
+    for (let k = 0; k < 22; k++) { const u = e - k * 1.15 + 5, p = u / 9, w = k * 2.399, X = (rnd(k) - .5) * 130, Y = -130 + (rnd(k + 6) - .5) * 170, x0 = X + Math.cos(w) * 560, y0 = Y - Math.abs(Math.sin(w)) * 480 - 40, q = Math.atan2(Y - y0, X - x0); if (p > 0 && p < 1) { const x = x0 + (X - x0) * p * p, y = y0 + (Y - y0) * p * p, m = Math.cos(q) < 0; g.save(); g.translate(x, y); g.rotate(q); g.translate(-70, 0); spr(g, 'lance', .2, 250, 90, .8, .4); g.restore(); if (m) put(g, x, y, 0, -1, 1, () => dart(g, 0, 0, 124, Math.PI - q, cl(p * 6))); else dart(g, x, y, 124, q, cl(p * 6)) } if (u >= 9 && b < 0) { hit(g, u - 9, X, Y, 200, k % 2 ? GO : CY, k); if (k % 2) star(g, u - 9, X, Y, 150, GO, 12) } }
+    rings(g, e * 1.7, 0, -140, R, 105, 6, 82, ra, true)
+    if (b > -10 && b < 0) { const p = (b + 10) / 10; put(g, 0, SY * (1 - p * p) - 150 * p * p, 0, 1, 1, () => { g.save(); g.rotate(Math.PI / 2); g.translate(-160, 0); spr(g, 'lance', .2, 620, 260, .8, .4); g.restore(); dart(g, 0, 0, 440, Math.PI / 2, cl(p * 5)) }) }
+    if (b >= 0) {
+      flash(g, .36 * cl(1 - b / 4)); { const L = cl(1 - b / 22); g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, a] of [[230, .22], [120, .4], [46, .9]]) { const H = g.createLinearGradient(-w * L, 0, w * L, 0); H.addColorStop(0, `rgba(${CY[0]},0)`); H.addColorStop(.5, `rgba(${CY[1]},${a * L})`); H.addColorStop(1, `rgba(${CY[0]},0)`); g.fillStyle = H; g.fillRect(-w * L, -1500, 2 * w * L, 1500) } g.restore() } // ลำแสงดาว
+      crack(g, 0, b, cl((T - e) / 16), 260); for (const [x, h, d] of [[-150, 380, 2], [150, 380, 2], [0, 620, 0]]) erupt(g, b - d, x, h); hit(g, b, 0, -140, 640, CY); star(g, b, 0, -140, 640, GO, 28); star(g, b - 3, 0, -140, 420, CY, 24); for (let k = 0; k < 3; k++) wave(g, b - k * 5, 0, 0, 430 + k * 130, 1, .3, 24)
+      const p = cl((b - 16) / 26); if (p < 1) crane(g, 60 * p, -170 - 560 * p * p, 400, b < 16 ? 6 : -1, b * 1.3, cl(b / 2) * cl((1 - p) * 2.2), 0, 1, .25); flutter(g, b, 0, -140, 24, 1.8, 9, 56, 72); sparks(g, b, 0, -130, 36, -Math.PI / 2, GO, 31, 2); flock(g, b - 4, [0, -140], [0, -900], 14, 1.6, 34, 260, 90, 1, 9)
+    }
+    g.restore(); return true
+  }
+  const run = (g, t, A, back) => { load(); (A === 'Skill1' ? rain : A === 'Skill2' ? write : A === 'Ultimate' ? thousand : attack)(g, t, back) }
+  run.load = load; run.area = 'Skill1'; run.hex = true; run.nova = true
   run.orb = (g, p, t) => { load(); crane(g, p[0] + 1, -p[1] - 40 - 7 * Math.sin(t * .06), Z, -1, t * .62) }
   run.fly = (g, o, p) => { // กระเรียนพุ่งนำ ยันต์ตามเป็นสาย
     const dx = o.x1 - o.x0, dy = o.y1 - o.y0, w = Math.atan2(dy, dx) + .3 * (p - .5), pos = u => [o.x0 + dx * u, o.y0 + dy * u - Math.sin(u * Math.PI) * 24]
@@ -106,7 +152,7 @@ const OREN_FX = (() => {
     g.restore(); return true
   }
   run.land = (g, o, e) => {
-    if (['storm', 'nova'].includes(o.kind)) return storm(g, o, e); if (o.kind === 'Skill2') return bind(g, o, e)
+    if (o.kind === 'nova') return nova(g, o, e); if (o.kind === 'storm') return storm(g, o, e); if (o.kind === 'Skill2') return bind(g, o, e)
     const T = 46; if (e >= T) return false; const z = o.big ? 1.5 : 1; g.save(); g.translate(o.x1, o.y1 - (o.kind === 'heal' ? 55 : 0)); g.scale(.5 * z, .5 * z)
     glow(g, 0, 0, 175, CY, .7 * cl(1 - e / 18)); seal(g, 0, 0, 140 * (.6 + .4 * ease(cl(e / 5))), 1, .9 * cl(e / 2) * cl((24 - e) / 12), e * .05); slash(g, e, 0, 0, 130, -2.2, .7, CY, 15); hit(g, e, 0, 0, 300, CY, o.n); star(g, e, 0, 0, 260, GO, 18); wave(g, e, 0, 0, 160, .6, 1, 15)
     { const p = cl((e - 8) / 13); crane(g, 6 + 30 * p, -6 - 230 * p * p, 235, 6, 0, cl(e / 2) * cl((1 - p) * 2.2), 0, 1, .2) }
