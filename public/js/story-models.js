@@ -17,7 +17,7 @@ const SM = (() => {
     g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.scale(flip ? -1 : 1, 1)
     if (c.move) { const m = KIRAN_MOVE(c, t); for (let n = 3; n; n--) { const o = KIRAN_MOVE(c, t - n * 1.7), d = Math.hypot(m[0] - o[0], m[1] - o[1]); if (d > 26 * n) { g.globalAlpha = flat * (.4 - .1 * n); g.drawImage(b, (e[4] + o[0]) * k, (e[5] - o[1]) * k, e[2] * k, e[3] * k) } } g.globalAlpha = flat; g.translate(m[0] * k, -m[1] * k) } // เงาความเร็วตามเส้นทาง
     if (c.ghost && t > c.dash[0]) for (let n = 3; n; n--) { const v = Math.min(1, Math.max(0, (c.dash[1] + 9 - t) / 9)); if (v) { g.globalAlpha = v * (.42 - .1 * n); g.drawImage(b, e[4] * k - n * 30 * s, e[5] * k, e[2] * k, e[3] * k) } }
-    g.globalAlpha = flat; g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); if (c.orb && HERO_FX[i]?.orb) { g.scale(k, k); HERO_FX[i].orb(g, c.orb[f], t) } g.restore()
+    g.globalAlpha = flat; g.drawImage(b, e[4] * k, e[5] * k, e[2] * k, e[3] * k); if (c.orb && HERO_FX[i]?.orb) { g.scale(k, k); HERO_FX[i].orb(g, c.orb[f], t, A) } g.restore()
   }
   const load = k => jobs[k] || (jobs[k] = (CLIP[+k.slice(1)] && k[0] === 'b' ? clipLoad(CLIP[+k.slice(1)], +k.slice(1)) : k === 'impact' ? loadBitmap('assets/story/models/impact.webp' + V) : loadCells('assets/story/models/' + k + '.webp' + V, MOT[+k.slice(1)][k[0]])).then(i => { img[k] = i; return true }, () => { delete jobs[k]; return false }))
   const ids = l => l.filter(i => i >= 0 && i < MOT.length)

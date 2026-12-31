@@ -40,7 +40,12 @@ const ASHEN_FX = (() => {
   }
   const run = (g, t, A, back) => { load(); (A === 'Attack' ? attack : storm)(g, t, back) }
   run.load = load; run.area = true
-  run.orb = (g, p, t) => { load(); sun(g, p[0] + 8, -p[1] - 42 - 5 * Math.sin(t * .045), 26, t) }
+// ดวงอาทิตย์ตามมือ · โดนตี: กระเด็นจากมือแล้วกลับมา · ล้ม: ตกพื้น กลิ้ง แล้วดับ
+  run.orb = (g, p, t, A) => {
+    load(); if (A === 'Hit') { const k = Math.sin(Math.PI * cl((t - 2) / 34)); sun(g, 118 + 95 * k, -312 - 26 * k + 40 * k * k, 26 - 8 * k, t * 2); sparks(g, t - 3, 150, -300, 10, -.4, SU, 6, .7); return }
+    if (A === 'Death') { const q = cl(t / 22), r = cl((t - 22) / 30), b = Math.abs(Math.sin(Math.PI * cl((t - 22) / 14))) * 34 * (t < 36), R = 26 * (1 - .55 * r), f = cl((62 - t) / 16); if (f <= 0) return; sun(g, 118 + 70 * q + 60 * ease(r), -312 + (312 - 24) * q * q - b + (26 - R) * .9, R, t * 2, f, 1 - q); if (t > 22) { sparks(g, t - 22, 188, -14, 12, -Math.PI / 2, SU, 8, .7); embers(g, t, 230, -10, 60, 130, 12, f * cl((t - 22) / 6)) } return }
+    sun(g, p[0] + 8, -p[1] - 42 - 5 * Math.sin(t * .045), 26, t)
+  }
   run.fly = (g, o, p) => { // ดวงอาทิตย์พุ่งพร้อมหางเพลิง
     const x = o.x0 + (o.x1 - o.x0) * p, y = o.y0 + (o.y1 - o.y0) * p - Math.sin(p * Math.PI) * 10, w = Math.atan2(o.y1 - o.y0, o.x1 - o.x0); g.save(); g.translate(x, y); g.scale(.5, .5); put(g, 0, 0, w - Math.PI / 2, 1.25, 1, () => { const z = 330 * (.6 + .4 * cl(p * 3)); g.translate(0, -.356 * z); spr(g, 'meteor', p * 2 % 1, z * 230 / 480, z, 1, .45) }); sun(g, 0, 0, 50, p * 60, 1, 0); g.restore()
   }
