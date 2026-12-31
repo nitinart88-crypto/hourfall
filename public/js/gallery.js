@@ -509,6 +509,18 @@ function showMove25(j){
  let [n,d]=moves25[j];$('note25').innerHTML='<b>'+n+'</b>　'+d
 }
 function readSkills30(){return frame().loadout30().map(o=>({...o,key:!o.passive&&gi<15?skAt(gi,o.slot).fx:o.passive?['haste','stone','heart','wind','mark','sun','ward','leaf','guard','orbit','clock','veil','wave','pierce','burn','nova','pearl','hunt'][o.kind]||'ward':build29[o.kind]}))}
+// linkBuild30, syncBagTab: studio.js เรียกผ่าน parent
+function linkBuild30(i,z){
+ if(!world.hidden){
+ if(H.buildFor(i)!==z)H.chooseSet(i,z)
+ if(!$('gallery').hidden&&gi===i)chosen30=readSkills30()
+}
+}
+function syncBagTab(tab){
+ if(world.hidden||$('gallery').hidden)return
+ gt=tab===2||tab===3?tab:1
+ document.querySelectorAll('#folio nav button').forEach((el,j)=>el.classList.toggle('on',j===gt))
+}
 function pickHero(i,t=0){
  let rare=rareLike(i),l=legends[i-15],e=affinity[i],state=rare?H.profile(i):null
  chosen30=rare?readSkills30():[]
